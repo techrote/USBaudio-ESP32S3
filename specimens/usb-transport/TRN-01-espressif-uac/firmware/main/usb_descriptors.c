@@ -47,7 +47,7 @@ enum {
 #define EPNUM_AUDIO_FB      0x81
 #define EPNUM_AUDIO_IN      0x82
 #define EPNUM_HID_IN        0x83
-#define HID_REPORT_IN_LEN   40
+#define HID_REPORT_IN_LEN   48
 #define HID_REPORT_OUT_LEN  8
 
 static tusb_desc_device_t const desc_device = {

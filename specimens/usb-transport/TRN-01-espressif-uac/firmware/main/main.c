@@ -1,24 +1,18 @@
-#include <math.h>
 #include <stdint.h>
 #include <string.h>
 
 #include "esp_err.h"
 #include "esp_log.h"
-#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/portmacro.h"
-#include "freertos/stream_buffer.h"
 #include "freertos/task.h"
 #include "tusb.h"
 #include "usb_device_uac.h"
+#include "trn01_audio_core.h"
 
 #define TRN01_SAMPLE_RATE       CONFIG_UAC_SAMPLE_RATE
-#define TRN01_CHANNELS          2
-#define TRN01_BYTES_PER_SAMPLE  2
-#define TRN01_FRAME_BYTES       (TRN01_CHANNELS * TRN01_BYTES_PER_SAMPLE)
-#define TRN01_RING_MS           20
-#define TRN01_RING_CAPACITY     ((TRN01_SAMPLE_RATE * TRN01_FRAME_BYTES * TRN01_RING_MS) / 1000)
-#define TRN01_HID_STATUS_LEN    40
+#define TRN01_RING_CAPACITY_FRAMES 1024u
+#define TRN01_HID_STATUS_LEN    48
 
 enum {
     MODE_GENERATED = 0,
@@ -49,6 +43,7 @@ typedef struct {
     uint32_t underflow_frames;
     uint32_t dropped_frames;
     uint32_t invalid_bytes;
+    uint32_t stale_frames;
     uint16_t ring_min_frames;
     uint16_t ring_max_frames;
     uint8_t mode;
@@ -57,13 +52,22 @@ typedef struct {
     uint8_t muted;
     uint8_t usb_flags;
     uint8_t version;
+    uint16_t command_sequence;
+    uint16_t applied_sequence;
+    uint16_t status_sequence;
+    uint16_t lifecycle_generation;
+    uint16_t ring_now_frames;
 } __attribute__((packed)) trn01_status_t;
+
+_Static_assert(sizeof(trn01_status_t) == TRN01_HID_STATUS_LEN, "HID status wire size must match report descriptor");
+_Static_assert(TRN01_RING_CAPACITY_FRAMES == 1024, "TRN-01 ring capacity is a 1024-frame power of two");
 
 static const char *TAG = "trn01";
 static portMUX_TYPE s_state_lock = portMUX_INITIALIZER_UNLOCKED;
-static StaticStreamBuffer_t s_loopback_control;
-static StreamBufferHandle_t s_loopback;
-static uint8_t s_loopback_storage[TRN01_RING_CAPACITY];
+static trn01_frame_ring_t s_loopback;
+static uint8_t s_loopback_pcm[TRN01_RING_CAPACITY_FRAMES * TRN01_FRAME_BYTES];
+static uint32_t s_loopback_epochs[TRN01_RING_CAPACITY_FRAMES];
+static trn01_lifecycle_t s_lifecycle;
 
 static uint32_t s_playback_frames;
 static uint32_t s_capture_frames;
@@ -71,33 +75,34 @@ static uint32_t s_generated_frames;
 static uint32_t s_underflow_frames;
 static uint32_t s_dropped_frames;
 static uint32_t s_invalid_bytes;
+static uint32_t s_stale_frames;
 static uint16_t s_ring_min_frames = UINT16_MAX;
 static uint16_t s_ring_max_frames;
 static uint8_t s_mode = MODE_GENERATED;
 static uint8_t s_route = ROUTE_IDENTITY;
 static uint8_t s_gain_level = 100;  // 0 dB in the Espressif component's -50..0 dB range
-static uint32_t s_gain_q15 = 32767;
+static uint32_t s_gain_q16 = TRN01_GAIN_UNITY_Q16;
 static bool s_muted;
 static bool s_usb_mounted;
 static bool s_usb_suspended;
-static int64_t s_last_playback_us;
-static int64_t s_last_capture_us;
+static uint16_t s_command_sequence;
+static uint16_t s_applied_sequence;
+static uint16_t s_status_sequence;
 
 static uint32_t s_generator_left = 0x1ACEB00C;
 static uint32_t s_generator_right = 0x91E10DA5;
+static uint32_t s_generator_epoch = UINT32_MAX;
 
-static uint32_t gain_level_to_q15(uint8_t level)
+static uint16_t next_command_sequence(uint16_t sequence)
 {
-    if (level > 100) {
-        level = 100;
-    }
-    const float db = -50.0f + ((float)level * 0.5f);
-    return (uint32_t)(32767.0f * powf(10.0f, db / 20.0f) + 0.5f);
+    sequence++;
+    return sequence == 0 ? 1 : sequence;
 }
 
 static void update_ring_watermarks(void)
 {
-    const uint16_t frames = (uint16_t)(xStreamBufferBytesAvailable(s_loopback) / TRN01_FRAME_BYTES);
+    const uint32_t used = trn01_frame_ring_used(&s_loopback);
+    const uint16_t frames = used > UINT16_MAX ? UINT16_MAX : (uint16_t)used;
     portENTER_CRITICAL(&s_state_lock);
     if (frames < s_ring_min_frames) {
         s_ring_min_frames = frames;
@@ -121,117 +126,91 @@ static int16_t next_generated_sample(uint32_t *state)
 static esp_err_t playback_sink_cb(uint8_t *buf, size_t len, void *cb_ctx)
 {
     (void)cb_ctx;
-    const size_t aligned_len = len - (len % TRN01_FRAME_BYTES);
+    size_t remainder = 0;
+    const size_t aligned_len = trn01_aligned_bytes(len, &remainder);
+    const uint32_t frames = (uint32_t)(aligned_len / TRN01_FRAME_BYTES);
     uint8_t mode;
+    uint32_t epoch;
     portENTER_CRITICAL(&s_state_lock);
-    s_last_playback_us = esp_timer_get_time();
-    s_playback_frames += (uint32_t)(aligned_len / TRN01_FRAME_BYTES);
-    if (aligned_len != len) {
-        s_invalid_bytes += (uint32_t)(len - aligned_len);
-    }
+    s_playback_frames += frames;  // Component callback delivery, not confirmed host packet count.
+    s_invalid_bytes += (uint32_t)remainder;
     mode = s_mode;
+    epoch = s_lifecycle.generation;
     portEXIT_CRITICAL(&s_state_lock);
 
-    if (mode == MODE_IDENTITY && aligned_len > 0) {
-        const size_t written = xStreamBufferSend(s_loopback, buf, aligned_len, 0);
+    if (mode == MODE_IDENTITY && frames > 0) {
+        const uint32_t written = trn01_frame_ring_write(&s_loopback, buf, frames, epoch);
         portENTER_CRITICAL(&s_state_lock);
-        s_dropped_frames += (uint32_t)((aligned_len - written) / TRN01_FRAME_BYTES);
+        s_dropped_frames += frames - written;
         portEXIT_CRITICAL(&s_state_lock);
         update_ring_watermarks();
     }
     return ESP_OK;
 }
 
-static void apply_route_and_gain(uint8_t *buf, size_t frames, uint8_t route, uint32_t gain_q15, bool muted)
-{
-    int16_t *samples = (int16_t *)buf;
-    for (size_t i = 0; i < frames; ++i) {
-        int32_t left = samples[2 * i];
-        int32_t right = samples[2 * i + 1];
-        switch (route) {
-        case ROUTE_SWAP: {
-            const int32_t tmp = left;
-            left = right;
-            right = tmp;
-            break;
-        }
-        case ROUTE_LEFT_TO_BOTH:
-            right = left;
-            break;
-        case ROUTE_RIGHT_TO_BOTH:
-            left = right;
-            break;
-        case ROUTE_MONO_SUM: {
-            const int32_t mono = (left + right) / 2;
-            left = mono;
-            right = mono;
-            break;
-        }
-        default:
-            break;
-        }
-        if (muted) {
-            left = 0;
-            right = 0;
-        } else {
-            left = (left * (int32_t)gain_q15) >> 15;
-            right = (right * (int32_t)gain_q15) >> 15;
-        }
-        samples[2 * i] = (int16_t)left;
-        samples[2 * i + 1] = (int16_t)right;
-    }
-}
-
 static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read, void *cb_ctx)
 {
     (void)cb_ctx;
-    const size_t frames = len / TRN01_FRAME_BYTES;
-    if ((len % TRN01_FRAME_BYTES) != 0) {
-        portENTER_CRITICAL(&s_state_lock);
-        s_invalid_bytes += (uint32_t)(len % TRN01_FRAME_BYTES);
-        portEXIT_CRITICAL(&s_state_lock);
-    }
+    size_t remainder = 0;
+    const size_t aligned_len = trn01_aligned_bytes(len, &remainder);
+    const uint32_t frames = (uint32_t)(aligned_len / TRN01_FRAME_BYTES);
 
     uint8_t mode;
     uint8_t route;
-    uint32_t gain_q15;
+    uint32_t gain_q16;
+    uint32_t epoch;
     bool muted;
     portENTER_CRITICAL(&s_state_lock);
     mode = s_mode;
     route = s_route;
-    gain_q15 = s_gain_q15;
+    gain_q16 = s_gain_q16;
     muted = s_muted;
-    s_last_capture_us = esp_timer_get_time();
+    epoch = s_lifecycle.generation;
     s_capture_frames += (uint32_t)frames;
     if (mode == MODE_GENERATED) {
         s_generated_frames += (uint32_t)frames;
     }
+    s_invalid_bytes += (uint32_t)remainder;
     portEXIT_CRITICAL(&s_state_lock);
 
+    memset(buf, 0, len);
     if (mode == MODE_GENERATED) {
-        int16_t *samples = (int16_t *)buf;
-        for (size_t i = 0; i < frames; ++i) {
-            samples[2 * i] = next_generated_sample(&s_generator_left);
-            samples[2 * i + 1] = next_generated_sample(&s_generator_right);
+        if (s_generator_epoch != epoch) {
+            s_generator_left = 0x1ACEB00C;
+            s_generator_right = 0x91E10DA5;
+            s_generator_epoch = epoch;
+        }
+        for (uint32_t i = 0; i < frames; ++i) {
+            const int16_t left = next_generated_sample(&s_generator_left);
+            const int16_t right = next_generated_sample(&s_generator_right);
+            memcpy(&buf[i * TRN01_FRAME_BYTES], &left, sizeof(left));
+            memcpy(&buf[i * TRN01_FRAME_BYTES + sizeof(left)], &right, sizeof(right));
         }
     } else {
-        memset(buf, 0, len);
-        const size_t received = xStreamBufferReceive(s_loopback, buf, len, 0);
-        const size_t available_frames = received / TRN01_FRAME_BYTES;
-        if ((received % TRN01_FRAME_BYTES) != 0) {
+        uint32_t stale = 0;
+        const uint32_t received = trn01_frame_ring_read(&s_loopback, buf, frames,
+                                                        epoch, &stale);
+        if (received < frames || stale > 0) {
             portENTER_CRITICAL(&s_state_lock);
-            s_invalid_bytes += (uint32_t)(received % TRN01_FRAME_BYTES);
-            portEXIT_CRITICAL(&s_state_lock);
-        }
-        if (available_frames < frames) {
-            portENTER_CRITICAL(&s_state_lock);
-            s_underflow_frames += (uint32_t)(frames - available_frames);
+            s_underflow_frames += frames - received;
+            s_stale_frames += stale;
             portEXIT_CRITICAL(&s_state_lock);
         }
         update_ring_watermarks();
     }
 
-    apply_route_and_gain(buf, frames, route, gain_q15, muted);
+    trn01_process_stereo(buf, frames, (trn01_route_t)route, gain_q16, muted);
+
+    // A concurrent stream stop, suspend, disconnect, or mode switch invalidates this block.
+    portENTER_CRITICAL(&s_state_lock);
+    const bool stale_block = epoch != s_lifecycle.generation;
+    portEXIT_CRITICAL(&s_state_lock);
+    if (stale_block) {
+        memset(buf, 0, len);
+        portENTER_CRITICAL(&s_state_lock);
+        s_stale_frames += frames;
+        portEXIT_CRITICAL(&s_state_lock);
+    }
     *bytes_read = len;
     return ESP_OK;
 }
@@ -250,16 +229,17 @@ static void set_uac_volume(uint32_t volume, void *cb_ctx)
     if (volume > 100) {
         volume = 100;
     }
-    const uint32_t gain_q15 = gain_level_to_q15((uint8_t)volume);
+    const uint32_t gain_q16 = trn01_gain_level_to_q16((uint8_t)volume);
     portENTER_CRITICAL(&s_state_lock);
     s_gain_level = (uint8_t)volume;
-    s_gain_q15 = gain_q15;
+    s_gain_q16 = gain_q16;
     portEXIT_CRITICAL(&s_state_lock);
 }
 
 static void reset_counters(void)
 {
-    const uint16_t now = (uint16_t)(xStreamBufferBytesAvailable(s_loopback) / TRN01_FRAME_BYTES);
+    const uint32_t used = trn01_frame_ring_used(&s_loopback);
+    const uint16_t now = used > UINT16_MAX ? UINT16_MAX : (uint16_t)used;
     portENTER_CRITICAL(&s_state_lock);
     s_playback_frames = 0;
     s_capture_frames = 0;
@@ -267,49 +247,80 @@ static void reset_counters(void)
     s_underflow_frames = 0;
     s_dropped_frames = 0;
     s_invalid_bytes = 0;
+    s_stale_frames = 0;
     s_ring_min_frames = now;
     s_ring_max_frames = now;
     portEXIT_CRITICAL(&s_state_lock);
 }
 
-static void apply_hid_command(uint8_t command, uint8_t value)
+static void apply_hid_command(uint8_t command, uint8_t value, uint16_t sequence)
 {
-    const uint32_t gain_q15 = (command == HID_CMD_SET_GAIN && value <= 100) ? gain_level_to_q15(value) : 0;
+    if (sequence == 0) {
+        return;
+    }
+    const uint32_t gain_q16 = (command == HID_CMD_SET_GAIN && value <= 100) ?
+                              trn01_gain_level_to_q16(value) : 0;
+    bool valid = false;
+    bool counters_reset = false;
     portENTER_CRITICAL(&s_state_lock);
+    if (sequence != next_command_sequence(s_command_sequence)) {
+        portEXIT_CRITICAL(&s_state_lock);
+        return;
+    }
     switch (command) {
     case HID_CMD_SET_MODE:
         if (value <= MODE_IDENTITY) {
+            if (s_mode != value) {
+                trn01_lifecycle_discontinuity(&s_lifecycle);
+            }
             s_mode = value;
+            valid = true;
         }
         break;
     case HID_CMD_SET_ROUTE:
         if (value < ROUTE_COUNT) {
             s_route = value;
+            valid = true;
         }
         break;
     case HID_CMD_SET_GAIN:
         if (value <= 100) {
             s_gain_level = value;
-            s_gain_q15 = gain_q15;
+            s_gain_q16 = gain_q16;
+            valid = true;
         }
         break;
     case HID_CMD_SET_MUTE:
-        s_muted = (value != 0);
+        if (value <= 1) {
+            s_muted = (value != 0);
+            valid = true;
+        }
+        break;
+    case HID_CMD_RESET_COUNTERS:
+        valid = true;
+        counters_reset = true;
         break;
     default:
         break;
     }
     portEXIT_CRITICAL(&s_state_lock);
 
-    if (command == HID_CMD_RESET_COUNTERS) {
+    if (!valid) {
+        return;
+    }
+    if (counters_reset) {
         reset_counters();
     }
+    portENTER_CRITICAL(&s_state_lock);
+    s_command_sequence = sequence;
+    s_applied_sequence = sequence;
+    portEXIT_CRITICAL(&s_state_lock);
 }
 
 static void make_status_report(uint8_t report[TRN01_HID_STATUS_LEN])
 {
     trn01_status_t status = {
-        .version = 1,
+        .version = 2,
         .ring_min_frames = UINT16_MAX,
     };
     portENTER_CRITICAL(&s_state_lock);
@@ -319,31 +330,34 @@ static void make_status_report(uint8_t report[TRN01_HID_STATUS_LEN])
     status.underflow_frames = s_underflow_frames;
     status.dropped_frames = s_dropped_frames;
     status.invalid_bytes = s_invalid_bytes;
+    status.stale_frames = s_stale_frames;
     status.ring_min_frames = s_ring_min_frames;
     status.ring_max_frames = s_ring_max_frames;
     status.mode = s_mode;
     status.route = s_route;
     status.gain_level = s_gain_level;
     status.muted = s_muted ? 1 : 0;
-    const int64_t last_playback_us = s_last_playback_us;
-    const int64_t last_capture_us = s_last_capture_us;
-    const bool usb_mounted = s_usb_mounted;
-    const bool usb_suspended = s_usb_suspended;
+    status.command_sequence = s_command_sequence;
+    status.applied_sequence = s_applied_sequence;
+    status.status_sequence = (uint16_t)(s_status_sequence + 1u);
+    s_status_sequence = status.status_sequence;
+    status.lifecycle_generation = (uint16_t)s_lifecycle.generation;
+    const bool usb_mounted = s_lifecycle.mounted;
+    const bool usb_suspended = s_lifecycle.suspended;
+    const bool playback_active = s_lifecycle.playback_active;
+    const bool capture_active = s_lifecycle.capture_active;
     portEXIT_CRITICAL(&s_state_lock);
 
-    const int64_t now_us = esp_timer_get_time();
     status.usb_flags = (usb_mounted ? 1 : 0) | (usb_suspended ? 2 : 0) |
-                       ((last_playback_us > 0 && now_us - last_playback_us < 500000) ? 4 : 0) |
-                       ((last_capture_us > 0 && now_us - last_capture_us < 500000) ? 8 : 0);
+                       (playback_active ? 4 : 0) | (capture_active ? 8 : 0);
 
-    const uint16_t ring_now = (uint16_t)(xStreamBufferBytesAvailable(s_loopback) / TRN01_FRAME_BYTES);
+    const uint32_t used = trn01_frame_ring_used(&s_loopback);
+    status.ring_now_frames = used > UINT16_MAX ? UINT16_MAX : (uint16_t)used;
     if (status.ring_min_frames == UINT16_MAX) {
-        status.ring_min_frames = ring_now;
+        status.ring_min_frames = status.ring_now_frames;
     }
     memset(report, 0, TRN01_HID_STATUS_LEN);
     memcpy(report, &status, sizeof(status));
-    report[sizeof(status)] = (uint8_t)(ring_now & 0xFF);
-    report[sizeof(status) + 1] = (uint8_t)(ring_now >> 8);
 }
 
 uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type,
@@ -364,8 +378,9 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_
                            uint8_t const *buffer, uint16_t bufsize)
 {
     (void)instance;
-    if (report_id == 1 && report_type == HID_REPORT_TYPE_OUTPUT && buffer != NULL && bufsize >= 2) {
-        apply_hid_command(buffer[0], buffer[1]);
+    if (report_id == 1 && report_type == HID_REPORT_TYPE_OUTPUT && buffer != NULL && bufsize >= 4) {
+        const uint16_t sequence = (uint16_t)buffer[2] | ((uint16_t)buffer[3] << 8);
+        apply_hid_command(buffer[0], buffer[1], sequence);
     }
 }
 
@@ -391,24 +406,28 @@ void tud_mount_cb(void)
     portENTER_CRITICAL(&s_state_lock);
     s_usb_mounted = true;
     s_usb_suspended = false;
+    trn01_lifecycle_mount(&s_lifecycle);
     portEXIT_CRITICAL(&s_state_lock);
+    uac_device_set_bus_state(true, false);
 }
 
 void tud_umount_cb(void)
 {
+    uac_device_set_bus_state(false, false);
     portENTER_CRITICAL(&s_state_lock);
     s_usb_mounted = false;
     s_usb_suspended = false;
-    s_last_playback_us = 0;
-    s_last_capture_us = 0;
+    trn01_lifecycle_unmount(&s_lifecycle);
     portEXIT_CRITICAL(&s_state_lock);
 }
 
 void tud_suspend_cb(bool remote_wakeup_en)
 {
     (void)remote_wakeup_en;
+    uac_device_set_bus_state(true, true);
     portENTER_CRITICAL(&s_state_lock);
     s_usb_suspended = true;
+    trn01_lifecycle_suspend(&s_lifecycle);
     portEXIT_CRITICAL(&s_state_lock);
 }
 
@@ -416,20 +435,41 @@ void tud_resume_cb(void)
 {
     portENTER_CRITICAL(&s_state_lock);
     s_usb_suspended = false;
+    trn01_lifecycle_resume(&s_lifecycle);
     portEXIT_CRITICAL(&s_state_lock);
+    uac_device_set_bus_state(true, false);
+}
+
+static void stream_state_cb(uac_stream_direction_t direction, bool active,
+                            uint8_t alternate_setting, void *cb_ctx)
+{
+    (void)cb_ctx;
+    portENTER_CRITICAL(&s_state_lock);
+    if (direction == UAC_STREAM_PLAYBACK) {
+        trn01_lifecycle_set_stream(&s_lifecycle, TRN01_STREAM_PLAYBACK,
+                                   active && alternate_setting != 0);
+    } else if (direction == UAC_STREAM_CAPTURE) {
+        trn01_lifecycle_set_stream(&s_lifecycle, TRN01_STREAM_CAPTURE,
+                                   active && alternate_setting != 0);
+    }
+    portEXIT_CRITICAL(&s_state_lock);
+    ESP_LOGI(TAG, "%s alternate setting %u %s", direction == UAC_STREAM_PLAYBACK ? "playback" : "capture",
+             (unsigned)alternate_setting, active ? "active" : "inactive");
 }
 
 void app_main(void)
 {
-    s_loopback = xStreamBufferCreateStatic(sizeof(s_loopback_storage), 1,
-                                           s_loopback_storage, &s_loopback_control);
-    ESP_ERROR_CHECK(s_loopback == NULL ? ESP_ERR_NO_MEM : ESP_OK);
+    trn01_lifecycle_init(&s_lifecycle);
+    ESP_ERROR_CHECK(trn01_frame_ring_init(&s_loopback, s_loopback_pcm,
+                                          s_loopback_epochs, TRN01_RING_CAPACITY_FRAMES) ?
+                    ESP_OK : ESP_ERR_NO_MEM);
 
     uac_device_config_t config = {
         .output_cb = playback_sink_cb,
         .input_cb = capture_source_cb,
         .set_mute_cb = set_uac_mute,
         .set_volume_cb = set_uac_volume,
+        .stream_state_cb = stream_state_cb,
         .cb_ctx = NULL,
         .spk_itf_num = 1,
         .mic_itf_num = 2,
@@ -438,6 +478,6 @@ void app_main(void)
     BaseType_t task_ok = xTaskCreate(hid_status_task, "trn01_hid", 3072, NULL, 4, NULL);
     ESP_ERROR_CHECK(task_ok == pdPASS ? ESP_OK : ESP_FAIL);
 
-    ESP_LOGI(TAG, "UAC 2.0 full-speed stereo PCM16 %u Hz; OUT sink, IN generator/identity; HID controls active",
-             (unsigned)TRN01_SAMPLE_RATE);
+    ESP_LOGI(TAG, "UAC 2.0 full-speed stereo PCM16 %u Hz; OUT sink, IN generator/identity; frame ring %u frames; HID controls v2 active",
+             (unsigned)TRN01_SAMPLE_RATE, (unsigned)TRN01_RING_CAPACITY_FRAMES);
 }

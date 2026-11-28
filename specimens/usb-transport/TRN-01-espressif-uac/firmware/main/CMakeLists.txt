@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "main.c" "usb_descriptors.c"
+    SRCS "main.c" "usb_descriptors.c" "trn01_audio_core.c"
     INCLUDE_DIRS "."
     REQUIRES usb_device_uac espressif__tinyusb esp_timer
 )

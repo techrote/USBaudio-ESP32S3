@@ -1,0 +1,227 @@
+name: TRN-01 hosted USB audio qualification
+
+on:
+  pull_request:
+    paths:
+      - 'specimens/usb-transport/TRN-01-espressif-uac/**'
+      - 'tools/windows-uac-control/**'
+      - '.github/workflows/usb-uac-qualification.yml'
+  push:
+    paths:
+      - 'specimens/usb-transport/TRN-01-espressif-uac/**'
+      - 'tools/windows-uac-control/**'
+      - '.github/workflows/usb-uac-qualification.yml'
+
+concurrency:
+  group: trn01-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SPECIMEN: specimens/usb-transport/TRN-01-espressif-uac
+  FIRMWARE: specimens/usb-transport/TRN-01-espressif-uac/firmware
+
+jobs:
+  firmware-build:
+    name: Pinned ESP-IDF build and ELF descriptors
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Reconfigure, apply version-checked lifecycle and buffer patches, and build ESP32-S3
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD | tee evidence/source-commit.txt
+          source "$IDF_PATH/export.sh"
+          idf.py --version | tee evidence/idf-version.txt
+          git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf-commit.txt
+          test "$(cat evidence/idf-version.txt)" = "ESP-IDF v5.5.6"
+          test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+          idf.py -C "$FIRMWARE" set-target esp32s3
+          idf.py -C "$FIRMWARE" reconfigure 2>&1 | tee evidence/reconfigure.log
+          python "$FIRMWARE/patches/apply_uac_lifecycle_patch.py" \
+            "$FIRMWARE/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/lifecycle-patch.log
+          python "$FIRMWARE/patches/apply_uac_bus_lifecycle_patch.py" \
+            "$FIRMWARE/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/bus-lifecycle-patch.log
+          python "$FIRMWARE/patches/apply_uac_buffer_safety_patch.py" \
+            "$FIRMWARE/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/buffer-safety-patch.log
+          idf.py -C "$FIRMWARE" build 2>&1 | tee evidence/build.log
+          idf.py -C "$FIRMWARE" size 2>&1 | tee evidence/size.txt
+
+      - name: Validate descriptors from the built ELF and write build receipt
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence/firmware
+          temp_root="$(mktemp -d)"
+          trap 'rm -rf "$temp_root"' EXIT
+          mkdir -p "$temp_root/evidence" "$temp_root/firmware/build"
+          cp "$SPECIMEN/evidence/extract-descriptors.py" "$temp_root/evidence/"
+          cp "$FIRMWARE/build/trn01_uac.elf" "$temp_root/firmware/build/"
+          cp "$FIRMWARE/build/trn01_uac.bin" "$temp_root/firmware/build/"
+          python -c 'import elftools'
+          python "$temp_root/evidence/extract-descriptors.py" \
+            --elf "$temp_root/firmware/build/trn01_uac.elf" \
+            --out "$GITHUB_WORKSPACE/evidence/descriptor-evidence.json" \
+            --source-commit "$(cat evidence/source-commit.txt)"
+
+          cp "$FIRMWARE/build/trn01_uac.bin" evidence/firmware/trn01_uac.bin
+          cp "$FIRMWARE/build/trn01_uac.elf" evidence/firmware/trn01_uac.elf
+          cp "$FIRMWARE/build/bootloader/bootloader.bin" evidence/firmware/bootloader.bin
+          cp "$FIRMWARE/build/partition_table/partition-table.bin" evidence/firmware/partition-table.bin
+          cp "$FIRMWARE/sdkconfig" evidence/firmware/sdkconfig
+          (cd evidence/firmware && sha256sum *.bin *.elf > SHA256SUMS)
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          files = sorted(p for p in Path("evidence/firmware").iterdir() if p.is_file())
+          receipt = {
+              "schema": "trn01-hosted-build-receipt-v1",
+              "evidenceClass": "HOSTED-SOFTWARE-BUILD",
+              "physicalQualification": "NOT_RUN",
+              "buildStatus": "PASS",
+              "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
+              "target": "esp32s3",
+              "espIdfVersion": Path("evidence/idf-version.txt").read_text().strip(),
+              "espIdfCommit": Path("evidence/idf-commit.txt").read_text().strip(),
+              "artifacts": {
+                  p.name: {
+                      "sizeBytes": p.stat().st_size,
+                      "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                  }
+                  for p in files
+                  if p.suffix in {".bin", ".elf"}
+              },
+          }
+          Path("evidence/build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Upload hosted firmware evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-firmware-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+
+  native-audio-core:
+    name: Native audio-core regression tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Configure, build, and run CTest
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/source-commit.txt
+          cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
+          ctest --test-dir build/trn01-audio-core --output-on-failure \
+            --output-junit "$GITHUB_WORKSPACE/evidence/ctest-junit.xml" \
+            2>&1 | tee evidence/ctest.log
+          cp build/trn01-audio-core/trn01_audio_core_test evidence/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          receipt = {
+              "schema": "trn01-hosted-native-test-receipt-v1",
+              "evidenceClass": "HOSTED-SOFTWARE-TEST",
+              "physicalQualification": "NOT_RUN",
+              "testStatus": "PASS",
+              "test": "audio_core",
+              "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
+              "machineReadableResults": "ctest-junit.xml",
+          }
+          Path("evidence/test-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Upload hosted native test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-native-tests-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+
+  windows-utility:
+    name: Locked Windows utility build and offline self-check
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.402
+
+      - name: Locked restore, build, and hardware-free self-check
+        shell: pwsh
+        working-directory: tools/windows-uac-control
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'evidence/windows-utility'
+          New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          git -C $env:GITHUB_WORKSPACE rev-parse HEAD | Set-Content -Encoding utf8 (Join-Path $evidence 'source-commit.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet --version | Tee-Object -FilePath (Join-Path $evidence 'dotnet-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Content (Join-Path $evidence 'dotnet-version.txt') -Raw).Trim() -ne '10.0.402') {
+            throw 'The locked Windows utility build requires .NET SDK 10.0.402.'
+          }
+          dotnet restore windows-uac-control.csproj --locked-mode --verbosity minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build windows-uac-control.csproj --configuration Release --no-restore --verbosity minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project windows-uac-control.csproj --configuration Release --no-build -- self-check |
+            Tee-Object -FilePath (Join-Path $evidence 'self-check.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $selfCheck = Get-Content (Join-Path $evidence 'self-check.json') -Raw | ConvertFrom-Json
+          if ($selfCheck.selfCheck -ne 'PASS' -or $selfCheck.hardwareAccessed -ne $false) {
+            throw 'Offline self-check did not report PASS without hardware access.'
+          }
+          $binary = Join-Path $env:GITHUB_WORKSPACE 'tools/windows-uac-control/bin/Release/net10.0-windows/trn01-uac.exe'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $binary).Hash.ToLowerInvariant()
+          $receipt = [ordered]@{
+            schema = 'trn01-hosted-windows-utility-receipt-v1'
+            evidenceClass = 'HOSTED-SOFTWARE-TEST'
+            physicalQualification = 'NOT_RUN'
+            buildStatus = 'PASS'
+            offlineSelfCheck = 'PASS'
+            hardwareAccessed = $false
+            sourceCommit = (Get-Content (Join-Path $evidence 'source-commit.txt') -Raw).Trim()
+            dotnetSdk = (Get-Content (Join-Path $evidence 'dotnet-version.txt') -Raw).Trim()
+            executable = 'trn01-uac.exe'
+            executableSha256 = $hash
+          }
+          $receipt | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'test-receipt.json')
+          Copy-Item -LiteralPath $binary -Destination $evidence
+
+      - name: Upload hosted Windows utility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-windows-utility-${{ github.run_id }}
+          path: evidence/windows-utility/
+          if-no-files-found: warn

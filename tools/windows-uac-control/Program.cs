@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using HidSharp;
 using NAudio.CoreAudioApi;
@@ -23,6 +25,14 @@ internal static class Program
     private const int InitialCorrelationSearchSeconds = 10;
     private const double MinimumAlignmentCorrelation = 0.7;
     private const int MaximumRunSeconds = 300;
+    private const int HidStatusPayloadLength = 48;
+    private const byte HidStatusReportId = 2;
+    private const byte HidCommandReportId = 1;
+    private const int HidAckTimeoutMs = 3000;
+
+    private static readonly PropertyKey DeviceContainerIdKey = new(new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
+    private static readonly Guid HidInterfaceGuid = new("4D1E55B2-F16F-11CF-88CB-001111000030");
+    private static readonly DevPropKey DevNodeContainerIdKey = new(new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -57,8 +67,9 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine(JsonSerializer.Serialize(new { error = ex.Message, type = ex.GetType().Name }, JsonOptions));
-            return 1;
+            var code = ex is ArgumentException ? 2 : 1;
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "NOT-RUN", exitCode = code, errorType = ex.GetType().Name, hresult = $"0x{ex.HResult:X8}" }, JsonOptions));
+            return code;
         }
     }
 
@@ -76,7 +87,6 @@ internal static class Program
                 vendorId = $"0x{device.VendorID:X4}",
                 productId = $"0x{device.ProductID:X4}",
                 product = device.GetProductName(),
-                serial = device.GetSerialNumber(),
                 path = device.DevicePath,
                 inputReportLength = device.GetMaxInputReportLength(),
                 outputReportLength = device.GetMaxOutputReportLength(),
@@ -89,12 +99,14 @@ internal static class Program
     private static void AddEndpoints(MMDeviceEnumerator enumerator, DataFlow flow, List<object> results)
     {
         using var devices = enumerator.EnumerateAudioEndPoints(flow, DeviceState.Active);
+        var selectionIndex = 0;
         foreach (var device in devices)
         {
             using var client = device.CreateAudioClient();
             results.Add(new
             {
                 flow = flow.ToString(),
+                selectionIndex = selectionIndex++,
                 id = device.ID,
                 name = device.FriendlyName,
                 state = device.State.ToString(),
@@ -122,6 +134,7 @@ internal static class Program
     private static void ProbeFlow(MMDeviceEnumerator enumerator, DataFlow flow, WaveFormat requested, List<object> results)
     {
         using var devices = enumerator.EnumerateAudioEndPoints(flow, DeviceState.Active);
+        var selectionIndex = 0;
         foreach (var device in devices)
         {
             try
@@ -132,8 +145,7 @@ internal static class Program
                 results.Add(new
                 {
                     flow = flow.ToString(),
-                    id = device.ID,
-                    name = device.FriendlyName,
+                    selectionIndex,
                     mixFormat = FormatInfo(client.MixFormat),
                     sharedExact = shared,
                     sharedClosest = closestShared is null ? null : FormatInfo(closestShared),
@@ -143,8 +155,9 @@ internal static class Program
             }
             catch (Exception ex)
             {
-                results.Add(new { flow = flow.ToString(), id = device.ID, name = device.FriendlyName, probeError = ex.Message });
+                results.Add(new { flow = flow.ToString(), selectionIndex, probeError = ex.GetType().Name });
             }
+            selectionIndex++;
         }
     }
 
@@ -182,25 +195,144 @@ internal static class Program
         var alignment = FindCorrelation(pattern, syntheticCapture);
         if (alignment.CapturedFrameOffset != captureLeadFrames || alignment.Correlation < 0.999)
             throw new InvalidOperationException($"Correlation oracle failed: frame={alignment.CapturedFrameOffset}, corr={alignment.Correlation:F6}");
-        var integrityJson = JsonSerializer.SerializeToElement(CompareAlignedSamples(pattern, syntheticCapture, alignment.CapturedFrameOffset), JsonOptions);
-        if (integrityJson.GetProperty("mismatchSamples").GetInt64() != 0)
+        var integrity = CompareAlignedSamples(pattern, syntheticCapture, alignment.CapturedFrameOffset);
+        if (integrity.MismatchSamples != 0 || integrity.ComparedFrames != pattern.Length / Channels - WarmupFrames)
             throw new InvalidOperationException("Digital sample-integrity comparison did not produce an exact match.");
-        var driftJson = JsonSerializer.SerializeToElement(EstimateClockDrift(pattern, syntheticCapture, alignment.CapturedFrameOffset, 2), JsonOptions);
-        if (driftJson.GetProperty("state").GetString() != "MEASURED_FROM_PCM_CORRELATION" ||
-            Math.Abs(driftJson.GetProperty("estimatedRelativeDriftPpm").GetDouble()) > 0.001)
+        var drift = EstimateClockDrift(pattern, syntheticCapture, alignment.CapturedFrameOffset, 2);
+        if (drift.State != "MEASURED_FROM_PCM_CORRELATION" || Math.Abs(drift.EstimatedRelativeDriftPpm ?? double.MaxValue) > 0.001)
             throw new InvalidOperationException("Synthetic zero-drift oracle did not measure zero relative clock drift.");
+
+        var corruptCapture = (byte[])syntheticCapture.Clone();
+        corruptCapture[(captureLeadFrames + ProbeFrames + 3) * BlockAlign] ^= 0x01;
+        var corruptIntegrity = CompareAlignedSamples(pattern, corruptCapture, captureLeadFrames);
+        if (corruptIntegrity.MismatchSamples == 0)
+            throw new InvalidOperationException("Corrupt PCM negative check was not rejected.");
+
+        var swappedCapture = SwapStereoFrames(syntheticCapture);
+        var swappedAlignment = FindCorrelation(pattern, swappedCapture);
+        var swappedIntegrity = CompareAlignedSamples(pattern, swappedCapture, captureLeadFrames);
+        if (Math.Abs(swappedAlignment.Correlation) >= MinimumAlignmentCorrelation && swappedIntegrity.MismatchSamples == 0)
+            throw new InvalidOperationException("Channel-swap negative check was not rejected.");
+
+        var truncatedCapture = syntheticCapture[..(100 * BlockAlign)];
+        if (FindCorrelation(pattern, truncatedCapture).CapturedFrameOffset >= 0)
+            throw new InvalidOperationException("Truncated-capture negative check was not rejected.");
+
+        var shortCaptureSamples = new short[(captureLeadFrames + 2_000) * Channels];
+        Array.Copy(pattern, WarmupFrames * Channels, shortCaptureSamples, captureLeadFrames * Channels, 2_000 * Channels);
+        var shortCapture = ToPcmBytes(shortCaptureSamples);
+        var shortAlignment = FindCorrelation(pattern, shortCapture);
+        var shortIntegrity = CompareAlignedSamples(pattern, shortCapture, shortAlignment.CapturedFrameOffset);
+        var tooShortOutcome = EvaluateCaptureOutcome(true,
+            shortAlignment.CapturedFrameOffset >= 0 && Math.Abs(shortAlignment.Correlation) >= MinimumAlignmentCorrelation,
+            shortIntegrity.ComparedFrames, 10_000, shortAlignment.Correlation, shortIntegrity, false, false);
+        if (tooShortOutcome != "FAIL")
+            throw new InvalidOperationException("Insufficient-capture negative check did not produce FAIL.");
+
+        var partialFrameCapture = syntheticCapture[..^1];
+        if (!HasIncompleteStereoFrame(partialFrameCapture) ||
+            EvaluateCaptureOutcome(true, true, integrity.ComparedFrames, integrity.ComparedFrames, alignment.Correlation, integrity, false, HasIncompleteStereoFrame(partialFrameCapture)) != "FAIL")
+            throw new InvalidOperationException("Non-frame-aligned truncated capture negative check was not rejected.");
+
+        var inserted = InsertStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8, duplicatePrevious: false);
+        var dropped = DeleteStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8);
+        var duplicated = InsertStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8, duplicatePrevious: true);
+        if (CompareAlignedSamples(pattern, inserted, captureLeadFrames).MismatchSamples == 0 ||
+            CompareAlignedSamples(pattern, dropped, captureLeadFrames).MismatchSamples == 0 ||
+            CompareAlignedSamples(pattern, duplicated, captureLeadFrames).MismatchSamples == 0)
+            throw new InvalidOperationException("Inserted, dropped, or duplicated-frame negative check was not rejected.");
+
+        var silence = new byte[syntheticCapture.Length];
+        if (FindCorrelation(pattern, silence).Correlation >= MinimumAlignmentCorrelation)
+            throw new InvalidOperationException("Silence negative check was not rejected.");
+
+        var statusBaseline = new HidStatus(PlaybackFrames: 0, CaptureFrames: 0, GeneratedFrames: 0, UnderflowFrames: 0,
+            DroppedFrames: 0, InvalidBytes: 0, StaleFrames: 0, RingMinFrames: 0, RingMaxFrames: 0, Mode: 0, Route: 0,
+            GainLevel: 100, Muted: 0, UsbFlags: 0, Version: 2, CommandSequence: 10, AppliedSequence: 10,
+            StatusSequence: 100, LifecycleGeneration: 7, RingNowFrames: 0);
+        var freshAck = statusBaseline with { CommandSequence = 11, AppliedSequence = 11, StatusSequence = 101 };
+        var staleAck = statusBaseline with { CommandSequence = 11, AppliedSequence = 11 };
+        var unappliedAck = freshAck with { AppliedSequence = 10 };
+        if (!IsFreshAcknowledgement(freshAck, statusBaseline, 11) ||
+            IsFreshAcknowledgement(staleAck, statusBaseline, 11) ||
+            IsFreshAcknowledgement(unappliedAck, statusBaseline, 11))
+            throw new InvalidOperationException("Fresh, stale, or unapplied HID acknowledgement checks failed.");
+
+        var failedControlOutcome = !IsFreshAcknowledgement(staleAck, statusBaseline, 11) ? "FAIL" : "PASS";
+        if (failedControlOutcome != "FAIL")
+            throw new InvalidOperationException("Failed-control-ack negative check was not rejected.");
+        var unavailableAck = statusBaseline with { StatusSequence = 102, CommandSequence = 12, AppliedSequence = 11 };
+        var notRunWithoutAck = IsFreshAcknowledgement(unavailableAck, statusBaseline, 11) ? "PASS" : "NOT-RUN";
+        if (notRunWithoutAck != "NOT-RUN")
+            throw new InvalidOperationException("Unavailable-control acknowledgement negative check was not classified NOT-RUN.");
+        if (!SelectionFlowMatches(DataFlow.Render, DataFlow.Render) || SelectionFlowMatches(DataFlow.Capture, DataFlow.Render))
+            throw new InvalidOperationException("Incorrect render endpoint selection negative check failed.");
+
+        const long timingStartQpc = 1_000_000;
+        var timingSamples = new[]
+        {
+            new TimedHidStatus(timingStartQpc + 2_000_000, statusBaseline with { UnderflowFrames = 2, DroppedFrames = 1, StatusSequence = 101 }),
+            new TimedHidStatus(timingStartQpc + 6_000_000, statusBaseline with { UnderflowFrames = 5, DroppedFrames = 2, StatusSequence = 102 }),
+            new TimedHidStatus(timingStartQpc + 10_000_000, statusBaseline with { UnderflowFrames = 7, DroppedFrames = 2, StatusSequence = 103 }),
+        };
+        var counterTiming = SplitStatusCounterDeltas(statusBaseline, timingSamples, timingStartQpc, 0.5);
+        if (counterTiming.Startup.UnderflowFrames != 2 || counterTiming.Boundary.UnderflowFrames != 3 ||
+            counterTiming.SteadyState.UnderflowFrames != 2 || counterTiming.Startup.DroppedFrames != 1 ||
+            counterTiming.Boundary.DroppedFrames != 1 || counterTiming.SteadyState.DroppedFrames != 0)
+            throw new InvalidOperationException("Startup, boundary, and steady-state firmware counter attribution failed.");
+
+        var statusPayload = BuildTestHidStatusPayload();
+        var parsedStatus = ParseHidStatusReport(statusPayload);
+        var reportWithId = new byte[statusPayload.Length + 1];
+        reportWithId[0] = HidStatusReportId;
+        statusPayload.CopyTo(reportWithId, 1);
+        var parsedStatusWithId = ParseHidStatusReport(reportWithId);
+        var malformedStatusRejected = ThrowsIOException(() => ParseHidStatusReport(statusPayload[..^1]));
+        var unsupportedStatusVersionRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])statusPayload.Clone();
+            invalid[37] = 1;
+            _ = ParseHidStatusReport(invalid);
+        });
+        if (parsedStatus != parsedStatusWithId || parsedStatus.PlaybackFrames != 0x12345678 ||
+            parsedStatus.StaleFrames != 7 || parsedStatus.CommandSequence != 0x1234 ||
+            parsedStatus.AppliedSequence != 0x2345 || parsedStatus.StatusSequence != 0x3456 ||
+            parsedStatus.LifecycleGeneration != 0x4567 || parsedStatus.RingNowFrames != 0x5678 ||
+            !malformedStatusRejected || !unsupportedStatusVersionRejected)
+            throw new InvalidOperationException("HID status v2 offsets, optional report ID, or invalid-report rejection failed.");
 
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            selfCheck = "PASS",
+            outcome = "PASS",
             hardwareAccessed = false,
             deterministicPattern = true,
             pcmProviderBytesMatchReference = true,
             correlationExpectedOffsetFrames = captureLeadFrames,
             correlationMeasuredOffsetFrames = alignment.CapturedFrameOffset,
             correlation = alignment.Correlation,
-            digitalIdentityMismatchSamples = integrityJson.GetProperty("mismatchSamples").GetInt64(),
-            zeroClockDriftPpm = driftJson.GetProperty("estimatedRelativeDriftPpm").GetDouble(),
+            digitalIdentityMismatchSamples = integrity.MismatchSamples,
+            zeroClockDriftPpm = drift.EstimatedRelativeDriftPpm,
+            negativeChecks = new
+            {
+                corruptPcmRejected = corruptIntegrity.MismatchSamples > 0,
+                channelSwapRejected = Math.Abs(swappedAlignment.Correlation) < MinimumAlignmentCorrelation || swappedIntegrity.MismatchSamples > 0,
+                truncatedCaptureRejected = true,
+                insufficientCaptureRejected = tooShortOutcome == "FAIL",
+                partialFrameCaptureRejected = true,
+                insertedFrameRejected = true,
+                droppedFrameRejected = true,
+                duplicatedFrameRejected = true,
+                silenceRejected = true,
+                staleAcknowledgementRejected = !IsFreshAcknowledgement(staleAck, statusBaseline, 11),
+                unappliedAcknowledgementRejected = !IsFreshAcknowledgement(unappliedAck, statusBaseline, 11),
+                failedControlAckRejected = failedControlOutcome == "FAIL",
+                unavailableControlAckNotRun = notRunWithoutAck == "NOT-RUN",
+                wrongDeviceSelectionRejected = !SelectionFlowMatches(DataFlow.Capture, DataFlow.Render),
+                startupBoundaryAndSteadyCounterDeltasSeparated = true,
+                hidStatusOffsetsAndOptionalReportIdVerified = true,
+                malformedHidStatusRejected = malformedStatusRejected,
+                unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
+            },
         }, JsonOptions));
         return 0;
     }
@@ -209,10 +341,10 @@ internal static class Program
     {
         var hid = OpenHid(Option(options, "hid-id"));
         using var hidStream = hid.Stream;
-        var status = ReadHidStatus(hidStream, TimeSpan.FromSeconds(3));
+        var status = ReadFreshStatus(hidStream, TimeSpan.FromSeconds(3));
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            hidPath = hid.Device.DevicePath,
+            outcome = "PASS",
             status = status.ToObject(),
         }, JsonOptions));
         return 0;
@@ -269,16 +401,44 @@ internal static class Program
 
         var hid = OpenHid(Option(options, "hid-id"));
         using var hidStream = hid.Stream;
-        SendHidCommand(hidStream, command, value);
-        var status = ReadHidStatus(hidStream, TimeSpan.FromSeconds(3));
+        HidStatus baseline;
+        try { baseline = ReadFreshStatus(hidStream, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); }
+        catch (Exception ex)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                outcome = "NOT-RUN",
+                command = action,
+                value = Option(options, "value"),
+                acknowledgement = new { fresh = false, commandSent = false, errorType = ex.GetType().Name },
+            }, JsonOptions));
+            return 4;
+        }
+        HidStatus status;
+        try { status = SendAcknowledgedCommand(hidStream, baseline, command, value, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); }
+        catch (Exception ex)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                outcome = "FAIL",
+                command = action,
+                value = Option(options, "value"),
+                acknowledgement = new { sequence = NextSequence(baseline.CommandSequence), fresh = false, commandAttempted = true, errorType = ex.GetType().Name },
+                baseline = baseline.ToObject(),
+            }, JsonOptions));
+            return 3;
+        }
+        var stateMatches = CommandStateMatches(status, command, value);
+        var outcome = stateMatches ? "PASS" : "FAIL";
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            hidPath = hid.Device.DevicePath,
+            outcome,
             command = action,
             value = Option(options, "value"),
+            acknowledgement = new { sequence = status.AppliedSequence, statusSequence = status.StatusSequence, fresh = true, stateMatches },
             status = status.ToObject(),
         }, JsonOptions));
-        return 0;
+        return stateMatches ? 0 : 3;
     }
 
     private static async Task<int> RunQualification(Dictionary<string, string> options, bool stress)
@@ -296,30 +456,67 @@ internal static class Program
         var seconds = ParseInt(Option(options, "seconds") ?? (stress ? "120" : "8"), 2, MaximumRunSeconds, "seconds");
         var outputDirectory = Path.GetFullPath(Option(options, "outdir") ?? Path.Combine("captures", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
         Directory.CreateDirectory(outputDirectory);
+        var runStartedUtc = DateTimeOffset.UtcNow;
 
         using var enumerator = new MMDeviceEnumerator();
         using var renderDevice = enumerator.GetDevice(renderId);
         using var captureDevice = enumerator.GetDevice(captureId);
+        if (!SelectionFlowMatches(renderDevice.DataFlow, DataFlow.Render) || !SelectionFlowMatches(captureDevice.DataFlow, DataFlow.Capture))
+            return WriteNotRun(outputDirectory, stress, "Selected MMDevice endpoint flow does not match its render-id/capture-id option.", "NOT-RUN", 4);
+
         var hid = OpenHid(Option(options, "hid-id"));
         using var hidStream = hid.Stream;
 
-        SendHidCommand(hidStream, 1, 1); // identity loopback
-        SendHidCommand(hidStream, 2, 0); // identity channel route
-        SendHidCommand(hidStream, 3, 100); // unity gain
-        SendHidCommand(hidStream, 4, 0); // unmuted
-        SendHidCommand(hidStream, 5, 0); // fresh counters
-        var armedStatus = ReadHidStatus(hidStream, TimeSpan.FromSeconds(3));
+        var renderContainer = GetAudioContainerId(renderDevice);
+        var captureContainer = GetAudioContainerId(captureDevice);
+        var hidContainer = GetHidContainerId(hid.Device.DevicePath);
+        var association = new DeviceAssociation(
+            SameContainer(renderContainer, hidContainer),
+            SameContainer(captureContainer, hidContainer),
+            SameContainer(renderContainer, captureContainer));
+        if (association.RenderWithHid == false || association.CaptureWithHid == false || association.RenderWithCapture == false)
+            return WriteNotRun(outputDirectory, stress, "Selected audio endpoint and diagnostic HID interfaces resolve to different present PnP containers.", "NOT-RUN", 4, association);
+
+        HidStatus armedStatus;
+        try
+        {
+            armedStatus = ReadFreshStatus(hidStream, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 1, 1, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // identity loopback
+            if (!CommandStateMatches(armedStatus, 1, 1)) throw new InvalidDataException("Fresh command acknowledgement did not report identity mode.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 2, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // identity channel route
+            if (!CommandStateMatches(armedStatus, 2, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report identity channel routing.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 3, 100, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unity gain
+            if (!CommandStateMatches(armedStatus, 3, 100)) throw new InvalidDataException("Fresh command acknowledgement did not report unity gain.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 4, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unmuted
+            if (!CommandStateMatches(armedStatus, 4, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report unmuted state.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 5, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // reset diagnostic counters
+            if (!CommandStateMatches(armedStatus, 5, 0)) throw new InvalidDataException("Fresh reset acknowledgement was not valid.");
+        }
+        catch (Exception ex)
+        {
+            return WriteNotRun(outputDirectory, stress, $"HID command arming failed before streaming ({ex.GetType().Name}).", "NOT-RUN", 4, association);
+        }
 
         var waveFormat = new WaveFormat(SampleRate, BitsPerSample, Channels);
         var testFrames = checked((seconds + 2) * SampleRate);
         var pattern = BuildPattern(testFrames);
         var source = new BufferedPatternProvider(waveFormat, pattern);
         var captureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
+        var rawCaptureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
         var captureBlocks = new List<CaptureBlock>();
         var captureGate = new object();
         long captureFileFrames = 0;
+        long captureFileRawBytes = 0;
         long captureGaps = 0;
         long captureOverlaps = 0;
+        long captureUnalignedBytes = 0;
+        var discontinuityFlagBlocks = 0;
+        var timestampErrorFlagBlocks = 0;
+        var silentFlagBlocks = 0;
+        var timedStatusSamples = new List<TimedHidStatus>();
+        var statusSampleGate = new object();
+        using var statusStop = new CancellationTokenSource();
+        string? statusPollingError = null;
         Exception? recordingError = null;
         var stopSignal = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -331,12 +528,14 @@ internal static class Program
             .ApplyShareMode(shareMode)
             .Build();
 
+        var captureClientFormat = recorder.WaveFormat;
         recorder.RecordingStopped += (_, e) => stopSignal.TrySetResult(e.Exception);
         recorder.DataAvailable += (ReadOnlySpan<byte> data, AudioClientBufferFlags flags, long devicePosition, long qpcPosition) =>
         {
             if (data.Length == 0) return;
-            var bytes = data.Length - (data.Length % BlockAlign);
-            var frames = bytes / BlockAlign;
+            var callbackBlockAlign = Math.Max(1, captureClientFormat.BlockAlign);
+            var alignedBytes = data.Length - (data.Length % callbackBlockAlign);
+            var frames = alignedBytes / callbackBlockAlign;
             lock (captureGate)
             {
                 if (captureBlocks.Count > 0)
@@ -346,9 +545,19 @@ internal static class Program
                     if (delta > 0) captureGaps += delta;
                     else if (delta < 0) captureOverlaps += -delta;
                 }
-                captureBlocks.Add(new CaptureBlock(captureFileFrames, devicePosition, frames, qpcPosition, flags.ToString()));
-                captureBytes.Write(data[..bytes]);
+                var rawFileByteStart = captureFileRawBytes;
+                var rawFrameStart = captureFileFrames;
+                var unalignedBytes = data.Length - alignedBytes;
+                captureBlocks.Add(new CaptureBlock(rawFrameStart, rawFileByteStart, devicePosition, frames, data.Length, unalignedBytes,
+                    qpcPosition, (int)flags, flags.ToString()));
+                rawCaptureBytes.Write(data);
+                captureBytes.Write(data[..alignedBytes]);
+                captureFileRawBytes += data.Length;
                 captureFileFrames += frames;
+                captureUnalignedBytes += unalignedBytes;
+                if ((flags & AudioClientBufferFlags.DataDiscontinuity) != 0) discontinuityFlagBlocks++;
+                if ((flags & AudioClientBufferFlags.TimestampError) != 0) timestampErrorFlagBlocks++;
+                if ((flags & AudioClientBufferFlags.Silent) != 0) silentFlagBlocks++;
             }
         };
 
@@ -360,8 +569,8 @@ internal static class Program
             .Build();
         player.Init(source);
 
-        var captureClientFormat = recorder.WaveFormat;
         var outputClientFormat = player.OutputWaveFormat;
+        var exactFormat = IsExactPcm16Stereo48k(outputClientFormat) && IsExactPcm16Stereo48k(captureClientFormat);
         var playbackTimeline = new List<PlaybackPosition>();
         var timer = Stopwatch.StartNew();
 
@@ -369,6 +578,8 @@ internal static class Program
         await Task.Delay(200);
         var playCallQpc = QpcNow100ns();
         player.Play();
+        var statusPollingTask = Task.Run(() => PollDeviceStatus(hidStream, armedStatus,
+            timedStatusSamples, statusSampleGate, statusStop.Token, error => statusPollingError = error));
         var positionTask = Task.Run(async () =>
         {
             while (timer.Elapsed.TotalSeconds < seconds)
@@ -390,49 +601,129 @@ internal static class Program
         try { recordingError ??= await stopSignal.Task.WaitAsync(TimeSpan.FromSeconds(5)); }
         catch (TimeoutException) { recordingError ??= new TimeoutException("WASAPI capture stop callback did not arrive within 5 seconds."); }
         await positionTask;
+        await Task.Delay(120);
+        statusStop.Cancel();
+        await statusPollingTask;
         var renderedBytes = 0L;
         try { renderedBytes = player.GetPosition(); } catch { }
-        var deviceStatus = ReadHidStatus(hidStream, TimeSpan.FromSeconds(3));
+        HidStatus deviceStatus;
+        var finalStatusFresh = true;
+        try { deviceStatus = ReadStatusAfter(hidStream, armedStatus, TimeSpan.FromSeconds(3)); }
+        catch { deviceStatus = armedStatus; finalStatusFresh = false; }
 
         byte[] captureCopy;
+        byte[] rawCaptureCopy;
         CaptureBlock[] blocksCopy;
         PlaybackPosition[] timelineCopy;
+        TimedHidStatus[] statusSamplesCopy;
         lock (captureGate)
         {
             captureCopy = captureBytes.ToArray();
+            rawCaptureCopy = rawCaptureBytes.ToArray();
             blocksCopy = captureBlocks.ToArray();
         }
         lock (playbackTimeline) timelineCopy = playbackTimeline.ToArray();
+        lock (statusSampleGate) statusSamplesCopy = timedStatusSamples.ToArray();
 
         var capturePath = Path.Combine(outputDirectory, "recording-capture.wav");
         var sourcePath = Path.Combine(outputDirectory, "playback-source.wav");
-        WritePcm16Wave(capturePath, captureCopy, SampleRate, Channels);
-        WritePcm16Wave(sourcePath, ToPcmBytes(pattern), SampleRate, Channels);
+        var sourceRawPath = Path.Combine(outputDirectory, "playback-source.raw");
+        var rawCapturePath = Path.Combine(outputDirectory, "recording-capture.raw");
+        if (CanWriteWave(captureClientFormat) && captureCopy.Length % Math.Max(1, captureClientFormat.BlockAlign) == 0)
+            WriteWave(capturePath, captureCopy, captureClientFormat);
+        else
+            capturePath = string.Empty;
+        await File.WriteAllBytesAsync(rawCapturePath, rawCaptureCopy);
+        var sourcePcm = ToPcmBytes(pattern);
+        await File.WriteAllBytesAsync(sourceRawPath, sourcePcm);
+        WritePcm16Wave(sourcePath, sourcePcm, SampleRate, Channels);
 
-        var correlation = FindCorrelation(pattern, captureCopy);
+        var correlation = exactFormat ? FindCorrelation(pattern, captureCopy) : new CorrelationResult(-1, 0);
         var alignmentValid = correlation.CapturedFrameOffset >= 0 && Math.Abs(correlation.Correlation) >= MinimumAlignmentCorrelation;
         var alignedCaptureOffset = alignmentValid ? correlation.CapturedFrameOffset : -1;
         var integrity = CompareAlignedSamples(pattern, captureCopy, alignedCaptureOffset);
-        var clockDrift = EstimateClockDrift(pattern, captureCopy, alignedCaptureOffset, seconds);
-        var captureQpc = alignmentValid ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
+        var clockDrift = alignmentValid ? EstimateClockDrift(pattern, captureCopy, alignedCaptureOffset, seconds) : ClockDriftResult.Unavailable("Identity alignment was not available.");
+        var captureQpc = alignmentValid && exactFormat ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
         var signalStartOutputFrame = (long)Math.Round(WarmupFrames * outputClientFormat.SampleRate / (double)SampleRate);
         var renderQpc = alignmentValid ? EstimatePlaybackQpc(signalStartOutputFrame, timelineCopy) : null;
-        var latencyMs = captureQpc.HasValue && renderQpc.HasValue
+        var latencyEstimateMs = captureQpc.HasValue && renderQpc.HasValue
             ? (captureQpc.Value - renderQpc.Value) / 10_000.0
             : (double?)null;
 
+        var minimumComparedFrames = Math.Max(ProbeFrames, (long)seconds * SampleRate - WarmupFrames - SampleRate / 10);
+        var captureFrameCount = exactFormat ? captureCopy.Length / BlockAlign : captureCopy.Length / Math.Max(1, captureClientFormat.BlockAlign);
+        var statusCounterTiming = SplitStatusCounterDeltas(armedStatus, statusSamplesCopy, playCallQpc,
+            WarmupFrames / (double)SampleRate);
+        var badUsbCounters = deviceStatus.UnderflowFrames > 0 || deviceStatus.DroppedFrames > 0 || deviceStatus.InvalidBytes > 0 || deviceStatus.StaleFrames > 0;
+        var captureDiscontinuities = captureGaps > 0 || captureOverlaps > 0 || captureUnalignedBytes > 0 || discontinuityFlagBlocks > 0 || timestampErrorFlagBlocks > 0;
+        var captureOutcome = EvaluateCaptureOutcome(exactFormat, alignmentValid, integrity.ComparedFrames, minimumComparedFrames,
+            correlation.Correlation, integrity, recordingError is not null, captureDiscontinuities || badUsbCounters);
+        var overallOutcome = CombineOutcomes(captureOutcome, association.Overall, finalStatusFresh);
+        var reasons = new List<string>();
+        if (!exactFormat) reasons.Add("The negotiated render or capture format is not exactly stereo PCM16 at 48 kHz; exact identity comparison was not valid.");
+        if (!alignmentValid) reasons.Add("No usable initial stereo PCM correlation was found.");
+        if (integrity.ComparedFrames < minimumComparedFrames) reasons.Add($"Only {integrity.ComparedFrames} aligned frames were compared; at least {minimumComparedFrames} were required.");
+        if (integrity.MismatchSamples > 0) reasons.Add($"Digital identity had {integrity.MismatchSamples} mismatched PCM samples.");
+        if (recordingError is not null) reasons.Add("WASAPI recording stopped with an error.");
+        if (captureDiscontinuities) reasons.Add("Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data.");
+        if (badUsbCounters) reasons.Add("Firmware reports nonzero underflow, dropped, invalid, or stale counters; startup, boundary, and steady-state deltas are reported separately where timed HID samples permit.");
+        if (!string.IsNullOrEmpty(statusPollingError)) reasons.Add("Timed HID diagnostic sampling had a read error; cumulative counters remain available, but startup versus steady-state attribution is incomplete.");
+        if (!finalStatusFresh) reasons.Add("The final HID status did not advance after streaming; final diagnostic counters are stale.");
+        if (association.Overall == "INCONCLUSIVE") reasons.Add("PnP container association could not be established for every selected audio/HID interface.");
+
         var result = new
         {
-            schema = "trn01-qualification-v1",
-            startedUtc = DateTimeOffset.UtcNow,
+            schema = "trn01-qualification-v2",
+            outcome = overallOutcome,
+            exitCode = OutcomeExitCode(overallOutcome),
+            reasons,
+            startedUtc = runStartedUtc,
             host = new { os = Environment.OSVersion.VersionString, runtime = Environment.Version.ToString() },
             operation = stress ? "sustained" : "roundtrip",
             requestedDurationSeconds = seconds,
             windowsShareMode = shareMode.ToString(),
             requestedBufferMs = bufferMs,
-            render = new { endpointId = renderDevice.ID, endpointName = renderDevice.FriendlyName, streamFormat = FormatInfo(outputClientFormat) },
-            capture = new { endpointId = captureDevice.ID, endpointName = captureDevice.FriendlyName, streamFormat = FormatInfo(captureClientFormat), frames = captureCopy.Length / BlockAlign, devicePositionGaps = captureGaps, devicePositionOverlaps = captureOverlaps, blocks = blocksCopy.Length },
-            usbHid = new { path = hid.Device.DevicePath, armed = armedStatus.ToObject(), final = deviceStatus.ToObject() },
+            deviceAssociation = association.ToObject(),
+            checks = new
+            {
+                deviceAssociation = association.Overall,
+                exactRequestedFormat = exactFormat ? "PASS" : "INCONCLUSIVE",
+                captureIntegrity = captureOutcome,
+                finalHidStatusFresh = finalStatusFresh,
+            },
+            render = new { streamFormat = FormatInfo(outputClientFormat), exactRequestedFormat = IsExactPcm16Stereo48k(outputClientFormat) },
+            capture = new
+            {
+                streamFormat = FormatInfo(captureClientFormat),
+                exactRequestedFormat = IsExactPcm16Stereo48k(captureClientFormat),
+                frames = captureFrameCount,
+                alignedPcmBytes = captureCopy.Length,
+                rawCaptureBytes = rawCaptureCopy.Length,
+                unalignedBytes = captureUnalignedBytes,
+                devicePositionGaps = captureGaps,
+                devicePositionOverlaps = captureOverlaps,
+                blocks = blocksCopy.Length,
+                dataDiscontinuityFlagBlocks = discontinuityFlagBlocks,
+                timestampErrorFlagBlocks = timestampErrorFlagBlocks,
+                silentFlagBlocks = silentFlagBlocks,
+                minimumComparedFrames = minimumComparedFrames,
+                enoughFramesForRequestedComparison = integrity.ComparedFrames >= minimumComparedFrames,
+                alignedComparedDurationSeconds = integrity.ComparedFrames / (double)SampleRate,
+            },
+            usbHid = new
+            {
+                statusProtocolVersion = deviceStatus.Version,
+                armed = armedStatus.ToObject(),
+                final = deviceStatus.ToObject(),
+                finalStatusFresh,
+                timedSamples = statusSamplesCopy.Select(s => new
+                {
+                    elapsedAfterPlaybackStartMs = (s.Qpc100ns - playCallQpc) / 10_000.0,
+                    status = s.Status.ToObject(),
+                }).ToArray(),
+                counterTiming = statusCounterTiming,
+                pollingError = statusPollingError,
+            },
             alignment = new
             {
                 method = $"{ProbeFrames}-frame stereo PCM sample correlation; source starts at {WarmupFrames} frames ({WarmupFrames * 1000.0 / SampleRate:F2} ms) after playback stream position zero",
@@ -440,16 +731,26 @@ internal static class Program
                 capturedFrameOffset = correlation.CapturedFrameOffset,
                 correlation = correlation.Correlation,
                 minimumAcceptedCorrelation = MinimumAlignmentCorrelation,
-                clockDrift,
+                clockDrift = clockDrift.ToObject(),
                 digitalIdentitySampleIntegrity = integrity,
-                sourceAndCaptureSampleRatesMatch = outputClientFormat.SampleRate == SampleRate && captureClientFormat.SampleRate == SampleRate,
+                exactFormatMatch = exactFormat,
                 estimatedSignalStartOutputFrame = signalStartOutputFrame,
                 renderedBytes = renderedBytes,
                 playbackPositionSamples = timelineCopy.Length,
-                playbackCallQpc100ns = playCallQpc,
-                estimatedRenderQpc100ns = renderQpc,
-                estimatedCaptureQpc100ns = captureQpc,
-                measuredRoundtripLatencyMs = latencyMs,
+                playbackPlayInvocationQpc100ns = playCallQpc,
+                playbackPlayInvocationTimestampSemantics = "Host QPC sampled immediately before calling player.Play(); it is not a hardware presentation timestamp.",
+                hostSideLatencyEstimate = new
+                {
+                    state = latencyEstimateMs.HasValue ? "HOST_SIDE_ESTIMATE_NOT_HARDWARE_LATENCY" : "UNAVAILABLE",
+                    estimatedRoundtripMs = latencyEstimateMs,
+                    source = "Capture packet QPC position minus a linear interpolation between host-poll timestamps around the WASAPI playback audio-clock position at the generated signal start.",
+                    limitations = new[]
+                    {
+                        "The playback QPC values are sampled immediately after GetPosition polling calls and are not hardware presentation timestamps.",
+                        "Capture QPC values are WASAPI packet timestamps; host, driver, Windows Audio Engine and endpoint buffering contribute to the estimate.",
+                        "This is not USB frame time, firmware-only latency, or a calibrated acoustic/electrical roundtrip measurement.",
+                    },
+                },
             },
             discontinuities = new
             {
@@ -458,23 +759,44 @@ internal static class Program
                 usbLoopbackUnderflowFrames = deviceStatus.UnderflowFrames,
                 usbPlaybackDroppedFrames = deviceStatus.DroppedFrames,
                 usbMalformedBytes = deviceStatus.InvalidBytes,
+                usbStaleFrames = deviceStatus.StaleFrames,
+                startupCounterDeltas = statusCounterTiming.Startup.ToObject(),
+                boundaryCounterDeltas = statusCounterTiming.Boundary.ToObject(),
+                steadyStateCounterDeltas = statusCounterTiming.SteadyState.ToObject(),
                 captureDevicePositionGapFrames = captureGaps,
                 captureDevicePositionOverlapFrames = captureOverlaps,
+                captureDataDiscontinuityFlagBlocks = discontinuityFlagBlocks,
+                captureTimestampErrorFlagBlocks = timestampErrorFlagBlocks,
+                captureUnalignedBytes = captureUnalignedBytes,
             },
-            recordingError = recordingError?.ToString(),
+            recordingError = recordingError is null ? null : new { type = recordingError.GetType().Name, hresult = $"0x{recordingError.HResult:X8}" },
             artifacts = new
             {
                 playbackSource = Path.GetFileName(sourcePath),
-                recordingCapture = Path.GetFileName(capturePath),
+                playbackSourceRaw = Path.GetFileName(sourceRawPath),
+                recordingCapture = string.IsNullOrEmpty(capturePath) ? null : Path.GetFileName(capturePath),
+                recordingCaptureRaw = Path.GetFileName(rawCapturePath),
+                captureBlockMetadata = "capture-blocks.json",
                 playbackSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sourcePath))).ToLowerInvariant(),
-                captureSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(capturePath))).ToLowerInvariant(),
+                playbackPcmSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sourceRawPath))).ToLowerInvariant(),
+                captureSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(rawCapturePath))).ToLowerInvariant(),
             },
         };
+        var metadata = new
+        {
+            schema = "trn01-capture-blocks-v1",
+            sampleRate = captureClientFormat.SampleRate,
+            channels = captureClientFormat.Channels,
+            blockAlign = captureClientFormat.BlockAlign,
+            note = "Per-callback metadata. DevicePosition and QpcPosition100ns are the values reported by the WASAPI capture callback; flags are retained both numerically and by NAudio enum name.",
+            blocks = blocksCopy,
+        };
+        await File.WriteAllTextAsync(Path.Combine(outputDirectory, "capture-blocks.json"), JsonSerializer.Serialize(metadata, JsonOptions));
         var jsonPath = Path.Combine(outputDirectory, "result.json");
         await File.WriteAllTextAsync(jsonPath, JsonSerializer.Serialize(result, JsonOptions));
         Console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
         Console.WriteLine($"Artifacts: {Path.GetFullPath(jsonPath)}");
-        return recordingError is null ? 0 : 3;
+        return OutcomeExitCode(overallOutcome);
     }
 
     private static short[] BuildPattern(int totalFrames)
@@ -545,11 +867,11 @@ internal static class Program
         return sourceEnergy == 0 || captureEnergy == 0 ? 0 : dot / Math.Sqrt(sourceEnergy * captureEnergy);
     }
 
-    private static object CompareAlignedSamples(short[] source, byte[] capture, long capturedFrameOffset)
+    private static SampleIntegrityResult CompareAlignedSamples(short[] source, byte[] capture, long capturedFrameOffset)
     {
         var captureFrames = capture.Length / BlockAlign;
         if (capturedFrameOffset < 0 || capturedFrameOffset >= captureFrames)
-            return new { comparedFrames = 0L, comparedSamples = 0L, exactSamples = 0L, mismatchSamples = 0L, maxAbsErrorLsb = 0, rmsErrorLsb = (double?)null, unmatchedSourceFrames = source.Length / Channels - WarmupFrames };
+            return new SampleIntegrityResult(0, 0, 0, 0, 0, null, Math.Max(0, source.Length / Channels - WarmupFrames), Math.Max(0, captureFrames), capturedFrameOffset);
 
         var availableSourceFrames = source.Length / Channels - WarmupFrames;
         var comparedFrames = Math.Min(availableSourceFrames, captureFrames - capturedFrameOffset);
@@ -571,26 +893,23 @@ internal static class Program
                 if (error > maxAbsError) maxAbsError = error;
             }
         }
-        return new
-        {
+        return new SampleIntegrityResult(
             comparedFrames,
             comparedSamples,
             exactSamples,
-            mismatchSamples = comparedSamples - exactSamples,
-            exactSampleFraction = comparedSamples == 0 ? 0 : exactSamples / (double)comparedSamples,
-            maxAbsErrorLsb = maxAbsError,
-            rmsErrorLsb = comparedSamples == 0 ? (double?)null : Math.Sqrt(sumSquaredError / (double)comparedSamples),
-            unmatchedSourceFrames = availableSourceFrames - comparedFrames,
-            unmatchedCaptureFramesAfterAlignment = captureFrames - capturedFrameOffset - comparedFrames,
-            captureFramesBeforeAlignment = capturedFrameOffset,
-        };
+            comparedSamples - exactSamples,
+            maxAbsError,
+            comparedSamples == 0 ? null : Math.Sqrt(sumSquaredError / (double)comparedSamples),
+            availableSourceFrames - comparedFrames,
+            captureFrames - capturedFrameOffset - comparedFrames,
+            capturedFrameOffset);
     }
 
-    private static object EstimateClockDrift(short[] source, byte[] capture, long initialCaptureOffset, int requestedSeconds)
+    private static ClockDriftResult EstimateClockDrift(short[] source, byte[] capture, long initialCaptureOffset, int requestedSeconds)
     {
         var captureFrames = capture.Length / BlockAlign;
         if (initialCaptureOffset < 0 || initialCaptureOffset >= captureFrames)
-            return new { state = "UNAVAILABLE", reason = "No initial PCM correlation was found.", points = Array.Empty<object>() };
+            return ClockDriftResult.Unavailable("No initial PCM correlation was found.");
 
         var points = new List<ClockDriftPoint>();
         var priorCaptureOffset = initialCaptureOffset;
@@ -618,21 +937,16 @@ internal static class Program
         }
 
         if (points.Count < 2)
-            return new { state = "INSUFFICIENT_CAPTURE", points };
+            return new ClockDriftResult("INSUFFICIENT_CAPTURE", "One 512-frame correlation window per second; each later window searches within 128 frames of the prior offset advanced by 48,000 frames.", null, points.ToArray(), "Fewer than two correlation windows were available.");
 
         var meanX = points.Average(p => (double)p.ElapsedSeconds);
         var meanY = points.Average(p => (double)p.DeltaFramesFromNominal);
         var numerator = points.Sum(p => (p.ElapsedSeconds - meanX) * (p.DeltaFramesFromNominal - meanY));
         var denominator = points.Sum(p => Math.Pow(p.ElapsedSeconds - meanX, 2));
         var slopeFramesPerSecond = denominator == 0 ? 0 : numerator / denominator;
-        return new
-        {
-            state = "MEASURED_FROM_PCM_CORRELATION",
-            method = "one 512-frame correlation window per second; each window searches within 128 frames of the prior offset advanced by 48,000 frames",
-            estimatedRelativeDriftFramesPerSecond = slopeFramesPerSecond,
-            estimatedRelativeDriftPpm = slopeFramesPerSecond / SampleRate * 1_000_000,
-            points,
-        };
+        return new ClockDriftResult("MEASURED_FROM_PCM_CORRELATION",
+            "One 512-frame correlation window per second; each later window searches within 128 frames of the prior offset advanced by 48,000 frames.",
+            slopeFramesPerSecond, points.ToArray(), null);
     }
 
     private static long? EstimateCaptureQpc(long capturedFrameOffset, CaptureBlock[] blocks)
@@ -693,6 +1007,76 @@ internal static class Program
         return bytes;
     }
 
+    private static byte[] SwapStereoFrames(byte[] pcm)
+    {
+        var result = (byte[])pcm.Clone();
+        var completeBytes = result.Length - result.Length % BlockAlign;
+        for (var offset = 0; offset < completeBytes; offset += BlockAlign)
+        {
+            (result[offset], result[offset + 2]) = (result[offset + 2], result[offset]);
+            (result[offset + 1], result[offset + 3]) = (result[offset + 3], result[offset + 1]);
+        }
+        return result;
+    }
+
+    private static byte[] InsertStereoFrame(byte[] pcm, int frameIndex, bool duplicatePrevious)
+    {
+        var completeFrames = pcm.Length / BlockAlign;
+        frameIndex = Math.Clamp(frameIndex, 0, completeFrames);
+        var result = new byte[checked(pcm.Length + BlockAlign)];
+        var byteIndex = frameIndex * BlockAlign;
+        Array.Copy(pcm, 0, result, 0, byteIndex);
+        if (duplicatePrevious && frameIndex > 0)
+            Array.Copy(pcm, byteIndex - BlockAlign, result, byteIndex, BlockAlign);
+        Array.Copy(pcm, byteIndex, result, byteIndex + BlockAlign, pcm.Length - byteIndex);
+        return result;
+    }
+
+    private static byte[] DeleteStereoFrame(byte[] pcm, int frameIndex)
+    {
+        var completeFrames = pcm.Length / BlockAlign;
+        if (frameIndex < 0 || frameIndex >= completeFrames) throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        var byteIndex = frameIndex * BlockAlign;
+        var result = new byte[pcm.Length - BlockAlign];
+        Array.Copy(pcm, 0, result, 0, byteIndex);
+        Array.Copy(pcm, byteIndex + BlockAlign, result, byteIndex, pcm.Length - byteIndex - BlockAlign);
+        return result;
+    }
+
+    private static bool HasIncompleteStereoFrame(byte[] pcm) => pcm.Length % BlockAlign != 0;
+
+    private static bool ThrowsIOException(Action action)
+    {
+        try { action(); return false; }
+        catch (IOException) { return true; }
+    }
+
+    private static byte[] BuildTestHidStatusPayload()
+    {
+        var bytes = new byte[HidStatusPayloadLength];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(0, 4), 0x12345678);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), 0x23456789);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8, 4), 3);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), 4);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16, 4), 5);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(20, 4), 6);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(24, 4), 7);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(28, 2), 8);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(30, 2), 9);
+        bytes[32] = 1;
+        bytes[33] = 0;
+        bytes[34] = 100;
+        bytes[35] = 0;
+        bytes[36] = 0x0D;
+        bytes[37] = 2;
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(38, 2), 0x1234);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(40, 2), 0x2345);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(42, 2), 0x3456);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(44, 2), 0x4567);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(46, 2), 0x5678);
+        return bytes;
+    }
+
     private static (HidDevice Device, HidStream Stream) OpenHid(string? selectedPath)
     {
         var devices = DeviceList.Local.GetHidDevices(HidVid, HidPid).ToArray();
@@ -703,47 +1087,378 @@ internal static class Program
             : devices.SingleOrDefault(d => string.Equals(d.DevicePath, selectedPath, StringComparison.OrdinalIgnoreCase))
                 ?? throw new ArgumentException("--hid-id did not match a currently enumerated TRN-01 HID interface.");
         if (!device.TryOpen(out var stream) || stream is null)
-            throw new IOException($"Could not open the selected HID interface: {device.DevicePath}");
+            throw new IOException("Could not open the selected HID interface.");
         stream.ReadTimeout = 3000;
         stream.WriteTimeout = 3000;
         return (device, stream);
     }
 
-    private static void SendHidCommand(HidStream stream, byte command, byte value)
+    private static HidStatus SendAcknowledgedCommand(HidStream stream, HidStatus baseline, byte command, byte value, TimeSpan timeout)
     {
-        // Report ID 1 plus the eight-byte output payload. TinyUSB receives the payload without the ID.
+        var sequence = NextSequence(baseline.CommandSequence);
+        // Report ID 1 plus eight payload bytes: command, value, nonzero sequence LE, and four reserved zero bytes.
         var report = new byte[9];
-        report[0] = 1;
+        report[0] = HidCommandReportId;
         report[1] = command;
         report[2] = value;
+        BinaryPrimitives.WriteUInt16LittleEndian(report.AsSpan(3, 2), sequence);
         stream.Write(report, 0, report.Length);
+
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            var remaining = deadline - DateTime.UtcNow;
+            HidStatus candidate;
+            try { candidate = ReadHidStatus(stream, remaining); }
+            catch (Exception ex) when (ex is TimeoutException or IOException)
+            {
+                throw new TimeoutException($"No fresh HID acknowledgement for command sequence {sequence} arrived within {timeout.TotalMilliseconds:0} ms; last report error type: {ex.GetType().Name}.", ex);
+            }
+            if (IsFreshAcknowledgement(candidate, baseline, sequence))
+                return candidate;
+        }
+        throw new TimeoutException($"No fresh HID acknowledgement for command sequence {sequence} arrived within {timeout.TotalMilliseconds:0} ms.");
     }
+
+    private static HidStatus ReadStatusAfter(HidStream stream, HidStatus baseline, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            var candidate = ReadHidStatus(stream, deadline - DateTime.UtcNow);
+            if (SequenceAdvanced(candidate.StatusSequence, baseline.StatusSequence)) return candidate;
+        }
+        throw new TimeoutException("No fresh HID status report arrived after streaming.");
+    }
+
+    private static HidStatus ReadFreshStatus(HidStream stream, TimeSpan timeout)
+    {
+        var baseline = ReadHidStatus(stream, timeout);
+        return ReadStatusAfter(stream, baseline, timeout);
+    }
+
+    private static bool IsFreshAcknowledgement(HidStatus candidate, HidStatus baseline, ushort expectedSequence) =>
+        SequenceAdvanced(candidate.StatusSequence, baseline.StatusSequence) &&
+        candidate.CommandSequence == expectedSequence && candidate.AppliedSequence == expectedSequence;
+
+    private static bool SequenceAdvanced(ushort candidate, ushort baseline) =>
+        unchecked((short)(ushort)(candidate - baseline)) > 0;
+
+    private static ushort NextSequence(ushort current)
+    {
+        var next = unchecked((ushort)(current + 1));
+        return next == 0 ? (ushort)1 : next;
+    }
+
+    private static bool CommandStateMatches(HidStatus status, byte command, byte value) => command switch
+    {
+        1 => status.Mode == value,
+        2 => status.Route == value,
+        3 => status.GainLevel == value,
+        4 => status.Muted == value,
+        5 => true, // reset is acknowledged by sequence; counters can already advance after reset.
+        _ => false,
+    };
 
     private static HidStatus ReadHidStatus(HidStream stream, TimeSpan timeout)
     {
         var priorTimeout = stream.ReadTimeout;
-        stream.ReadTimeout = checked((int)timeout.TotalMilliseconds);
+        stream.ReadTimeout = Math.Max(1, checked((int)Math.Ceiling(timeout.TotalMilliseconds)));
         try
         {
-            var report = stream.Read();
-            var start = report.Length >= 41 && report[0] == 2 ? 1 : 0;
-            if (report.Length - start < 36)
-                throw new IOException($"Short HID status report: received {report.Length} bytes.");
-            var bytes = report.AsSpan(start);
-            return new HidStatus(
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[0..4]),
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..8]),
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[8..12]),
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..16]),
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..20]),
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[20..24]),
-                BinaryPrimitives.ReadUInt16LittleEndian(bytes[24..26]),
-                BinaryPrimitives.ReadUInt16LittleEndian(bytes[26..28]),
-                bytes[28], bytes[29], bytes[30], bytes[31], bytes[32], bytes[33],
-                BinaryPrimitives.ReadUInt16LittleEndian(bytes[34..36]));
+            return ParseHidStatusReport(stream.Read());
         }
         finally { stream.ReadTimeout = priorTimeout; }
     }
+
+    private static async Task PollDeviceStatus(HidStream stream, HidStatus baseline, List<TimedHidStatus> samples,
+        object gate, CancellationToken cancellationToken, Action<string> reportError)
+    {
+        var lastSequence = baseline.StatusSequence;
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            try
+            {
+                var status = ReadHidStatus(stream, TimeSpan.FromMilliseconds(250));
+                if (!SequenceAdvanced(status.StatusSequence, lastSequence)) continue;
+                lastSequence = status.StatusSequence;
+                lock (gate) samples.Add(new TimedHidStatus(QpcNow100ns(), status));
+            }
+            catch (TimeoutException)
+            {
+                // A late/missing report is reflected by sample spacing and final freshness checks.
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException)
+            {
+                if (!cancellationToken.IsCancellationRequested) reportError(ex.GetType().Name);
+                return;
+            }
+            await Task.Yield();
+        }
+    }
+
+    private static StatusCounterTiming SplitStatusCounterDeltas(HidStatus baseline, TimedHidStatus[] samples,
+        long playbackStartQpc100ns, double startupBoundarySeconds)
+    {
+        var startup = CounterDeltas.Zero;
+        var boundary = CounterDeltas.Zero;
+        var steady = CounterDeltas.Zero;
+        var previous = baseline;
+        var previousElapsedSeconds = 0.0;
+        foreach (var sample in samples)
+        {
+            var elapsedSeconds = Math.Max(0, (sample.Qpc100ns - playbackStartQpc100ns) / 10_000_000.0);
+            var delta = CounterDeltas.Between(previous, sample.Status);
+            if (elapsedSeconds <= startupBoundarySeconds)
+                startup += delta;
+            else if (previousElapsedSeconds < startupBoundarySeconds)
+                boundary += delta;
+            else
+                steady += delta;
+            previous = sample.Status;
+            previousElapsedSeconds = elapsedSeconds;
+        }
+        return new StatusCounterTiming(
+            samples.Length > 0 ? "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" : "UNAVAILABLE",
+            samples.Length,
+            startupBoundarySeconds,
+            startup,
+            boundary,
+            steady,
+            "Counter increments are assigned using the status report's host receive time; a polling interval that crosses the startup boundary is kept in the explicit boundary bucket. These are diagnostic time buckets, not per-sample firmware timestamps.");
+    }
+
+    private static HidStatus ParseHidStatusReport(byte[] report)
+    {
+        var start = report.Length == HidStatusPayloadLength + 1 && report[0] == HidStatusReportId ? 1 : 0;
+        if (report.Length - start != HidStatusPayloadLength)
+            throw new IOException($"Invalid HID status length or report ID: expected {HidStatusPayloadLength} payload bytes, received {report.Length - start}.");
+        var bytes = report.AsSpan(start);
+        if (bytes[37] != 2)
+            throw new IOException($"Unsupported HID status protocol version {bytes[37]}; expected version 2.");
+        var status = new HidStatus(
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[0..4]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..8]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[8..12]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..16]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..20]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[20..24]),
+            BinaryPrimitives.ReadUInt32LittleEndian(bytes[24..28]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[28..30]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[30..32]),
+            bytes[32], bytes[33], bytes[34], bytes[35], bytes[36], bytes[37],
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[38..40]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[40..42]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[42..44]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[44..46]),
+            BinaryPrimitives.ReadUInt16LittleEndian(bytes[46..48]));
+        if (status.Mode > 1 || status.Route > 4 || status.GainLevel > 100 || status.Muted > 1)
+            throw new IOException("HID status contains an out-of-range control state.");
+        return status;
+    }
+
+    private static Guid? GetAudioContainerId(MMDevice device)
+    {
+        try
+        {
+            using var properties = device.Properties;
+            return properties.TryGetValue<Guid>(DeviceContainerIdKey, out var containerId) ? containerId : null;
+        }
+        catch { return null; }
+    }
+
+    private static Guid? GetHidContainerId(string devicePath)
+    {
+        var interfaceGuid = HidInterfaceGuid;
+        var set = SetupDiGetClassDevsW(ref interfaceGuid, null, IntPtr.Zero, DigcfPresent | DigcfDeviceInterface);
+        if (set == new IntPtr(-1)) return null;
+        try
+        {
+            for (uint index = 0; ; index++)
+            {
+                var interfaceData = new SpDeviceInterfaceData { Size = (uint)Marshal.SizeOf<SpDeviceInterfaceData>() };
+                if (!SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref interfaceGuid, index, ref interfaceData))
+                {
+                    if (Marshal.GetLastWin32Error() == ErrorNoMoreItems) break;
+                    return null;
+                }
+
+                var devInfo = new SpDevInfoData { Size = (uint)Marshal.SizeOf<SpDevInfoData>() };
+                _ = SetupDiGetDeviceInterfaceDetailW(set, ref interfaceData, IntPtr.Zero, 0, out var required, ref devInfo);
+                if (required == 0) continue;
+                var detail = Marshal.AllocHGlobal(checked((int)required));
+                try
+                {
+                    Marshal.WriteInt32(detail, IntPtr.Size == 8 ? 8 : 6);
+                    devInfo = new SpDevInfoData { Size = (uint)Marshal.SizeOf<SpDevInfoData>() };
+                    if (!SetupDiGetDeviceInterfaceDetailW(set, ref interfaceData, detail, required, out _, ref devInfo)) continue;
+                    var path = Marshal.PtrToStringUni(IntPtr.Add(detail, 4));
+                    if (!string.Equals(path, devicePath, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    var instanceId = new StringBuilder(512);
+                    if (!SetupDiGetDeviceInstanceIdW(set, ref devInfo, instanceId, instanceId.Capacity, out _)) return null;
+                    if (CM_Locate_DevNodeW(out var devNode, instanceId.ToString(), CmLocateDevNodeNormal) != CrSuccess) return null;
+
+                    uint propertyType;
+                    uint size = 0;
+                    var propertyKey = DevNodeContainerIdKey;
+                    var firstResult = CM_Get_DevNode_PropertyW(devNode, ref propertyKey, out propertyType, IntPtr.Zero, ref size, 0);
+                    if (firstResult != CrBufferSmall || size != 16) return null;
+                    var value = Marshal.AllocHGlobal(16);
+                    try
+                    {
+                        if (CM_Get_DevNode_PropertyW(devNode, ref propertyKey, out propertyType, value, ref size, 0) != CrSuccess ||
+                            propertyType != DevPropTypeGuid || size != 16) return null;
+                        var bytes = new byte[16];
+                        Marshal.Copy(value, bytes, 0, bytes.Length);
+                        return new Guid(bytes);
+                    }
+                    finally { Marshal.FreeHGlobal(value); }
+                }
+                finally { Marshal.FreeHGlobal(detail); }
+            }
+        }
+        finally { SetupDiDestroyDeviceInfoList(set); }
+        return null;
+    }
+
+    private static bool? SameContainer(Guid? left, Guid? right) => left.HasValue && right.HasValue ? left.Value == right.Value : null;
+
+    private static int WriteNotRun(string outputDirectory, bool stress, string reason, string outcome, int exitCode, DeviceAssociation? association = null)
+    {
+        var result = new
+        {
+            schema = "trn01-qualification-v2",
+            outcome,
+            exitCode,
+            operation = stress ? "sustained" : "roundtrip",
+            startedUtc = DateTimeOffset.UtcNow,
+            reasons = new[] { reason },
+            deviceAssociation = association?.ToObject(),
+            audioStreaming = "NOT-RUN",
+            artifacts = new { playbackSource = (string?)null, recordingCapture = (string?)null, captureBlockMetadata = (string?)null },
+        };
+        var json = JsonSerializer.Serialize(result, JsonOptions);
+        File.WriteAllText(Path.Combine(outputDirectory, "result.json"), json);
+        Console.WriteLine(json);
+        return exitCode;
+    }
+
+    private static string EvaluateCaptureOutcome(bool exactFormat, bool aligned, long comparedFrames, long minimumComparedFrames,
+        double correlation, SampleIntegrityResult integrity, bool recordingError, bool discontinuity)
+    {
+        if (recordingError || discontinuity) return "FAIL";
+        if (!exactFormat) return "INCONCLUSIVE";
+        if (!aligned || Math.Abs(correlation) < MinimumAlignmentCorrelation ||
+            comparedFrames < minimumComparedFrames || integrity.MismatchSamples != 0)
+            return "FAIL";
+        return "PASS";
+    }
+
+    private static string CombineOutcomes(string captureOutcome, string associationOutcome, bool finalStatusFresh)
+    {
+        if (captureOutcome == "FAIL" || associationOutcome == "FAIL" || !finalStatusFresh) return "FAIL";
+        if (captureOutcome != "PASS" || associationOutcome != "PASS") return "INCONCLUSIVE";
+        return "PASS";
+    }
+
+    private static int OutcomeExitCode(string outcome) => outcome switch
+    {
+        "PASS" => 0,
+        "FAIL" => 3,
+        "INCONCLUSIVE" or "NOT-RUN" => 4,
+        _ => 1,
+    };
+
+    private static bool IsExactPcm16Stereo48k(WaveFormat format) =>
+        format.SampleRate == SampleRate && format.Channels == Channels && format.BitsPerSample == BitsPerSample &&
+        format.BlockAlign == BlockAlign && format.Encoding == WaveFormatEncoding.Pcm;
+
+    private static bool SelectionFlowMatches(DataFlow selectedEndpointFlow, DataFlow requiredFlow) => selectedEndpointFlow == requiredFlow;
+
+    private static bool CanWriteWave(WaveFormat format) =>
+        format.Channels > 0 && format.SampleRate > 0 && format.BlockAlign > 0 && format.BitsPerSample > 0 &&
+        format.Encoding is WaveFormatEncoding.Pcm or WaveFormatEncoding.IeeeFloat;
+
+    private static void WriteWave(string path, byte[] data, WaveFormat format)
+    {
+        if (data.Length % format.BlockAlign != 0) throw new InvalidDataException("WAV data is not aligned to the negotiated format's block size.");
+        using var stream = File.Create(path);
+        using var writer = new BinaryWriter(stream);
+        var formatCode = format.Encoding == WaveFormatEncoding.IeeeFloat ? (short)3 : (short)1;
+        writer.Write("RIFF"u8);
+        writer.Write(checked(36 + data.Length));
+        writer.Write("WAVE"u8);
+        writer.Write("fmt "u8);
+        writer.Write(16);
+        writer.Write(formatCode);
+        writer.Write((short)format.Channels);
+        writer.Write(format.SampleRate);
+        writer.Write(format.AverageBytesPerSecond);
+        writer.Write((short)format.BlockAlign);
+        writer.Write((short)format.BitsPerSample);
+        writer.Write("data"u8);
+        writer.Write(data.Length);
+        writer.Write(data);
+    }
+
+    private const uint DigcfPresent = 0x00000002;
+    private const uint DigcfDeviceInterface = 0x00000010;
+    private const int ErrorNoMoreItems = 259;
+    private const uint CmLocateDevNodeNormal = 0;
+    private const int CrSuccess = 0;
+    private const int CrBufferSmall = 0x1A;
+    private const uint DevPropTypeGuid = 0x0000000D;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SpDeviceInterfaceData
+    {
+        public uint Size;
+        public Guid InterfaceClassGuid;
+        public uint Flags;
+        public UIntPtr Reserved;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SpDevInfoData
+    {
+        public uint Size;
+        public Guid ClassGuid;
+        public uint DevInst;
+        public UIntPtr Reserved;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DevPropKey(Guid formatId, uint propertyId)
+    {
+        public Guid FormatId = formatId;
+        public uint PropertyId = propertyId;
+    }
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "SetupDiGetClassDevsW")]
+    private static extern IntPtr SetupDiGetClassDevsW(ref Guid classGuid, string? enumerator, IntPtr hwndParent, uint flags);
+
+    [DllImport("setupapi.dll", SetLastError = true, EntryPoint = "SetupDiEnumDeviceInterfaces")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetupDiEnumDeviceInterfaces(IntPtr deviceInfoSet, IntPtr deviceInfoData, ref Guid interfaceClassGuid, uint memberIndex, ref SpDeviceInterfaceData deviceInterfaceData);
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "SetupDiGetDeviceInterfaceDetailW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetupDiGetDeviceInterfaceDetailW(IntPtr deviceInfoSet, ref SpDeviceInterfaceData deviceInterfaceData, IntPtr detailData, uint detailDataSize, out uint requiredSize, ref SpDevInfoData deviceInfoData);
+
+    [DllImport("setupapi.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetupDiDestroyDeviceInfoList(IntPtr deviceInfoSet);
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "SetupDiGetDeviceInstanceIdW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetupDiGetDeviceInstanceIdW(IntPtr deviceInfoSet, ref SpDevInfoData deviceInfoData, StringBuilder deviceInstanceId, int deviceInstanceIdSize, out int requiredSize);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode, EntryPoint = "CM_Locate_DevNodeW")]
+    private static extern int CM_Locate_DevNodeW(out uint devInst, string deviceId, uint flags);
+
+    [DllImport("cfgmgr32.dll", EntryPoint = "CM_Get_DevNode_PropertyW")]
+    private static extern int CM_Get_DevNode_PropertyW(uint devInst, ref DevPropKey propertyKey, out uint propertyType, IntPtr propertyBuffer, ref uint propertyBufferSize, uint flags);
 
     private static Dictionary<string, string> ParseOptions(string[] args)
     {
@@ -826,11 +1541,91 @@ internal static class Program
 
     private readonly record struct CorrelationResult(long CapturedFrameOffset, double Correlation);
     private readonly record struct ClockDriftPoint(int ElapsedSeconds, long SourceFrame, long CapturedFrameOffset, long DeltaFramesFromNominal, double Correlation);
-    private readonly record struct CaptureBlock(long FileFrameStart, long DevicePosition, int Frames, long QpcPosition100ns, string Flags);
+    private readonly record struct CaptureBlock(long FileFrameStart, long FileRawByteStart, long DevicePosition, int Frames,
+        int RawBytes, int UnalignedBytes, long QpcPosition100ns, int FlagsNumeric, string Flags);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
+    private readonly record struct TimedHidStatus(long Qpc100ns, HidStatus Status);
+    private readonly record struct CounterDeltas(ulong UnderflowFrames, ulong DroppedFrames, ulong InvalidBytes, ulong StaleFrames)
+    {
+        public static CounterDeltas Zero => new(0, 0, 0, 0);
+        public static CounterDeltas Between(HidStatus previous, HidStatus current) => new(
+            unchecked(current.UnderflowFrames - previous.UnderflowFrames),
+            unchecked(current.DroppedFrames - previous.DroppedFrames),
+            unchecked(current.InvalidBytes - previous.InvalidBytes),
+            unchecked(current.StaleFrames - previous.StaleFrames));
+        public static CounterDeltas operator +(CounterDeltas left, CounterDeltas right) => new(
+            left.UnderflowFrames + right.UnderflowFrames,
+            left.DroppedFrames + right.DroppedFrames,
+            left.InvalidBytes + right.InvalidBytes,
+            left.StaleFrames + right.StaleFrames);
+        public object ToObject() => new
+        {
+            underflowFrames = UnderflowFrames,
+            droppedFrames = DroppedFrames,
+            invalidBytes = InvalidBytes,
+            staleFrames = StaleFrames,
+        };
+    }
+    private sealed record StatusCounterTiming(string State, int Samples, double StartupBoundarySeconds,
+        CounterDeltas Startup, CounterDeltas Boundary, CounterDeltas SteadyState, string Semantics)
+    {
+        public object ToObject() => new
+        {
+            state = State,
+            statusSamples = Samples,
+            startupBoundarySeconds = StartupBoundarySeconds,
+            startup = Startup.ToObject(),
+            boundary = Boundary.ToObject(),
+            steadyState = SteadyState.ToObject(),
+            semantics = Semantics,
+        };
+    }
+    private readonly record struct SampleIntegrityResult(long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
+        int MaxAbsErrorLsb, double? RmsErrorLsb, long UnmatchedSourceFrames, long UnmatchedCaptureFramesAfterAlignment,
+        long CaptureFramesBeforeAlignment)
+    {
+        public double ExactSampleFraction => ComparedSamples == 0 ? 0 : ExactSamples / (double)ComparedSamples;
+    }
+
+    private sealed record ClockDriftResult(string State, string Method, double? EstimatedRelativeDriftFramesPerSecond,
+        ClockDriftPoint[] Points, string? Reason)
+    {
+        public double? EstimatedRelativeDriftPpm => EstimatedRelativeDriftFramesPerSecond / SampleRate * 1_000_000;
+        public static ClockDriftResult Unavailable(string reason) => new("UNAVAILABLE", "PCM correlation offsets across one-second intervals.", null, Array.Empty<ClockDriftPoint>(), reason);
+        public object ToObject() => new
+        {
+            state = State,
+            method = Method,
+            estimatedRelativeDriftFramesPerSecond = EstimatedRelativeDriftFramesPerSecond,
+            estimatedRelativeDriftPpm = EstimatedRelativeDriftPpm,
+            points = Points,
+            reason = Reason,
+            semantics = "Relative sample-position drift inferred from Windows playback/capture PCM correlation; this does not isolate either endpoint's oscillator or USB feedback loop.",
+        };
+    }
+
+    private sealed record DeviceAssociation(bool? RenderWithHid, bool? CaptureWithHid, bool? RenderWithCapture)
+    {
+        public string Overall => RenderWithHid == false || CaptureWithHid == false || RenderWithCapture == false
+            ? "FAIL"
+            : RenderWithHid is null || CaptureWithHid is null || RenderWithCapture is null ? "INCONCLUSIVE" : "PASS";
+
+        public object ToObject() => new
+        {
+            method = "Compare PnP ContainerId values for selected render/capture endpoint property stores and selected present HID interface devnode.",
+            renderAndHidSameContainer = State(RenderWithHid),
+            captureAndHidSameContainer = State(CaptureWithHid),
+            renderAndCaptureSameContainer = State(RenderWithCapture),
+            outcome = Overall,
+        };
+
+        private static string State(bool? value) => value switch { true => "TRUE", false => "FALSE", null => "UNKNOWN" };
+    }
+
     private readonly record struct HidStatus(uint PlaybackFrames, uint CaptureFrames, uint GeneratedFrames, uint UnderflowFrames,
-        uint DroppedFrames, uint InvalidBytes, ushort RingMinFrames, ushort RingMaxFrames,
-        byte Mode, byte Route, byte GainLevel, byte Muted, byte UsbFlags, byte Version, ushort RingNowFrames)
+        uint DroppedFrames, uint InvalidBytes, uint StaleFrames, ushort RingMinFrames, ushort RingMaxFrames,
+        byte Mode, byte Route, byte GainLevel, byte Muted, byte UsbFlags, byte Version, ushort CommandSequence,
+        ushort AppliedSequence, ushort StatusSequence, ushort LifecycleGeneration, ushort RingNowFrames)
     {
         public object ToObject() => new
         {
@@ -840,9 +1635,14 @@ internal static class Program
             loopbackUnderflowFrames = UnderflowFrames,
             playbackDroppedFrames = DroppedFrames,
             malformedBytes = InvalidBytes,
+            staleFrames = StaleFrames,
             ringMinFrames = RingMinFrames,
             ringMaxFrames = RingMaxFrames,
             ringCurrentFrames = RingNowFrames,
+            commandSequence = CommandSequence,
+            appliedSequence = AppliedSequence,
+            statusSequence = StatusSequence,
+            lifecycleGeneration = LifecycleGeneration,
             mode = Mode == 1 ? "identity" : "generated",
             route = Route,
             gainLevel = GainLevel,

@@ -74,8 +74,8 @@ def walk_descriptors(data: bytes) -> list[dict[str, object]]:
             entry["address"] = f"0x{block[2]:02X}"
             entry["direction"] = "IN" if block[2] & 0x80 else "OUT"
             entry["attributes"] = f"0x{block[3]:02X}"
-            entry["maxPacketBytes"] = packet
             entry["interval"] = block[6]
+            entry["maxPacketBytes"] = packet
             if packet > 1023:
                 raise ValueError(f"Full-speed endpoint payload exceeds 1023 bytes: {entry}")
         elif kind == 0x21:
@@ -89,7 +89,10 @@ def walk_descriptors(data: bytes) -> list[dict[str, object]]:
             entry["descriptor"] = "Audio class-specific interface"
             entry["subtype"] = f"0x{subtype:02X}"
             entry["interface"] = current_interface
-            if subtype == 0x0A and length >= 8:
+            if (subtype == 0x01 and length >= 9 and current_interface is not None
+                    and current_interface["class"] == 1 and current_interface["subclass"] == 1):
+                entry["audioControlHeaderControls"] = block[8]
+            elif subtype == 0x0A and length >= 8:
                 entry["clockSource"] = {
                     "entityId": block[3],
                     "attributes": f"0x{block[4]:02X}",
@@ -103,9 +106,58 @@ def walk_descriptors(data: bytes) -> list[dict[str, object]]:
                     "subslotBytes": block[4],
                     "bitResolution": block[5],
                 }
+            elif subtype == 0x02 and length >= 17:
+                entry["terminal"] = "Input"
+                entry["entityId"] = block[3]
+                entry["controls"] = int.from_bytes(block[14:16], "little")
+            elif subtype == 0x03 and length >= 12:
+                entry["terminal"] = "Output"
+                entry["entityId"] = block[3]
+                entry["controls"] = int.from_bytes(block[9:11], "little")
         found.append(entry)
         offset += length
     return found
+
+
+def parse_hid_report_layout(data: bytes) -> dict[str, dict[str, int]]:
+    """Return payload bit counts indexed by (report type, report ID)."""
+    report_size = 0
+    report_count = 0
+    report_id = 0
+    layouts: dict[str, dict[str, int]] = {"input": {}, "output": {}}
+    offset = 0
+    while offset < len(data):
+        prefix = data[offset]
+        offset += 1
+        if prefix == 0xFE:
+            if offset + 2 > len(data):
+                raise ValueError("Truncated HID long item")
+            length = data[offset]
+            offset += 2
+            offset += length
+            if offset > len(data):
+                raise ValueError("HID long item exceeds report descriptor")
+            continue
+        size_code = prefix & 0x03
+        size = 4 if size_code == 3 else size_code
+        if offset + size > len(data):
+            raise ValueError("HID short item exceeds report descriptor")
+        value = int.from_bytes(data[offset : offset + size], "little")
+        offset += size
+        item_type = (prefix >> 2) & 0x03
+        tag = (prefix >> 4) & 0x0F
+        if item_type == 1:  # Global items
+            if tag == 7:
+                report_size = value
+            elif tag == 8:
+                report_id = value
+            elif tag == 9:
+                report_count = value
+        elif item_type == 0 and tag in (8, 9):  # Input / Output main items
+            kind = "input" if tag == 8 else "output"
+            key = str(report_id)
+            layouts[kind][key] = layouts[kind].get(key, 0) + report_size * report_count
+    return layouts
 
 
 def main() -> int:
@@ -137,10 +189,15 @@ def main() -> int:
     iad = [item for item in descriptors if item.get("descriptor") == "IAD"]
     if {(item["number"], item["alternate"]) for item in interfaces} != {(0, 0), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0)}:
         raise ValueError("Unexpected interface/alternate-setting allocation")
-    endpoint_pairs = {(item["address"], item["maxPacketBytes"]) for item in endpoints}
-    expected = {("0x01", 196), ("0x81", 4), ("0x82", 196), ("0x83", 64)}
-    if endpoint_pairs != expected:
-        raise ValueError(f"Unexpected endpoint allocation or maximum packet sizes: {endpoint_pairs}")
+    endpoint_signatures = {(item["address"], item["maxPacketBytes"], item["attributes"], item["interval"]) for item in endpoints}
+    expected_endpoints = {
+        ("0x01", 196, "0x05", 1),  # asynchronous isochronous stereo playback
+        ("0x81", 4, "0x11", 1),    # explicit full-speed feedback endpoint
+        ("0x82", 196, "0x05", 1),  # asynchronous isochronous stereo capture
+        ("0x83", 64, "0x03", 10),  # interrupt HID diagnostics
+    }
+    if endpoint_signatures != expected_endpoints:
+        raise ValueError(f"Unexpected endpoint types, intervals, allocation, or packet sizes: {endpoint_signatures}")
     if len(iad) != 1 or iad[0]["firstInterface"] != 0 or iad[0]["interfaceCount"] != 3:
         raise ValueError("Unexpected UAC IAD range")
 
@@ -159,6 +216,16 @@ def main() -> int:
     formats = [item["formatTypeI"] for item in descriptors if "formatTypeI" in item]
     if len(formats) != 2 or any(f["formatType"] != 1 or f["subslotBytes"] != 2 or f["bitResolution"] != 16 for f in formats):
         raise ValueError(f"Unexpected Type-I PCM format descriptors: {formats}")
+    terminals = [item for item in descriptors if item.get("terminal")]
+    if len(terminals) != 4 or any(item["controls"] != 0 for item in terminals):
+        raise ValueError(f"Unsupported terminal controls were advertised: {terminals}")
+    ac_controls = [item["audioControlHeaderControls"] for item in descriptors if "audioControlHeaderControls" in item]
+    clocks = [item["clockSource"] for item in descriptors if "clockSource" in item]
+    if ac_controls != [0] or len(clocks) != 1 or clocks[0]["attributes"] != "0x01" or clocks[0]["controls"] != "0x05":
+        raise ValueError(f"AudioControl/clock controls do not match the implemented fixed-rate clock: ac={ac_controls}, clock={clocks}")
+    hid_layout = parse_hid_report_layout(hid_report)
+    if hid_layout != {"input": {"2": 384}, "output": {"1": 64}}:
+        raise ValueError(f"Unexpected HID report payload layout: {hid_layout}")
     if int.from_bytes(device[8:10], "little") != 0x303A or int.from_bytes(device[10:12], "little") != 0x8001:
         raise ValueError("Unexpected device VID:PID")
 
@@ -168,9 +235,9 @@ def main() -> int:
             ["git", "rev-parse", "HEAD"], cwd=SPECIMEN, check=True, capture_output=True, text=True
         ).stdout.strip()
 
-    firmware_image = SPECIMEN / "evidence" / "artifacts" / "trn01-uac2-48k-stereo-pcm16.bin"
+    firmware_image = SPECIMEN / "firmware" / "build" / "trn01_uac.bin"
     if not firmware_image.exists():
-        firmware_image = SPECIMEN / "firmware" / "build" / "trn01_uac.bin"
+        firmware_image = SPECIMEN / "evidence" / "artifacts" / "trn01-uac2-48k-stereo-pcm16.bin"
     output = {
         "schema": "trn01-usb-descriptor-evidence-v1",
         "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
@@ -186,16 +253,20 @@ def main() -> int:
             "length": len(configuration), "declaredTotalLength": int.from_bytes(configuration[2:4], "little"),
             "interfaceCount": configuration[4], "hex": configuration.hex(" "),
         },
-        "audioControl": {"offset": ac_header["offset"], "declaredTotalLength": ac_declared_length, "actualTotalLength": ac_actual_length},
+        "audioControl": {"offset": ac_header["offset"], "declaredTotalLength": ac_declared_length, "actualTotalLength": ac_actual_length, "headerControls": ac_controls[0], "clockSources": clocks},
         "hidReportDescriptor": {"length": len(hid_report), "hex": hid_report.hex(" ")},
+        "hidReportPayloadBits": hid_layout,
         "descriptors": descriptors,
         "validation": {
             "configurationLengthMatches": True,
             "interfacesAndAlternatesMatchExpected": True,
-            "endpointsAndMaxPacketSizesMatchExpected": True,
+            "endpointsTypesIntervalsAndMaxPacketSizesMatchExpected": True,
             "audioControlLengthMatches": True,
             "interfaceEndpointCountsMatch": True,
             "typeIFormatIsPcm16Stereo": True,
+            "terminalControlsAreUnadvertised": True,
+            "fixedClockAndSupportedControlsMatchComponent": True,
+            "hidReportLengthsMatchFirmware": True,
             "allIsochronousPayloadsWithinFullSpeedLimit": True,
         },
     }
