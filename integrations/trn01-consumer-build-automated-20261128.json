@@ -3,7 +3,7 @@
   "outcome": "PASS",
   "physicalQualification": "NOT_RUN",
   "source": {
-    "pr28Commit": "91a37d1c4140c3fafc155eb8bab1dd0a62b9354f",
+    "pr28Commit": "22fad8ef8c1d5cf996f421dffb1b18e56ddecb6c",
     "transportCommit": "5046658cf3d3b2f9a48370bbd60978a2b0b38530",
     "expectedArtifactSourceCommit": "fd96a02313cadba6991a31aa4a82c80654575693",
     "idfVersion": "ESP-IDF v5.5.6",
@@ -11,12 +11,12 @@
     "xtensaCompiler": "xtensa-esp-elf-g++ (crosstool-NG esp-14.2.0_20260121) 14.2.0"
   },
   "consumerWorkflow": {
-    "runId": "46160624564",
-    "runUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46160624564",
+    "runId": "46161285152",
+    "runUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152",
     "job": "trn01-consumer-builds",
     "jobOutcome": "PASS",
-    "artifactId": "15269656608",
-    "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46160624564/artifacts/15269656608",
+    "artifactId": "15269384957",
+    "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152/artifacts/15269384957",
     "artifactName": "pr28-trn01-consumer-profiles",
     "artifactRetentionDays": 90
   },
