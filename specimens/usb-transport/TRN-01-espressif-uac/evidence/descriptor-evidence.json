@@ -5,12 +5,12 @@
   "elf": {
     "path": "firmware/build/trn01_uac.elf",
     "sizeBytes": 4280580,
-    "sha256": "c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973"
+    "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
   },
   "firmwareAppImage": {
     "path": "firmware/build/trn01_uac.bin",
     "sizeBytes": 241936,
-    "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
+    "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055"
   },
   "onWireCapture": null,
   "deviceDescriptor": {

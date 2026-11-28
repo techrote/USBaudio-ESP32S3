@@ -37,9 +37,9 @@
   "states": {
     "source": "IMPLEMENTED",
     "pinnedFirmwareBuild": "PASS_LOCAL_AND_HOSTED_TARGET_COMPILE",
-    "appImageBitReproducibility": "PASS",
-    "numericalIdentityAndBufferTests": "PASS_HOSTED_CTEST_RUN_46110759991",
-    "descriptorValidation": "PASS_LOCAL_ELF_ONLY_HOSTED_RETRY_PENDING",
+    "appImageBitReproducibility": "PASS_WINDOWS_LOCAL_REPEAT_ONLY",
+    "numericalIdentityAndBufferTests": "PASS_HOSTED_CTEST_RUN_46111166939",
+    "descriptorValidation": "PASS_LOCAL_AND_HOSTED_ELF_ONLY",
     "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED",
     "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED",
     "boardAInstall": "AUTHORIZED_NOT_RUN",
@@ -96,14 +96,14 @@
     "appImage": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
       "sizeBytes": 241936,
-      "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
+      "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055"
     },
     "cleanRebuildAppSha256Match": true,
-    "bitReproducibilityScope": "Two full builds at source a3b718687f3079a06f56c3a5c8a7dfac58f16169 matched; later commits through ad7c26e7a21f8096bbcadaf35429a76238a30ce4 changed only regression-test expectations and CI workflow, and build.cmd produced identical firmware image hashes. Same host/toolchain only.",
+    "bitReproducibilityScope": "Windows-only: full 1,071-step rebuild after committed-default config alignment and repeated build emitted the same app hash; Linux hosted output differs although IDF/toolchain versions and normalized sdkconfig match.",
     "elf": {
       "path": "firmware/build/trn01_uac.elf (generated; not committed)",
       "sizeBytes": 4280788,
-      "sha256": "c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973"
+      "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
     },
     "bootloader": {
       "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
@@ -139,7 +139,7 @@
   "nativeCoreTests": {
     "source": "firmware/tests/audio_core_test.c",
     "localExecution": "NOT_RUN; Windows host lacks pthread.h",
-    "hostedCi": "PASS_RUN_46110759991",
+    "hostedCi": "PASS_RUNS_46111166939_AND_46111170955",
     "coverage": [
       "exhaustive all-65536 PCM16 values in bit-exact identity",
       "gain rounding and saturation",
@@ -179,7 +179,7 @@
   },
   "artifacts": {
     "firmwareImage": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-    "firmwareImageSha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9",
+    "firmwareImageSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
     "bootloader": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
     "partitionTable": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
     "buildReceipt": "evidence/build-receipt.json",
@@ -218,6 +218,56 @@
       "retry": "PENDING",
       "correctionCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
       "conclusion": "FAIL"
+    },
+    {
+      "runIds": [
+        "46111166939",
+        "46111170955"
+      ],
+      "conclusion": "SUCCESS",
+      "urls": [
+        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111166939",
+        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111170955"
+      ],
+      "jobs": {
+        "windowsUtility": "PASS",
+        "firmwareBuild": "PASS",
+        "nativeAudioCore": "PASS",
+        "descriptorValidation": "PASS"
+      },
+      "note": "Both runs used IDF 5.5.6 commit 880a203ae603d08a94d06aa01e0d6761958e5e9e, tool package esp-14.2.0_20260121, and identical normalized sdkconfig content.",
+      "crossHostImageIdentity": "DIFFERENT_FROM_WINDOWS_ARTIFACTS"
     }
-  ]
+  ],
+  "hostedBuild": {
+    "sourceCommit": "add7ba26392c126066b6ceaf320619f68603a4cb",
+    "runIds": [
+      "46111166939",
+      "46111170955"
+    ],
+    "runUrls": [
+      "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111166939",
+      "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111170955"
+    ],
+    "idfVersion": "5.5.6",
+    "idfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "esp-14.2.0_20260121",
+    "normalizedSdkconfigSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb",
+    "artifacts": {
+      "applicationSha256": "11897dd812b4c861cae4115ba924d33765d09e197ab55ae4ee12aae9ee65a0a9",
+      "bootloaderSha256": "0871eb63247ef2dabae2b028a2a9a845f9678a408ca836478e9ab3855ddb1ac9",
+      "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "elfSha256": "90f0eccc742e934a5e8daac831486c40948d6d8923ce5dfafc913d772db9a9c6"
+    },
+    "byteIdenticalToLocalWindowsBuild": false,
+    "cause": "UNISOLATED_CROSS_HOST_BUILD_VARIANCE"
+  },
+  "buildConfigCorrection": {
+    "previousLocalIgnoredSdkconfig": "CONFIG_UAC_SPK_NEW_PLAY_INTERVAL=10",
+    "committedDefault": "CONFIG_UAC_SPK_NEW_PLAY_INTERVAL=100",
+    "previousLocalAppSha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9",
+    "status": "SUPERSEDED",
+    "currentProfileIntervalMs": 100,
+    "normalizedSdkconfigSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb"
+  }
 }

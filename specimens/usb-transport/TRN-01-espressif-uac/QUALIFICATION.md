@@ -21,14 +21,16 @@ cd specimens/usb-transport/TRN-01-espressif-uac/firmware
 cmd /d /c build.cmd
 ```
 
-`build.cmd` rejects an ESP-IDF folder or source commit mismatch, then reconfigures the locked dependencies, applies three version-checked `usb_device_uac` 1.3.2 patches and builds for ESP32-S3. A clean build and a second full build at source commit `a3b718687f3079a06f56c3a5c8a7dfac58f16169` produced the same application hash. The present source commit adds only a regression-test expectation correction and CI workflow fixes; rebuilding it produced the identical application, bootloader and partition-table hashes. The build-date field is disabled to remove `__DATE__`/`__TIME__` variation.
+`build.cmd` rejects an ESP-IDF folder or source commit mismatch, then reconfigures the locked dependencies, applies three version-checked `usb_device_uac` 1.3.2 patches and builds for ESP32-S3. A stale ignored `sdkconfig` initially overrode the committed playback restart interval with 10 ms instead of the profile's 100 ms and produced a superseded local image. After aligning that local setting to `sdkconfig.defaults`, a full 1,071-step target rebuild and repeat build produced identical Windows app images. The normalized local `sdkconfig` SHA-256 is `81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb`.
+
+The successful Linux hosted build on source `add7ba26392c126066b6ceaf320619f68603a4cb` used the same ESP-IDF commit, Xtensa toolchain release `esp-14.2.0_20260121`, and normalized `sdkconfig` content, but emitted different application and bootloader hashes. The Windows build hashes below are the exact images the guarded installer will write. The cause of cross-host binary variance has not been isolated, so only same-Windows-environment repeatability is claimed. Hosted hashes and run links are retained in `evidence/qualification.json`.
 
 | Artifact | Offset | Size | SHA-256 |
 | --- | ---: | ---: | --- |
-| [Application image](evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin) | `0x10000` | 241,936 B | `373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9` |
+| [Application image](evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin) | `0x10000` | 241,936 B | `d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055` |
 | [ESP-IDF bootloader](evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin) | `0x0000` | 20,464 B | `0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569` |
 | [Partition table](evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin) | `0x8000` | 3,072 B | `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820` |
-| Local generated ELF | — | 4,280,788 B | `c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973` |
+| Local generated ELF | — | 4,280,580 B | `09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499` |
 
 The app partition is 1,048,576 bytes, leaving 806,640 bytes free. The local build receipt also records ESP-IDF commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, compiler `xtensa-esp-elf-gcc 14.2.0_20260121`, Python `3.12.10`, esptool `4.14.0` and the SHA-256 of `firmware/dependencies.lock`.
 
