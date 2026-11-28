@@ -1,273 +1,305 @@
 {
-  "schema": "trn01-qualification-v2",
+  "schema": "trn01-qualification-v3",
   "candidate": "TRN-01",
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
   "status": "DRAFT_HOLD",
-  "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
+  "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
   "profile": {
     "class": "UAC2",
     "speed": "full-speed",
     "sampleRateHz": 48000,
-    "playback": {
-      "channels": 2,
-      "encoding": "PCM",
-      "containerBits": 16,
-      "endpointAddress": "0x01",
-      "directionFromHost": "OUT"
-    },
-    "recording": {
-      "channels": 2,
-      "encoding": "PCM",
-      "containerBits": 16,
-      "endpointAddress": "0x82",
-      "directionFromHost": "IN"
-    },
-    "feedback": {
-      "kind": "explicit-isochronous",
-      "endpointAddress": "0x81"
-    },
-    "control": {
-      "kind": "optional-vendor-HID",
-      "interface": 3,
-      "inputEndpointAddress": "0x83",
-      "requiredForAudio": false
-    }
+    "channels": 2,
+    "encoding": "PCM",
+    "containerBits": 16,
+    "playbackEndpoint": "0x01 OUT",
+    "captureEndpoint": "0x82 IN",
+    "explicitPlaybackFeedbackEndpoint": "0x81 IN",
+    "optionalDiagnosticHidEndpoint": "0x83 IN"
   },
+  "gateMatrix": [
+    {
+      "gate": "Pinned firmware build",
+      "state": "PASS_LOCAL",
+      "evidence": [
+        "evidence/build-receipt.json",
+        "evidence/mic-1ms-build.json"
+      ],
+      "hostedCurrentCommit": "PENDING"
+    },
+    {
+      "gate": "Numerical identity and buffering tests",
+      "state": "PASS_PREVIOUS_HOSTED_REVISION",
+      "evidence": "firmware/tests/audio_core_test.c",
+      "hostedCurrentCommit": "PENDING"
+    },
+    {
+      "gate": "Descriptor validation",
+      "state": "PASS_LOCAL_COMPILED_ELF",
+      "onWireCapture": "NOT_CAPTURED"
+    },
+    {
+      "gate": "Windows utility build and offline tests",
+      "state": "PASS_LOCAL",
+      "hostedCurrentCommit": "PENDING"
+    },
+    {
+      "gate": "Physical Windows UAC enumeration",
+      "state": "PASS"
+    },
+    {
+      "gate": "Stereo playback",
+      "state": "PASS_SHORT_EXCLUSIVE"
+    },
+    {
+      "gate": "Stereo capture",
+      "state": "PASS_SHORT_EXCLUSIVE"
+    },
+    {
+      "gate": "Simultaneous duplex operation",
+      "state": "PASS_SHORT_EXCLUSIVE"
+    },
+    {
+      "gate": "Exact identity qualification",
+      "state": "FAIL_INTERMITTENT",
+      "qualified": "false"
+    },
+    {
+      "gate": "Sustained streaming",
+      "state": "FAIL"
+    },
+    {
+      "gate": "Stream lifecycle and recovery",
+      "state": "NOT_RUN"
+    },
+    {
+      "gate": "Useful onboard DSP demonstration",
+      "state": "NOT_RUN"
+    },
+    {
+      "gate": "Internally generated instrument demonstration",
+      "state": "NOT_RUN"
+    },
+    {
+      "gate": "Wireless expansion",
+      "state": "OPTIONAL_NOT_RUN"
+    }
+  ],
   "states": {
-    "source": "IMPLEMENTED",
-    "pinnedFirmwareBuild": "PASS_LOCAL_AND_HOSTED_TARGET_COMPILE",
-    "appImageBitReproducibility": "PASS_WINDOWS_LOCAL_REPEAT_ONLY",
-    "numericalIdentityAndBufferTests": "PASS_HOSTED_CTEST_RUN_46111166939",
-    "descriptorValidation": "PASS_LOCAL_AND_HOSTED_ELF_ONLY",
-    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED",
-    "boardAInstall": "AUTHORIZED_NOT_RUN",
-    "windowsUacEnumeration": "NOT_RUN",
-    "stereoPlayback": "NOT_RUN",
-    "stereoCapture": "NOT_RUN",
-    "simultaneousDuplex": "NOT_RUN",
-    "exactIdentityIntegrity": "NOT_RUN",
-    "roundtripLatency": "NOT_RUN",
-    "clockDrift": "NOT_RUN",
-    "sustainedOperation": "NOT_RUN",
-    "lifecycleAndRecovery": "NOT_RUN",
+    "baselineFirmwareBuild": "PASS_LOCAL",
+    "mic1msFirmwareBuild": "PASS_LOCAL",
+    "compiledDescriptorValidation": "PASS_LOCAL_BOTH_PROFILES",
+    "windowsUtilityBuild": "PASS_LOCAL",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL",
+    "nativeCoreTests": "PASS_PREVIOUS_HOSTED_RUN_CURRENT_COMMIT_PENDING",
+    "boardAInstall": "PASS_BASELINE_READBACK",
+    "windowsUacEnumeration": "PASS",
+    "stereoPlayback": "PASS_SHORT",
+    "stereoCapture": "PASS_SHORT",
+    "simultaneousDuplex": "PASS_SHORT",
+    "exactDigitalIdentity": "FAIL_INTERMITTENT",
+    "sustainedOperation": "FAIL_180_SECOND_TRIAL",
+    "sharedWasapi": "NOT_RUN",
+    "generatorOnlyCapture": "NOT_RUN",
+    "channelUniqueStimulus": "IMPLEMENTED_NOT_PHYSICALLY_ACCEPTED",
+    "physicalGainMuteRouting": "NOT_RUN",
+    "lifecycleRecovery": "NOT_RUN",
     "usefulOnboardDsp": "NOT_RUN",
-    "internallyGeneratedInstrument": "NOT_RUN",
+    "instrument": "NOT_RUN",
     "dawRouting": "NOT_RUN",
     "nativeAsio": "NOT_CLAIMED",
     "wirelessExpansion": "OPTIONAL_NOT_RUN"
   },
-  "physicalBlocker": null,
-  "nextPhysicalAction": "Run committed firmware build/hosted gates, then install only Board A (COM22) using firmware/flash.ps1 and the owner's already-authorized standard ESP-IDF images.",
+  "firmwareBuilds": {
+    "baseline": {
+      "receipt": "evidence/build-receipt.json",
+      "descriptorEvidence": "evidence/descriptor-evidence.json",
+      "profile": "baseline",
+      "captureIntervalMs": 10,
+      "applicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+      "installedOn": "Board A",
+      "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
+      "installedImageSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+    },
+    "mic-1ms": {
+      "receipt": "evidence/mic-1ms-build.json",
+      "descriptorEvidence": "evidence/mic-1ms-descriptor-evidence.json",
+      "profile": "mic-1ms",
+      "captureIntervalMs": 1,
+      "applicationSha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "installedOn": null,
+      "physicalStatus": "BUILT_NOT_INSTALLED",
+      "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445"
+    }
+  },
+  "physicalEnumeration": {
+    "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-OBSERVATION",
+    "renderEndpoint": "PRESENT",
+    "captureEndpoint": "PRESENT",
+    "diagnosticHid": "PRESENT_OPTIONAL",
+    "classDriver": "Windows exposed standard audio endpoints; no vendor audio driver was installed",
+    "renderAndCaptureHidContainerAssociation": "MATCHED",
+    "containerAssociationLimitation": "PnP ContainerId grouping; no independently captured USB parent chain",
+    "exclusiveWasapiFormat": {
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "containerBits": 16,
+      "encoding": "PCM"
+    },
+    "sharedWasapi": "NOT_RUN",
+    "onWireDescriptorCapture": "NOT_CAPTURED",
+    "customAudioDriver": "NOT_INSTALLED",
+    "nativePortObservation": "UAC/HID enumerate while TinyUSB owns the native PHY; the previously observed USB Serial/JTAG interface is absent during UAC operation."
+  },
+  "physicalTrials": [
+    {
+      "trialId": "exclusive-event-40ms-8s-fail",
+      "record": "evidence/physical/exclusive-event-40ms-8s-fail/qualification-record.json",
+      "firmwareProfile": "baseline",
+      "outcome": "FAIL",
+      "requestedSeconds": 8,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 360000,
+      "comparedFrames": 357638,
+      "comparedSamples": 715276,
+      "mismatchedSamples": 529951,
+      "maxAbsErrorLsb": 13095,
+      "rmsErrorLsb": 4602.972115076728,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 69.0158,
+      "firmwareCounterCaveat": "v2 armed baseline preceded WASAPI setup; exact phase attribution is not trusted",
+      "hostCaptureFrames": 384000,
+      "firmwarePlaybackFrames": 384000,
+      "firmwareCaptureFrames": 393600,
+      "firmwareBuildSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+    },
+    {
+      "trialId": "exclusive-event-40ms-8s-partial-exact",
+      "record": "evidence/physical/exclusive-event-40ms-8s-partial-exact/qualification-record.json",
+      "firmwareProfile": "baseline",
+      "outcome": "INCONCLUSIVE",
+      "requestedSeconds": 8,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 360000,
+      "comparedFrames": 357637,
+      "comparedSamples": 715274,
+      "mismatchedSamples": 0,
+      "unmatchedSourceFrames": 2363,
+      "coverageSeconds": 7.450770833333333,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 69.4687,
+      "firmwareCounterCaveat": "v2 armed baseline preceded WASAPI setup; exact phase attribution is not trusted",
+      "hostCaptureFrames": 384000,
+      "firmwarePlaybackFrames": 384288,
+      "firmwareCaptureFrames": 394080,
+      "firmwareBuildSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+    },
+    {
+      "trialId": "exclusive-event-40ms-180s-fail",
+      "record": "evidence/physical/exclusive-event-40ms-180s-fail/qualification-record.json",
+      "firmwareProfile": "baseline",
+      "outcome": "FAIL",
+      "requestedSeconds": 180,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 8611200,
+      "comparedFrames": 8609797,
+      "comparedSamples": 17219594,
+      "mismatchedSamples": 23113,
+      "maxAbsErrorLsb": 13069,
+      "rmsErrorLsb": 195.77253019443287,
+      "unalignedCaptureBlocks": 2,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 71.1468,
+      "firmwareCounterCaveat": "v2 armed baseline preceded WASAPI setup; exact phase attribution is not trusted",
+      "hostCaptureFrames": 8640000,
+      "firmwarePlaybackFrames": 8639904,
+      "firmwareCaptureFrames": 8649600,
+      "firmwareBuildSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+    }
+  ],
+  "bufferTelemetry": {
+    "baselineRingCapacityFrames": 1024,
+    "baselineRingWatermarksObservedInTrials": {
+      "minimumFrames": 0,
+      "maximumFrames": 528,
+      "currentFramesAtFinalStatus": 0
+    },
+    "counterEvidence": "Original evaluator cumulative counters retained in records; phase attribution has pre-setup baseline limitation and is not accepted as calibrated per-trial timing.",
+    "byTrial": {
+      "exclusive-event-40ms-8s-fail": {
+        "ringMinFrames": 0,
+        "ringMaxFrames": 528,
+        "ringFramesAtFinalStatus": 0,
+        "cumulativeUnderflowFramesAtFinalStatus": 9648,
+        "cumulativeStaleFramesAtFinalStatus": 48,
+        "counterPhaseAttribution": "NOT_ACCEPTED_PRE_SETUP_BASELINE"
+      },
+      "exclusive-event-40ms-8s-partial-exact": {
+        "ringMinFrames": 0,
+        "ringMaxFrames": 528,
+        "ringFramesAtFinalStatus": 0,
+        "cumulativeUnderflowFramesAtFinalStatus": 10080,
+        "cumulativeStaleFramesAtFinalStatus": 288,
+        "counterPhaseAttribution": "NOT_ACCEPTED_PRE_SETUP_BASELINE"
+      },
+      "exclusive-event-40ms-180s-fail": {
+        "ringMinFrames": 0,
+        "ringMaxFrames": 528,
+        "ringFramesAtFinalStatus": 0,
+        "cumulativeUnderflowFramesAtFinalStatus": 9792,
+        "cumulativeStaleFramesAtFinalStatus": 96,
+        "counterPhaseAttribution": "NOT_ACCEPTED_PRE_SETUP_BASELINE"
+      }
+    }
+  },
+  "latency": {
+    "hostSideEstimatesMs": [
+      69.0158,
+      69.4687,
+      71.1468
+    ],
+    "status": "ESTIMATE_ONLY",
+    "method": "WASAPI playback audio-clock position polling compared with capture packet QPC positions",
+    "usbFrameLatency": "NOT_MEASURED",
+    "firmwareProcessingLatency": "NOT_MEASURED",
+    "roundtripHardwareLatency": "NOT_CALIBRATED",
+    "clockDrift": "NOT_ESTABLISHED"
+  },
   "boards": [
     {
-      "role": "Board A primary USB audio specimen",
-      "portAtPreflight": "COM22",
-      "usbInterface": "ESP32-S3 native USB Serial/JTAG, VID:PID 303A:1001",
+      "role": "Board A primary audio specimen",
       "chip": "ESP32-S3 QFN56 revision 0.2",
-      "flash": "XMC, detected capacity 4 MiB",
-      "preWriteFlashObservation": "Prior ESP-IDF 4.4.7 arduino-lib-builder application present; complete 4 MiB private backup size/hash verified",
-      "preWriteBackupContentsPublic": false,
-      "preWriteBackupSha256Public": false,
-      "securityInspection": "Read-only; secure boot and flash encryption disabled; USB/ROM download recovery enabled",
-      "firmwareWrittenByThisMission": false,
-      "currentMissionFirmware": "prior ESP-IDF 4.4.7 arduino-lib-builder; TRN-01 not installed"
+      "flash": "XMC 4 MiB",
+      "psram": "2 MiB detected in pre-write inspection",
+      "currentFirmwareProfile": "baseline",
+      "applicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+      "installReadback": "PASS",
+      "originalPreWriteFlashBackup": "PRIVATE_4_MIB_SIZE_AND_SHA256_VERIFIED",
+      "flashMacOrSerialPublished": false,
+      "currentSerialJtagCom": "ABSENT_WHILE_UAC_OWNS_PHY",
+      "eFusesWritten": false,
+      "securityStatePreWrite": "secure boot disabled; flash encryption disabled; ROM download recovery enabled (read-only inspection)",
+      "installedFirmwareSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
     },
     {
       "role": "Board B reserved control/recovery device",
-      "portAtPreflight": "COM23",
-      "usbInterface": "ESP32-S3 native USB Serial/JTAG, VID:PID 303A:1001",
-      "firmwareWrittenByThisMission": false,
-      "currentFlashContents": "NOT_REVALIDATED_THIS_MISSION",
-      "allocation": "Reserved; no write permitted before Board A acceptance gates"
+      "missionWrites": false,
+      "allocation": "RESERVED_UNTOUCHED",
+      "currentFlashContents": "NOT_REVALIDATED"
     }
   ],
-  "firmwareBuild": {
-    "command": "cmd /d /c build.cmd",
-    "result": "PASS",
-    "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
-    "firmwareVersion": "1.0.0",
-    "espIdf": "5.5.6",
-    "espIdfSourceCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
-    "compiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
-    "python": "3.12.10",
-    "esptool": "4.14.0",
-    "appImage": {
-      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-      "sizeBytes": 241936,
-      "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055"
-    },
-    "cleanRebuildAppSha256Match": true,
-    "bitReproducibilityScope": "Windows-only: full 1,071-step rebuild after committed-default config alignment and repeated build emitted the same app hash; Linux hosted output differs although IDF/toolchain versions and normalized sdkconfig match.",
-    "elf": {
-      "path": "firmware/build/trn01_uac.elf (generated; not committed)",
-      "sizeBytes": 4280788,
-      "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
-    },
-    "bootloader": {
-      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
-      "offset": "0x0000",
-      "sizeBytes": 20464,
-      "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569"
-    },
-    "partitionTable": {
-      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
-      "offset": "0x8000",
-      "sizeBytes": 3072,
-      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-    },
-    "smallestAppPartitionBytes": 1048576,
-    "appPartitionFreeBytes": 806640
-  },
-  "descriptorEvidence": {
-    "class": "BUILD-REPRODUCED-ELF-SYMBOLS",
-    "path": "evidence/descriptor-evidence.json",
-    "configurationBytes": 261,
-    "configurationDeclaredBytes": 261,
-    "interfaces": 4,
-    "audioControlDeclaredBytes": 93,
-    "audioControlMeasuredBytes": 93,
-    "endpoints": {
-      "0x01": 196,
-      "0x81": 4,
-      "0x82": 196,
-      "0x83": 64
-    },
-    "onWireCapture": null
-  },
-  "nativeCoreTests": {
-    "source": "firmware/tests/audio_core_test.c",
-    "localExecution": "NOT_RUN; Windows host lacks pthread.h",
-    "hostedCi": "PASS_RUNS_46111166939_AND_46111170955",
-    "coverage": [
-      "exhaustive all-65536 PCM16 values in bit-exact identity",
-      "gain rounding and saturation",
-      "stereo routes and mute",
-      "frame-aligned byte admission",
-      "ring empty/full/partial-capacity/overflow/underflow/wraparound",
-      "randomized producer/consumer chunks",
-      "concurrent SPSC producer/consumer",
-      "lifecycle generation and stale-frame recovery"
-    ]
-  },
-  "hostUtility": {
-    "dotnetSdk": "10.0.402",
-    "naudio": "3.3.0",
-    "hidSharp": "2.6.4",
-    "lockedRestore": "PASS",
-    "releaseBuild": "PASS, 0 warnings, 0 errors",
-    "selfCheck": {
-      "result": "PASS",
-      "hardwareAccessed": false,
-      "alignmentOffsetFrames": 12345,
-      "correlation": 1.0,
-      "digitalIdentityMismatchSamples": 0,
-      "zeroClockDriftPpm": 0.0,
-      "negativeChecks": 18
-    }
-  },
-  "hostBaseline": {
-    "path": "evidence/windows-preinstall-baseline.json",
-    "os": "Windows 11 Pro",
-    "build": "26300",
-    "activeUacEndpointsBeforeInstall": 0,
-    "activeTrn01HidInterfacesBeforeInstall": 0,
-    "activeCaptureEndpointsBeforeInstall": 0,
-    "activeRealtekRenderEndpointsBeforeInstall": 2,
-    "scope": "pre-install host inventory and Realtek format probes only"
-  },
-  "artifacts": {
-    "firmwareImage": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-    "firmwareImageSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
-    "bootloader": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
-    "partitionTable": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
-    "buildReceipt": "evidence/build-receipt.json",
-    "descriptorEvidence": "evidence/descriptor-evidence.json",
-    "rawAudioCaptures": [],
-    "latencyResults": []
-  },
-  "hostedWorkflowHistory": [
-    {
-      "findings": [
-        "Native ring test asserted frames 4-11 though admitted sequence was 5-12; assertion corrected",
-        "Pinned firmware build succeeded but descriptor extraction lacked pyelftools; SHA-256 locked pyelftools 0.33 added",
-        "Windows build and self-check passed but workflow validated selfCheck instead of emitted outcome field; workflow corrected"
-      ],
-      "retry": "PARTIAL: native CTest and Windows utility passed; hosted descriptor extraction failed and was corrected in commit ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
-      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915",
-      "conclusion": "FAIL",
-      "runId": "46110178915",
-      "correctionCommit": "3de5fe25a659600b5a03d55c1e3f8aafc32a3b52"
-    },
-    {
-      "runIds": [
-        "46110759991",
-        "46110754396"
-      ],
-      "findings": [
-        "Native CTest passed",
-        "Windows utility build and offline self-check passed",
-        "ESP32-S3 firmware target build passed",
-        "Descriptor step called system /usr/bin/python in a fresh job step where pip was unavailable; it now reactivates pinned IDF environment before installing hash-locked pyelftools"
-      ],
-      "urls": [
-        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110759991",
-        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110754396"
-      ],
-      "retry": "PENDING",
-      "correctionCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
-      "conclusion": "FAIL"
-    },
-    {
-      "runIds": [
-        "46111166939",
-        "46111170955"
-      ],
-      "conclusion": "SUCCESS",
-      "urls": [
-        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111166939",
-        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111170955"
-      ],
-      "jobs": {
-        "windowsUtility": "PASS",
-        "firmwareBuild": "PASS",
-        "nativeAudioCore": "PASS",
-        "descriptorValidation": "PASS"
-      },
-      "note": "Both runs used IDF 5.5.6 commit 880a203ae603d08a94d06aa01e0d6761958e5e9e, tool package esp-14.2.0_20260121, and identical normalized sdkconfig content.",
-      "crossHostImageIdentity": "DIFFERENT_FROM_WINDOWS_ARTIFACTS"
-    }
-  ],
-  "hostedBuild": {
-    "sourceCommit": "add7ba26392c126066b6ceaf320619f68603a4cb",
-    "runIds": [
-      "46111166939",
-      "46111170955"
-    ],
-    "runUrls": [
-      "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111166939",
-      "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46111170955"
-    ],
-    "idfVersion": "5.5.6",
-    "idfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
-    "xtensaCompiler": "esp-14.2.0_20260121",
-    "normalizedSdkconfigSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb",
-    "artifacts": {
-      "applicationSha256": "11897dd812b4c861cae4115ba924d33765d09e197ab55ae4ee12aae9ee65a0a9",
-      "bootloaderSha256": "0871eb63247ef2dabae2b028a2a9a845f9678a408ca836478e9ab3855ddb1ac9",
-      "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
-      "elfSha256": "90f0eccc742e934a5e8daac831486c40948d6d8923ce5dfafc913d772db9a9c6"
-    },
-    "byteIdenticalToLocalWindowsBuild": false,
-    "cause": "UNISOLATED_CROSS_HOST_BUILD_VARIANCE"
-  },
-  "buildConfigCorrection": {
-    "previousLocalIgnoredSdkconfig": "CONFIG_UAC_SPK_NEW_PLAY_INTERVAL=10",
-    "committedDefault": "CONFIG_UAC_SPK_NEW_PLAY_INTERVAL=100",
-    "previousLocalAppSha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9",
-    "status": "SUPERSEDED",
-    "currentProfileIntervalMs": 100,
-    "normalizedSdkconfigSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb"
+  "physicalBlocker": "Board A must be manually placed into ROM download mode with its BOOT/RESET controls before the next profile can be installed; its UAC firmware currently owns the native USB PHY.",
+  "nextPhysicalAction": "Owner: on Board A only, hold BOOT, tap RESET, release BOOT, then report the newly appearing ROM USB Serial/JTAG COM port. Identify Board A read-only and compare its private chip MAC allowlist before any flash write.",
+  "references": {
+    "uacComponent": "https://components.espressif.com/components/espressif/usb_device_uac/versions/1.3.2",
+    "espIdf": "https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html",
+    "usbPhy": "https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_phy.html",
+    "tinyusb": "https://github.com/hathach/tinyusb/tree/0.19.0"
   }
 }

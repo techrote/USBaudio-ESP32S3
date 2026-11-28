@@ -1,0 +1,34 @@
+{
+  "schema": "trn01-physical-windows-enumeration-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-OBSERVATION",
+  "observationDate": "2026-11-28",
+  "boardRole": "Board A primary audio specimen",
+  "firmwareProfile": "baseline",
+  "firmwareApplicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+  "host": "Windows; machine-specific identity withheld",
+  "uac": {
+    "class": "UAC2",
+    "nativeUsbFullSpeed": true,
+    "renderEndpointEnumerated": true,
+    "captureEndpointEnumerated": true,
+    "diagnosticHidEnumerated": true,
+    "renderCaptureHidContainerIdMatched": true,
+    "associationLimit": "Windows PnP ContainerId grouping only; no raw USB parent-chain or USBPcap trace",
+    "customAudioDriverInstalled": false,
+    "wasapiExclusiveFormatOpened": {
+      "sampleRateHz": 48000,
+      "channels": 2,
+      "containerBits": 16,
+      "encoding": "PCM"
+    },
+    "wasapiSharedMode": "NOT_RUN",
+    "rawUsbDescriptorCapture": "NOT_CAPTURED"
+  },
+  "nativePort": {
+    "observation": "UAC and HID enumerate on the native USB connection while TinyUSB owns the S3 PHY; the previously observed USB Serial/JTAG COM interface is absent during UAC operation.",
+    "manualRomDownloadRecovery": "Required before identifying/reflashing through USB Serial/JTAG",
+    "eFuseChanges": false
+  },
+  "ordinaryAudioIndependence": "The host playback/capture endpoints were tested with the optional diagnostic HID attached; ordinary UAC data streaming does not require the control utility to be running.",
+  "redaction": "Endpoint IDs, PnP instance IDs, container GUIDs, HID paths, serial values, and local paths are intentionally omitted."
+}

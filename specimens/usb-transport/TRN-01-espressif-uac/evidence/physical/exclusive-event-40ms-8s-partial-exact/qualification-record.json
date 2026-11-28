@@ -1,0 +1,293 @@
+{
+  "schema": "trn01-physical-audio-trial-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-AUDIO",
+  "trialId": "exclusive-event-40ms-8s-partial-exact",
+  "firmwareProfile": "baseline",
+  "firmwareApplicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+  "originalEvaluator": {
+    "schema": "trn01-qualification-v2",
+    "outcome": "PASS",
+    "reasons": [],
+    "startedUtc": "2026-11-28T06:35:24.3333813+00:00",
+    "operation": "roundtrip",
+    "requestedDurationSeconds": 8,
+    "windowsShareMode": "Exclusive",
+    "requestedBufferMs": 40,
+    "captureSynchronization": "event",
+    "exclusiveCaptureEventWaitTimeouts": 0
+  },
+  "currentDisposition": "INCONCLUSIVE",
+  "dispositionReason": "All 715274 compared PCM samples match exactly, but only 357637 of 360000 expected active frames were compared; 2363 source frames (49.2 ms) are unverified.",
+  "counterAttributionCaveat": "The original v2 evaluator read its armed HID baseline before WASAPI setup. Its firmware counter phase buckets can include pre-run activity and are preserved as reported but are not treated as exact per-trial timing. The current evaluator takes a fresh baseline at stream start and requires complete status coverage.",
+  "format": {
+    "encoding": "PCM",
+    "containerBits": 16,
+    "channels": 2,
+    "sampleRateHz": 48000,
+    "byteOrder": "little-endian",
+    "blockAlignBytes": 4
+  },
+  "playbackSourceFrames": 480000,
+  "comparisonScope": "Exact digital comparison after the documented 500 ms startup warmup; source/capture frame coverage and every PCM16 sample are reported.",
+  "measurement": {
+    "deviceAssociation": {
+      "outcome": "PASS",
+      "renderAndHidSameContainer": "TRUE",
+      "captureAndHidSameContainer": "TRUE",
+      "renderAndCaptureSameContainer": "TRUE"
+    },
+    "checks": {
+      "exactRequestedFormat": "PASS",
+      "captureIntegrity": "PASS",
+      "finalHidStatusFresh": true
+    },
+    "renderFormat": {
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 16,
+      "blockAlign": 4,
+      "encoding": "Pcm",
+      "detail": "16 bit PCM: 48000Hz 2 channels"
+    },
+    "captureFormat": {
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 16,
+      "blockAlign": 4,
+      "encoding": "Pcm",
+      "detail": "16 bit PCM: 48000Hz 2 channels"
+    },
+    "capture": {
+      "frames": 384000,
+      "alignedPcmBytes": 1536000,
+      "rawCaptureBytes": 1536000,
+      "unalignedBytes": 0,
+      "devicePositionGaps": 0,
+      "devicePositionOverlaps": 0,
+      "blocks": 200,
+      "minimumComparedFrames": 355200,
+      "enoughFramesForRequestedComparison": true,
+      "alignedComparedDurationSeconds": 7.450770833333333
+    },
+    "comparison": {
+      "comparedFrames": 357637,
+      "comparedSamples": 715274,
+      "exactSamples": 715274,
+      "mismatchSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "unmatchedSourceFrames": 2363,
+      "unalignedCaptureFrames": 0,
+      "alignedCaptureBlocks": 187,
+      "unalignedCaptureBlocks": 0
+    },
+    "alignment": {
+      "method": "512-frame stereo PCM sample correlation; source starts at 24000 frames (500.00 ms) after playback stream position zero",
+      "state": "ALIGNED",
+      "capturedFrameOffset": 26363,
+      "correlation": 1,
+      "clockDrift": {
+        "state": "MEASURED_FROM_PCM_CORRELATION",
+        "method": "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a \u00b1128-frame drift window.",
+        "estimatedRelativeDriftFramesPerSecond": 0,
+        "estimatedRelativeDriftPpm": 0,
+        "points": [
+          {
+            "elapsedSeconds": 0,
+            "sourceFrame": 24000,
+            "capturedFrameOffset": 26363,
+            "capturedDevicePosition": 28283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 1,
+            "sourceFrame": 72000,
+            "capturedFrameOffset": 74363,
+            "capturedDevicePosition": 76283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 2,
+            "sourceFrame": 120000,
+            "capturedFrameOffset": 122363,
+            "capturedDevicePosition": 124283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 3,
+            "sourceFrame": 168000,
+            "capturedFrameOffset": 170363,
+            "capturedDevicePosition": 172283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 4,
+            "sourceFrame": 216000,
+            "capturedFrameOffset": 218363,
+            "capturedDevicePosition": 220283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 5,
+            "sourceFrame": 264000,
+            "capturedFrameOffset": 266363,
+            "capturedDevicePosition": 268283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 6,
+            "sourceFrame": 312000,
+            "capturedFrameOffset": 314363,
+            "capturedDevicePosition": 316283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 7,
+            "sourceFrame": 360000,
+            "capturedFrameOffset": 362363,
+            "capturedDevicePosition": 364283,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          }
+        ],
+        "reason": null,
+        "semantics": "Relative sample-position drift inferred from Windows playback/capture PCM correlation; this does not isolate either endpoint's oscillator or USB feedback loop."
+      }
+    },
+    "firmwareCounters": {
+      "armed": {
+        "underflowFrames": 0,
+        "playbackDroppedFrames": 0,
+        "staleFrames": 0
+      },
+      "final": {
+        "underflowFrames": 10080,
+        "playbackDroppedFrames": 0,
+        "staleFrames": 288
+      },
+      "timing": {
+        "state": "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS",
+        "samples": 84,
+        "startupBoundarySeconds": 0.5,
+        "playbackStopQpc100ns": 3826595742163,
+        "startup": {
+          "underflowFrames": 1440,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "startupBoundary": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "steadyState": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "playbackStopBoundary": {
+          "underflowFrames": 480,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 288
+        },
+        "postPlayback": {
+          "underflowFrames": 8160,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "issues": [],
+        "semantics": "Counter increments use HID status report host-receive QPC times. HID sequence continuity and maximum 500 ms spacing are required. Intervals that cross one startup or playback-stop boundary go to explicit boundary buckets; an interval that spans both boundaries makes attribution INCOMPLETE. HID reports are periodic cumulative snapshots, not per-sample firmware timestamps."
+      },
+      "discontinuities": {
+        "usbPlaybackFrames": 384288,
+        "usbCaptureFrames": 394080,
+        "usbLoopbackUnderflowFrames": 10080,
+        "usbPlaybackDroppedFrames": 0,
+        "usbMalformedBytes": 0,
+        "usbStaleFrames": 288,
+        "startupCounterDeltas": {
+          "underflowFrames": 1440,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "startupBoundaryCounterDeltas": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "steadyStateCounterDeltas": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "playbackStopBoundaryCounterDeltas": {
+          "underflowFrames": 480,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 288
+        },
+        "postPlaybackCounterDeltas": {
+          "underflowFrames": 8160,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "captureDevicePositionGapFrames": 0,
+        "captureDevicePositionOverlapFrames": 0,
+        "captureDataDiscontinuityFlagBlocks": 0,
+        "captureTimestampErrorFlagBlocks": 0,
+        "captureUnalignedBytes": 0
+      }
+    },
+    "hostLatencyEstimate": {
+      "state": "HOST_SIDE_ESTIMATE_NOT_HARDWARE_LATENCY",
+      "estimatedRoundtripMs": 69.4687,
+      "source": "Capture packet QPC position minus a linear interpolation between host-poll timestamps around the WASAPI playback audio-clock position at the generated signal start.",
+      "limitations": [
+        "The playback QPC values are sampled immediately after GetPosition polling calls and are not hardware presentation timestamps.",
+        "Capture QPC values are WASAPI packet timestamps; host, driver, Windows Audio Engine and endpoint buffering contribute to the estimate.",
+        "This is not USB frame time, firmware-only latency, or a calibrated acoustic/electrical roundtrip measurement."
+      ],
+      "interpretation": "Host-side estimate only; not a calibrated USB, firmware, or hardware roundtrip measurement."
+    }
+  },
+  "artifacts": {
+    "playback-source.pcm": {
+      "path": "playback-source.pcm",
+      "sizeBytes": 1920000,
+      "sha256": "19e372a1aa0e6222d12e277871b3865e6057efcce66d25d52c42f95bf02075bb"
+    },
+    "recording-capture.pcm": {
+      "path": "recording-capture.pcm",
+      "sizeBytes": 1536000,
+      "sha256": "2e957ab52ff16215356141ec3228c9e25dcabe6bc681d863961169622000861c"
+    },
+    "capture-blocks.json.gz": {
+      "path": "capture-blocks.json.gz",
+      "sizeBytes": 4058,
+      "sha256": "cf52f58a54ca14ca0521c03e0e195ff0d8f192b2af6ee8c98be9dca5895f862b"
+    }
+  },
+  "originalPrivateArtifactHashes": {
+    "playbackPcmSha256": "19e372a1aa0e6222d12e277871b3865e6057efcce66d25d52c42f95bf02075bb",
+    "capturePcmSha256": "2e957ab52ff16215356141ec3228c9e25dcabe6bc681d863961169622000861c",
+    "captureBlocksSha256": "92d5ae6fa9288e4e5de6e875ba15eb82000a7df0d6c4d4bfc28e97225d6f6818"
+  },
+  "redaction": "Original endpoint identifiers, container GUIDs, HID paths, user paths, and machine-specific identifiers are omitted.",
+  "captureBlockMetadataEncoding": "gzip-compressed UTF-8 JSON; decompress capture-blocks.json.gz to recover the exact private capture-blocks.json bytes."
+}

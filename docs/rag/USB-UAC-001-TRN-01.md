@@ -1,10 +1,10 @@
 ---
 id: RAG-USB-UAC-001-TRN-01
-version: 0.3.0
+version: 0.4.0
 date: 2026-11-28
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
-source_commit: ad7c26e7a21f8096bbcadaf35429a76238a30ce4
+source_commit: 255fb9cfd3fa83ea79cf3f5d348e3499a824b445
 predecessor_source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
 candidate: TRN-01
 ---
@@ -25,7 +25,7 @@ Historical sections below still contain the state as of their recorded source co
 - Another 8-second run matched 715,274 scalar samples exactly, but compared only 357,637 of 360,000 required active frames (7.4508 of 7.5 seconds). Its former PASS is now `INCONCLUSIVE`; 2,363 frames (49.2 ms) remain unverified. The run reported zero WASAPI device-position gaps/overlaps.
 - A 180-second trial failed with 23,113 mismatched scalar samples and two unaligned blocks. The strict comparator covered 8,609,797 of 8,611,200 required active frames. WASAPI device-position gaps/overlaps were zero. The older evaluator's counter phase attribution has the same setup-baseline limitation.
 
-The per-trial raw playback/capture PCM, capture positions, hashes and redacted structured records are retained in the specimen's `evidence/physical/` directory. No endpoint IDs, container GUIDs, HID paths, user paths or private flash images are published.
+The per-trial raw playback/capture PCM, gzip-compressed capture-position metadata, hashes and redacted structured records are retained in the specimen's `evidence/physical/` directory. Decompress `capture-blocks.json.gz` to restore the exact UTF-8 JSON bytes. No endpoint IDs, container GUIDs, HID paths, user paths or private flash images are published.
 
 **Engineering interpretation:** A 48-frame shortage fits the baseline 10 ms capture task requesting 480 frames while the playback ring has 432 visible frames; the remaining 48 are zero-filled. The ring read snapshots available frames and does not wait for data published just after the snapshot. This is a plausible failure mechanism, not a proven scheduler trigger. TinyUSB's `AUDIO_FEEDBACK_METHOD_FIFO_COUNT` regulates host playback using OUT FIFO occupancy; it does not discipline the application loopback ring or capture task. The device-to-host IN FIFO follows a separate TinyUSB path. There is no instrumentation yet for OUT packet lengths, ring occupancy at read, mic-task wake lateness or IN FIFO depth/packet choice. No oscillator-rate or clock-drift conclusion is established.
 

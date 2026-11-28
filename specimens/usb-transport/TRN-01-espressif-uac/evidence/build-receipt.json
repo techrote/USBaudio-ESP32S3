@@ -3,18 +3,21 @@
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
   "physicalQualification": "NOT_RUN",
   "buildStatus": "PASS",
-  "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
+  "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
   "target": "esp32s3",
-  "profile": "UAC2 full-speed stereo PCM16 48000 Hz",
-  "command": "cmd /d /c build.cmd",
-  "cleanBuild": "PASS: configuration aligned to committed defaults; build.cmd completed the full 1,071-step target rebuild, followed by a repeat build with identical app output",
-  "bitReproducibility": "PASS on Windows with pinned source, IDF/toolchain, checkout path and normalized sdkconfig; cross-host Linux/Windows image identity is not claimed",
+  "profile": "baseline",
+  "micIntervalMs": 10,
+  "command": "cmd /d /c build.cmd baseline",
+  "buildEnvironment": "Windows local host using the pinned ESP-IDF 5.5.6 installation",
+  "effectiveProfileIntervalVerifiedAfterReconfigure": true,
   "espIdfVersion": "5.5.6",
   "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
   "xtensaCompiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
   "pythonVersion": "3.12.10",
   "esptoolVersion": "4.14.0",
   "dependenciesLockSha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+  "sdkconfigSha256": "7284893c7122129c30141713cdba30573e26054bdbe514fec696ed4029da2484",
+  "firmwareVersion": "1.0.0",
   "appPartitionBytes": 1048576,
   "appPartitionFreeBytes": 806640,
   "artifacts": {
@@ -22,46 +25,33 @@
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
       "offset": "0x010000",
       "sizeBytes": 241936,
-      "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055"
+      "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+      "matchesCurrentBuild": true
     },
     "bootloader": {
       "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
       "offset": "0x000000",
       "sizeBytes": 20464,
-      "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569"
+      "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569",
+      "matchesCurrentBuild": true
     },
     "partitionTable": {
       "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
       "offset": "0x008000",
       "sizeBytes": 3072,
-      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
-    },
-    "elf": {
-      "path": "firmware/build/trn01_uac.elf",
-      "committed": false,
-      "sizeBytes": 4280580,
-      "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "matchesCurrentBuild": true
     }
+  },
+  "elf": {
+    "path": "firmware/build/trn01_uac.elf",
+    "committed": false,
+    "sizeBytes": 4280580,
+    "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
   },
   "descriptorEvidence": "evidence/descriptor-evidence.json",
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
   "onWireCapture": null,
-  "sdkconfigNormalizedSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb",
-  "hostedBuild": {
-    "sourceCommit": "add7ba26392c126066b6ceaf320619f68603a4cb",
-    "runIds": [
-      "46111166939",
-      "46111170955"
-    ],
-    "idfVersion": "5.5.6",
-    "idfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
-    "xtensaCompiler": "esp-14.2.0_20260121",
-    "normalizedSdkconfigSha256": "81d45ade93850d1601225eced7e7cfd098d7343d3ed5da510f68d6f99fcec7bb",
-    "applicationSha256": "11897dd812b4c861cae4115ba924d33765d09e197ab55ae4ee12aae9ee65a0a9",
-    "bootloaderSha256": "0871eb63247ef2dabae2b028a2a9a845f9678a408ca836478e9ab3855ddb1ac9",
-    "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
-    "elfSha256": "90f0eccc742e934a5e8daac831486c40948d6d8923ce5dfafc913d772db9a9c6",
-    "byteIdenticalToWindowsBuild": false,
-    "cause": "UNISOLATED_CROSS_HOST_BUILD_VARIANCE"
-  }
+  "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
+  "hostedBuild": null
 }

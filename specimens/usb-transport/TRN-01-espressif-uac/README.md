@@ -12,7 +12,7 @@ TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo
 | Gate | State | Evidence boundary |
 | --- | --- | --- |
 | Source implementation | IMPLEMENTED | Fixed-rate UAC2 profile, bounded DSP controls, deterministic generator, identity ring and stream lifecycle. |
-| Pinned firmware build | PASS locally | Windows ESP-IDF 5.5.6 baseline and mic-1ms profiles build; source-matched receipts and hosted rerun are being refreshed. |
+| Pinned firmware build | PASS locally | Windows ESP-IDF 5.5.6 baseline and mic-1ms profiles build; exact source-matched receipts are recorded, with hosted rerun pending. |
 | Compiled descriptor validation | PASS | Exact descriptor arrays extracted from the ELF and checked; no on-wire capture. |
 | Numerical and ring regression suite | PASS, hosted | Exhaustive PCM16 identity and randomized/concurrent SPSC/lifecycle tests passed hosted CTest. |
 | Windows utility | PASS locally; hosted update pending | Locked .NET Release build and strict offline positive/negative self-check pass. |

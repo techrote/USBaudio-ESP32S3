@@ -9,6 +9,7 @@ allow-listed result record without host paths or device identifiers.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -51,6 +52,7 @@ def main() -> int:
     parser.add_argument("--firmware-profile", default="baseline")
     parser.add_argument("--firmware-sha256", required=True)
     parser.add_argument("--counter-attribution-caveat", required=True)
+    parser.add_argument("--replace-existing", action="store_true")
     args = parser.parse_args()
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,79}", args.trial_id):
@@ -58,7 +60,16 @@ def main() -> int:
     source = args.source_directory.resolve(strict=True)
     output = args.output_directory.resolve()
     if output.exists() and any(output.iterdir()):
-        raise ValueError("refusing to overwrite an existing, non-empty evidence directory")
+        existing = {item.name for item in output.iterdir()}
+        known_previous = {
+            "playback-source.pcm", "recording-capture.pcm", "capture-blocks.json",
+            "capture-blocks.json.gz", "qualification-record.json",
+        }
+        if (not args.replace_existing or any(item.is_dir() for item in output.iterdir()) or
+                not existing.issubset(known_previous)):
+            raise ValueError("refusing to overwrite an existing, non-empty evidence directory")
+        for name in existing:
+            (output / name).unlink()
 
     required = {
         name: source / name
@@ -91,10 +102,12 @@ def main() -> int:
     public_files = {
         "playback-source.pcm": required["playback-source.raw"],
         "recording-capture.pcm": required["recording-capture.raw"],
-        "capture-blocks.json": required["capture-blocks.json"],
     }
     for name, path in public_files.items():
         shutil.copyfile(path, output / name)
+    compressed_blocks = output / "capture-blocks.json.gz"
+    compressed_blocks.write_bytes(gzip.compress(required["capture-blocks.json"].read_bytes(), compresslevel=9, mtime=0))
+    public_files["capture-blocks.json.gz"] = compressed_blocks
 
     selected = {
         "deviceAssociation": {
@@ -192,6 +205,7 @@ def main() -> int:
             "captureBlocksSha256": block_hash,
         },
         "redaction": "Original endpoint identifiers, container GUIDs, HID paths, user paths, and machine-specific identifiers are omitted.",
+        "captureBlockMetadataEncoding": "gzip-compressed UTF-8 JSON; decompress capture-blocks.json.gz to recover the exact private capture-blocks.json bytes.",
     }
     (output / "qualification-record.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return 0
