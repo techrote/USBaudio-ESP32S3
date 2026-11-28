@@ -18,6 +18,9 @@ constexpr unsigned N=512,T=64,V=32,W=64,H=48;
 alignas(16) float a[2*N+T],b[N],h[T],out[N],alt[N],tab[table_n],ring[1024],ring2[1024];
 alignas(16) int16_t aq[N],bq[N],qt[table_n];
 alignas(16) Complex z[N],tw[N/2];
+#ifdef ESP_PLATFORM
+alignas(16) float ez[2*N],ew[N];
+#endif
 alignas(16) Mode modes[V];
 alignas(16) float mc[V],mr[V],my1[V],my2[V],mg[V];
 alignas(16) Particle p[N];
@@ -121,20 +124,32 @@ void numerical(){
     gate("phase_wrap_and_block_state",wrap_ok);
     osc.report("osc_float_linear",6e-6);oq.report("osc_q15_linear",5e-5);pm.report("pm_table",2e-5);pm0.report("pm_direct_float",3e-6);
     Biquad c{0.06745527f,0.13491055f,0.06745527f,-1.1429805f,0.4128016f};
-    DF1 df;TDF2 td;Stats f1,f2,sv,lad;
+    DF1 df;DF2 d2;TDF2 td;Stats f1,f2,fd2,sv,lad;
     double hx[2]={},hy[2]={},s1=0,s2=0,ls[4]={};SVF ss;float lf[4]={};
     const float g=0.21f,k=1.1f,alpha=0.19f;
     for(unsigned i=0;i<48000;++i){
         float x=i==0?1.0f:(i<1024?a[i%N]:0.0f);
         double ref=c.b0*double(x)+c.b1*hx[0]+c.b2*hx[1]-c.a1*hy[0]-c.a2*hy[1];
         hx[1]=hx[0];hx[0]=x;hy[1]=hy[0];hy[0]=ref;
-        f1.add(biquad_df1(x,c,df),ref);f2.add(biquad_tdf2(x,c,td),ref);
+        fd2.add(biquad_df2(x,c,d2),ref);f1.add(biquad_df1(x,c,df),ref);f2.add(biquad_tdf2(x,c,td),ref);
         double v=(s1+double(g)*(x-s2))/(1+double(g)*k+double(g)*g),low=s2+g*v;
         s1=2*v-s1;s2=2*low-s2;sv.add(svf(x,g,k,ss),low);
         double l=x;for(double& state:ls){state=(1-double(alpha))*state+alpha*l;l=state;}
         lad.add(ladder4(x,alpha,lf),l);
     }
-    f1.report("biquad_df1",2e-6);f2.report("biquad_tdf2",2e-6);sv.report("svf_tpt",2e-6);lad.report("ladder_linear_control",2e-6);
+    fd2.report("biquad_df2",2e-6);f1.report("biquad_df1",2e-6);f2.report("biquad_tdf2",2e-6);sv.report("svf_tpt",2e-6);lad.report("ladder_linear_control",2e-6);
+#ifdef ESP_PLATFORM
+    float coeff[]={c.b0,c.b1,c.b2,c.a1,c.a2},state2[2]={};
+    Stats bqa;DF2 bqref;
+    for(unsigned j=0;j<8;++j){
+        bool ok=aes3_biquad(a,2*N+T,out,N,coeff,state2);
+        gate("aes3_biquad_dispatch",ok);
+        for(unsigned i=0;i<N;++i)bqa.add(ok?out[i]:std::numeric_limits<double>::infinity(),biquad_df2(a[i],c,bqref));
+    }
+    bqa.report("aes3_biquad_vs_df2",3e-6);
+    gate("aes3_biquad_refuse_unpadded",!aes3_biquad(a,N,out,N,coeff,state2));
+    gate("aes3_fft_init",dsps_fft2r_init_fc32(ew,N)==ESP_OK);
+#endif
     reset_modes();double m1[V]={},m2[V]={};Stats ma,ms2;
     for(unsigned i=0;i<8192;++i){
         float x=i<1024?a[i%N]:0;double ref=0;
@@ -152,6 +167,10 @@ void numerical(){
     for(unsigned n:{32u,64u,128u,256u,512u}){
         twiddles(tw,n);for(unsigned i=0;i<n;++i)z[i]={a[i],a[i+N]};
         gate("fft_accept_power2",fft(z,n,tw));Stats ff;
+#ifdef ESP_PLATFORM
+        for(unsigned i=0;i<n;++i){ez[2*i]=a[i];ez[2*i+1]=a[i+N];}
+        const bool opt_ok=aes3_fft(ez,n,N);gate("aes3_fft_dispatch",opt_ok);Stats eff;
+#endif
         for(unsigned j=0;j<n;++j){
             long double re=0,im=0;
             for(unsigned i=0;i<n;++i){
@@ -160,11 +179,23 @@ void numerical(){
             }
             ff.add(z[j].re,double(re));ff.add(z[j].im,double(im));
 #ifdef ESP_PLATFORM
+            eff.add(opt_ok?ez[2*j]:std::numeric_limits<double>::infinity(),double(re));
+            eff.add(opt_ok?ez[2*j+1]:std::numeric_limits<double>::infinity(),double(im));
+#endif
+#ifdef ESP_PLATFORM
             if(j%32==0)vTaskDelay(1);
 #endif
         }
         ff.report("fft_vs_direct_dft",1e-4);
+#ifdef ESP_PLATFORM
+        eff.report("aes3_fft_vs_direct_dft",1e-4);
+#endif
     }
+    twiddles(tw,N);
+    for(unsigned i=0;i<N;++i)z[i]={float(0.5*std::cos(2*pi*17*i/N)),0};
+    fft(z,N,tw);auto feat=spectral_features(z,N);
+    gate("spectral_centroid_bin",std::fabs(feat.centroid_bin-17)<=1e-4,std::fabs(feat.centroid_bin-17),1e-4);
+    gate("spectral_parseval",std::fabs(feat.energy/(N*N)-0.125)<=1e-6,std::fabs(feat.energy/(N*N)-0.125),1e-6);
     gate("fft_refuse_invalid_length",!fft(z,0,tw)&&!fft(z,63,tw));
     std::fill_n(ring,1024,0);std::fill_n(ring2,1024,0);std::size_t pos=0,pos2=0;Stats dl,dm,ip;
     for(unsigned i=0;i<8192;++i){
@@ -232,6 +263,11 @@ void benchmark(){
         bench("pm_table",n,n,[&]{for(unsigned i=0;i<n;++i)out[i]=pm_table(tab,i*39370534u,i*192837465u,2.3f);return out[n-1];});
         Biquad c{0.06745527f,0.13491055f,0.06745527f,-1.1429805f,0.4128016f};
         bench("biquad_df1_reset",n,n,[&]{DF1 s;for(unsigned i=0;i<n;++i)out[i]=biquad_df1(a[i],c,s);return out[n-1];});
+        bench("biquad_df2_reset",n,n,[&]{DF2 s;for(unsigned i=0;i<n;++i)out[i]=biquad_df2(a[i],c,s);return out[n-1];});
+#ifdef ESP_PLATFORM
+        float coeff[]={c.b0,c.b1,c.b2,c.a1,c.a2};
+        bench("biquad_df2_aes3_reset",n,n,[&]{float s[2]={};return aes3_biquad(a,2*N+T,out,n,coeff,s)?out[n-1]:std::numeric_limits<float>::quiet_NaN();});
+#endif
         bench("biquad_tdf2_reset",n,n,[&]{TDF2 s;for(unsigned i=0;i<n;++i)out[i]=biquad_tdf2(a[i],c,s);return out[n-1];});
         bench("svf_reset",n,n,[&]{SVF s;for(unsigned i=0;i<n;++i)out[i]=svf(a[i],0.21f,1.1f,s);return out[n-1];});
         bench("ladder4_reset",n,n*4,[&]{float s[4]={};for(unsigned i=0;i<n;++i)out[i]=ladder4(a[i],0.19f,s);return out[n-1];});
@@ -244,6 +280,11 @@ void benchmark(){
         bench("decimate2_fir64",n,n*T,[&]{decimate2(a,h,out,n,T,dot4);return out[n-1];});
         twiddles(tw,n);
         bench("fft_including_input_copy",n,n,[&]{for(unsigned i=0;i<n;++i)z[i]={a[i],a[i+N]};fft(z,n,tw);return z[0].re;});
+#ifdef ESP_PLATFORM
+        bench("fft_aes3_including_input_copy_bitrev",n,n,[&]{for(unsigned i=0;i<n;++i){ez[2*i]=a[i];ez[2*i+1]=a[i+N];}return aes3_fft(ez,n,N)?ez[0]:std::numeric_limits<float>::quiet_NaN();});
+#endif
+        for(unsigned i=0;i<n;++i)z[i]={a[i],0};fft(z,n,tw);
+        bench("spectral_features",n,n/2+1,[&]{return spectral_features(z,n).centroid_bin;});
         std::fill_n(ring,1024,0);std::size_t pos=0;
         bench("delay_modulo_1024",n,n,[&]{for(unsigned i=0;i<n;++i)out[i]=delay(a[i],ring,1024,pos,17,0.37f);return out[n-1];});
         std::fill_n(ring2,1024,0);pos=0;

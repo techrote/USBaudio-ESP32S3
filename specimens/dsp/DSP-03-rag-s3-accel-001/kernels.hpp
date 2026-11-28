@@ -61,6 +61,12 @@ inline void oscillator_q15(float* y,std::size_t n,const int16_t* t,uint32_t& pha
 // Biquad convention H(z)=(b0+b1*z^-1+b2*z^-2)/(1+a1*z^-1+a2*z^-2).
 struct Biquad {float b0,b1,b2,a1,a2;};
 struct DF1 {float x1=0,x2=0,y1=0,y2=0;};
+struct DF2 {float w0=0,w1=0;};
+inline float biquad_df2(float x,Biquad c,DF2& s){
+    float d=x-c.a1*s.w0-c.a2*s.w1;
+    float y=c.b0*d+c.b1*s.w0+c.b2*s.w1;
+    s.w1=s.w0;s.w0=d;return y;
+}
 struct TDF2 {float z1=0,z2=0;};
 inline float biquad_df1(float x,Biquad c,DF1& s) {
     float y=c.b0*x+c.b1*s.x1+c.b2*s.x2-c.a1*s.y1-c.a2*s.y2;
@@ -136,6 +142,18 @@ inline bool fft(Complex* z,std::size_t n,const Complex* tw) {
 }
 inline void twiddles(Complex* tw,std::size_t n) {
     for(std::size_t k=0;k<n/2;++k){double a=-2*pi*double(k)/double(n);tw[k]={float(std::cos(a)),float(std::sin(a))};}
+}
+// One-sided real-FFT power centroid in bins, energy sum with DC/Nyquist
+// undoubled. Only valid for the spectrum of a real input, n even.
+struct Features {float energy,centroid_bin;};
+inline Features spectral_features(const Complex* z,std::size_t n){
+    float e=0,weighted=0;
+    for(std::size_t k=0;k<=n/2;++k){
+        float p=z[k].re*z[k].re+z[k].im*z[k].im;
+        if(k&&k!=n/2)p*=2;
+        e+=p;weighted+=float(k)*p;
+    }
+    return {e,e>0?weighted/e:0};
 }
 // Delay of d+u samples, 1 <= d, d+1 < cap, 0<=u<1; read before write.
 inline float delay(float x,float* ring,std::size_t cap,std::size_t& pos,std::size_t d,float u) {
