@@ -1,0 +1,149 @@
+{
+  "campaign": "USB-DSP-PHYSICAL-001",
+  "specimen": "SYN-PHY-001",
+  "host": "Windows 11 Pro build 26300",
+  "sharedMode": {
+    "status": "PASS",
+    "shortTrialsRequestedSeconds": [
+      12,
+      8
+    ],
+    "repeatStartStopRequestedSeconds": [
+      2,
+      2,
+      2
+    ],
+    "sustainedRequestedSeconds": 300,
+    "sustainedHostElapsedSeconds": 300.0584577,
+    "sustainedCapturedFrames": 14401440,
+    "sustainedWavDurationSeconds": 300.03,
+    "wasapiDataEvents": 30003
+  },
+  "rawSustainedWav": {
+    "filename": "syn-phy-001-shared-5min.wav",
+    "storage": "local build capture directory outside Git",
+    "sizeBytes": 57605806,
+    "sha256": "8884688d8c049c803e7b6b378156e4b93401c5790c77094097a3c4d80042aec9"
+  },
+  "downloadableFlac": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/syn-phy-001-shared-five-minute.flac",
+    "sizeBytes": 15972428,
+    "sha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952"
+  },
+  "losslessPcmRoundTrip": {
+    "sourceWavSha256": "8884688d8c049c803e7b6b378156e4b93401c5790c77094097a3c4d80042aec9",
+    "sourcePcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+    "flacSha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952",
+    "decodedPcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+    "sourcePcmBytes": 57605760,
+    "decodedPcmBytes": 57605760,
+    "bitExactLosslessRoundTrip": true
+  },
+  "files": [
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared.wav",
+      "sizeBytes": 4615738,
+      "sha256": "3c0b6e5cf9956a721d1f06a95773571778df87895a0308498a9601caeaed659f"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared.receipt.json",
+      "sizeBytes": 822,
+      "sha256": "9687cc2b6c72641dd3f9a6dc2667648cee15172aba4fcaf531eae9ff85b0c982"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared-analysis.json",
+      "sizeBytes": 4624,
+      "sha256": "6042727ad318cc1bc58063c4eed8b574df7c59c08a8e22b2d1061787f47da6e8"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16.wav",
+      "sizeBytes": 1537966,
+      "sha256": "839b3ff8c0cdfe208000f19c675fc611b372229d9668437da091eb066856b0fa"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16.receipt.json",
+      "sizeBytes": 835,
+      "sha256": "3e561d8766ca245f761613de2da93cffa8504e79f988f86f9f3f755917fa5e91"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16-analysis.json",
+      "sizeBytes": 7172,
+      "sha256": "c43d9dcdec08ebe9bd1f8ada9acb8ffdfa21309f11b257b8e7c0794a6aeecd68"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-1.wav",
+      "sizeBytes": 385966,
+      "sha256": "9b272f26857a20132d347d8e3c29fd9a9432e9f584a0fafbbb46e1e56699f645"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-1.receipt.json",
+      "sizeBytes": 822,
+      "sha256": "f94e4d890b067b69e0af716898d8140b75da0f1b5a3db6d16fc8e13c6a72db91"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-2.wav",
+      "sizeBytes": 384046,
+      "sha256": "7a9f48e9d10129121631d012a2d314b80f3a237ee034efd67c98cf6763e1bd65"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-2.receipt.json",
+      "sizeBytes": 820,
+      "sha256": "e8a34c9d8c06779bc654fd21d374f37e0aa75b8a8d22a96e4320662d021f1ca7"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-3.wav",
+      "sizeBytes": 385966,
+      "sha256": "dd1bf3b6aef06875874e6b4d8be4e02df030c5d9ff7c7896c2be2e9cd13799d8"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-3.receipt.json",
+      "sizeBytes": 823,
+      "sha256": "510d734e7bccedcc949f7fffc96e8913c1def4589b48962d16174ca17976267e"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/syn-phy-001-shared-five-minute.flac",
+      "sizeBytes": 15972428,
+      "sha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min.receipt.json",
+      "sizeBytes": 846,
+      "sha256": "b5a6c03cb4ee859db6e0ceefb39fd5224d4062d24037f3d4c342cdfb973ca1d0"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-analysis.json",
+      "sizeBytes": 7170,
+      "sha256": "a4389a097ad780a99abf9576dece2278dcdb769a1658bca1d9b2d2afb9240dd5"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-lossless-verification.json",
+      "sizeBytes": 462,
+      "sha256": "ea60dc5c7df56725f0462e3fd446e79b72f0440386a87612d910a1ccc84437f5"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/wasapi-endpoint-probe.json",
+      "sizeBytes": 1031,
+      "sha256": "88db2cdf7f5d14d5a597e0756e1c8a19f252bee884aaf31168d22d7251f3e28c"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-pcm16-event10ms.receipt.json",
+      "sizeBytes": 889,
+      "sha256": "6f4343e1fcbfc7c396ebfc52fb8d01c43f43b81211181023f4aa2de40b999e41"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-min3ms.receipt.json",
+      "sizeBytes": 889,
+      "sha256": "c02f4c01f4a9f7ec8e4940942be0362e8e205279c4fc2c8a6b953ae47bf0eb31"
+    }
+  ],
+  "exclusiveMode": {
+    "status": "FAILED_TO_INITIALIZE_IN_TESTED_WASAPI_UTILITY",
+    "hresult": "0x80070057",
+    "capturedCallbacks": 0,
+    "windowsFormatProbePcm16ExclusiveSupported": true,
+    "periodTrialsMs": [
+      10,
+      3
+    ]
+  }
+}

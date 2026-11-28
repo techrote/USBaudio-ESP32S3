@@ -1,0 +1,38 @@
+{
+  "endpointName": "Microphone (Audio control)",
+  "mixFormat": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+  "defaultDevicePeriodMs": 10,
+  "minimumDevicePeriodMs": 3,
+  "formatSupport": [
+    {
+      "format": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+      "mode": "Shared",
+      "supported": true
+    },
+    {
+      "format": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+      "mode": "Exclusive",
+      "supported": false
+    },
+    {
+      "format": "16 bit PCM: 48000Hz 2 channels",
+      "mode": "Shared",
+      "supported": true
+    },
+    {
+      "format": "16 bit PCM: 48000Hz 2 channels",
+      "mode": "Exclusive",
+      "supported": true
+    },
+    {
+      "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+      "mode": "Shared",
+      "supported": true
+    },
+    {
+      "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+      "mode": "Exclusive",
+      "supported": true
+    }
+  ]
+}

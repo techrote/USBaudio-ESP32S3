@@ -1,0 +1,26 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Shared",
+  "requestedSeconds": 12,
+  "hostElapsedSeconds": 12.0959307,
+  "startedUtc": "2026-11-28T05:30:38.6795679+00:00",
+  "waveFormat": {
+    "format": "32 bit IEEFloat: 48000Hz 2 channels",
+    "encoding": "IeeeFloat",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 32,
+    "blockAlign": 8
+  },
+  "callbackCount": 1202,
+  "bytesWritten": 4615680,
+  "capturedFrames": 576960,
+  "wavDurationSeconds": 12.02,
+  "callbackDataSpanSeconds": 11.9992476,
+  "discontinuities": null,
+  "endpointId": null,
+  "error": null,
+  "wavPath": "C:\\cyd-diviner\\USBaudio-ESP32S3-usb-dsp-physical-001\\specimens\\synth\\SYN-PHY-001-pm-uac\\evidence\\capture-initial-shared.wav"
+}

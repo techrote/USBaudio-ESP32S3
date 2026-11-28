@@ -1,0 +1,7 @@
+IDF_VERSION=ESP-IDF v5.5.6
+ESP_DSP_COMMIT=3a8bade3e4f702770cc8e9ff22329c803acea51b
+TARGET=esp32s3 BUILD=C:\cyd-diviner\build\usb-dsp-physical-001\dsp-phy-001-idf556
+--- set-target
+Directory 'C:\cyd-diviner\build\usb-dsp-physical-001\dsp-phy-001-idf556' doesn't seem to be a CMake build directory. Refusing to automatically delete files in this directory. Delete the directory manually to 'clean' it.
+Adding "set-target"'s dependency "fullclean" to list of commands with default set of options.
+Executing action: fullclean

@@ -1,0 +1,17 @@
+{
+  "specimen": "USB-DSP-PHYSICAL-001",
+  "result": "PASS",
+  "post_change_usb_phy_sel": 1,
+  "changed_fields": [
+    "USB_PHY_SEL"
+  ],
+  "raw_delta": [
+    {
+      "block": "BLOCK0",
+      "word_index": 3,
+      "xor_mask": "0x02000000"
+    }
+  ],
+  "other_efuse_bits_changed": false,
+  "private_raw_dumps": true
+}

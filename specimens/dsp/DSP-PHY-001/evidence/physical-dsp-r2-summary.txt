@@ -1,0 +1,12 @@
+import csv,statistics,json,pathlib
+p=pathlib.Path('specimens/dsp/DSP-PHY-001/evidence/physical-dsp-r2.csv')
+r=list(csv.reader(p.open()))
+for row in r:
+ if row and (row[0] in ('META','SCHEMA','SUMMARY','END','CORE','HEAP','MEMORY_FAIL','SKIP') or (row[0]=='CHECK' and len(row)>2 and row[2]=='FAIL')): print(','.join(row))
+bench=[x for x in r if x and x[0]=='BENCH']
+raw=[x for x in r if x and x[0]=='RAW']
+print('BENCH_ROWS',len(bench),'RAW_ROWS',len(raw),'all_reps_101',all(int(x[4])==101 for x in bench))
+for name in ('dot_f32','dot4_f32','dot_f32_aes3','osc_float','pm_direct','pm_table','biquad_df2_reset','biquad_df2_aes3_reset','modal_aos_32','modal_soa_32','fir64','fir64_unroll','fft_including_input_copy','fft_aes3_including_input_copy_bitrev','memory_internal_dot','memory_psram_dot'):
+ z=[x for x in bench if x[1]==name and int(x[2]) in (64,512,8192,32768)]
+ if z:
+  x=z[-1]; print('SELECT',name,'n',x[2],'p50_ns',x[5],'p95_ns',x[6],'p99_ns',x[7],'max_ns',x[8])

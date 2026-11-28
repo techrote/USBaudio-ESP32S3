@@ -1,0 +1,90 @@
+---
+id: USB-DSP-PHYSICAL-001
+version: 0.1.0
+as_of: 2026-11-28
+status: draft-hold
+source_base: 768c0af7e81d6bbd490b41e8b4c214626e1087ec
+---
+
+# USB-DSP-PHYSICAL-001 — target DSP and capture-only instrument
+
+This note adds target observations from one separately allocated ESP32-S3 SuperMini. It preserves the exact image and host API tested. It does not qualify the parallel FX or synth populations, full-duplex transport, USB MIDI, or every UAC host profile.
+
+## USB-DSP-PHY-HW-001 — allocated target identity and safe state
+
+**Class:** PHYSICAL-REPRODUCED. **Status:** PASS for chip/flash/PSRAM identification and private flash backup. **Date:** 2026-11-28.
+
+The allocation was initially located on COM13 as an ESP32-S3 QFN56 revision 0.2, 40 MHz crystal, 4 MiB XMC quad flash and 2 MiB AP_3v3 embedded PSRAM. The 4 MiB original flash read was retained outside Git and its size/hash verified privately. Security inspection found secure boot and flash encryption disabled and ROM download recovery enabled. No unique silicon ID or private backup hash is published.
+
+After the DSP run, the owner explicitly authorized the one-time `USB_PHY_SEL` eFuse change needed to route the shared internal USB PHY to USB-OTG for native UAC operation. A before/after raw comparison found only `USB_PHY_SEL` changed from 0 to 1; [efuse-delta.json](../../specimens/dsp/DSP-PHY-001/evidence/efuse-delta.json) contains only the field delta. Other security/recovery eFuses were not written. This one-way change is not reversible; rewriting the original flash does not restore the USB Serial/JTAG PHY selection. ROM download recovery by BOOT/RESET after the change has not been physically exercised. Espressif documents eFuses as one-time programmable and documents the internal-PHY choice in the [ESP-IDF USB-OTG console guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-otg-console.html) and [eFuse manager](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/system/efuse.html).
+
+## USB-DSP-PHY-DSP-001 — physical DSP-03 execution
+
+**Class:** PHYSICAL-REPRODUCED. **Status:** PASS for the recorded target harness; NOT-RUN under USB streaming. **Date:** 2026-11-28.
+
+The exact accepted DSP-03 `qualify.cpp`, `kernels.hpp` and `s3_backend.hpp` sources were copied byte-for-byte from the mission base commit and executed at 240 MHz on CPU0. The target image used IDF 5.5.6, Xtensa GCC 14.2.0 and ESP-DSP 1.6.0. This differs from the accepted source's IDF 5.4.2 build pin and is recorded as a distinct target build. The raw console completed `SUMMARY,83,0` and `END`. Independent parsing validated 83 checks, 38 quality rows, 162 timing configurations, 101 repetitions per case, 16,362 raw paired time/cycle rows and 162 cycle summaries; raw quantiles matched summaries. Timer resolution is 1 µs; short timings are quantized.
+
+Observed memory before the workload: 311,635 B free internal heap, largest free internal block 217,088 B, 2,095,000 B free PSRAM. The 32,768-element internal allocation case was skipped because the allocation was unavailable. No USB, radio, concurrency or audio stream ran during this benchmark.
+
+Selected 512-frame results:
+
+| Workload | p50 | Observed maximum |
+| --- | ---: | ---: |
+| float dot / unrolled / AES3 dot | 18 / 11 / 4 µs | 22 / 21 / 8 µs |
+| Q15/Q30 dot | 25 µs | 30 µs |
+| phase modulation direct / table | 862 / 772 µs | 873 / 790 µs |
+| biquad DF2 scalar / AES3 | 69 / 37 µs | 76 / 44 µs |
+| 32-mode AoS / SoA | 1,482 / 1,473 µs | 1,490 / 1,485 µs |
+| 64-tap FIR scalar / unrolled | 1,134 / 675 µs | 1,149 / 685 µs |
+| 512-point FFT including input copy, scalar / AES3 | 355 / 244 µs | 379 / 251 µs |
+| 8,192-element dot, internal / PSRAM | 274 / 4,404 µs | 280 / 4,410 µs |
+
+The table is target timing for the named harness only, not a guarantee or a complete block budget. At 8,192 elements the PSRAM dot-product median was about 16.1× the internal-memory median. Q15 was slower than float in the measured oscillator path. Rational tanh was faster than `libm` tanh but did not implement the same curve. See [the physical specimen](../../specimens/dsp/DSP-PHY-001/README.md), [raw target receipt](../../specimens/dsp/DSP-PHY-001/evidence/physical-dsp-r2.raw.log), [per-repetition CSV](../../specimens/dsp/DSP-PHY-001/evidence/physical-dsp-r2.csv), [validated summary](../../specimens/dsp/DSP-PHY-001/evidence/physical-dsp-r2-summary.json) and [selected measurements](../../specimens/dsp/DSP-PHY-001/evidence/selected-measurements.json).
+
+## USB-DSP-PHY-UAC-001 — Windows shared-mode capture-only UAC2
+
+**Class:** PHYSICAL-REPRODUCED. **Status:** PASS for Windows 11 shared-mode capture on this image/endpoint; exclusive mode not qualified. **Date:** 2026-11-28.
+
+Firmware specimen SYN-PHY-001 is an independent UAC2 capture-only instrument built with IDF 5.5.6, `usb_device_uac` 1.3.2, TinyUSB 0.19.0~3 and `cmake_utilities` 1.4.1. Its exact app image is 229,312 B, SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`. The descriptor source exposes one AudioControl interface and one capture streaming interface, stereo PCM16 at 48 kHz, alternate 0 idle and alternate 1 with asynchronous IN endpoint 0x81, 196-byte maximum packet. There is no host PCM playback, feedback endpoint, MIDI or HID interface in the descriptor. Windows admitted the USB device with its class driver and exposed an active stereo recording endpoint. The endpoint's PnP parent matched the allocated VID/PID tree; the unique USB serial/MAC is intentionally omitted.
+
+The host was Windows 11 Pro build 26300. The independent NAudio 2.2.1 utility opened the exact endpoint in WASAPI shared mode without installing drivers or changing the Windows default device. Windows' shared mix format was stereo 48 kHz IEEE-float32. The utility also captured as PCM16 at the same sample rate.
+
+| Trial | Shared-mode host result |
+| --- | --- |
+| Initial float capture | Requested 12 s; 12.02 s WAV; 1,202 WASAPI data events; finite stereo; peak L/R 0.212/0.214; RMS 0.0582/0.0576; no clipping, zero frames or adjacent repeats in this file. |
+| Short PCM16 capture | Requested 8 s; 8.01 s WAV; 801 WASAPI data events; 384,480 frames; peak L/R 0.211/0.211; RMS 0.0575/0.0577; no clipping. |
+| Repeated start/stop | Three independent 2 s shared-mode starts/stops: 201, 200 and 201 data events; each returned a WAV and no API error. |
+| Sustained shared-mode capture | Requested 300 s; host elapsed 300.058 s; 30,003 data events; 14,401,440 frames, 300.03 s at 48 kHz; 57,605,760 PCM payload bytes; peak L/R 0.2283/0.2347; RMS 0.05840/0.05823; no clipping. |
+
+The 5-minute analyzer found 672 all-zero frames in 14,401,440 total, split across 354 short runs (longest 0.208 ms), and 3,103 repeated adjacent frames (longest run 0.188 ms). These short events are consistent with the deliberate score attack and PCM quantization, but are not individually classified or a calibrated USB drop counter. No extended zero or repeated-sample span was observed. The WAV contains 30 ms more media than the requested 300 s; this is capture start/stop buffering, not proof of exact end-to-end latency. The physical PCM16 WASAPI recording was compressed to FLAC and decoded back to PCM; source and decoded PCM SHA-256 values and byte counts match exactly in [lossless verification](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-lossless-verification.json). The original 57.6 MB WAV remains outside the Git worktree; the 15.97 MB FLAC is the downloadable repository artifact.
+
+Spectrum windows in the initial capture show four distinct 1-second chord phrases with expected note-related peaks. Stereo correlation was 0.79 in the 8-second PCM16 capture and 0.78 over five minutes; the channels are not identical. The data demonstrates generated, changing stereo audio but is not a subjective listening assessment or sample-exact comparison against an independent render. See the [SYN-PHY-001 implementation and trial index](../../specimens/synth/SYN-PHY-001-pm-uac/README.md), [12-second float WAV](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared.wav), [8-second PCM16 WAV](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16.wav), [5-minute lossless FLAC](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/syn-phy-001-shared-five-minute.flac), its [WASAPI receipt](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min.receipt.json) and [analysis](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-analysis.json).
+
+## USB-DSP-PHY-UAC-EXCLUSIVE-001 — exclusive-mode initialization failed
+
+**Class:** PHYSICAL-REPRODUCED. **Status:** FAILED to start in tested WASAPI utility; endpoint capability result remains inconclusive. **Date:** 2026-11-28.
+
+Windows reports a 10 ms default and 3 ms minimum device period. The endpoint's `IsFormatSupported` query reports 48 kHz stereo PCM16 and WAVEFORMATEXTENSIBLE PCM16 supported in exclusive mode, while 48 kHz float32 is not. NAudio WASAPI exclusive `IAudioClient.Initialize` attempts with both PCM16 forms at 10 ms and 3 ms return HRESULT `0x80070057` before any capture callback; all failed receipts show zero frames. The prior 12-second mix-format attempt also fails. Thus shared capture is established but exclusive capture is not. The observations do not isolate whether this is the Windows USB Audio class driver, endpoint initialization constraints or the tested NAudio WASAPI path. A native/direct WASAPI implementation should be tried before concluding that exclusive mode is unavailable on the endpoint. See [format/period probe](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/wasapi-endpoint-probe.json) and [failed 3 ms trial](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-min3ms.receipt.json).
+
+## USB-DSP-PHY-SYNTH-001 — sustainable observed synthesis workload
+
+**Class:** PHYSICAL-REPRODUCED. **Status:** five-minute shared host capture completion PASS; dropout-free continuity INCONCLUSIVE; capacity limit NOT-RUN. **Date:** 2026-11-28.
+
+The image generates eight simultaneous phase-modulation voices with four repeating chord/timbre sections, sine-table interpolation, 50 ms note attack/release, per-voice stereo panning and conservative bounded output. The 5-minute capture contains non-silent stereo content, under 0.235 full-scale peak per channel and no clipping. The analyzer found no extended zero or repeated-sample span, but short zero/repeated runs were not classified and are not a calibrated dropout measure. The receipt has no host discontinuity count; the app's callback count, maximum execution cycles/us and late-block counters were not retrieved. Dropout-free continuity is therefore INCONCLUSIVE. The app is configured 240 MHz, synthesis task CPU1 and TinyUSB task CPU0. The host recording establishes this exact workload was captured for five minutes; it does not measure the processing-time distribution or establish the maximum number of voices.
+
+No built-in user control, preset selector, USB MIDI, host-input playback, effects processor or independently rendered golden sample is present. The exclusive result and missing callback telemetry constrain further capacity claims. The second eFuse-routed USB-OTG firmware remains physically on the allocated board; manual ROM download recovery after that change remains unverified.
+
+## Decision notes for the parallel populations
+
+- **Issue #24 / FX:** the target harness measured biquad DF2 AES3 at 37 µs median versus 69 µs scalar over the matched 512-frame target workload, and unrolled 64-tap FIR at 675 µs versus 1,134 µs scalar. Keep both optimizations as candidates only; these were isolated from UAC and do not establish FX deadline headroom. The 8,192-element PSRAM dot product took 4,404 µs versus 274 µs internal; do not put real-time hot state in PSRAM without a workload-specific physical A/B.
+- **Issue #25 / synth:** phase-modulation table measured 772 µs versus 862 µs direct over 512 frames; the target float oscillator was twice as fast as the Q15 variant at 32 samples in this harness. The physically captured instrument uses the table and float accumulation. Its 8-voice/5-minute pass is a useful lower bound on a sustainable configuration, not maximum polyphony. Benchmark identical musical engines while streaming before changing population recommendations.
+
+## Reproduction
+
+- DSP target build/run and parser instructions: [DSP-PHY-001 README](../../specimens/dsp/DSP-PHY-001/README.md).
+- UAC build and class-driver capture: [SYN-PHY-001 README](../../specimens/synth/SYN-PHY-001-pm-uac/README.md).
+- Build the host tool: `dotnet restore --locked-mode; dotnet build --no-restore -c Release` in `tools/usb_audio_capture`.
+- Enumerate explicitly with `UsbAudioCapture.exe --list`; probe only the named recording endpoint with `--probe --device "Microphone (Audio control)"`; capture through shared WASAPI with `--mode shared --format pcm16 --seconds 300`.
+- Analyze a WAV with the pinned NumPy requirements and `tools/usb_audio_capture/analyze_capture.py`.
+
+The installed UAC image is `SYN-PHY-001` r1. ROM download mode has not been exercised following the one-way PHY eFuse selection. All private flash/eFuse dumps and unique hardware identifiers remain outside the repository.

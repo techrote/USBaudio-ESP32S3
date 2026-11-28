@@ -12,8 +12,9 @@ status: convergence-draft-hold
 | Document | Retrieval topics | Evidence boundary |
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
-| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; no locally demonstrated UAC capability yet |
-| [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
+| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Research note; target observations are scoped in the independent physical qualification below |
+| [S3 acceleration](S3-ACCELERATION-001.md) | Accepted DSP-03 kernels and ESP-DSP paths | Original DSP-03 remains host/build evidence; see the independent physical DSP-PHY-001 execution |
+| [USB DSP physical qualification](USB-DSP-PHYSICAL-001.md) | COM13 target DSP-03 execution, UAC2 capture-only synthesis, WASAPI shared/exclusive results, sustained audio, population recommendations | Physical target and host receipts for this mission's exact images; exclusive mode not qualified |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 
@@ -74,6 +75,8 @@ Do not silently change historical claim values, suppress failures or collapse di
 - Does UAC2 imply USB high speed or ASIO support? USB-HW-001, USB-HOST-001: no.
 - Can a 4×4 48 kHz 32-bit-slot interface fit S3 full-speed USB? USB-BUDGET-001: nominal PCM alone exceeds 12 Mbit/s, reject that single-bus configuration.
 - Has ESP32-S3 been demonstrated as a PC USB FX processor? USB-FX-001 and USB-PHYSICAL-001: not in this corpus yet. Distinguish prior serial PCM and raw RF evidence.
+- Has S3 been demonstrated as a PC USB FX processor? No. USB-DSP-PHYSICAL-001 qualifies only generated capture-only synthesis in WASAPI shared mode; full-duplex host-input FX remains outstanding.
+- Can this target sustain a streaming synthesis load? USB-DSP-PHYSICAL-001 records an 8-voice phase-modulation score captured for five minutes in Windows shared WASAPI; this is one measured configuration, not a maximum-polyphony result or universal S3 capacity.
 - Can the initial 4.416 Mbaud SDR result support four continuous audio channels? EMP-SDR-001: finite source-matched recovery with conditional BER; continuous playout not demonstrated.
 
 Future prompts should target missing evidence with reproducible experiments and real implementations, then update this corpus with results rather than merely expand the prose.

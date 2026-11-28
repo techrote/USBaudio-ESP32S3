@@ -1,0 +1,96 @@
+# SYN-PHY-001 — phase-modulation capture instrument
+
+**Disposition:** physically built, flashed, enumerated and recorded from the allocated ESP32-S3. **Shared WASAPI endpoint and five-minute capture completion: PASS. Dropout-free continuity: INCONCLUSIVE.** **Exclusive capture: FAILED to initialize in the tested WASAPI utility; endpoint mode remains unqualified.** Draft/HOLD pending independent review.
+
+This independent capture-only instrument occupies the synthesis/physical lane. It does not depend on TRN-01, edit PR #23, or replace the FX and synth population branches.
+
+## Instrument
+
+The 48 kHz engine renders eight simultaneous phase-modulation voices in a repeating four-chord score. The sections use different modulation ratios and depths; a 2,048-point sine table with linear interpolation, short 50 ms phrase attack/release ramps and per-voice stereo panning shape the output. The sum is bounded to ±0.55 before PCM16 conversion. The physical five-minute recording peaked at 0.228 L and 0.235 R (normalized), with 0.0584/0.0582 RMS and no full-scale clipping.
+
+The autonomous score is deterministic after each stream starts. There is no note/control interface, preset selector, USB MIDI, host playback, or FX stage. Four repeating timbral sections are not user-selectable presets. No subjective listening assessment or independent sample-exact reference comparison was performed.
+
+## USB profile and implementation
+
+| Property | Configured profile |
+| --- | --- |
+| Transport | Native USB full-speed, USB Audio Class 2.0 capture only |
+| Direction | Device to host recording endpoint; no host PCM playback endpoint |
+| Format | Stereo PCM16, 48 kHz; one isochronous asynchronous IN endpoint `0x81` |
+| Endpoint maximum packet | 196 bytes, 1 ms service interval |
+| Streaming interfaces | AudioControl plus capture streaming; alt 0 idle, alt 1 active |
+| Other functions | No MIDI, HID, vendor, feedback or playback endpoint in descriptors |
+| DSP/core layout | UAC TinyUSB task on CPU0; synthesis callback task on CPU1 |
+| Clock | 240 MHz configured; measured on this board in DSP-PHY-001 |
+
+The pinned Espressif UAC adapter is `usb_device_uac` 1.3.2 (source commit `58c2f852125cb1606c2137fc9b697efc3ce1c3d0`), TinyUSB 0.19.0~3 (`ab4a1817907ed865b10a712b5e03e5e0a9902df5`) and `cmake_utilities` 1.4.1. Exact component versions and package hashes are in [dependencies.lock](firmware/dependencies.lock). The registry UAC adapter compiles dormant speaker helper references even when speaker channels are zero; TinyUSB compile-time EP_OUT/feedback helpers are enabled for this adapter, but the actual descriptor contains no host OUT or feedback endpoint and `output_cb` is null. That library detail is not an advertised playback function.
+
+The UAC callback generates 480 frames (10 ms of audio) per request into the component's buffer. TinyUSB services USB packets on CPU0. The application stores max callback cycles/us, late-block count and buffer errors in RAM, but this first UAC-only image has no USB diagnostic interface or deferred console retrieval. These device-side counters were therefore not read during the 5-minute run. The host recorder's WASAPI `DataAvailable` count is a Windows callback count and must not be misreported as the device DSP callback count.
+
+## Build and exact image
+
+- ESP-IDF **5.5.6**, Xtensa GCC **14.2.0** (`esp-14.2.0_20260121`).
+- Target profile: identified ESP32-S3, 4 MiB quad flash and 2 MiB quad PSRAM configuration; configured CPU 240 MHz.
+- App image size: **229,312 bytes**; app partition 78% free.
+- Image: [syn_phy_001_capture.bin](artifacts/syn-phy-001-uac-r1/syn_phy_001_capture.bin), SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`.
+- Complete [flash bundle ZIP](artifacts/syn-phy-001-uac-r1.zip), [bootloader/partition table](artifacts/syn-phy-001-uac-r1/) and [artifact manifest](artifacts/syn-phy-001-uac-r1/artifact-manifest.json).
+- Source and artifact hashes: [source manifest](evidence/source-manifest.json), [artifact manifest](artifacts/syn-phy-001-uac-r1/artifact-manifest.json), [effective sdkconfig](evidence/sdkconfig-effective).
+- [Shared/exclusive capture inventory](evidence/capture-manifest.json) and [public hardware/recovery receipt](evidence/hardware-receipt.json).
+- Build receipt: [successful IDF 5.5.6 build](evidence/build-uac-idf556-r5.log), [size report](evidence/size-uac-idf556-r1.log), [image validation](evidence/image-info-uac-r1.log).
+
+From an ESP-IDF PowerShell environment at repository root:
+
+```powershell
+$env:IDF_PATH = 'C:\Espressif\frameworks\esp-idf-v5.5.6'
+$env:IDF_TOOLS_PATH = 'C:\Espressif'
+$env:IDF_PYTHON_ENV_PATH = 'C:\Espressif\python_env\idf5.5_py3.12_env'
+. "$env:IDF_PATH\export.ps1"
+idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware set-target esp32s3
+idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware build
+idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware size
+```
+
+The generated full `sdkconfig` and managed components are local build products and ignored; the tracked defaults and lock reproduce the pinned component graph. IDF's size report shows 16,384/16,384 bytes of IRAM in the configured image. Additional IRAM-resident code may require code/memory rebalancing. The 78% app-partition remainder is flash space, not execution or SRAM headroom.
+
+The flashed image was built for `USB_PHY_SEL=1` on the dedicated board. The user authorized this one-time eFuse change after the original-flash backup and DSP benchmark; only that bit changed, as recorded in [efuse-delta.json](../../dsp/DSP-PHY-001/evidence/efuse-delta.json). eFuses are one-time programmable; rewriting flash does not undo the PHY routing. See the pinned [ESP-IDF USB-OTG console guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-otg-console.html) and [eFuse manager](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/system/efuse.html).
+
+## Windows physical qualification
+
+On Windows 11 Pro build 26300, the board enumerated as USB VID:PID 303A:8051 under the same private parent identity recorded before flashing. The installed Windows USB Audio class driver created the active capture endpoint **Microphone (Audio control)**. The endpoint PnP parent was checked against the allocated device; no unique USB serial or MAC is published. No Windows driver was installed and the system default audio device was not changed.
+
+An independent [WASAPI endpoint recorder](../../../tools/usb_audio_capture/README.md) selected that exact active friendly name and captured the generated signal through shared WASAPI. The endpoint's shared mix format is WAVEFORMATEXTENSIBLE stereo IEEE-float32 at 48 kHz. A second capture requested stereo PCM16 through the Windows shared audio engine. Physical evidence:
+
+| Trial | Result |
+| --- | --- |
+| Shared float WAV | 12.02 s from a 12 s request; 1,202 host data events; stereo, finite, no clip; peak 0.212/0.214; RMS 0.0582/0.0576. [WAV](evidence/capture-initial-shared.wav), [receipt](evidence/capture-initial-shared.receipt.json), [analysis](evidence/capture-initial-shared-analysis.json) |
+| Shared PCM16 WAV | 8.01 s from an 8 s request; 801 host data events; 384,480 frames; peak 0.211/0.211; RMS 0.0575/0.0577; no clip. [WAV](evidence/capture-short-shared-pcm16.wav), [receipt](evidence/capture-short-shared-pcm16.receipt.json), [analysis](evidence/capture-short-shared-pcm16-analysis.json) |
+| Repeated stream start/stop | Three separate 2 s captures, each stopped and reopened: 201 / 200 / 201 host data events; all returned nonempty WAVs without API error. [Receipts](evidence/) and `restart-trial-1.wav` through `restart-trial-3.wav`. |
+| Five-minute shared capture | 300.058 s host time; 30,003 WASAPI data events; 14,401,440 frames at 48 kHz stereo PCM16 (300.03 s); 57,605,760 PCM bytes; peak 0.2283/0.2347; RMS 0.05840/0.05823; no clipping or recorder error. The compressed [FLAC](evidence/syn-phy-001-shared-five-minute.flac) decodes bit-exactly to the WAV PCM payload, verified by [SHA-256 receipt](evidence/capture-shared-5min-lossless-verification.json). Whole-file metrics are in [analysis](evidence/capture-shared-5min-analysis.json) and the [capture receipt](evidence/capture-shared-5min.receipt.json). |
+
+The five-minute capture contained 672 all-zero frames over 14,401,440 (354 short runs; longest 0.208 ms) and 3,103 adjacent repeated frames (2,665 runs; longest 0.188 ms). There were no extended zero/repeat spans. The short runs are consistent with the deliberate score attack and PCM quantization, but they are not a calibrated USB-dropout marker and were not individually classified. The recorder receipt has no device discontinuity count, and the instrument's callback deadline counters remained unread. Therefore dropout-free audio continuity is **INCONCLUSIVE**, even though the five-minute WASAPI capture completed without a host API error. Media duration exceeded the requested five minutes by 30 ms, which reflects host capture start/stop buffering; end-to-end instrument latency was not measured. Four one-second score sections have distinct note-related spectral peaks in the first physical capture. Stereo correlation was 0.78–0.79, confirming nonidentical channels. No independent sample-exact reference or subjective listening evaluation was performed.
+
+### Exclusive mode
+
+The Windows endpoint mix and exact-format probe is recorded in [wasapi-endpoint-probe.json](evidence/wasapi-endpoint-probe.json): 10 ms default period, 3 ms minimum period; PCM16 and WAVEFORMATEXTENSIBLE PCM16 report exclusive-format support, while float32 does not. Exclusive WASAPI initialization returned HRESULT `0x80070057` with zero captured callbacks at both the reported 10 ms and 3 ms periods; see [the 3 ms failed receipt](evidence/capture-exclusive-min3ms.receipt.json) and [10 ms failed receipt](evidence/capture-exclusive-pcm16-event10ms.receipt.json). The endpoint's exclusive path is therefore **not qualified**. A direct/native WASAPI or independently validated capture implementation is required before concluding that the endpoint itself rejects exclusive streams.
+
+## Reproducible capture
+
+Build the utility from `tools/usb_audio_capture` with .NET 8:
+
+```powershell
+dotnet restore --locked-mode
+dotnet build --no-restore -c Release
+.\bin\Release\net8.0-windows\UsbAudioCapture.exe --list
+.\bin\Release\net8.0-windows\UsbAudioCapture.exe --probe --device "Microphone (Audio control)"
+.\bin\Release\net8.0-windows\UsbAudioCapture.exe --device "Microphone (Audio control)" --mode shared --format pcm16 --seconds 300 --output .\capture.wav
+```
+
+The utility writes a WAV and a JSON receipt next to it, uses an exact unique active friendly-name match, and does not change the host default. For the five-minute capture analysis, install `tools/usb_audio_capture/requirements.txt` into a Python 3 environment and run `analyze_capture.py capture.wav --expected-seconds 300 --output analysis.json`.
+
+To audition with an ordinary Windows recording app or DAW, select the **Microphone (Audio control)** capture input, set 48 kHz stereo where the application permits, and record. The instrument starts its deterministic chord score when the stream opens. No custom plug-in or driver is required. This behavior was qualified through the independent WASAPI utility; an ordinary DAW recording was not separately tested.
+
+## Recovery and current board state
+
+The current board firmware is SYN-PHY-001 r1, app image SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`. While UAC is active, the old Serial/JTAG COM port is absent and the device enumerates as USB audio. The private 4 MiB original flash backup is outside Git and hash-verified, with its private receipt stored beside the image. Image restoration has not been physically tested.
+
+To enter ROM download mode, hold **BOOT**, tap **RESET**, release **RESET**, then release **BOOT** after reset. Wait for a USB device to enumerate, reidentify the ESP32-S3 and use the newly assigned port with ESP-IDF/esptool. This BOOT/RESET recovery sequence and ROM USB-OTG enumeration have not been physically exercised after setting the one-way `USB_PHY_SEL` fuse. Do not assume the old COM13 number will return. Restoring the private original flash image does not restore the eFuse value. The normal eFuse write was the only hardware operation that was irreversible; secure boot, flash encryption, USB disable and ROM recovery fuses remain unchanged.

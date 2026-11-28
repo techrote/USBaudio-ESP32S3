@@ -1,0 +1,57 @@
+{
+  "hardware": {
+    "revision": "0.2",
+    "cpu_mhz": 240,
+    "usb_phy_sel": 0,
+    "flash": "4MiB XMC quad",
+    "flash_encryption": false,
+    "psram": "2MiB AP_3v3 quad at 40MHz",
+    "core_affinity": "CPU0",
+    "secure_boot": false,
+    "phy": "USB Serial/JTAG internal PHY"
+  },
+  "private_backup": {
+    "path": "private local backup; see private receipt",
+    "stored_outside_git": true,
+    "size_bytes": 4194304,
+    "sha256_verified": true
+  },
+  "idf_version": "5.5.6",
+  "specimen": "DSP-PHY-001",
+  "target": "esp32s3",
+  "source_manifest_sha256": "30f858dfef09e4e9e4a1081456480b7bf60904d01fd8e66187b27542b64c83dc",
+  "toolchain": "xtensa-esp-elf esp-14.2.0_20260121 GCC 14.2.0",
+  "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "base_commit": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "artifacts": [
+    {
+      "sha256": "93dd435dfd46ce6509e08d7ccb2302b3ac622000ac29732e8f1f485c2bd97c89",
+      "size_bytes": 293200,
+      "name": "dsp_phy_001.bin"
+    },
+    {
+      "sha256": "a4264b26cedc7df4b54502fb883b9fb31dcc7328c6a61a0aa34e96be088e0c98",
+      "size_bytes": 4752324,
+      "name": "dsp_phy_001.elf"
+    },
+    {
+      "sha256": "beae9cd50b6eab4d5b41a6dede86db3ffbd61c6fb0f66b3f38af8ad2711e201f",
+      "size_bytes": 3229297,
+      "name": "dsp_phy_001.map"
+    },
+    {
+      "sha256": "0f91a49423c8a9b62c3c21403eb30b934398b8cfdd967eca38cc77f0cb7f187e",
+      "size_bytes": 20480,
+      "name": "bootloader\\bootloader.bin"
+    },
+    {
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "size_bytes": 3072,
+      "name": "partition_table\\partition-table.bin"
+    }
+  ],
+  "application_bin": "dsp_phy_001.bin",
+  "flash_args": "--flash_mode dio --flash_freq 80m --flash_size 4MB",
+  "source_manifest": "evidence/source-manifest.json",
+  "esp_dsp_commit": "3a8bade3e4f702770cc8e9ff22329c803acea51b"
+}

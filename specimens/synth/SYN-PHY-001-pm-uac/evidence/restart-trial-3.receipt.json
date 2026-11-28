@@ -1,0 +1,31 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Shared",
+  "requestedFormat": "pcm16",
+  "requestedSeconds": 2,
+  "bufferMilliseconds": 100,
+  "eventSync": true,
+  "hostElapsedSeconds": 2.1642041,
+  "startedUtc": "2026-11-28T05:45:21.6654627+00:00",
+  "waveFormat": {
+    "format": "16 bit PCM: 48000Hz 2 channels",
+    "encoding": "Pcm",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "callbackCount": 201,
+  "bytesWritten": 385920,
+  "capturedFrames": 96480,
+  "wavDurationSeconds": 2.01,
+  "callbackDataSpanSeconds": 1.9942009,
+  "discontinuities": null,
+  "endpointId": null,
+  "errorType": null,
+  "errorHResult": null,
+  "error": null,
+  "wavPath": "restart-trial-3.wav"
+}
