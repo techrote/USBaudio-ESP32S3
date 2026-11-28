@@ -4,7 +4,7 @@
 **Disposition:** Draft/HOLD — pinned build PASS; physical USB audio NOT-RUN
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
-**Firmware source commit:** `a3b718687f3079a06f56c3a5c8a7dfac58f16169`
+**Firmware source commit:** `3de5fe25a659600b5a03d55c1e3f8aafc32a3b52`
 
 This record separates build evidence, host software checks and physical USB evidence. The current evidence proves that the pinned target firmware builds and that the compiled descriptor bytes match the intended fixed profile. It does not yet prove that the device boots, enumerates as UAC, streams or meets integrity/latency targets.
 
@@ -21,7 +21,7 @@ cd specimens/usb-transport/TRN-01-espressif-uac/firmware
 cmd /d /c build.cmd
 ```
 
-`build.cmd` rejects an ESP-IDF folder or source commit mismatch, then reconfigures the locked dependencies, applies three version-checked `usb_device_uac` 1.3.2 patches and builds for ESP32-S3. The committed app image was produced by a clean output build and then reproduced byte-for-byte after a second full build with the same source, path and toolchain. The build-date field is disabled to remove `__DATE__`/`__TIME__` variation.
+`build.cmd` rejects an ESP-IDF folder or source commit mismatch, then reconfigures the locked dependencies, applies three version-checked `usb_device_uac` 1.3.2 patches and builds for ESP32-S3. A clean build and a second full build at source commit `a3b718687f3079a06f56c3a5c8a7dfac58f16169` produced the same application hash. The present source commit adds only a regression-test expectation correction and CI workflow fixes; rebuilding it produced the identical application, bootloader and partition-table hashes. The build-date field is disabled to remove `__DATE__`/`__TIME__` variation.
 
 | Artifact | Offset | Size | SHA-256 |
 | --- | ---: | ---: | --- |
@@ -49,7 +49,7 @@ The two PCM directions use 2 channels, 16-bit samples in 2-byte subslots at 48 k
 
 The Windows utility uses .NET SDK `10.0.402`, NAudio `3.3.0` and HidSharp `2.6.4`, pinned by its package lock. `dotnet restore --locked-mode` passed; the Release build passed with 0 warnings and 0 errors. `self-check` passed without hardware access, including deterministic PCM generation, exact sample alignment/correlation and negative rejection of incorrect samples, channel swaps, silence, truncation, incomplete frames, inserted/dropped/duplicated samples, wrong endpoint selection and stale/unapplied/unavailable HID acknowledgements.
 
-The self-check is HOST-QUALIFIED software evidence only. A local attempt to run the native C core test could not compile because this Windows host does not provide `pthread.h`; the native CMake/CTest job is in hosted CI and its result is pending. The board evaluator has not yet opened a target WASAPI or HID endpoint.
+The self-check is HOST-QUALIFIED software evidence only. A local attempt to run the native C core test could not compile because this Windows host does not provide `pthread.h`. Hosted run [46110178915](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915) exposed three qualification defects: the native ring test expected frames 4–11 instead of the admitted 5–12; the descriptor step lacked a locked `pyelftools` dependency; and the Windows workflow checked `selfCheck` although the utility emits `outcome`. The expected sequence and workflow were corrected, and `pyelftools` 0.33 is now hash-pinned. The corrected hosted retry is pending. The board evaluator has not yet opened a target WASAPI or HID endpoint.
 
 ## Board preflight and install procedure
 
@@ -72,9 +72,9 @@ To restore the pre-write full-flash image if needed, use the pinned ESP-IDF espt
 | Gate | State | Current evidence / next action |
 | --- | --- | --- |
 | Pinned firmware build | PASS | Clean build and byte-identical repeated app image; see build receipt. |
-| Numerical identity and buffering tests | NOT-RUN locally; CI PENDING | Exhaustive 65,536 PCM16 identity values, gain/routing, frame-alignment, ring edge, wraparound, randomized and concurrent tests are implemented. |
-| Descriptor validation | PASS | ELF extraction; on-wire capture remains NOT-RUN. |
-| Windows utility build and offline tests | PASS | Locked Release build; offline positive and negative self-check. |
+| Numerical identity and buffering tests | CI RETRY PENDING | First hosted run caught a wrong expected wraparound sequence; corrected, but no passing CTest receipt yet. |
+| Descriptor validation | PASS locally; hosted retry pending | ELF extraction passed locally; on-wire capture remains NOT-RUN. |
+| Windows utility build and offline tests | PASS locally; hosted retry pending | Locked Release build and offline positive/negative self-check pass locally; first hosted job failed on its JSON field check. |
 | Physical Windows UAC enumeration | NOT-RUN | Install Board A; inspect host class binding/endpoints and capture descriptors. |
 | Stereo playback | NOT-RUN | Use an explicit Windows render endpoint and known deterministic signal. |
 | Stereo capture | NOT-RUN | Capture internally generated deterministic PCM. |

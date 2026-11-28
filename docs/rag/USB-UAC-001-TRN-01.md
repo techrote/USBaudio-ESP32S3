@@ -4,7 +4,7 @@ version: 0.2.0
 date: 2026-11-28
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
-source_commit: a3b718687f3079a06f56c3a5c8a7dfac58f16169
+source_commit: 3de5fe25a659600b5a03d55c1e3f8aafc32a3b52
 predecessor_source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
 candidate: TRN-01
 ---
@@ -13,7 +13,7 @@ candidate: TRN-01
 
 ## USB-UAC-001R amendment — current software and pre-write hardware baseline
 
-This amendment is current for source commit `a3b718687f3079a06f56c3a5c8a7dfac58f16169`. The v0.1 sections below are retained as a historical record of the earlier candidate and observations; the correction here supersedes their stale current-status claims.
+This amendment is current for source commit `3de5fe25a659600b5a03d55c1e3f8aafc32a3b52`. The v0.1 sections below are retained as a historical record of the earlier candidate and observations; the correction here supersedes their stale current-status claims.
 
 ### USB-UAC-TRN01-CORRECTION-002 — PHYSICAL-REPORTED / NO UAC INSTALL YET
 
@@ -25,23 +25,25 @@ Windows PnP currently identifies COM22 and COM23 as ESP32-S3 native USB Serial/J
 
 ### USB-UAC-TRN01-BUILD-002 — BUILD-REPRODUCED
 
-The corrected firmware source commit is `a3b718687f3079a06f56c3a5c8a7dfac58f16169`. It builds for `esp32s3` with ESP-IDF v5.5.6 source commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, compiler `xtensa-esp-elf-gcc 14.2.0_20260121`, Python 3.12.10 and esptool 4.14.0. Locked components are `usb_device_uac` 1.3.2, Espressif TinyUSB 0.19.0~3 and `cmake_utilities` 1.4.1.
+The corrected firmware source commit is `3de5fe25a659600b5a03d55c1e3f8aafc32a3b52`. It builds for `esp32s3` with ESP-IDF v5.5.6 source commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, compiler `xtensa-esp-elf-gcc 14.2.0_20260121`, Python 3.12.10 and esptool 4.14.0. Locked components are `usb_device_uac` 1.3.2, Espressif TinyUSB 0.19.0~3 and `cmake_utilities` 1.4.1.
 
-The app image is 241,936 bytes, SHA-256 `373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9`. ESP-IDF's build-date field is disabled. Two full builds on the same Windows checkout path and toolchain produced the same app SHA-256. This is same-environment byte reproducibility, not a cross-platform build claim. The bootloader SHA-256 is `0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569`; partition table SHA-256 is `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820`. Exact sizes, offsets, source hash and ELF hash are in `specimens/usb-transport/TRN-01-espressif-uac/evidence/build-receipt.json`.
+The app image is 241,936 bytes, SHA-256 `373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9`. ESP-IDF's build-date field is disabled. A clean build and second full build at source `a3b718687f3079a06f56c3a5c8a7dfac58f16169` produced the same app SHA-256. The present source adds a native-test expected-sequence correction and CI workflow fixes; the rebuilt images remain byte-identical. This is same-environment reproducibility, not a cross-platform build claim. The bootloader SHA-256 is `0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569`; partition table SHA-256 is `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820`. Exact sizes, offsets, source hash and ELF hash are in `specimens/usb-transport/TRN-01-espressif-uac/evidence/build-receipt.json`.
 
 ### USB-UAC-TRN01-DESC-002 — BUILD-REPRODUCED-ELF-SYMBOLS
 
 The current ELF contains the same intended 261-byte configuration shape: four interfaces, 93-byte AudioControl collection, OUT `0x01` playback (196 B), feedback IN `0x81` (4 B), capture IN `0x82` (196 B) and HID status IN `0x83` (64 B). Both PCM Type-I descriptors are stereo PCM16 in two-byte subslots, fixed 48,000 Hz. The clock source is fixed-rate and advertises read-only frequency/validity controls. Exact bytes and parser checks are in `evidence/descriptor-evidence.json`; `onWireCapture` remains null.
 
-### USB-UAC-TRN01-CORE-002 — IMPLEMENTED / NATIVE TEST NOT YET EXECUTED
+### USB-UAC-TRN01-CORE-002 — IMPLEMENTED / HOSTED RETRY PENDING
 
-The source now contains a separate audio core with Q16.16 exact-unity bypass, saturated symmetric non-unity gain, channel routing, mute, a 1,024-frame power-of-two SPSC ring with a per-frame lifecycle epoch, and explicit stream state. Its test source covers all 65,536 PCM16 values in identity mode, representative gain/routing, complete-frame admission, empty/full/overflow/underflow/wraparound, randomized chunks, concurrent producer/consumer traffic and lifecycle stale-data recovery. The local Windows host lacks `pthread.h`, so this native test did not run locally; the hosted CMake/CTest job is pending. Do not mark this regression gate PASS until its CI result is available.
+The source now contains a separate audio core with Q16.16 exact-unity bypass, saturated symmetric non-unity gain, channel routing, mute, a 1,024-frame power-of-two SPSC ring with a per-frame lifecycle epoch, and explicit stream state. Its test source covers all 65,536 PCM16 values in identity mode, representative gain/routing, complete-frame admission, empty/full/overflow/underflow/wraparound, randomized chunks, concurrent producer/consumer traffic and lifecycle stale-data recovery. The local Windows host lacks `pthread.h`, so this native test did not run locally. Hosted run [46110178915](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915) caught a test expectation error: the wraparound scenario admits frames 5–12, while the assertion expected 4–11. That test was corrected; the rerun is pending. Do not mark this regression gate PASS until the corrected CTest result is available.
 
 The pinned UAC component was adapted by three version-checked source patches. They add alternate-setting and mount/suspend/resume/disconnect lifecycle callbacks, invalidate pending capture blocks by generation, avoid overwriting a capture block until consumed, and pass playback into the bounded application sink from TinyUSB task context instead of a single overwrite-prone component staging slot. This is a source-level correction that still requires physical streaming and scheduling evidence.
 
-### USB-UAC-TRN01-HOST-002 — HOST-REPRODUCED SOFTWARE CHECKS
+### USB-UAC-TRN01-HOST-002 — HOST-REPRODUCED SOFTWARE CHECKS / CI RETRY PENDING
 
 The Windows evaluator's locked restore and Release build pass with .NET SDK 10.0.402, NAudio 3.3.0 and HidSharp 2.6.4; the build reports 0 warnings and 0 errors. Its offline self-check passes determinism, sample correlation/equality, startup-versus-steady counter bucketing and 18 negative cases including corrupt PCM, channel swaps, truncation, inserted/dropped/duplicated frames, silence, wrong endpoint selection and stale/failed/unavailable HID acknowledgement. No audio device or hardware is opened by this self-check. Physical WASAPI remains NOT-RUN.
+
+The first hosted run also revealed that descriptor extraction needed a locked `pyelftools` dependency and that CI validated `selfCheck` instead of the utility's emitted `outcome` field. The workflow now hash-pins `pyelftools` 0.33 and checks the emitted schema; the corrected hosted rerun remains pending.
 
 ### USB-UAC-TRN01-PHYSICAL-002 — AUTHORIZED / NOT-RUN
 
