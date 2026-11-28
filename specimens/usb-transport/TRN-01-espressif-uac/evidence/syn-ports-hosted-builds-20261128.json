@@ -21,7 +21,7 @@
       },
       "bootloader": {
         "name": "bootloader-syn-r1.bin",
-        "sizeBytes": 20464,
+        "sizeBytes": 20416,
         "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
       },
       "partitionTable": {
@@ -39,7 +39,7 @@
       },
       "bootloader": {
         "name": "bootloader-syn-r2.bin",
-        "sizeBytes": 20464,
+        "sizeBytes": 20416,
         "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
       },
       "partitionTable": {
@@ -57,7 +57,7 @@
       },
       "bootloader": {
         "name": "bootloader-syn-r3.bin",
-        "sizeBytes": 20464,
+        "sizeBytes": 20416,
         "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
       },
       "partitionTable": {
@@ -99,6 +99,6 @@
     "Hosted artifact links are retained for 90 days by Actions.",
     "ESP-IDF reproducible-build mode is enabled. Two independent hosted workflow runs at this firmware source produced byte-identical R1/R2/R3 app, bootloader and partition images.",
     "Descriptor validation is derived from compiled ELF symbols and is not a USB bus capture.",
-    "The pre-fix PR28 consumer build mismatch remains preserved in its receipt; a consumer build against this commit is the remaining cross-lineage check."
+    "The pre-fix PR28 consumer build mismatch remains preserved in its receipt. The post-reproducibility PR28 consumer run is independently compared against these hosted images in the PR28 reproducibility receipt."
   ]
 }
