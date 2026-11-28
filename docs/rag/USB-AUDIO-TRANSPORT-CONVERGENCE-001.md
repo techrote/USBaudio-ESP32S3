@@ -1,6 +1,6 @@
 ---
 id: USB-AUDIO-TRANSPORT-CONVERGENCE-001
-version: 0.2.0
+version: 0.3.0
 as_of: 2026-11-28
 status: DRAFT-HOLD
 ---
@@ -54,3 +54,9 @@ The host capture utility, build instructions and strict continuity oracle are in
 ## Current host device mapping observation — 2026-11-28
 
 The latest read-only Windows PnP snapshot showed a `303A:8001` composite playback/capture device and a separate `303A:1001` USB Serial/JTAG device on COM23; the `303A:8051` capture-only endpoint was absent. In the earlier unplug observation, COM23 disappeared while `303A:8051` remained, so this identified a USB function but did not map Board A or Board B. Read-only esptool `chip_id` probes on CH340 COM21 and COM24 both reported ESP8266 rather than ESP32-S3. No flash or eFuse write followed. The physical PCB mapping and frame-sequence diagnostic capture remain unresolved / NOT-RUN. The [sanitized PnP and probe receipt](../../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/current-windows-device-inventory-20261128.json) records these observations without publishing unique device identifiers.
+
+## Claim USB-CONT-006 — Strict recorder verdict correction
+
+**HOST-REPRODUCED; PHYSICAL RETEST NOT-RUN.** Review of the exclusive recorder found that strict duration qualification allowed 95% of requested frames and could still pass with WASAPI buffer errors, silent packets or host service deadline misses. The current policy allows a shortfall of at most one negotiated WASAPI buffer, capped at 10 ms of audio (480 frames at 48 kHz), and emits requested frames, tolerance, minimum accepted frames, strict outcome and reason codes in receipt schema v3. Strict PASS requires no shortfall beyond that boundary, no device-position gaps/overlaps, data discontinuities, timestamp errors, buffer errors, silent packets or host service deadline misses, no event timeouts or recorder exception, and a passing sequence/CRC oracle. A short or failed diagnostic recording remains retained with its recording disposition separate from strict qualification.
+
+The offline self-check now rejects the former 95% case, a capture one frame beyond the declared tolerance, each listed error counter, event timeouts, missing/failed/inconclusive sequence-oracle results, and a capture error before audio. It passes locally with zero build warnings. This is host logic validation, not a physical WASAPI or USB continuity result.

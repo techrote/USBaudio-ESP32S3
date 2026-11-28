@@ -17,11 +17,12 @@ if (args.Length == 1 && args[0] == "--self-check")
     var endpointChecks = EndpointSelection.SelfCheck();
     Console.WriteLine(JsonSerializer.Serialize(new
     {
-        schema = "usb-audio-capture-self-check-v2",
+        schema = "usb-audio-capture-self-check-v3",
         outcome = "PASS",
         hardwareAccessed = false,
         continuityOracle = sequenceChecks,
         endpointSelection = endpointChecks,
+        captureQualification = CaptureQualification.SelfCheck(),
     }, new JsonSerializerOptions { WriteIndented = true }));
     return 0;
 }

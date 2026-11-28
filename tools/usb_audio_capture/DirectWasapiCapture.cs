@@ -266,21 +266,16 @@ internal static class DirectWasapiCapture
 
         stopwatch.Stop();
         var capturedFrames = bytesWritten / Math.Max(1, format.BlockAlign);
-        var minimumRequiredFrames = seconds * (long)format.SampleRate * 95 / 100;
-        var enoughFrames = capturedFrames >= minimumRequiredFrames;
-        var hasPositionContinuity = devicePositionDiscontinuityCount == 0 && discontinuityPacketCount == 0 && timestampErrorPacketCount == 0;
         var sequenceResult = sequenceOracle
             ? ContinuityOracle.AnalyzePcm16Stereo(captureStorage.AsSpan(0, checked((int)bytesWritten)))
             : (ContinuityOracleResult?)null;
-        var strictOutcome = error is not null
-            ? bytesWritten > 0 ? "FAIL" : "INCONCLUSIVE"
-            : !enoughFrames || !hasPositionContinuity ? "FAIL"
-            : !sequenceOracle ? "INCONCLUSIVE"
-            : sequenceResult!.Value.Outcome == "FAIL" ? "FAIL"
-            : sequenceResult.Value.Outcome != "PASS" ? "INCONCLUSIVE"
-            : eventTimeoutCount > 0 ? "INCONCLUSIVE"
-            : "PASS";
-        var recordingDisposition = error is null && bytesWritten > 0 ? "PASS" : "FAIL";
+        var qualification = CaptureQualification.Evaluate(new CaptureQualificationInput(
+            seconds, format.SampleRate, bufferFrames, capturedFrames, bytesWritten,
+            devicePositionDiscontinuityCount, discontinuityPacketCount, timestampErrorPacketCount,
+            bufferErrorCount, silentPacketCount, callbackDeadlineMissCount, eventTimeoutCount,
+            sequenceOracle, sequenceResult?.Outcome, error));
+        var strictOutcome = qualification.StrictOutcome;
+        var recordingDisposition = qualification.RecordingDisposition;
 
         var rawPath = Path.ChangeExtension(fullOutputPath, ".raw");
         var rawSha256 = Convert.ToHexString(SHA256.HashData(captureStorage.AsSpan(0, checked((int)bytesWritten)))).ToLowerInvariant();
@@ -291,13 +286,16 @@ internal static class DirectWasapiCapture
 
         var receipt = new
         {
-            schema = "usb-audio-capture-direct-v2",
+            schema = "usb-audio-capture-direct-v3",
             tool = "UsbAudioCapture",
-            toolVersion = "1.3.0-exclusive-sequence-oracle",
+            toolVersion = "1.4.0-strict-verdict-gates",
             outcome = strictContinuity ? strictOutcome : "NOT-RUN",
+            strictOutcome,
+            strictOutcomeReasons = qualification.StrictOutcomeReasons,
             recordingDisposition,
-            recordingMeaning = "A completed file with captured bytes; this does not establish continuity.",
+            recordingMeaning = "PASS means WAVE and raw evidence were written with captured bytes and no recorder exception; it does not mean the requested frame count or strict continuity gate passed.",
             strictContinuity,
+            qualificationPolicy = "Strict PASS requires the requested frame count within the declared boundary tolerance, zero WASAPI position/flag/buffer/silent-packet errors, zero host service deadline misses, zero event wait timeouts, no recorder error, and a passing sequence oracle.",
             continuityScope = sequenceOracle
                 ? "WASAPI device-position metadata plus the firmware's opt-in PCM16 frame-index/CRC sequence oracle."
                 : "WASAPI capture device-position metadata only. Strict PASS requires the frame-index/CRC sequence oracle to be enabled.",
@@ -331,8 +329,10 @@ internal static class DirectWasapiCapture
             packetCount,
             bytesWritten,
             capturedFrames,
-            minimumRequiredFrames,
-            enoughFrames,
+            requestedFrames = qualification.RequestedFrames,
+            frameCountToleranceFrames = qualification.FrameCountToleranceFrames,
+            minimumRequiredFrames = qualification.MinimumRequiredFrames,
+            enoughFrames = qualification.EnoughFrames,
             wavDurationSeconds = capturedFrames / (double)format.SampleRate,
             silentPacketCount,
             discontinuityPacketCount,
