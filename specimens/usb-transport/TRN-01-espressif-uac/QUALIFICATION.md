@@ -49,6 +49,7 @@ On a blank flash, the standard ESP-IDF bootloader at `0x0000`, partition table a
 After explicit authorization for the standard bootloader and partition-table writes, use one selected board, initially COM22:
 
 ```powershell
+cd specimens/usb-transport/TRN-01-espressif-uac/firmware
 .\flash.ps1 -Port COM22 -BackupDirectory <private-directory-outside-repository> -AllowBootloaderAndPartitionWrite
 ```
 
