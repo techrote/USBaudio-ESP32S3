@@ -61,6 +61,10 @@
   "onWireCapture": null,
   "reproducibility": "This receipt identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
-    "status": "PENDING_FOR_SOURCE_COMMIT_1D7596A"
+    "status": "PASS",
+    "pushRunId": 46131806746,
+    "pullRequestRunId": 46131811120,
+    "workflowHead": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
+    "firmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7"
   }
 }

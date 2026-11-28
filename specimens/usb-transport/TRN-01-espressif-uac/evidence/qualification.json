@@ -20,19 +20,19 @@
   "gateMatrix": [
     {
       "gate": "Pinned firmware build",
-      "state": "PASS_LOCAL_HOSTED_PENDING",
+      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
       "evidence": [
         "evidence/mic-1ms-build.json",
         "evidence/mic-1ms-descriptor-evidence.json",
         "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin"
       ],
-      "hostedCurrentCommit": "PENDING"
+      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
     },
     {
       "gate": "Numerical identity and buffering tests",
-      "state": "PASS_LOCAL_HOSTED_PENDING",
+      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
       "evidence": "firmware/tests/audio_core_test.c; firmware/tests/test_capture_pacing_patch.py",
-      "hostedCurrentCommit": "PENDING"
+      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
     },
     {
       "gate": "Descriptor validation",
@@ -41,8 +41,8 @@
     },
     {
       "gate": "Windows utility build and offline tests",
-      "state": "PASS_LOCAL_HOSTED_PENDING",
-      "hostedCurrentCommit": "PENDING"
+      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
+      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
     },
     {
       "gate": "Physical Windows UAC enumeration",
@@ -89,13 +89,13 @@
     }
   ],
   "states": {
-    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_PREVIOUS_SOURCE; CURRENT_CANDIDATE_HOSTED_PENDING",
+    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
     "mic1msPhysicalFirmwareBuild": "PASS_LOCAL; INSTALLED_IMAGE_SOURCE_B8D6134",
-    "dspModesFirmwareBuild": "PASS_LOCAL_SOURCE_019579C; HOSTED_PENDING; NOT_INSTALLED",
+    "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907; NOT_INSTALLED",
     "compiledDescriptorValidation": "PASS_LOCAL_CANDIDATE_ELF_261_BYTES",
-    "windowsUtilityBuild": "PASS_LOCAL_HOSTED_PENDING_CURRENT_SOURCE",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_HOSTED_PENDING_CURRENT_SOURCE",
-    "nativeCoreTests": "PASS_LOCAL_DIRECT_GCC; HOSTED_PENDING_CURRENT_SOURCE",
+    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
+    "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
     "boardAInstall": "PASS_READBACK; CURRENTLY_INSTALLED_IMAGE_SHA256_690116C2",
     "windowsUacEnumeration": "PASS_ON_INSTALLED_MIC1MS",
     "stereoPlayback": "PASS_EXACT_EXCLUSIVE_12S_AND_180S",
@@ -151,7 +151,7 @@
       "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
       "applicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
       "buildStatus": "PASS_LOCAL",
-      "hostedStatus": "PENDING",
+      "hostedStatus": "PASS_CURRENT_HEAD_157B907",
       "physicalStatus": "NOT_INSTALLED; DSP_AND_SYNTH_NOT_PHYSICALLY_QUALIFIED",
       "elfSha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335",
       "descriptorBytes": 261
