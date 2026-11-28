@@ -1,0 +1,86 @@
+{
+  "schema": "trn01-instrument-profile-hosted-qualification-v1",
+  "sourceCommit": "301131b3d2386a06d0cb9578346791befd4cd074",
+  "target": "esp32s3",
+  "idf": {
+    "version": "ESP-IDF v5.5.6",
+    "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+  },
+  "hostedWorkflow": {
+    "outcome": "PASS",
+    "runId": "46154363610",
+    "runUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46154363610",
+    "artifactRetentionDays": 90
+  },
+  "profiles": {
+    "syn-r1": {
+      "app": {
+        "name": "trn01_uac-syn-r1.bin",
+        "sizeBytes": 250336,
+        "sha256": "df6ca253ae0236fefa9ab93922c2dae6bb63ae0fc37e011016254559a993d896"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r1.bin",
+        "sizeBytes": 20464,
+        "sha256": "d55b4282ddf235d382c04d81de2bbdb0f1504f67b41102eca510e54e048e596e"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r1.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46154363610/artifacts/15266504365"
+    },
+    "syn-r2": {
+      "app": {
+        "name": "trn01_uac-syn-r2.bin",
+        "sizeBytes": 251120,
+        "sha256": "35b6090e44dc7e6b940ad6689aa08d8f39aadc225f08c14504cb82e5963bb274"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r2.bin",
+        "sizeBytes": 20464,
+        "sha256": "32fa0ea40cd696e4d3111bc881cfbde5c0809076b424b63ce99d97e197252bef"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r2.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46154363610/artifacts/15267317093"
+    },
+    "syn-r3": {
+      "app": {
+        "name": "trn01_uac-syn-r3.bin",
+        "sizeBytes": 252384,
+        "sha256": "9846db22a636dfdcfd244829667997c2c97181a9eb3a59c3b7863fc314e617fb"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r3.bin",
+        "sizeBytes": 20464,
+        "sha256": "4e8809f1312d3872fcbe455ca35e7d00bc38537a19c39ba95feac9cf9529a6eb"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r3.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46154363610/artifacts/15267495859"
+    }
+  },
+  "compiledDescriptors": {
+    "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+    "deviceDescriptorBytes": 18,
+    "deviceDescriptorSha256": "156c40c92eecc71039dc09509bc09fcc613087eec5031735f98226d12bce669f",
+    "configurationDescriptorBytes": 261,
+    "configurationDescriptorSha256": "a9a6ac11b754f84551d1c365d21ad635d52bac771580c327dc59cb5a579b788a",
+    "sameAcrossAllProfiles": true,
+    "onWireCapture": "NOT_RUN"
+  },
+  "physicalQualification": "NOT_RUN",
+  "notes": [
+    "Hosted artifact links are retained for 90 days by Actions.",
+    "Profile application images are exact hosted outputs. Bootloader hashes differ by profile and no cross-host byte identity is claimed.",
+    "Descriptor validation is derived from compiled ELF symbols and is not a USB bus capture."
+  ]
+}

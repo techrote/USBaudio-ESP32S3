@@ -1,6 +1,6 @@
 # SYN-PHY-001 renderer ports for TRN-01
 
-**Status:** Source integration implemented; pinned target builds pending CI; physical qualification NOT-RUN.
+**Status:** Source integration and pinned ESP32-S3 builds/ELF descriptor validation PASS; physical qualification NOT-RUN.
 
 The three independently developed SYN-PHY-001 renderers are now available as compile-time profiles in the TRN-01 firmware. Their source lineage is PR #28 head `0f3dfbd9a83ec51d566e72569da90c1eb465af46`:
 
@@ -14,4 +14,4 @@ Each port keeps the instrument's sample-generation algorithm, phase state, score
 
 Select a profile with `build.cmd syn-r1`, `syn-r2` or `syn-r3`, or the matching `CONFIG_TRN01_RENDER_SYN_RN` Kconfig default. The descriptor and USB profile remain TRN-01 UAC2 stereo PCM16/48 kHz full duplex. The default remains the existing built-in renderer.
 
-The native renderer test passes one 20 ms block against two 10 ms blocks, deterministic lifecycle reset, partial-frame rejection and bounded non-silent output for each instrument. It does not measure ESP32-S3 execution time, confirm target builds, or qualify physical USB continuity. The new profiles have not been flashed. See [the qualification record](QUALIFICATION.md) and the pinned hosted build receipts after CI completes.
+The native renderer test passes one 20 ms block against two 10 ms blocks, deterministic lifecycle reset, partial-frame rejection and bounded non-silent output for each instrument. Hosted ESP-IDF v5.5.6 builds and ELF descriptor validation passed for all three profiles at source commit `301131b3d2386a06d0cb9578346791befd4cd074` in [run 46154363610](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46154363610). All three expose the same compiled USB descriptor: 261-byte configuration SHA-256 `a9a6ac11b754f84551d1c365d21ad635d52bac771580c327dc59cb5a579b788a`; 18-byte device descriptor SHA-256 `156c40c92eecc71039dc09509bc09fcc613087eec5031735f98226d12bce669f`. This is ELF-extracted evidence, not a USB wire capture. Build receipts and exact application image hashes are in [the machine-readable hosted receipt](evidence/syn-ports-hosted-builds-20261128.json); downloadable profile bundles are linked there. No instrument profile has been flashed or physically qualified, and target execution time remains unmeasured. See [the qualification record](QUALIFICATION.md) for the separation between host, hosted-build and physical results.

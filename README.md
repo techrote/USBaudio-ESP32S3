@@ -2,7 +2,7 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+**Status: Draft/HOLD specimens.** TRN-01 has a physically demonstrated Windows UAC2 stereo duplex baseline with exact exclusive-mode identity, DSP, synthesis and controls; shared-mode exact identity and several lifecycle/DAW gates remain open. R1/R2/R3 instrument renderer profiles now build against the same transport, with physical instrument qualification still outstanding. See the specimen catalogue and qualification records for scoped evidence.
 
 ## Development mandate
 
