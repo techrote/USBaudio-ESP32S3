@@ -4,6 +4,17 @@ Research and experimental engineering for ESP32-S3 as a native USB audio device,
 
 **Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
 
+## Development mandate
+
+**Build a population of working implementations, not a platform that dictates their shape.**
+
+This is a population-first experimental portfolio, not a shared embedded audio framework. Develop independent, useful, partly interoperable or deliberately incompatible USB audio, DAW DSP, synthesis, host-compute, hybrid and analog specimens. Duplicate competing approaches where informative; standardize evidence before architecture. PC/DAW-only specimens have no obligation to support other ESP32 devices or networking.
+
+- [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
+- [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
+- [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
+- [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
+
 ## Scope
 
 - Class-compliant USB Audio Class (UAC) playback and capture: digital host-to-device and device-to-host streams, including virtual audio channels without an analog codec.
