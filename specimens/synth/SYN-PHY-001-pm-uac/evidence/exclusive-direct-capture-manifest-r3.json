@@ -1,0 +1,291 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "endpoint": {
+    "product": "SYN-PHY-001 Arcing Toaster r3",
+    "vidPid": "303A:8051",
+    "windowsCaptureName": "Microphone (Audio control)"
+  },
+  "implementation": {
+    "api": "NAudio AudioClient direct IAudioClient calls",
+    "comApartment": "STA",
+    "mode": "WASAPI exclusive",
+    "waveFormat": "WAVEFORMATEXTENSIBLE PCM16, 48 kHz, stereo",
+    "defaultPeriodTicks100ns": 100000,
+    "minimumPeriodTicks100ns": 30000,
+    "requestedBufferAndPeriodMs": 10,
+    "bufferFrames": 480,
+    "rawEndpointId": "omitted"
+  },
+  "trials": {
+    "short15s": {
+      "requestedSeconds": 15,
+      "hostElapsedSeconds": 15.0496165,
+      "wavDurationSeconds": 15.01,
+      "capturedFrames": 720480,
+      "packetCount": 1501,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "eventTimeoutCount": 0,
+      "analysis": {
+        "sha256": "ba49f9dd8e3be0609c01e1b8e3186602186a9bd8e66c60505592358c398423f2",
+        "peakByChannel": [
+          0.8399658203125,
+          0.8399658203125
+        ],
+        "rmsByChannel": [
+          0.44952339208861236,
+          0.44973478109023796
+        ],
+        "clippedSampleCountAtAbsGe0_999": 0,
+        "allZeroFrameCount": 49214,
+        "duplicateAdjacentFrameCount": 487564
+      },
+      "status": "PASS_CAPTURE; no WASAPI status flags, position gaps or event timeouts"
+    },
+    "restartTrials": [
+      {
+        "requestedSeconds": 2,
+        "hostElapsedSeconds": 2.0368214,
+        "wavDurationSeconds": 2,
+        "capturedFrames": 96000,
+        "packetCount": 200,
+        "silentPacketCount": 0,
+        "discontinuityPacketCount": 0,
+        "timestampErrorPacketCount": 0,
+        "devicePositionGapCount": 0,
+        "eventTimeoutCount": 0,
+        "errorHResult": null
+      },
+      {
+        "requestedSeconds": 2,
+        "hostElapsedSeconds": 2.0324274,
+        "wavDurationSeconds": 2,
+        "capturedFrames": 96000,
+        "packetCount": 200,
+        "silentPacketCount": 0,
+        "discontinuityPacketCount": 0,
+        "timestampErrorPacketCount": 0,
+        "devicePositionGapCount": 0,
+        "eventTimeoutCount": 0,
+        "errorHResult": null
+      },
+      {
+        "requestedSeconds": 2,
+        "hostElapsedSeconds": 2.0320699,
+        "wavDurationSeconds": 2,
+        "capturedFrames": 96000,
+        "packetCount": 200,
+        "silentPacketCount": 0,
+        "discontinuityPacketCount": 0,
+        "timestampErrorPacketCount": 0,
+        "devicePositionGapCount": 0,
+        "eventTimeoutCount": 0,
+        "errorHResult": null
+      }
+    ],
+    "diagnostic30s": {
+      "requestedSeconds": 30,
+      "hostElapsedSeconds": 30.0428065,
+      "wavDurationSeconds": 30.01,
+      "capturedFrames": 1440480,
+      "packetCount": 3001,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "devicePositionGapDetails": [],
+      "eventTimeoutCount": 0,
+      "firstDevicePosition": 480,
+      "lastDevicePositionEnd": 1440960,
+      "analysisSha256": "6110981991938f0c3fb18b270e7791df4a32b630d33adf641ec5f412f46fe1e4",
+      "status": "PASS_CAPTURE; zero flags, timeouts and position gaps"
+    },
+    "sustained300s": {
+      "requestedSeconds": 300,
+      "hostElapsedSeconds": 300.0438683,
+      "wavDurationSeconds": 300,
+      "capturedFrames": 14400000,
+      "packetCount": 30000,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 1,
+      "eventTimeoutCount": 0,
+      "errorHResult": null,
+      "analysisSha256": "21166b68f16aa306f9f02902a890fe841749db033374f3ad641db191f0bdb47a",
+      "peakByChannel": [
+        0.8399658203125,
+        0.8399658203125
+      ],
+      "rmsByChannel": [
+        0.44801637381455417,
+        0.44840860904441987
+      ],
+      "clippedSampleCountAtAbsGe0_999": 0,
+      "allZeroFrameCount": 1037247,
+      "duplicateAdjacentFrameCount": 9703163,
+      "status": "CAPTURE_COMPLETED; one device frame-position mismatch; sustained continuity INCONCLUSIVE"
+    },
+    "repeatInterrupted240s": {
+      "requestedSeconds": 300,
+      "hostElapsedSeconds": 240.1518123,
+      "wavDurationSeconds": 240.1,
+      "capturedFrames": 11524800,
+      "packetCount": 24010,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "eventTimeoutCount": 0,
+      "errorHResult": "0x88890004",
+      "errorType": "COMException",
+      "errorMeaning": "AUDCLNT_E_DEVICE_INVALIDATED",
+      "errorMeaningSource": "https://learn.microsoft.com/windows/win32/api/audioclient/nf-audioclient-iaudioclient-initialize",
+      "analysisSha256": "38c2f3107334dc222c7c003cdd48a53ae68959c1524a44bfbec4122b7bff1a7c",
+      "status": "FAIL; stream invalidated at 240.15 s, before requested 300 s"
+    }
+  },
+  "postFailureDeviceState": {
+    "r3ProductVidPidPresent": false,
+    "r3AudioEndpointPresent": false,
+    "checkedOnlyKnownR3VidPid": "303A:8051",
+    "flashWritesDuringExclusiveTrials": false,
+    "lastConfirmedFirmware": "r3 Arcing Toaster in the Bath",
+    "currentBoardExecutionState": "UNVERIFIED while r3 USB product is absent",
+    "otherPortsOrBoardsProbed": false
+  },
+  "continuity": "INCONCLUSIVE; one complete five-minute run had one device-position mismatch, the repeat invalidated the endpoint after 240.15 seconds; WASAPI flag counters were zero before invalidation.",
+  "files": [
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-15s.wav",
+      "bytes": 2882000,
+      "sha256": "ba49f9dd8e3be0609c01e1b8e3186602186a9bd8e66c60505592358c398423f2",
+      "description": "15-second direct exclusive WASAPI physical recording"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-15s.receipt.json",
+      "bytes": 1327,
+      "sha256": "73270df2a33880efaab698784cda9598c4d2d26e724e4c87950fac7b41de4193",
+      "description": "Direct AudioClient capture receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-15s-analysis.json",
+      "bytes": 7415,
+      "sha256": "dda57123a83665a7d7605524149648c98bcab108ae4661a57970fe63e07d63af",
+      "description": "Independent RIFF/WAV numerical analysis"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.wav",
+      "bytes": 5762000,
+      "sha256": "6110981991938f0c3fb18b270e7791df4a32b630d33adf641ec5f412f46fe1e4",
+      "description": "30-second direct exclusive diagnostic recording"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.receipt.json",
+      "bytes": 1442,
+      "sha256": "6c76210c5370ae8bbbbff9ec748d5e061fcad007c4c5d50a81a020f25b3cefbb",
+      "description": "Direct AudioClient packet and device-position receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-30s-analysis.json",
+      "bytes": 7446,
+      "sha256": "49d5d5975c3344400f8d4a197d42bc7a43aaacaef7d399dbfac90c24d5a9abb9",
+      "description": "Independent RIFF/WAV numerical analysis"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-1.wav",
+      "bytes": 384080,
+      "sha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "description": "Exclusive stream restart trial 1 WAV"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-1.receipt.json",
+      "bytes": 1324,
+      "sha256": "c679952f977cbd52c0ad9b7bd293ab6e8c097589d9bab3dcdc69bb124fd3a488",
+      "description": "Exclusive stream restart trial 1 receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-2.wav",
+      "bytes": 384080,
+      "sha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "description": "Exclusive stream restart trial 2 WAV"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-2.receipt.json",
+      "bytes": 1324,
+      "sha256": "2c9b6b224e2739c6ecf9c9dc555c8511cceeb595e55d62101b80bb32a4ca47c1",
+      "description": "Exclusive stream restart trial 2 receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-3.wav",
+      "bytes": 384080,
+      "sha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "description": "Exclusive stream restart trial 3 WAV"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-restart-3.receipt.json",
+      "bytes": 1324,
+      "sha256": "088347ff00f591bfbf00c6184c191e13cacdd9a66ab24e7ec0f36518b4bfe6c0",
+      "description": "Exclusive stream restart trial 3 receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-5min.zip",
+      "bytes": 7675020,
+      "sha256": "6d5b0824b05999d49a295599e61a029b4bcf5f0696a251dc44ac0d1534aa6d48",
+      "description": "Lossless ZIP containing 300-second complete capture raw WAVEFORMATEXTENSIBLE WAV"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-5min.receipt.json",
+      "bytes": 1332,
+      "sha256": "d2f983d10298c354cea1ae6e7009027dd2966064175d3e6271a425220bc674ae",
+      "description": "300-second complete capture direct WASAPI receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-5min-analysis.json",
+      "bytes": 7481,
+      "sha256": "b334650ac724f235fc24b332218d545d593a48e4c0223098ad6638a6cf573931",
+      "description": "300-second complete capture independent numerical analysis"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-240s.zip",
+      "bytes": 6140682,
+      "sha256": "5cf51fd2b2f958b6de96b3bdf3fb516b5d59ad1b66b4dfea4c6e0f9deee3e001",
+      "description": "Lossless ZIP containing 240.1-second interrupted capture raw WAVEFORMATEXTENSIBLE WAV"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-240s.receipt.json",
+      "bytes": 1471,
+      "sha256": "94aa9a8e9377e30c20443613d7fe6de065b569441f22e58e6179086ccbae92e6",
+      "description": "240.1-second interrupted capture direct WASAPI receipt"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-exclusive-direct-240s-analysis.json",
+      "bytes": 7488,
+      "sha256": "a1c09ab03a45fe4c8b52a2666ffcacd777796d120b8cfa999f62279dca988cb6",
+      "description": "240.1-second interrupted capture independent numerical analysis"
+    }
+  ],
+  "archiveContent": [
+    {
+      "archive": "arcing-toaster-r3-exclusive-direct-5min.zip",
+      "member": "arcing-toaster-r3-exclusive-direct-5min.wav",
+      "memberSha256": "21166b68f16aa306f9f02902a890fe841749db033374f3ad641db191f0bdb47a",
+      "memberBytes": 57600080,
+      "roundTripVerified": true
+    },
+    {
+      "archive": "arcing-toaster-r3-exclusive-direct-240s.zip",
+      "member": "arcing-toaster-r3-exclusive-direct-5min-repeat.wav",
+      "memberSha256": "38c2f3107334dc222c7c003cdd48a53ae68959c1524a44bfbec4122b7bff1a7c",
+      "memberBytes": 46099280,
+      "roundTripVerified": true
+    }
+  ],
+  "noEepromOrEfuseChanges": true,
+  "noWindowsAudioSettingsChanged": true,
+  "subjectiveListeningPerformed": false
+}

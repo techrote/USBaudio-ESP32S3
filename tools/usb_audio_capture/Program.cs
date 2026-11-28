@@ -5,7 +5,7 @@ using NAudio.Wave;
 
 static int Usage()
 {
-    Console.Error.WriteLine("Usage:\n  UsbAudioCapture --list\n  UsbAudioCapture --probe --device \"exact recording endpoint name\"\n  UsbAudioCapture --device \"exact recording endpoint name\" --mode shared|exclusive --seconds N --output capture.wav");
+    Console.Error.WriteLine("Usage:\n  UsbAudioCapture --list\n  UsbAudioCapture --probe --device \"exact recording endpoint name\"\n  UsbAudioCapture --device \"exact recording endpoint name\" --mode shared|exclusive --seconds N --output capture.wav [--format mix|pcm16|pcm16-extensible] [--implementation naudio|direct-client]");
     return 2;
 }
 
@@ -94,6 +94,7 @@ if (deviceName is null || modeText is null || outputPath is null || !int.TryPars
 if (mode is null || bufferMs is < 1 or > 1000)
     return Usage();
 var formatText = (Option("--format") ?? (mode == AudioClientShareMode.Exclusive ? "pcm16" : "mix")).ToLowerInvariant();
+var implementation = (Option("--implementation") ?? "naudio").ToLowerInvariant();
 
 using var deviceEnumerator = new MMDeviceEnumerator();
 var devices = deviceEnumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
@@ -107,6 +108,25 @@ if (matches.Length != 1)
 
 using var selectedDevice = matches[0];
 foreach (var endpoint in devices.Where(d => !ReferenceEquals(d, selectedDevice))) endpoint.Dispose();
+if (implementation == "direct-client")
+{
+    if (mode != AudioClientShareMode.Exclusive)
+    {
+        Console.Error.WriteLine("The direct-client path is an exclusive-mode diagnostic.");
+        return Usage();
+    }
+
+    WaveFormat directFormat = formatText switch
+    {
+        "pcm16" => new WaveFormat(48000, 16, 2),
+        "pcm16-extensible" => new WaveFormatExtensible(48000, 16, 2),
+        _ => throw new ArgumentException("The direct-client path requires pcm16 or pcm16-extensible format."),
+    };
+    return DirectWasapiCapture.Run(selectedDevice.ID, selectedDevice.FriendlyName, directFormat, bufferMs, seconds, outputPath);
+}
+if (implementation != "naudio")
+    return Usage();
+
 using var capture = new WasapiCapture(selectedDevice, useEventSync: eventSync, audioBufferMillisecondsLength: bufferMs)
 {
     ShareMode = mode.Value,
@@ -183,7 +203,7 @@ var mediaDurationSeconds = (double)capturedFrames / formatDetails.SampleRate;
 var receipt = new
 {
     tool = "UsbAudioCapture",
-    toolVersion = "1.0.0",
+    toolVersion = "1.1.0",
     deviceName,
     mode = mode.ToString(),
     requestedFormat = formatText,

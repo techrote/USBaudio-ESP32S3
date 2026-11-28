@@ -9,6 +9,7 @@ on:
       - 'specimens/synth/SYN-PHY-001-pm-uac/**'
       - 'tools/usb_audio_capture/**'
       - '.github/workflows/usb-dsp-physical.yml'
+      - '.gitattributes'
   workflow_dispatch:
 
 permissions:

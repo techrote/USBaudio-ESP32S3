@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import struct
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,7 @@ def read_riff(path: Path) -> tuple[dict, np.ndarray]:
         raise ValueError("expected RIFF/WAVE")
     offset = 12
     fmt = None
+    fmt_chunk = None
     payload = None
     while offset + 8 <= len(raw):
         chunk_id = raw[offset : offset + 4]
@@ -28,13 +30,34 @@ def read_riff(path: Path) -> tuple[dict, np.ndarray]:
             if len(chunk) < 16:
                 raise ValueError("truncated fmt chunk")
             fmt = struct.unpack_from("<HHIIHH", chunk)
+            fmt_chunk = chunk
         elif chunk_id == b"data":
             payload = chunk
             break
         offset = start + chunk_size + (chunk_size & 1)
     if fmt is None or payload is None:
         raise ValueError("WAV lacks fmt or data chunk")
-    encoding, channels, rate, byte_rate, block_align, bits = fmt
+    wave_format_tag, channels, rate, byte_rate, block_align, bits = fmt
+    encoding = wave_format_tag
+    valid_bits = bits
+    channel_mask = None
+    subformat_guid = None
+    if wave_format_tag == 0xFFFE:
+        if fmt_chunk is None or len(fmt_chunk) < 40:
+            raise ValueError("truncated WAVEFORMATEXTENSIBLE fmt chunk")
+        extension_size = struct.unpack_from("<H", fmt_chunk, 16)[0]
+        if extension_size < 22:
+            raise ValueError("invalid WAVEFORMATEXTENSIBLE extension size")
+        valid_bits, channel_mask = struct.unpack_from("<HI", fmt_chunk, 18)
+        subformat_guid = uuid.UUID(bytes_le=fmt_chunk[24:40])
+        pcm_guid = uuid.UUID("00000001-0000-0010-8000-00aa00389b71")
+        float_guid = uuid.UUID("00000003-0000-0010-8000-00aa00389b71")
+        if subformat_guid == pcm_guid:
+            encoding = 1
+        elif subformat_guid == float_guid:
+            encoding = 3
+        else:
+            raise ValueError(f"unsupported WAVEFORMATEXTENSIBLE subformat GUID {subformat_guid}")
     if channels < 1 or rate < 1 or block_align < 1:
         raise ValueError("invalid WAV format values")
     if len(payload) % block_align:
@@ -58,11 +81,15 @@ def read_riff(path: Path) -> tuple[dict, np.ndarray]:
     frames = samples.reshape(-1, channels)
     return {
         "formatCode": encoding,
+        "waveFormatTag": wave_format_tag,
+        "subformatGuid": None if subformat_guid is None else str(subformat_guid),
         "channels": channels,
         "sampleRate": rate,
         "byteRate": byte_rate,
         "blockAlign": block_align,
         "bitsPerSample": bits,
+        "validBitsPerSample": valid_bits,
+        "channelMask": channel_mask,
         "frameCount": int(frames.shape[0]),
         "durationSeconds": float(frames.shape[0] / rate),
     }, frames
@@ -129,7 +156,7 @@ def main() -> None:
             phrase_peaks.append({"phraseIndex": phrase, "topPeaks": top_peaks(safe, fmt["sampleRate"], start, count)})
     result = {
         "tool": "analyze_capture.py",
-        "toolVersion": "1.0.0",
+        "toolVersion": "1.1.0",
         "numpyVersion": np.__version__,
         "file": args.wav.name,
         "sha256": hashlib.sha256(args.wav.read_bytes()).hexdigest(),

@@ -23,6 +23,14 @@ Capture from an explicitly named endpoint in shared mode:
 
 Repeat with `--mode exclusive` as a separate trial. The utility writes the captured stream in the format exposed by WASAPI and a JSON receipt next to the WAV. The receipt records bytes, frames, duration, event count, and format. It deliberately omits Windows endpoint IDs; callers must choose the exact active endpoint name and verify its PnP parent before physical qualification.
 
+For an exclusive-mode diagnostic that calls NAudio's `AudioClient`/`IAudioClient` API directly from an STA thread and records native packet positions/flags, select `--implementation direct-client`. It uses the requested buffer duration as both exclusive buffer duration and device period for event-driven capture. The receipt omits the endpoint ID; identify the selected endpoint by its exact name and separately verify its PnP parent before physical qualification. Example:
+
+```powershell
+.\bin\Release\net8.0-windows\UsbAudioCapture.exe --device "Microphone (Audio control)" --mode exclusive --implementation direct-client --format pcm16-extensible --buffer-ms 10 --seconds 15 --output .\evidence\capture-exclusive-direct-client.wav
+```
+
+This lower-level path does not change endpoint settings. A successful initialization is required before any samples can be captured; HRESULTs and zero-frame attempts remain explicit failures. The native packet discontinuity flag and device positions supplement, but do not replace, independent stream-quality analysis.
+
 Probe one explicitly selected active endpoint's exact format support and device periods:
 
 ```powershell

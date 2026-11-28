@@ -44,5 +44,58 @@
     }
   ],
   "endpoint": "Microphone (Audio control), mapped to VID:PID 303A:8051",
-  "variant": "r3-arcing-toaster-in-the-bath"
+  "variant": "r3-arcing-toaster-in-the-bath",
+  "exclusiveCaptures": [
+    {
+      "id": "r3-exclusive-direct-short-15s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 15.01,
+      "wav": "evidence/arcing-toaster-r3-exclusive-direct-15s.wav",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-15s.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-15s-analysis.json",
+      "status": "PASS_CAPTURE"
+    },
+    {
+      "id": "r3-exclusive-direct-restarts-3x2s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "trials": 3,
+      "eachDurationSeconds": 2,
+      "status": "PASS_CAPTURE; zero WASAPI flags, position gaps, and event timeouts"
+    },
+    {
+      "id": "r3-exclusive-direct-diagnostic-30s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 30.01,
+      "wav": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.wav",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-30s-analysis.json",
+      "status": "PASS_CAPTURE; zero WASAPI flags, position gaps, and event timeouts"
+    },
+    {
+      "id": "r3-exclusive-direct-sustained-300s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 300,
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-5min.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-5min.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-5min-analysis.json",
+      "status": "CAPTURE_COMPLETED; one device-position mismatch; continuity INCONCLUSIVE"
+    },
+    {
+      "id": "r3-exclusive-direct-repeat-invalidated-240s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "requestedSeconds": 300,
+      "capturedSeconds": 240.1,
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-240s.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-240s.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-240s-analysis.json",
+      "errorHResult": "0x88890004",
+      "status": "FAIL; endpoint invalidated before requested duration; r3 USB product absent afterward"
+    }
+  ],
+  "exclusiveCaptureManifest": "evidence/exclusive-direct-capture-manifest-r3.json"
 }
