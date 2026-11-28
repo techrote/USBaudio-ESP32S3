@@ -35,6 +35,8 @@ internal static class Program
     private static readonly DevPropKey DevNodeContainerIdKey = new(new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static readonly short[] SoftClipTable = Enumerable.Range(0, 257)
+        .Select(index => SoftClipTableValue(index * 128)).ToArray();
 
     public static async Task<int> Main(string[] args)
     {
@@ -60,6 +62,7 @@ internal static class Program
                 "self-check" => SelfCheck(),
                 "status" => ReadStatus(options),
                 "control" => Control(options),
+                "capture" => await CaptureGenerated(options),
                 "run" => await RunQualification(options, stress: false),
                 "stress" => await RunQualification(options, stress: true),
                 _ => UnknownCommand(args[0]),
@@ -179,6 +182,23 @@ internal static class Program
         var repeat = BuildPattern(testFrames);
         if (!pattern.AsSpan().SequenceEqual(repeat))
             throw new InvalidOperationException("Host test pattern is not deterministic.");
+        var waveshaperReference = ApplyDeviceProcessingReference(pattern, "waveshaper");
+        var delayReference = ApplyDeviceProcessingReference(pattern, "delay");
+        if (waveshaperReference.AsSpan().SequenceEqual(pattern) || delayReference.AsSpan().SequenceEqual(pattern))
+            throw new InvalidOperationException("DSP reference processors did not transform the deterministic source.");
+        var delayImpulse = new short[(5760 + 1) * Channels];
+        delayImpulse[0] = 16000;
+        var delayImpulseReference = ApplyDeviceProcessingReference(delayImpulse, "delay");
+        if (delayImpulseReference[0] != 12000 || delayImpulseReference[5760 * Channels] != 4000)
+            throw new InvalidOperationException("The delay reference did not produce its immediate dry and 120 ms echo taps.");
+        foreach (var reference in new[] { waveshaperReference, delayReference })
+        {
+            var referenceBytes = ToPcmBytes(reference);
+            var referenceAlignment = FindCorrelation(reference, referenceBytes);
+            var referenceIntegrity = CompareAlignedSamples(reference, referenceBytes, referenceAlignment.CapturedFrameOffset);
+            if (referenceAlignment.CapturedFrameOffset != WarmupFrames || referenceIntegrity.MismatchSamples != 0)
+                throw new InvalidOperationException("A transformed PCM oracle failed its deterministic exact comparison.");
+        }
 
         var provider = new BufferedPatternProvider(new WaveFormat(SampleRate, BitsPerSample, Channels), pattern);
         var firstChunk = new byte[ProbeFrames * BlockAlign];
@@ -409,6 +429,7 @@ internal static class Program
             outcome = "PASS",
             hardwareAccessed = false,
             deterministicPattern = true,
+                processorReferences = new { waveshaper = true, delay = true, delayImpulseTapsAt0And120ms = true },
             pcmProviderBytesMatchReference = true,
             correlationExpectedOffsetFrames = captureLeadFrames,
             correlationMeasuredOffsetFrames = alignment.CapturedFrameOffset,
@@ -475,7 +496,10 @@ internal static class Program
                 {
                     "generated" => 0,
                     "identity" => 1,
-                    _ => throw new ArgumentException("mode value must be generated or identity"),
+                    "waveshaper" => 2,
+                    "delay" => 3,
+                    "synth" => 4,
+                    _ => throw new ArgumentException("mode value must be generated, identity, waveshaper, delay, or synth"),
                 };
                 break;
             case "route":
@@ -553,6 +577,223 @@ internal static class Program
         return stateMatches ? 0 : 3;
     }
 
+    private static async Task<int> CaptureGenerated(Dictionary<string, string> options)
+    {
+        var captureId = Required(options, "capture-id");
+        var signalName = (Option(options, "signal") ?? "synth").ToLowerInvariant();
+        var modeValue = signalName switch
+        {
+            "noise" => (byte)0,
+            "synth" => (byte)4,
+            _ => throw new ArgumentException("signal must be noise or synth"),
+        };
+        var seconds = ParseInt(Option(options, "seconds") ?? "5", 1, MaximumRunSeconds, "seconds");
+        var bufferMs = ParseInt(Option(options, "buffer-ms") ?? "40", 1, 2000, "buffer-ms");
+        var rawCapture = (Option(options, "raw-capture") ?? "false").ToLowerInvariant() switch
+        {
+            "false" => false,
+            "true" => true,
+            _ => throw new ArgumentException("raw-capture must be true or false"),
+        };
+        var outputDirectory = Path.GetFullPath(Option(options, "outdir") ?? Path.Combine("captures", $"generated-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss-fff}"));
+        Directory.CreateDirectory(outputDirectory);
+
+        using var enumerator = new MMDeviceEnumerator();
+        using var captureDevice = enumerator.GetDevice(captureId);
+        if (!SelectionFlowMatches(captureDevice.DataFlow, DataFlow.Capture))
+            return WriteCaptureNotRun(outputDirectory, "Selected MMDevice endpoint is not a capture endpoint.", "FAIL");
+        var hid = OpenHid(Option(options, "hid-id"));
+        using var hidStream = hid.Stream;
+        var association = SameContainer(GetAudioContainerId(captureDevice), GetHidContainerId(hid.Device.DevicePath));
+        if (association == false)
+            return WriteCaptureNotRun(outputDirectory, "Selected capture endpoint and diagnostic HID interface belong to different PnP containers.", "NOT-RUN");
+
+        HidStatus armed;
+        try
+        {
+            armed = ReadFreshStatus(hidStream, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            armed = SendAcknowledgedCommand(hidStream, armed, 1, modeValue, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armed, 1, modeValue)) throw new InvalidDataException("Fresh acknowledgement did not report the requested generator mode.");
+            armed = SendAcknowledgedCommand(hidStream, armed, 2, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            armed = SendAcknowledgedCommand(hidStream, armed, 3, 100, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            armed = SendAcknowledgedCommand(hidStream, armed, 4, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            armed = SendAcknowledgedCommand(hidStream, armed, 5, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+        }
+        catch (Exception ex)
+        {
+            return WriteCaptureNotRun(outputDirectory, $"Generator arming failed before recording ({ex.GetType().Name}).", "NOT-RUN");
+        }
+
+        var requestedFormat = new WaveFormat(SampleRate, BitsPerSample, Channels);
+        using var captureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
+        using var rawCaptureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
+        var captureBlocks = new List<CaptureBlock>();
+        long fileFrames = 0;
+        long rawBytes = 0;
+        long positionGaps = 0;
+        long positionOverlaps = 0;
+        long unalignedBytes = 0;
+        var discontinuityBlocks = 0;
+        var timestampErrorBlocks = 0;
+        var silentFlagBlocks = 0;
+        Exception? recordingError = null;
+        var stopped = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var recorder = new ExclusiveEventWasapiCapture(captureDevice, requestedFormat, bufferMs, rawCapture);
+        recorder.DataAvailable += (data, flags, devicePosition, qpcPosition) =>
+        {
+            var alignedLength = data.Length - data.Length % recorder.WaveFormat.BlockAlign;
+            var frames = alignedLength / recorder.WaveFormat.BlockAlign;
+            if (captureBlocks.Count > 0)
+            {
+                var previous = captureBlocks[^1];
+                var delta = devicePosition - (previous.DevicePosition + previous.Frames);
+                if (delta > 0) positionGaps += delta;
+                else if (delta < 0) positionOverlaps -= delta;
+            }
+            var rawStart = rawBytes;
+            var frameStart = fileFrames;
+            var unaligned = data.Length - alignedLength;
+            captureBlocks.Add(new CaptureBlock(frameStart, rawStart, devicePosition, frames, data.Length,
+                unaligned, qpcPosition, (int)flags, flags.ToString()));
+            rawCaptureBytes.Write(data);
+            captureBytes.Write(data[..alignedLength]);
+            rawBytes += data.Length;
+            fileFrames += frames;
+            unalignedBytes += unaligned;
+            if ((flags & AudioClientBufferFlags.DataDiscontinuity) != 0) discontinuityBlocks++;
+            if ((flags & AudioClientBufferFlags.TimestampError) != 0) timestampErrorBlocks++;
+            if ((flags & AudioClientBufferFlags.Silent) != 0) silentFlagBlocks++;
+        };
+        recorder.RecordingStopped += error => stopped.TrySetResult(error);
+        var captureStartedQpc = 0L;
+        try
+        {
+            recorder.StartRecording();
+            captureStartedQpc = recorder.CaptureStartedQpc100ns;
+            await Task.Delay(TimeSpan.FromSeconds(seconds));
+            recorder.StopRecording();
+            recordingError = await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (Exception ex)
+        {
+            recordingError = ex;
+            try { recorder.StopRecording(); } catch { }
+        }
+
+        var finalFresh = true;
+        HidStatus final;
+        try { final = ReadStatusAfter(hidStream, armed, TimeSpan.FromSeconds(3)); }
+        catch { final = armed; finalFresh = false; }
+
+        var pcm = captureBytes.ToArray();
+        var rawPcm = rawCaptureBytes.ToArray();
+        var captureFormat = recorder.WaveFormat;
+        var exactFormat = IsExactPcm16Stereo48k(captureFormat);
+        var capturedFrames = exactFormat ? pcm.Length / BlockAlign : pcm.Length / Math.Max(1, captureFormat.BlockAlign);
+        var rmsPeak = MeasurePcmLevel(pcm, captureFormat);
+        var enoughFrames = capturedFrames >= seconds * SampleRate * 95L / 100L;
+        var packetFault = positionGaps != 0 || positionOverlaps != 0 || unalignedBytes != 0 ||
+            discontinuityBlocks != 0 || timestampErrorBlocks != 0 || recorder.EventWaitTimeoutCount != 0;
+        var signalPresent = rmsPeak.NonzeroSamples > capturedFrames && rmsPeak.PeakLsb >= 512 && rmsPeak.RmsLsb >= 128;
+        var outcome = !exactFormat || association is null || !enoughFrames || recordingError is not null || !finalFresh
+            ? "INCONCLUSIVE"
+            : packetFault || !signalPresent || final.UnderflowFrames != armed.UnderflowFrames ||
+              final.DroppedFrames != armed.DroppedFrames || final.InvalidBytes != armed.InvalidBytes ||
+              final.StaleFrames != armed.StaleFrames
+                ? "FAIL"
+                : "PASS";
+        object? frequency = signalName == "synth" ? new
+        {
+            leftHz = EstimateSineFrequency(pcm, captureFormat, 0.25, 0.20, 0),
+            rightHz = EstimateSineFrequency(pcm, captureFormat, 0.25, 0.20, 1),
+        } : null;
+
+        var rawPath = Path.Combine(outputDirectory, "recording-capture.raw");
+        var wavPath = Path.Combine(outputDirectory, "recording-capture.wav");
+        var blocksPath = Path.Combine(outputDirectory, "capture-blocks.json");
+        var resultPath = Path.Combine(outputDirectory, "result.json");
+        await File.WriteAllBytesAsync(rawPath, rawPcm);
+        if (exactFormat && pcm.Length % BlockAlign == 0) WritePcm16Wave(wavPath, pcm, SampleRate, Channels);
+        var metadata = new { schema = "trn01-capture-blocks-v1", sampleRate = captureFormat.SampleRate,
+            channels = captureFormat.Channels, blockAlign = captureFormat.BlockAlign, blocks = captureBlocks };
+        await File.WriteAllTextAsync(blocksPath, JsonSerializer.Serialize(metadata, JsonOptions));
+        var result = new
+        {
+            schema = "trn01-generated-capture-v1", outcome, signal = signalName,
+            firmwareMode = modeValue, requestedDurationSeconds = seconds, requestedBufferMs = bufferMs,
+            captureStartedQpc100ns = captureStartedQpc, rawCaptureModeRequested = rawCapture,
+            deviceAssociation = new { method = "PnP ContainerId comparison for selected capture endpoint and diagnostic HID interface.",
+                captureAndHidSameContainer = association.HasValue ? association.Value.ToString().ToUpperInvariant() : "UNKNOWN" },
+            format = FormatInfo(captureFormat), exactFormat,
+            capture = new { frames = capturedFrames, requiredMinimumFrames = seconds * SampleRate * 95L / 100L,
+                rawBytes = rawPcm.Length, alignedBytes = pcm.Length, unalignedBytes, blocks = captureBlocks.Count,
+                positionGaps, positionOverlaps, discontinuityBlocks, timestampErrorBlocks, silentFlagBlocks,
+                eventWaitTimeouts = recorder.EventWaitTimeoutCount, enoughFrames },
+            signalAnalysis = new { rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
+                nonzeroSamples = rmsPeak.NonzeroSamples, zeroCrossingFrequencyHz = frequency },
+            firmware = new { armed = armed.ToObject(), final = final.ToObject(), finalStatusFresh = finalFresh,
+                generatedFrames = unchecked(final.GeneratedFrames - armed.GeneratedFrames),
+                underflowFrames = unchecked(final.UnderflowFrames - armed.UnderflowFrames),
+                droppedFrames = unchecked(final.DroppedFrames - armed.DroppedFrames),
+                staleFrames = unchecked(final.StaleFrames - armed.StaleFrames) },
+            recordingError = recordingError is null ? null : new { type = recordingError.GetType().Name, hresult = $"0x{recordingError.HResult:X8}" },
+            artifacts = new { captureRaw = "recording-capture.raw", captureWave = exactFormat ? "recording-capture.wav" : null,
+                captureBlocks = "capture-blocks.json", pcmSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pcm)).ToLowerInvariant() }
+        };
+        await File.WriteAllTextAsync(resultPath, JsonSerializer.Serialize(result, JsonOptions));
+        Console.WriteLine(JsonSerializer.Serialize(new { outcome, signal = signalName, format = FormatInfo(captureFormat),
+            capturedFrames, rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
+            zeroCrossingFrequencyHz = frequency, generatedFrames = unchecked(final.GeneratedFrames - armed.GeneratedFrames),
+            positionGaps, discontinuityBlocks, eventWaitTimeouts = recorder.EventWaitTimeoutCount,
+            evidenceDirectoryName = Path.GetFileName(outputDirectory) }, JsonOptions));
+        return OutcomeExitCode(outcome);
+    }
+
+    private static int WriteCaptureNotRun(string outputDirectory, string reason, string outcome)
+    {
+        var code = outcome == "FAIL" ? 3 : 4;
+        File.WriteAllText(Path.Combine(outputDirectory, "result.json"), JsonSerializer.Serialize(
+            new { schema = "trn01-generated-capture-v1", outcome, exitCode = code, reasons = new[] { reason } }, JsonOptions));
+        Console.WriteLine(JsonSerializer.Serialize(new { outcome, reasons = new[] { reason } }, JsonOptions));
+        return code;
+    }
+
+    private static (double RmsLsb, int PeakLsb, long NonzeroSamples) MeasurePcmLevel(byte[] pcm, WaveFormat format)
+    {
+        if (!IsExactPcm16Stereo48k(format) || pcm.Length % BlockAlign != 0) return (0, 0, 0);
+        long nonzero = 0;
+        long sumSquares = 0;
+        var peak = 0;
+        for (var offset = 0; offset < pcm.Length; offset += sizeof(short))
+        {
+            var sample = BinaryPrimitives.ReadInt16LittleEndian(pcm.AsSpan(offset, sizeof(short)));
+            var magnitude = Math.Abs((int)sample);
+            if (sample != 0) nonzero++;
+            sumSquares += (long)sample * sample;
+            if (magnitude > peak) peak = magnitude;
+        }
+        var totalSamples = pcm.Length / sizeof(short);
+        return (totalSamples == 0 ? 0 : Math.Sqrt(sumSquares / (double)totalSamples), peak, nonzero);
+    }
+
+    private static double? EstimateSineFrequency(byte[] pcm, WaveFormat format, double startSeconds, double durationSeconds, int channel)
+    {
+        if (!IsExactPcm16Stereo48k(format) || channel is < 0 or >= Channels) return null;
+        var frames = pcm.Length / BlockAlign;
+        var start = Math.Clamp((int)(startSeconds * SampleRate), 1, Math.Max(1, frames - 2));
+        var end = Math.Min(frames, start + (int)(durationSeconds * SampleRate));
+        if (end - start < 1000) return null;
+        var previous = BinaryPrimitives.ReadInt16LittleEndian(pcm.AsSpan(start * BlockAlign + channel * sizeof(short), sizeof(short)));
+        var crossings = 0;
+        for (var frame = start + 1; frame < end; frame++)
+        {
+            var current = BinaryPrimitives.ReadInt16LittleEndian(pcm.AsSpan(frame * BlockAlign + channel * sizeof(short), sizeof(short)));
+            if ((previous < 0 && current >= 0) || (previous >= 0 && current < 0)) crossings++;
+            previous = current;
+        }
+        return crossings * SampleRate / (2.0 * (end - start));
+    }
+
     private static async Task<int> RunQualification(Dictionary<string, string> options, bool stress)
     {
         var renderId = Required(options, "render-id");
@@ -572,6 +813,22 @@ internal static class Program
         };
         var bufferMs = ParseInt(Option(options, "buffer-ms") ?? "40", 1, 2000, "buffer-ms");
         var seconds = ParseInt(Option(options, "seconds") ?? (stress ? "120" : "8"), 2, MaximumRunSeconds, "seconds");
+        var renderTailGuardMs = ParseInt(Option(options, "render-tail-ms") ?? "100", 0, 2000, "render-tail-ms");
+        var deviceModeName = (Option(options, "device-mode") ?? "identity").ToLowerInvariant();
+        var deviceModeValue = deviceModeName switch
+        {
+            "identity" => (byte)1,
+            "waveshaper" => (byte)2,
+            "delay" => (byte)3,
+            _ => throw new ArgumentException("device-mode must be identity, waveshaper, or delay"),
+        };
+        var referenceName = deviceModeName switch
+        {
+            "identity" => "bit-exact PCM identity",
+            "waveshaper" => "TRN-01 rational soft clipper",
+            "delay" => "TRN-01 120 ms stereo echo (25% feedback, 75/25 dry/wet)",
+            _ => throw new InvalidOperationException("Unreachable device processing mode."),
+        };
         var outputDirectory = Path.GetFullPath(Option(options, "outdir") ?? Path.Combine("captures", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
         Directory.CreateDirectory(outputDirectory);
         var runStartedUtc = DateTimeOffset.UtcNow;
@@ -602,8 +859,8 @@ internal static class Program
         try
         {
             armedStatus = ReadFreshStatus(hidStream, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
-            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 1, 1, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // identity loopback
-            if (!CommandStateMatches(armedStatus, 1, 1)) throw new InvalidDataException("Fresh command acknowledgement did not report identity mode.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 1, deviceModeValue, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armedStatus, 1, deviceModeValue)) throw new InvalidDataException("Fresh command acknowledgement did not report the requested processing mode.");
             armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 2, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // identity channel route
             if (!CommandStateMatches(armedStatus, 2, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report identity channel routing.");
             armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 3, 100, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unity gain
@@ -619,6 +876,7 @@ internal static class Program
         var waveFormat = new WaveFormat(SampleRate, BitsPerSample, Channels);
         var testFrames = checked((seconds + 2) * SampleRate);
         var pattern = BuildPattern(testFrames);
+        var expectedPattern = ApplyDeviceProcessingReference(pattern, deviceModeName);
         var source = new BufferedPatternProvider(waveFormat, pattern);
         var captureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
         var rawCaptureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
@@ -744,8 +1002,13 @@ internal static class Program
         });
 
         await Task.Delay(TimeSpan.FromSeconds(seconds));
-        var playbackStopQpc = QpcNow100ns();
         timer.Stop();
+        // Keep the render endpoint active beyond the compared signal window. Calling
+        // Stop at the exact window boundary can flush queued WASAPI audio and create
+        // a false tail mismatch (or a real transport underrun at the test edge).
+        if (renderTailGuardMs > 0)
+            await Task.Delay(renderTailGuardMs);
+        var playbackStopQpc = QpcNow100ns();
         player.Stop();
         var captureTailDrainMs = Math.Max(100, bufferMs);
         await Task.Delay(captureTailDrainMs);
@@ -808,16 +1071,16 @@ internal static class Program
         await File.WriteAllBytesAsync(sourceRawPath, sourcePcm);
         WritePcm16Wave(sourcePath, sourcePcm, SampleRate, Channels);
 
-        var correlation = exactFormat ? FindCorrelation(pattern, captureCopy) : new CorrelationResult(-1, 0);
+        var correlation = exactFormat ? FindCorrelation(expectedPattern, captureCopy) : new CorrelationResult(-1, 0);
         var alignmentValid = correlation.CapturedFrameOffset >= 0 && Math.Abs(correlation.Correlation) >= MinimumAlignmentCorrelation;
         var alignedCaptureOffset = alignmentValid ? correlation.CapturedFrameOffset : -1;
         var clockDrift = alignmentValid
-            ? EstimateClockDrift(pattern, captureCopy, alignedCaptureOffset, seconds, blocksCopy, correlation.Correlation)
+            ? EstimateClockDrift(expectedPattern, captureCopy, alignedCaptureOffset, seconds, blocksCopy, correlation.Correlation)
             : ClockDriftResult.Unavailable("Identity alignment was not available.");
-        var sequentialFileIntegrity = CompareAlignedSamples(pattern, captureCopy, alignedCaptureOffset);
+        var sequentialFileIntegrity = CompareAlignedSamples(expectedPattern, captureCopy, alignedCaptureOffset);
         var activeSourceFrames = (long)seconds * SampleRate;
         var integrity = alignmentValid
-            ? CompareAlignedCaptureBlocks(pattern, captureCopy, blocksCopy, clockDrift.Points, activeSourceFrames)
+            ? CompareAlignedCaptureBlocks(expectedPattern, captureCopy, blocksCopy, clockDrift.Points, activeSourceFrames)
             : sequentialFileIntegrity;
         var captureQpc = alignmentValid && exactFormat ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
         var signalStartOutputFrame = (long)Math.Round(WarmupFrames * outputClientFormat.SampleRate / (double)SampleRate);
@@ -845,7 +1108,7 @@ internal static class Program
         if (!exactFormat) reasons.Add("The negotiated render or capture format is not exactly stereo PCM16 at 48 kHz; exact identity comparison was not valid.");
         if (!alignmentValid) reasons.Add("No usable initial stereo PCM correlation was found.");
         if (integrity.ComparedFrames < minimumComparedFrames) reasons.Add($"Only {integrity.ComparedFrames} aligned frames were compared; at least {minimumComparedFrames} were required.");
-        if (integrity.MismatchSamples > 0) reasons.Add($"Digital identity had {integrity.MismatchSamples} mismatched PCM samples.");
+        if (integrity.MismatchSamples > 0) reasons.Add($"The {deviceModeName} PCM reference had {integrity.MismatchSamples} mismatched scalar samples.");
         if (integrity.UnalignedCaptureBlocks > 0) reasons.Add($"{integrity.UnalignedCaptureBlocks} capture blocks could not be aligned to the deterministic PCM fingerprint; {integrity.UnalignedCaptureFrames} frames remain unverified.");
         if (recordingError is not null) reasons.Add("WASAPI recording stopped with an error.");
         if (captureDiscontinuities) reasons.Add("Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data.");
@@ -870,6 +1133,10 @@ internal static class Program
             host = new { os = Environment.OSVersion.VersionString, runtime = Environment.Version.ToString() },
             operation = stress ? "sustained" : "roundtrip",
             requestedDurationSeconds = seconds,
+            deviceMode = deviceModeName,
+            processingReference = referenceName,
+            renderTailGuardMs,
+            playbackRunDurationMs = checked(seconds * 1000 + renderTailGuardMs),
             windowsShareMode = shareMode.ToString(),
             requestedBufferMs = bufferMs,
             captureTailDrainMs,
@@ -935,7 +1202,8 @@ internal static class Program
                 correlation = correlation.Correlation,
                 minimumAcceptedCorrelation = MinimumAlignmentCorrelation,
                 clockDrift = clockDrift.ToObject(),
-                digitalIdentitySampleIntegrity = integrity,
+                expectedPcmSampleIntegrity = integrity,
+                digitalIdentitySampleIntegrity = deviceModeName == "identity" ? integrity : (SampleIntegrityResult?)null,
                 sequentialFileIdentityComparison = sequentialFileIntegrity,
                 exactFormatMatch = exactFormat,
                 estimatedSignalStartOutputFrame = signalStartOutputFrame,
@@ -1006,8 +1274,10 @@ internal static class Program
             outcome = overallOutcome,
             operation = stress ? "sustained" : "roundtrip",
             durationSeconds = seconds,
+            deviceMode = deviceModeName,
             mode = shareMode.ToString(),
             requestedBufferMs = bufferMs,
+            renderTailGuardMs,
             deviceAssociation = association.Overall,
             exactFormat,
             comparedFrames = integrity.ComparedFrames,
@@ -1046,6 +1316,64 @@ internal static class Program
         }
         return samples;
     }
+
+    private static short[] ApplyDeviceProcessingReference(short[] source, string deviceMode)
+    {
+        if (deviceMode == "identity") return source;
+        var expected = (short[])source.Clone();
+        if (deviceMode == "waveshaper")
+        {
+            for (var i = 0; i < expected.Length; i++) expected[i] = SoftClipReference(expected[i]);
+        }
+        else if (deviceMode == "delay")
+        {
+            const int delayFrames = 5760;
+            var delay = new short[delayFrames * Channels];
+            for (var frame = 0; frame < expected.Length / Channels; frame++)
+            {
+                var index = frame * Channels;
+                var delayIndex = (frame % delayFrames) * Channels;
+                for (var channel = 0; channel < Channels; channel++)
+                {
+                    var input = expected[index + channel];
+                    var delayed = delay[delayIndex + channel];
+                    expected[index + channel] = SaturateToInt16((3 * (int)input + delayed) / 4);
+                    delay[delayIndex + channel] = SaturateToInt16((int)input + delayed / 4);
+                }
+            }
+        }
+        return expected;
+    }
+
+    private static short SoftClipReference(short sample)
+    {
+        var magnitude = Math.Abs((int)sample);
+        var index = magnitude >> 7;
+        if (index >= 256)
+        {
+            var saturated = SoftClipTable[256];
+            return sample < 0 ? (short)-saturated : saturated;
+        }
+        var fraction = magnitude & 0x7f;
+        var first = (int)SoftClipTable[index];
+        var difference = (int)SoftClipTable[index + 1] - first;
+        var bias = difference < 0 ? -64 : 64;
+        var output = (short)(first + (difference * fraction + bias) / 128);
+        return sample < 0 ? (short)-output : output;
+    }
+
+    private static short SoftClipTableValue(int magnitude)
+    {
+        var magnitude64 = (long)magnitude;
+        const long scaleSquared = 32768L * 32768L;
+        var magnitudeSquared = magnitude64 * magnitude64;
+        var numerator = magnitude64 * (27 * scaleSquared + magnitudeSquared);
+        var denominator = 27 * scaleSquared + 9 * magnitudeSquared;
+        var rounded = (numerator + denominator / 2) / denominator;
+        return checked((short)rounded);
+    }
+
+    private static short SaturateToInt16(int value) => (short)Math.Clamp(value, short.MinValue, short.MaxValue);
 
     private delegate void CaptureDataHandler(ReadOnlySpan<byte> data, AudioClientBufferFlags flags,
         long devicePosition, long qpcPosition);
@@ -2135,9 +2463,10 @@ internal static class Program
         Console.WriteLine("  trn01-uac probe");
         Console.WriteLine("  trn01-uac self-check");
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
-        Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value ...] [--hid-id <exact HID path>]");
-        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--buffer-ms 40] [--seconds 8] [--raw-capture true|false] [--outdir captures/run]");
-        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--buffer-ms 40] [--seconds 120]");
+        Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
+        Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5] [--buffer-ms 40] [--raw-capture true|false] [--outdir captures/generated]");
+        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--buffer-ms 40] [--seconds 8] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
+        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--buffer-ms 40] [--seconds 120] [--render-tail-ms 100]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
     }
 

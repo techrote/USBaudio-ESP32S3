@@ -10,7 +10,8 @@ find_package(Threads REQUIRED)
 
 add_executable(trn01_audio_core_test
     audio_core_test.c
-    "${FIRMWARE_ROOT}/main/trn01_audio_core.c")
+    "${FIRMWARE_ROOT}/main/trn01_audio_core.c"
+    "${FIRMWARE_ROOT}/main/trn01_dsp.c")
 target_include_directories(trn01_audio_core_test PRIVATE "${FIRMWARE_ROOT}/main")
 target_link_libraries(trn01_audio_core_test PRIVATE Threads::Threads)
 if(NOT MSVC)

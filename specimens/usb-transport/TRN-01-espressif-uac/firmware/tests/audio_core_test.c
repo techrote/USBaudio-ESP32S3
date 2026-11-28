@@ -1,6 +1,8 @@
 #include "trn01_audio_core.h"
+#include "trn01_dsp.h"
 
 #include <assert.h>
+#include <math.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdio.h>
@@ -79,6 +81,79 @@ static void test_gain_and_routing(void)
     trn01_process_stereo(frame, 1, TRN01_ROUTE_IDENTITY,
                          TRN01_GAIN_UNITY_Q16 / 2, false);
     assert(get_sample(frame, 0) == 16000 && get_sample(frame, 1) == -16000);
+}
+
+static void test_dsp_processors(void)
+{
+    int16_t previous = INT16_MIN;
+    for (int32_t value = INT16_MIN; value <= INT16_MAX; ++value) {
+        const int16_t shaped = trn01_soft_clip_sample((int16_t)value);
+        assert(shaped >= previous);
+        previous = shaped;
+    }
+    assert(trn01_soft_clip_sample(0) == 0);
+    assert(trn01_soft_clip_sample(INT16_MAX) < INT16_MAX);
+    assert(trn01_soft_clip_sample(INT16_MIN) > INT16_MIN);
+    for (int32_t value = -32767; value <= 32767; value += 257) {
+        const double magnitude = fabs((double)value);
+        const double scale2 = 32768.0 * 32768.0;
+        const double reference = copysign(magnitude * (27.0 * scale2 + magnitude * magnitude) /
+            (27.0 * scale2 + 9.0 * magnitude * magnitude), (double)value);
+        assert(abs((int)trn01_soft_clip_sample((int16_t)value) - (int)llround(reference)) <= 1);
+    }
+
+    enum { DELAY_TEST_FRAMES = TRN01_DELAY_FRAMES * 2u + 1u };
+    uint8_t *delay_pcm = calloc(DELAY_TEST_FRAMES, TRN01_FRAME_BYTES);
+    assert(delay_pcm != NULL);
+    put_sample(delay_pcm, 0, 16000);
+    put_sample(delay_pcm, 1, -8000);
+    trn01_delay_reset();
+    trn01_delay_stereo(delay_pcm, 5000);
+    trn01_delay_stereo(delay_pcm + 5000u * TRN01_FRAME_BYTES,
+                       DELAY_TEST_FRAMES - 5000u);
+    assert(get_sample(delay_pcm, 0) == 12000);
+    assert(get_sample(delay_pcm, 1) == -6000);
+    assert(get_sample(delay_pcm, (TRN01_DELAY_FRAMES - 1u) * 2u) == 0);
+    assert(get_sample(delay_pcm, TRN01_DELAY_FRAMES * 2u) == 4000);
+    assert(get_sample(delay_pcm, TRN01_DELAY_FRAMES * 2u + 1u) == -2000);
+    assert(get_sample(delay_pcm, TRN01_DELAY_FRAMES * 4u) == 1000);
+    assert(get_sample(delay_pcm, TRN01_DELAY_FRAMES * 4u + 1u) == -500);
+    free(delay_pcm);
+
+    enum { SYNTH_TEST_FRAMES = TRN01_DSP_SAMPLE_RATE / 4u };
+    uint8_t *synth_a = malloc(SYNTH_TEST_FRAMES * TRN01_FRAME_BYTES);
+    uint8_t *synth_b = malloc(SYNTH_TEST_FRAMES * TRN01_FRAME_BYTES);
+    assert(synth_a != NULL && synth_b != NULL);
+    trn01_synth_state_t state_a;
+    trn01_synth_state_t state_b;
+    trn01_synth_reset(&state_a);
+    trn01_synth_reset(&state_b);
+    trn01_synth_render(&state_a, synth_a, SYNTH_TEST_FRAMES);
+    trn01_synth_render(&state_b, synth_b, 5000);
+    trn01_synth_render(&state_b, synth_b + 5000u * TRN01_FRAME_BYTES,
+                       SYNTH_TEST_FRAMES - 5000u);
+    assert(memcmp(synth_a, synth_b, SYNTH_TEST_FRAMES * TRN01_FRAME_BYTES) == 0);
+    assert(get_sample(synth_a, 0) == 0 && get_sample(synth_a, 1) == 0);
+    int32_t peak_left = 0;
+    int32_t peak_right = 0;
+    uint32_t left_crossings = 0;
+    uint32_t right_crossings = 0;
+    for (uint32_t frame = 0; frame < SYNTH_TEST_FRAMES; ++frame) {
+        const int32_t left = get_sample(synth_a, frame * 2u);
+        const int32_t right = get_sample(synth_a, frame * 2u + 1u);
+        if (abs(left) > peak_left) peak_left = abs(left);
+        if (abs(right) > peak_right) peak_right = abs(right);
+        if (frame > 1500 && frame < 11000) {
+            if ((left < 0) != (get_sample(synth_a, (frame - 1u) * 2u) < 0)) left_crossings++;
+            if ((right < 0) != (get_sample(synth_a, (frame - 1u) * 2u + 1u) < 0)) right_crossings++;
+        }
+    }
+    assert(peak_left > 14000 && peak_left < 15000);
+    assert(peak_right > 14000 && peak_right < 15000);
+    assert(left_crossings >= 100 && left_crossings <= 110);
+    assert(right_crossings >= 146 && right_crossings <= 162);
+    free(synth_b);
+    free(synth_a);
 }
 
 static void test_frame_alignment_and_ring_edges(void)
@@ -345,6 +420,7 @@ static void test_stream_lifecycle(void)
 int main(void)
 {
     test_gain_and_routing();
+    test_dsp_processors();
     test_frame_alignment_and_ring_edges();
     test_randomized_chunks();
     test_concurrent_spsc();

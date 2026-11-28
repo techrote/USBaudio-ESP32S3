@@ -9,6 +9,7 @@
 #include "tusb.h"
 #include "usb_device_uac.h"
 #include "trn01_audio_core.h"
+#include "trn01_dsp.h"
 
 #define TRN01_SAMPLE_RATE       CONFIG_UAC_SAMPLE_RATE
 #define TRN01_RING_CAPACITY_FRAMES 1024u
@@ -17,6 +18,9 @@
 enum {
     MODE_GENERATED = 0,
     MODE_IDENTITY = 1,
+    MODE_SOFT_CLIP = 2,
+    MODE_DELAY = 3,
+    MODE_SYNTH = 4,
 };
 
 enum {
@@ -92,6 +96,9 @@ static uint16_t s_status_sequence;
 static uint32_t s_generator_left = 0x1ACEB00C;
 static uint32_t s_generator_right = 0x91E10DA5;
 static uint32_t s_generator_epoch = UINT32_MAX;
+static trn01_synth_state_t s_synth;
+static uint32_t s_synth_epoch = UINT32_MAX;
+static uint32_t s_delay_epoch = UINT32_MAX;
 
 static uint16_t next_command_sequence(uint16_t sequence)
 {
@@ -138,7 +145,7 @@ static esp_err_t playback_sink_cb(uint8_t *buf, size_t len, void *cb_ctx)
     epoch = s_lifecycle.generation;
     portEXIT_CRITICAL(&s_state_lock);
 
-    if (mode == MODE_IDENTITY && frames > 0) {
+    if (mode != MODE_GENERATED && mode != MODE_SYNTH && frames > 0) {
         const uint32_t written = trn01_frame_ring_write(&s_loopback, buf, frames, epoch);
         portENTER_CRITICAL(&s_state_lock);
         s_dropped_frames += frames - written;
@@ -167,7 +174,7 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
     muted = s_muted;
     epoch = s_lifecycle.generation;
     s_capture_frames += (uint32_t)frames;
-    if (mode == MODE_GENERATED) {
+    if (mode == MODE_GENERATED || mode == MODE_SYNTH) {
         s_generated_frames += (uint32_t)frames;
     }
     s_invalid_bytes += (uint32_t)remainder;
@@ -186,6 +193,12 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
             memcpy(&buf[i * TRN01_FRAME_BYTES], &left, sizeof(left));
             memcpy(&buf[i * TRN01_FRAME_BYTES + sizeof(left)], &right, sizeof(right));
         }
+    } else if (mode == MODE_SYNTH) {
+        if (s_synth_epoch != epoch) {
+            trn01_synth_reset(&s_synth);
+            s_synth_epoch = epoch;
+        }
+        trn01_synth_render(&s_synth, buf, frames);
     } else {
         uint32_t stale = 0;
         const uint32_t received = trn01_frame_ring_read(&s_loopback, buf, frames,
@@ -197,6 +210,16 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
             portEXIT_CRITICAL(&s_state_lock);
         }
         update_ring_watermarks();
+    }
+
+    if (mode == MODE_SOFT_CLIP) {
+        trn01_soft_clip_stereo(buf, frames);
+    } else if (mode == MODE_DELAY) {
+        if (s_delay_epoch != epoch) {
+            trn01_delay_reset();
+            s_delay_epoch = epoch;
+        }
+        trn01_delay_stereo(buf, frames);
     }
 
     trn01_process_stereo(buf, frames, (trn01_route_t)route, gain_q16, muted);
@@ -269,7 +292,7 @@ static void apply_hid_command(uint8_t command, uint8_t value, uint16_t sequence)
     }
     switch (command) {
     case HID_CMD_SET_MODE:
-        if (value <= MODE_IDENTITY) {
+        if (value <= MODE_SYNTH) {
             if (s_mode != value) {
                 trn01_lifecycle_discontinuity(&s_lifecycle);
             }
