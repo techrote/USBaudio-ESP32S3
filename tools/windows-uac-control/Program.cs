@@ -20,6 +20,8 @@ internal static class Program
     private const int HidPid = 0x8001;
     private const int WarmupFrames = SampleRate / 2;
     private const int ProbeFrames = 512;
+    private const long CriticalEventWindowFirstWaitIndex = 9_996;
+    private const int CriticalEventWindowSampleCount = 9;
     private const int CoarseProbeStep = 8;
     private const int ClockProbeIntervalSeconds = 1;
     private const int ClockProbeSearchRadiusFrames = 128;
@@ -530,6 +532,13 @@ internal static class Program
             ApplyEventWaitObservation("FAIL", 1) != "FAIL" ||
             ApplyEventWaitObservation("PASS", 0) != "PASS")
             throw new InvalidOperationException("WASAPI event-wait timeouts were not distinguished from demonstrated packet or PCM failure.");
+        var eventWindowIndicesCorrect = CriticalEventWindowSlot(CriticalEventWindowFirstWaitIndex - 1) == -1 &&
+            CriticalEventWindowSlot(CriticalEventWindowFirstWaitIndex) == 0 &&
+            CriticalEventWindowSlot(10_000) == 4 &&
+            CriticalEventWindowSlot(CriticalEventWindowFirstWaitIndex + CriticalEventWindowSampleCount - 1) == CriticalEventWindowSampleCount - 1 &&
+            CriticalEventWindowSlot(CriticalEventWindowFirstWaitIndex + CriticalEventWindowSampleCount) == -1;
+        if (!eventWindowIndicesCorrect)
+            throw new InvalidOperationException("The bounded event timing window does not select wait indices 9,996 through 10,004 exactly.");
 
         var generatedCaptureGate = new GeneratedCaptureVerdictInput(true, true, 479_520, 479_520,
             false, true, false, false, true, true, true, true, true, 0, 0);
@@ -671,6 +680,7 @@ internal static class Program
                 incompleteActiveSignalTailRejected = incompleteTailOutcome == "FAIL",
                 activeSilentPacketRejectedButWarmupSilenceExcluded = silentFlagClassification,
                 strictRoundtripRejectsDeadlineMissesGetBufferErrorsAndActiveSilence = !strictRejectsServiceFaults,
+                boundedCallbackTenThousandEventWindowVerified = eventWindowIndicesCorrect,
                 eventWaitTimeoutAloneIsInconclusive = ApplyEventWaitObservation("PASS", 1) == "INCONCLUSIVE",
                 droppedCaptureFramesRemainReportedAsPositionGaps = true,
                 missingSourceFrameWithContinuousDevicePositionsRejected = hiddenDropIntegrity.MismatchSamples > 0,
@@ -1812,6 +1822,10 @@ internal static class Program
         private long _maxEventWaitMicroseconds;
         private long _maxEventLoopIntervalMicroseconds;
         private long _lastEventLoopReturnTicks;
+        private readonly EventWaitWindowSample[] _eventWaitWindowSamples = new EventWaitWindowSample[CriticalEventWindowSampleCount];
+        private long _previousWindowDrainEndTicks;
+        private long _windowLastPacketDevicePosition = -1;
+        private long _windowLastPacketFrames;
         private long _bufferEmptyCount;
         private long _bufferErrorCount;
         private long _packetCount;
@@ -1917,6 +1931,7 @@ internal static class Program
                 client.SetEventHandle(frameEvent.SafeWaitHandle.DangerousGetHandle());
                 capture = client.AudioCaptureClient;
                 client.Start();
+                var eventLoopStartTicks = Stopwatch.GetTimestamp();
                 _started.TrySetResult(QpcNow100ns());
                 while (true)
                 {
@@ -1925,7 +1940,17 @@ internal static class Program
                     var waitReturnTicks = Stopwatch.GetTimestamp();
                     var waitTicks = waitReturnTicks - waitStartTicks;
                     var waitUs = Math.Max(0, (long)Math.Round(waitTicks * 1_000_000.0 / Stopwatch.Frequency));
-                    Interlocked.Increment(ref _eventWaitCount);
+                    var eventIndex = Interlocked.Increment(ref _eventWaitCount);
+                    var eventWindowSlot = CriticalEventWindowSlot(eventIndex);
+                    var afterPriorDrainToWaitStartUs = eventWindowSlot >= 0 && _previousWindowDrainEndTicks > 0
+                        ? Math.Max(0, (long)Math.Round(
+                            (waitStartTicks - _previousWindowDrainEndTicks) * 1_000_000.0 / Stopwatch.Frequency))
+                        : -1;
+                    if (eventWindowSlot >= 0)
+                    {
+                        _windowLastPacketDevicePosition = -1;
+                        _windowLastPacketFrames = 0;
+                    }
                     if (signaled) Interlocked.Increment(ref _eventSignalReturnCount);
                     RecordHistogram(_eventWaitDurationHistogram, waitUs);
                     UpdateMaximum(ref _maxEventWaitMicroseconds, waitUs);
@@ -1933,17 +1958,37 @@ internal static class Program
                     if (waitUs > longPeriodThresholdUs)
                         Interlocked.Increment(ref _eventWaitLongerThanPeriodCount);
                     var previousReturnTicks = Interlocked.Exchange(ref _lastEventLoopReturnTicks, waitReturnTicks);
+                    long loopUs = 0;
                     if (previousReturnTicks > 0 && waitReturnTicks >= previousReturnTicks)
                     {
                         var loopTicks = waitReturnTicks - previousReturnTicks;
-                        var loopUs = Math.Max(0, (long)Math.Round(loopTicks * 1_000_000.0 / Stopwatch.Frequency));
+                        loopUs = Math.Max(0, (long)Math.Round(loopTicks * 1_000_000.0 / Stopwatch.Frequency));
                         RecordHistogram(_eventLoopIntervalHistogram, loopUs);
                         UpdateMaximum(ref _maxEventLoopIntervalMicroseconds, loopUs);
                         if (loopUs > longPeriodThresholdUs)
                             Interlocked.Increment(ref _eventLoopLongerThanPeriodCount);
                     }
                     if (!signaled && !_stopping) Interlocked.Increment(ref _eventWaitTimeouts);
-                    ReadAvailablePackets(capture, silenceBuffer);
+                    var packetCountBeforeDrain = eventWindowSlot >= 0 ? Interlocked.Read(ref _packetCount) : 0;
+                    var emptyDrainCountBefore = eventWindowSlot >= 0 ? Interlocked.Read(ref _bufferEmptyCount) : 0;
+                    ReadAvailablePackets(capture, silenceBuffer, eventWindowSlot >= 0);
+                    if (eventWindowSlot >= 0)
+                    {
+                        var drainEndTicks = Stopwatch.GetTimestamp();
+                        var packetDrainPassUs = Math.Max(0, (long)Math.Round(
+                            (drainEndTicks - waitReturnTicks) * 1_000_000.0 / Stopwatch.Frequency));
+                        var packetCountAfterDrain = Interlocked.Read(ref _packetCount);
+                        var emptyDrainCountAfter = Interlocked.Read(ref _bufferEmptyCount);
+                        var elapsedUs = Math.Max(0, (long)Math.Round(
+                            (waitReturnTicks - eventLoopStartTicks) * 1_000_000.0 / Stopwatch.Frequency));
+                        _eventWaitWindowSamples[eventWindowSlot] = new EventWaitWindowSample(
+                            eventIndex, signaled, elapsedUs, waitUs, loopUs,
+                            afterPriorDrainToWaitStartUs, packetDrainPassUs,
+                            packetCountAfterDrain - packetCountBeforeDrain,
+                            emptyDrainCountAfter - emptyDrainCountBefore,
+                            _windowLastPacketDevicePosition, _windowLastPacketFrames);
+                        _previousWindowDrainEndTicks = drainEndTicks;
+                    }
                     if (_stopping) break;
                 }
             }
@@ -1967,7 +2012,7 @@ internal static class Program
             }
         }
 
-        private void ReadAvailablePackets(AudioCaptureClient capture, byte[] silenceBuffer)
+        private void ReadAvailablePackets(AudioCaptureClient capture, byte[] silenceBuffer, bool retainWindowPacketPosition)
         {
             while (true)
             {
@@ -1998,6 +2043,11 @@ internal static class Program
                     var packetLength = lease.Buffer.Length;
                     if (packetLength > silenceBuffer.Length)
                         throw new InvalidDataException($"WASAPI packet {packetLength} exceeds the preallocated silent packet buffer {silenceBuffer.Length}.");
+                    if (retainWindowPacketPosition)
+                    {
+                        _windowLastPacketDevicePosition = lease.DevicePosition;
+                        _windowLastPacketFrames = servicedFrames;
+                    }
                     var qpcPosition = lease.QPCPosition;
                     if (qpcPosition > 0)
                     {
@@ -2123,6 +2173,13 @@ internal static class Program
                 maxObservedUs = Interlocked.Read(ref _maxEventLoopIntervalMicroseconds),
                 distribution = HistogramToObject(_eventLoopIntervalHistogram),
                 semantics = "QPC interval between successive WaitOne returns; includes intervening packet-drain work and scheduling delay, not an endpoint packet interval.",
+            },
+            criticalEventWaitWindow = new
+            {
+                firstWaitIndex = CriticalEventWindowFirstWaitIndex,
+                lastWaitIndex = CriticalEventWindowFirstWaitIndex + CriticalEventWindowSampleCount - 1,
+                samples = _eventWaitWindowSamples.Where(sample => sample.WaitIndex != 0).ToArray(),
+                semantics = "Bounded host trace around WaitOne index 10,000. afterPriorDrainToWaitStartUs measures host-thread time after the previous packet drain ended and before this WaitOne began; packetDrainPassUs measures time from this WaitOne return through the next drain end. It also records WaitOne elapsed time, inter-return interval, per-pass packet/empty-drain counts, and the last serviced WASAPI device position. These are host-side timings, not USB bus timestamps; compare device positions to capture-block metadata.",
             },
             zeroFrameDrainEndCount = Interlocked.Read(ref _bufferEmptyCount),
             getBufferErrorCount = Interlocked.Read(ref _bufferErrorCount),
@@ -3084,6 +3141,12 @@ internal static class Program
         return flaggedBlocks;
     }
 
+    private static int CriticalEventWindowSlot(long waitIndex)
+    {
+        var slot = waitIndex - CriticalEventWindowFirstWaitIndex;
+        return slot >= 0 && slot < CriticalEventWindowSampleCount ? (int)slot : -1;
+    }
+
     private static string EvaluateCaptureOutcome(bool exactFormat, bool aligned, long comparedFrames, long minimumComparedFrames,
         double correlation, SampleIntegrityResult integrity, bool recordingError, bool discontinuity,
         long hostServiceDeadlineMisses = 0, long getBufferErrors = 0, int activeSilentFlagBlocks = 0)
@@ -3482,6 +3545,11 @@ internal static class Program
         bool FirmwareFrameCountMatches, bool DeterministicReferencePass, long HostServiceDeadlineMisses,
         long GetBufferErrors);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
+    private readonly record struct EventWaitWindowSample(long WaitIndex, bool SignalReturned,
+        long ElapsedAfterCaptureStartUs, long WaitElapsedUs, long IntervalFromPreviousWaitReturnUs,
+        long AfterPriorDrainToWaitStartUs, long PacketDrainPassUs,
+        long PacketsServicedThisPass, long EmptyDrainEndsThisPass,
+        long LastPacketDevicePosition, long LastPacketFrames);
     private readonly record struct TimedHidStatus(long Qpc100ns, HidStatus Status);
     private readonly record struct CounterDeltas(ulong UnderflowFrames, ulong DroppedFrames, ulong InvalidBytes, ulong StaleFrames)
     {
