@@ -21,6 +21,8 @@ candidate: TRN-01
 
 **Shared-mode limitation:** Board A shared PCM16 stereo/48 kHz endpoints opened, but strict identity did not pass. The default shared capture path had no usable initial correlation and one WASAPI discontinuity flag with zero position gaps/overlaps. Two raw-capture shared repeats each compared 552,000 frames and had 412,970 scalar mismatches (max 2 LSB, RMS 0.678869 LSB), one discontinuity flag and zero position gaps/overlaps. Windows/driver/endpoint processing is a plausible class of cause but is not isolated. This is a confirmed shared-mode exactness failure, not evidence of exclusive-mode transport loss.
 
+**Hosted build:** Push run [46147133067](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067) and PR run [46147145817](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817) passed the pinned baseline, mic-1ms and phy-diag builds, compiled descriptor validation, native tests and Windows utility checks on source snapshot `260f884`. The hosted phy-diag app hash differs from the locally installed Board A image. Normalized SDKCONFIG values and parsed descriptor fields match; the hosted artifact was not flashed, and cross-host byte identity is not claimed. See the [build comparison receipt](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/phy-diag-build-comparison.json).
+
 **PHY/eFuse interpretation:** The read-only Board A `USB_PHY_SEL` value is `0`; the second identified chip on COM23 also reads `0`. Board A nevertheless enumerated UAC after firmware runtime routing of the shared internal PHY. Thus the fuse selects a default route and is not required to enable UAC. Windows' second unassigned UAC device may be the previously observed device, but its physical board and eFuse state are unknown; no attribution is made. No eFuse was written.
 
 **Evidence boundary and remaining work:** [Install receipt](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json), [Windows/format/measurement summary](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/physical/windows-com22-uac-physical-reset-20261128.json), raw PCM, WAVE, callback metadata and structured results are under the specimen's `evidence/physical/board-a-com22-diag-*` paths. The 261-byte descriptor is compiled ELF evidence; on-wire descriptor capture remains NOT-RUN. Board A playback-only lifecycle, cable reconnect, suspend/resume, shared-mode exact identity, sub-10 ms buffer stability and DAW routing remain NOT-RUN or unresolved. Native ASIO is not claimed. PR #23 remains Draft/HOLD.
@@ -84,6 +86,10 @@ The successful Linux hosted build from commit `add7ba26392c126066b6ceaf320619f68
 ### USB-UAC-TRN01-DESC-002 — BUILD-REPRODUCED-ELF-SYMBOLS
 
 The current ELF contains the same intended 261-byte configuration shape: four interfaces, 93-byte AudioControl collection, OUT `0x01` playback (196 B), feedback IN `0x81` (4 B), capture IN `0x82` (196 B) and HID status IN `0x83` (64 B). Both PCM Type-I descriptors are stereo PCM16 in two-byte subslots, fixed 48,000 Hz. The clock source is fixed-rate and advertises read-only frequency/validity controls. Exact bytes and parser checks are in `evidence/descriptor-evidence.json`; `onWireCapture` remains null.
+
+## Superseded pre-physical qualification snapshot
+
+The records below predate the COM22-matched UAC enumeration and current Board A qualification above. Their NOT-RUN/pending statements are historical snapshots and do not describe the current PR head. Preserve them as chronology only; use CANDIDATE-004 and the current qualification receipt for acceptance state.
 
 ### USB-UAC-TRN01-CORE-002 — HOSTED NATIVE TEST PASS
 

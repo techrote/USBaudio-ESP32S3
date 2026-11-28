@@ -1,7 +1,7 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "NOT_PHYSICALLY_INSTALLED; mic-1ms profile with USB PHY result propagation was installed on COM22 and did not enumerate UAC/HID",
+  "physicalQualification": "NOT_PHYSICALLY_INSTALLED; Board A physical qualification used the separately receipted phy-diag image.",
   "buildStatus": "PASS",
   "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
   "target": "esp32s3",

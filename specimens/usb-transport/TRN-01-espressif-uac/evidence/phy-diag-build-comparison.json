@@ -1,0 +1,96 @@
+{
+  "schema": "trn01-local-hosted-build-comparison-v1",
+  "evidenceClass": "BUILD-ARTIFACT-COMPARISON",
+  "status": "PASS_BUILD_AND_DESCRIPTOR_EQUIVALENCE; BINARY_HASHES_DIFFER",
+  "localBuild": {
+    "sourceCommitAtInvocation": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "profile": "phy-diag",
+    "physicalImageInstalledOn": "Board A / COM22",
+    "applicationSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9",
+    "applicationSizeBytes": 247200,
+    "bootloaderSha256": "952fddf0de8f33527957a691991e588ad2d47b815624e8a5787ca0c90d2df3c1",
+    "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "applicationElfSha256": "0e1ca9af6e53509ef0ba0685ce8a534f4a8fb3837c3aa048c89e22c8aef6be44",
+    "applicationElfSizeBytes": 4395700,
+    "sdkconfigFileSha256": "72a184eed841a5e79a0a9fd34e5b1e7907a7c8c646e1a38c2ee72f364ef31a4c"
+  },
+  "hostedBuild": {
+    "workflowRunId": 46147133067,
+    "workflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067",
+    "sourceCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+    "profile": "phy-diag",
+    "physicalQualification": "NOT_RUN",
+    "applicationSha256": "0b2033e40d12a55430ca2903ec314016354cafc4e0f1dcb48c77dd985b9feded",
+    "applicationSizeBytes": 247200,
+    "bootloaderSha256": "520293e292f433f90d98bea12181d131ed4c88cbf0e8e6aad4a3423b1c77b8e5",
+    "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "applicationElfSha256": "c2db77bb7e875fade66080ea973f7f33b8b5aafcabb2725211ea6c95628dc494",
+    "applicationElfSizeBytes": 4356376,
+    "sdkconfigFileSha256": "3af40e4966724bb447a68f4d90ffd885e9f8a8e0d9dbd696fe1414911427f63d",
+    "pullRequestWorkflowRunId": 46147145817,
+    "ragConvergenceRunId": 46147145845
+  },
+  "toolchain": {
+    "espIdfVersionLocal": "ESP-IDF v5.5.6",
+    "espIdfCommitLocal": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "espIdfVersionHosted": "ESP-IDF v5.5.6",
+    "espIdfCommitHosted": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompilerLocal": "xtensa-esp-elf-gcc 14.2.0_20260121",
+    "xtensaCompilerHosted": "xtensa-esp32s3-elf-gcc GNU 14.2.0; ESP-IDF tool directory esp-14.2.0_20260121"
+  },
+  "effectiveSdkconfigComparison": {
+    "result": "EQUAL_AFTER_NORMALIZING_CONFIG_VALUES",
+    "localSdkconfigFileSha256": "72a184eed841a5e79a0a9fd34e5b1e7907a7c8c646e1a38c2ee72f364ef31a4c",
+    "hostedSdkconfigFileSha256": "3af40e4966724bb447a68f4d90ffd885e9f8a8e0d9dbd696fe1414911427f63d",
+    "configuredValueCountLocal": 1698,
+    "configuredValueCountHosted": 1698,
+    "canonicalValuesSha256Local": "cf34047599f28b4148ce8c44cbc22e19cd0bc2bd1253b291eebfe93623fb1beb",
+    "canonicalValuesSha256Hosted": "cf34047599f28b4148ce8c44cbc22e19cd0bc2bd1253b291eebfe93623fb1beb"
+  },
+  "compiledDescriptorComparison": {
+    "result": "EQUAL",
+    "configurationDescriptorBytes": 261,
+    "onWireCapture": "NOT_RUN",
+    "sections": {
+      "deviceDescriptor": {
+        "equal": true,
+        "localCanonicalSha256": "daa4a6ba92598e00ba7d73a774901acb18649d9fbbad76c5258ad7a665583bd8",
+        "hostedCanonicalSha256": "daa4a6ba92598e00ba7d73a774901acb18649d9fbbad76c5258ad7a665583bd8"
+      },
+      "configurationDescriptor": {
+        "equal": true,
+        "localCanonicalSha256": "8132b10f0de8cbcc4e266d2d796e7372ae596a0894f3b787ac4e4dbcc54ded13",
+        "hostedCanonicalSha256": "8132b10f0de8cbcc4e266d2d796e7372ae596a0894f3b787ac4e4dbcc54ded13"
+      },
+      "audioControl": {
+        "equal": true,
+        "localCanonicalSha256": "70f5c23032b76b8d0ad65f6cd366343f1ce8a1d3f82a94ad37e82b82305a943d",
+        "hostedCanonicalSha256": "70f5c23032b76b8d0ad65f6cd366343f1ce8a1d3f82a94ad37e82b82305a943d"
+      },
+      "hidReportDescriptor": {
+        "equal": true,
+        "localCanonicalSha256": "627cc871b7ecfc8952248ca43189cb078f0407a0901819816d2fdab64e2d454d",
+        "hostedCanonicalSha256": "627cc871b7ecfc8952248ca43189cb078f0407a0901819816d2fdab64e2d454d"
+      },
+      "descriptors": {
+        "equal": true,
+        "localCanonicalSha256": "91228d4653bbcd767b613fa81b7c213b50c0d6fdc1eb498c3a28b5ca501d6d1b",
+        "hostedCanonicalSha256": "91228d4653bbcd767b613fa81b7c213b50c0d6fdc1eb498c3a28b5ca501d6d1b"
+      },
+      "validation": {
+        "equal": true,
+        "localCanonicalSha256": "646a6e817fa66d7b30ec66328e7ebe0ca1a567b7afa545634d24c5ad530918a4",
+        "hostedCanonicalSha256": "646a6e817fa66d7b30ec66328e7ebe0ca1a567b7afa545634d24c5ad530918a4"
+      }
+    }
+  },
+  "binaryComparison": {
+    "applicationBytesEqual": false,
+    "bootloaderBytesEqual": false,
+    "partitionTableBytesEqual": true,
+    "elfBytesEqual": false,
+    "cause": "NOT_ISOLATED",
+    "interpretation": "The hosted build passed and its parsed descriptor content and normalized SDKCONFIG values match the local build, but its application and bootloader bytes are not identical to the locally installed artifacts. The hosted artifacts are not claimed to be the image installed on Board A; no cross-host byte-reproducibility claim is made."
+  },
+  "physicalImageAuthority": "The exact image qualified on Board A is the local application SHA-256 listed in the install receipt and local phy-diag build receipt."
+}

@@ -40,7 +40,7 @@
     },
     "applicationElf": {
       "path": "firmware/build-phy-diag/trn01_uac.elf",
-      "sizeBytes": 4290540,
+      "sizeBytes": 4395700,
       "sha256": "0e1ca9af6e53509ef0ba0685ce8a534f4a8fb3837c3aa048c89e22c8aef6be44"
     }
   },
@@ -50,9 +50,37 @@
     "onWireCapture": "NOT_CAPTURED"
   },
   "hostedBuild": {
-    "state": "PENDING_PROFILE_ADDED_TO_CI_MATRIX",
-    "workflowPath": ".github/workflows/usb-uac-qualification.yml"
+    "state": "PASS",
+    "workflowPath": ".github/workflows/usb-uac-qualification.yml",
+    "workflowRunId": 46147133067,
+    "workflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067",
+    "testedCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+    "matrixProfiles": [
+      "baseline",
+      "mic-1ms",
+      "phy-diag"
+    ],
+    "phyDiagApplicationSha256": "0b2033e40d12a55430ca2903ec314016354cafc4e0f1dcb48c77dd985b9feded",
+    "phyDiagBootloaderSha256": "520293e292f433f90d98bea12181d131ed4c88cbf0e8e6aad4a3423b1c77b8e5",
+    "phyDiagPartitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "crossHostByteIdentity": "NOT_ESTABLISHED; hosted app/bootloader hashes differ from the installed local artifacts; see phy-diag-build-comparison.json.",
+    "pullRequestWorkflowRunId": 46147145817,
+    "pullRequestWorkflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817",
+    "ragConvergenceRunId": 46147145845
   },
   "installedOn": "Board A, privately identity-matched COM22",
-  "physicalInstallReceipt": "evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json"
+  "physicalInstallReceipt": "evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json",
+  "toolchain": {
+    "xtensaCompiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
+    "pythonVersion": "3.12.10",
+    "esptoolVersion": "4.14.0"
+  },
+  "sourceSnapshot": {
+    "headAtLocalBuild": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "profileDefaultsCommittedWithQualification": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+    "note": "The local phy-diag build used the same profile-defaults content now committed in the qualification snapshot; the local build receipt retains the actual HEAD and SDKCONFIG identity from its build invocation."
+  },
+  "buildComparisonReceipt": "evidence/phy-diag-build-comparison.json",
+  "effectiveSdkconfigValueCount": 1698,
+  "effectiveSdkconfigValuesSha256": "cf34047599f28b4148ce8c44cbc22e19cd0bc2bd1253b291eebfe93623fb1beb"
 }

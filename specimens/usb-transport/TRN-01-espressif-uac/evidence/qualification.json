@@ -20,16 +20,21 @@
   "gateMatrix": [
     {
       "gate": "Pinned firmware build",
-      "state": "PASS_LOCAL_AND_HOSTED_ON_2A6E82D; PHY-DIAG_PROFILE_BUILT_AND_PHYSICALLY_INSTALLED",
+      "state": "PASS_LOCAL_AND_HOSTED_ON_260F884; PHY-DIAG_PROFILE_HOSTED_AND_PHYSICALLY_QUALIFIED",
       "evidence": [
         "evidence/mic-1ms-build.json",
         "evidence/mic-1ms-descriptor-evidence.json",
         "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin"
       ],
-      "hostedCurrentCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
-      "hostedFirmwareCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+      "hostedCurrentCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+      "hostedFirmwareCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
       "installedImageSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9",
-      "installedProfile": "phy-diag: mic-1ms DSP and USB PHY error propagation; secondary console configuration"
+      "installedProfile": "phy-diag: mic-1ms DSP and USB PHY error propagation; secondary console configuration",
+      "hostedWorkflowRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067",
+      "buildComparison": "evidence/phy-diag-build-comparison.json",
+      "hostedImageSha256": "0b2033e40d12a55430ca2903ec314016354cafc4e0f1dcb48c77dd985b9feded",
+      "hostedPullRequestWorkflowRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817",
+      "ragConvergenceRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145845"
     },
     {
       "gate": "Numerical identity and buffering tests",
@@ -202,13 +207,13 @@
     }
   ],
   "states": {
-    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; PHY-DIAG_LOCAL_BUILD_PASS",
+    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_ON_260F884; BASELINE, MIC-1MS AND PHY-DIAG MATRIX PASS",
     "mic1msPhysicalFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; COM22_PHY-DIAG_APP_75A5024A; BOARD_A_UAC_ENUMERATION_PASS",
     "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; BOARD_A_WAVESHAPER_DELAY_SYNTH_PASS",
-    "compiledDescriptorValidation": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; 261_BYTES",
-    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; PR_RUN_46142857776; PUSH_RUN_46142851639",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D; 36_NEGATIVE_CHECKS",
-    "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_2A6E82D",
+    "compiledDescriptorValidation": "PASS_LOCAL_AND_HOSTED_ON_260F884; 261_BYTES; DESCRIPTOR CONTENTS EQUAL BETWEEN LOCAL AND HOSTED BUILDS",
+    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED_ON_260F884; RUN_46147133067",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED_ON_260F884; 36_NEGATIVE_CHECKS; RUN_46147133067",
+    "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_ON_260F884; RUN_46147133067",
     "boardAInstall": "PASS_ESPTOOL_HASH_VERIFY_COM22; PHY-DIAG_APP_SHA256_75A5024A; UAC_ENUMERATION_PASS",
     "windowsUacEnumeration": "PASS_BOARD_A_COM22_USB_AUDIO_2_0_AND_HID_AFTER_PHYSICAL_RESET; USB_PHY_SEL_0",
     "stereoPlayback": "PASS_BOARD_A_EXCLUSIVE_FULL_DUPLEX_180S",
@@ -230,7 +235,8 @@
     "boardBStatus": "OTHER_S3_RECEIVED_EARLIER COM25 CANDIDATE WRITE; CURRENT COM23 USB SERIAL/JTAG; USB_PHY_SEL=0 READ ONLY; APPLICATION HASH AND RUNTIME PROFILE UNKNOWN",
     "currentBoardAControls": "FRESH_ACKNOWLEDGED_AFTER_SHARED_TESTS; IDENTITY; UNITY; UNMUTED; USB_MOUNTED; NOT_SUSPENDED; STREAMS_INACTIVE",
     "boardAReflash": "PASS_ESPTOOL_HASH_VERIFY; PHY-DIAG_APP_75A5024A; UAC_ENUMERATED",
-    "boardASecurityState": "READ_ONLY; USB_PHY_SEL_0; NO_EFUSE_WRITES"
+    "boardASecurityState": "READ_ONLY; USB_PHY_SEL_0; NO_EFUSE_WRITES",
+    "phyDiagHostedBuild": "PASS_RUN_46147133067; HOSTED_APP_HASH_DIFFERS_FROM_INSTALLED_LOCAL_IMAGE; DESCRIPTORS_AND_NORMALIZED_CONFIG_MATCH"
   },
   "firmwareBuilds": {
     "baseline": {
@@ -291,7 +297,14 @@
       "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
       "installedOn": "Board A / COM22",
       "physicalStatus": "UAC2_ENUMERATION_PASS; 180S_EXACT_DUPLEX_PASS; DSP_SYNTH_CONTROLS_PASS",
-      "installReceipt": "evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json"
+      "installReceipt": "evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json",
+      "sourceSnapshotCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+      "hostedStatus": "PASS",
+      "hostedWorkflowRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067",
+      "hostedApplicationSha256": "0b2033e40d12a55430ca2903ec314016354cafc4e0f1dcb48c77dd985b9feded",
+      "buildComparison": "evidence/phy-diag-build-comparison.json",
+      "hostedPullRequestWorkflowRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817",
+      "ragConvergenceWorkflowRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145845"
     }
   },
   "physicalEnumeration": {

@@ -20,7 +20,7 @@ This record separates compiled evidence, Windows observations, local software te
 
 Source review found that `usb_device_uac` 1.3.2 ignored the return value from `usb_new_phy()`. The version-checked `apply_uac_usb_phy_result_patch.py` now propagates PHY acquisition failure before TinyUSB initialization; patch regression tests and the pinned target build pass. The patch is included in the installed Board A image. The later physical result showed that the earlier no-UAC snapshot followed a USB Serial/JTAG monitor reset which left the chip in ROM DOWNLOAD mode. A physical RESET without BOOT launched the app and UAC enumerated; the earlier snapshot was not evidence that the application had failed its PHY initialization.
 
-The installed `phy-diag` build and exact binary hashes are in [phy-diag-build.json](evidence/phy-diag-build.json); the compiled descriptor evidence is 261 bytes and remains distinct from an on-wire capture. CI on the source commit passed the baseline and mic-1ms profiles; this update adds `phy-diag` to the hosted build matrix. Cross-host byte identity is not claimed.
+The installed local `phy-diag` build and exact binary hashes are in [phy-diag-build.json](evidence/phy-diag-build.json); the compiled descriptor evidence is 261 bytes and remains distinct from an on-wire capture. Hosted push run [46147133067](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067) and PR run [46147145817](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817) passed baseline, mic-1ms and phy-diag builds, descriptor validation, native core tests, and Windows utility build/offline tests on source snapshot `260f884`. The installed image was built locally when HEAD was `2a6e82d` with the `phy-diag` defaults now committed in that snapshot; the local and hosted app/bootloader hashes differ. Normalized SDKCONFIG values and parsed descriptor content match, but cross-host byte identity is not established and the hosted image was not flashed. See [the build comparison receipt](evidence/phy-diag-build-comparison.json).
 
 ## Board A physical qualification — current `phy-diag` image (2026-11-28)
 
@@ -162,7 +162,7 @@ The three earlier `mic-1ms` trials used the periodic-task firmware and failed. T
 
 | Gate | State | Evidence / remaining work |
 | --- | --- | --- |
-| Pinned firmware build | PASS local and hosted on source `2a6e82d` | Baseline and mic-1ms CI passed; `phy-diag` profile added to hosted matrix in this update. Installed app SHA `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`. |
+| Pinned firmware build | PASS local and hosted | Hosted baseline, mic-1ms and phy-diag passed on `260f884`; the installed local `phy-diag` application SHA is `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9` (see exact receipt for the full value and artifact comparison). Hosted app/bootloader bytes differ; descriptor and normalized config values match. |
 | Numerical identity and buffering tests | PASS local and hosted on source `2a6e82d` | Exhaustive PCM16 identity, frame-aligned ring, randomized/concurrent buffering, lifecycle, DSP reference, synth and USB PHY patch regression. |
 | Descriptor validation | PASS compiled ELF; on-wire capture NOT-RUN | 261-byte descriptor evidence; no USBPcap/USBView trace. |
 | Windows utility build and offline tests | PASS local and hosted on `2a6e82d` | Release build: 0 warnings/errors. Self-check accepts modes 0–4, rejects 5, verifies route/gain/mute references, and passes 36 negative checks. |

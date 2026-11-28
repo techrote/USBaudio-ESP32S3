@@ -1,7 +1,7 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "LATEST_COM22 PHY-ERROR-PROPAGATION CANDIDATE REFLASH VERIFIED; POST-RESET UAC/HID ENUMERATION FAIL",
+  "physicalQualification": "HISTORICAL COM22 IMAGE; the first no-UAC PnP observation followed a USB Serial/JTAG monitor reset that left ROM in DOWNLOAD mode. A physical RESET without BOOT launched the application and UAC enumerated. Current Board A physical tests use the separate phy-diag profile.",
   "buildStatus": "PASS",
   "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
   "target": "esp32s3",
@@ -76,5 +76,7 @@
     "bounded-buffer safety",
     "USB-IN capture pacing",
     "USB PHY initialization error propagation"
-  ]
+  ],
+  "currentBoardAPhysicalEvidence": "evidence/physical/windows-com22-uac-physical-reset-20261128.json",
+  "currentInstalledProfile": "phy-diag"
 }

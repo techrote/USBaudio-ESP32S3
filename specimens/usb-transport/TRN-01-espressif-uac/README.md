@@ -35,7 +35,7 @@ cmd /d /c build.cmd mic-1ms
 cmd /d /c build.cmd phy-diag
 ```
 
-The `phy-diag` profile is also in hosted firmware-build CI. Exact app, bootloader, partition-table and descriptor hashes are retained in the build/install receipts. Hosted builds and unit tests remain distinct from the physical Board A measurements above.
+Hosted push run [46147133067](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067) and PR run [46147145817](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817) passed baseline, mic-1ms and phy-diag builds, descriptor validation, native tests, and the Windows utility checks. The hosted phy-diag app hash differs from the locally built image installed on Board A. Normalized SDKCONFIG values and parsed descriptor content match; the hosted image was not flashed, and cross-host byte identity is not established. See [the local/hosted build comparison](evidence/phy-diag-build-comparison.json) and the build/install receipts for exact hashes.
 
 ## Remaining gates
 
