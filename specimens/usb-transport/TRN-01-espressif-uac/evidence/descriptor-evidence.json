@@ -1,16 +1,16 @@
 {
   "schema": "trn01-usb-descriptor-evidence-v1",
   "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
-  "sourceCommit": "8bf823d8479631e30f43f8282ef289e06f68f7cf",
+  "sourceCommit": "a3b718687f3079a06f56c3a5c8a7dfac58f16169",
   "elf": {
     "path": "firmware/build/trn01_uac.elf",
-    "sizeBytes": 4273828,
-    "sha256": "7252919461571bdfb0e6e7caf1bb72c003e4e95e394ce711e7e7e3e15541ad1e"
+    "sizeBytes": 4280580,
+    "sha256": "c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973"
   },
   "firmwareAppImage": {
-    "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-    "sizeBytes": 240480,
-    "sha256": "45b4aec0539f646fdb192a438eb353e2a54ea526f93a6e9df1e97d24964b81c1"
+    "path": "firmware/build/trn01_uac.bin",
+    "sizeBytes": 241936,
+    "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
   },
   "onWireCapture": null,
   "deviceDescriptor": {
@@ -23,16 +23,33 @@
     "length": 261,
     "declaredTotalLength": 261,
     "interfaceCount": 4,
-    "hex": "09 02 05 01 04 01 00 80 32 08 0b 00 03 01 00 20 00 09 04 00 00 00 01 01 20 04 09 24 01 00 02 04 5d 00 00 08 24 0a 04 03 07 00 00 11 24 02 01 01 01 00 04 02 03 00 00 00 00 04 00 00 12 24 06 02 01 0f 00 00 00 00 00 00 00 00 00 00 00 00 0c 24 03 03 01 03 00 02 04 00 00 00 11 24 02 11 01 02 13 04 02 03 00 00 00 00 04 00 00 0c 24 03 13 01 01 00 11 04 00 00 00 09 04 01 00 00 01 02 20 05 09 04 01 01 02 01 02 20 05 10 24 01 01 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 01 05 c4 00 01 08 25 01 00 00 01 01 00 07 05 81 11 04 00 01 09 04 02 00 00 01 02 20 06 09 04 02 01 01 01 02 20 06 10 24 01 13 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 82 05 c4 00 01 08 25 01 00 00 00 00 00 09 04 03 00 01 03 00 00 07 09 21 11 01 00 01 22 1f 00 07 05 83 03 40 00 0a"
+    "hex": "09 02 05 01 04 01 00 80 32 08 0b 00 03 01 00 20 00 09 04 00 00 00 01 01 20 04 09 24 01 00 02 04 5d 00 00 08 24 0a 04 01 05 00 00 11 24 02 01 01 01 00 04 02 03 00 00 00 00 00 00 00 12 24 06 02 01 0f 00 00 00 00 00 00 00 00 00 00 00 00 0c 24 03 03 01 03 00 02 04 00 00 00 11 24 02 11 01 02 13 04 02 03 00 00 00 00 00 00 00 0c 24 03 13 01 01 00 11 04 00 00 00 09 04 01 00 00 01 02 20 05 09 04 01 01 02 01 02 20 05 10 24 01 01 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 01 05 c4 00 01 08 25 01 00 00 01 01 00 07 05 81 11 04 00 01 09 04 02 00 00 01 02 20 06 09 04 02 01 01 01 02 20 06 10 24 01 13 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 82 05 c4 00 01 08 25 01 00 00 00 00 00 09 04 03 00 01 03 00 00 07 09 21 11 01 00 01 22 1f 00 07 05 83 03 40 00 0a"
   },
   "audioControl": {
     "offset": 26,
     "declaredTotalLength": 93,
-    "actualTotalLength": 93
+    "actualTotalLength": 93,
+    "headerControls": 0,
+    "clockSources": [
+      {
+        "entityId": 4,
+        "attributes": "0x01",
+        "controls": "0x05",
+        "associatedTerminal": 0
+      }
+    ]
   },
   "hidReportDescriptor": {
     "length": 31,
-    "hex": "06 00 ff 09 01 a1 01 85 01 09 10 15 00 26 ff 00 75 08 95 08 91 02 85 02 09 11 95 28 81 02 c0"
+    "hex": "06 00 ff 09 01 a1 01 85 01 09 10 15 00 26 ff 00 75 08 95 08 91 02 85 02 09 11 95 30 81 02 c0"
+  },
+  "hidReportPayloadBits": {
+    "input": {
+      "2": 384
+    },
+    "output": {
+      "1": 64
+    }
   },
   "descriptors": [
     {
@@ -75,7 +92,8 @@
         "declaredEndpoints": 0,
         "class": 1,
         "subclass": 1
-      }
+      },
+      "audioControlHeaderControls": 0
     },
     {
       "offset": 35,
@@ -92,8 +110,8 @@
       },
       "clockSource": {
         "entityId": 4,
-        "attributes": "0x03",
-        "controls": "0x07",
+        "attributes": "0x01",
+        "controls": "0x05",
         "associatedTerminal": 0
       }
     },
@@ -109,7 +127,10 @@
         "declaredEndpoints": 0,
         "class": 1,
         "subclass": 1
-      }
+      },
+      "terminal": "Input",
+      "entityId": 1,
+      "controls": 0
     },
     {
       "offset": 60,
@@ -137,7 +158,10 @@
         "declaredEndpoints": 0,
         "class": 1,
         "subclass": 1
-      }
+      },
+      "terminal": "Output",
+      "entityId": 3,
+      "controls": 0
     },
     {
       "offset": 90,
@@ -151,7 +175,10 @@
         "declaredEndpoints": 0,
         "class": 1,
         "subclass": 1
-      }
+      },
+      "terminal": "Input",
+      "entityId": 17,
+      "controls": 0
     },
     {
       "offset": 107,
@@ -165,7 +192,10 @@
         "declaredEndpoints": 0,
         "class": 1,
         "subclass": 1
-      }
+      },
+      "terminal": "Output",
+      "entityId": 19,
+      "controls": 0
     },
     {
       "offset": 119,
@@ -239,8 +269,8 @@
       "address": "0x01",
       "direction": "OUT",
       "attributes": "0x05",
-      "maxPacketBytes": 196,
-      "interval": 1
+      "interval": 1,
+      "maxPacketBytes": 196
     },
     {
       "offset": 166,
@@ -262,8 +292,8 @@
       "address": "0x81",
       "direction": "IN",
       "attributes": "0x11",
-      "maxPacketBytes": 4,
-      "interval": 1
+      "interval": 1,
+      "maxPacketBytes": 4
     },
     {
       "offset": 181,
@@ -337,8 +367,8 @@
       "address": "0x82",
       "direction": "IN",
       "attributes": "0x05",
-      "maxPacketBytes": 196,
-      "interval": 1
+      "interval": 1,
+      "maxPacketBytes": 196
     },
     {
       "offset": 228,
@@ -387,17 +417,20 @@
       "address": "0x83",
       "direction": "IN",
       "attributes": "0x03",
-      "maxPacketBytes": 64,
-      "interval": 10
+      "interval": 10,
+      "maxPacketBytes": 64
     }
   ],
   "validation": {
     "configurationLengthMatches": true,
     "interfacesAndAlternatesMatchExpected": true,
-    "endpointsAndMaxPacketSizesMatchExpected": true,
+    "endpointsTypesIntervalsAndMaxPacketSizesMatchExpected": true,
     "audioControlLengthMatches": true,
     "interfaceEndpointCountsMatch": true,
     "typeIFormatIsPcm16Stereo": true,
+    "terminalControlsAreUnadvertised": true,
+    "fixedClockAndSupportedControlsMatchComponent": true,
+    "hidReportLengthsMatchFirmware": true,
     "allIsochronousPayloadsWithinFullSpeedLimit": true
   }
 }

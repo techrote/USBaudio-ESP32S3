@@ -1,14 +1,59 @@
 ---
 id: RAG-USB-UAC-001-TRN-01
-version: 0.1.0
+version: 0.2.0
 date: 2026-11-28
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
-source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
+source_commit: a3b718687f3079a06f56c3a5c8a7dfac58f16169
+predecessor_source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
 candidate: TRN-01
 ---
 
 # USB-UAC-001 — TRN-01 initial stereo specimen
+
+## USB-UAC-001R amendment — current software and pre-write hardware baseline
+
+This amendment is current for source commit `a3b718687f3079a06f56c3a5c8a7dfac58f16169`. The v0.1 sections below are retained as a historical record of the earlier candidate and observations; the correction here supersedes their stale current-status claims.
+
+### USB-UAC-TRN01-CORRECTION-002 — PHYSICAL-REPORTED / NO UAC INSTALL YET
+
+**Correction:** a fresh read-only pre-write inspection on 2026-11-28 found that Board A / COM22 flash was not all `0xFF`. It contained a prior ESP-IDF 4.4.7 `arduino-lib-builder` application. A complete 4 MiB private pre-write backup was captured and verified; its contents and hash remain outside the public repository. The former statement that Board A was blank is invalidated. The prior claim that ordinary bootloader/partition-table installation was unauthorized is also superseded: the owner explicitly authorized those standard ESP-IDF image writes for Board A. No write has occurred at the time of this record.
+
+Windows PnP currently identifies COM22 and COM23 as ESP32-S3 native USB Serial/JTAG functions (`VID:PID 303A:1001`), not USB-UART bridges. Board A was read as ESP32-S3 QFN56 revision 0.2 with XMC 4 MiB flash and 2 MiB AP_3v3 PSRAM. Secure boot and flash encryption were disabled; ROM/USB recovery remained available. eFuses were read only. Board B / COM23 is reserved and was not flashed; its current flash contents were not re-read in this mission. No device serial, MAC, private flash data or backup hash is published.
+
+**Evidence boundary:** this is read-only physical identification and flash inspection. It does not show that TRN-01 has booted, enumerated or transported audio. UAC enumeration remains NOT-RUN.
+
+### USB-UAC-TRN01-BUILD-002 — BUILD-REPRODUCED
+
+The corrected firmware source commit is `a3b718687f3079a06f56c3a5c8a7dfac58f16169`. It builds for `esp32s3` with ESP-IDF v5.5.6 source commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, compiler `xtensa-esp-elf-gcc 14.2.0_20260121`, Python 3.12.10 and esptool 4.14.0. Locked components are `usb_device_uac` 1.3.2, Espressif TinyUSB 0.19.0~3 and `cmake_utilities` 1.4.1.
+
+The app image is 241,936 bytes, SHA-256 `373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9`. ESP-IDF's build-date field is disabled. Two full builds on the same Windows checkout path and toolchain produced the same app SHA-256. This is same-environment byte reproducibility, not a cross-platform build claim. The bootloader SHA-256 is `0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569`; partition table SHA-256 is `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820`. Exact sizes, offsets, source hash and ELF hash are in `specimens/usb-transport/TRN-01-espressif-uac/evidence/build-receipt.json`.
+
+### USB-UAC-TRN01-DESC-002 — BUILD-REPRODUCED-ELF-SYMBOLS
+
+The current ELF contains the same intended 261-byte configuration shape: four interfaces, 93-byte AudioControl collection, OUT `0x01` playback (196 B), feedback IN `0x81` (4 B), capture IN `0x82` (196 B) and HID status IN `0x83` (64 B). Both PCM Type-I descriptors are stereo PCM16 in two-byte subslots, fixed 48,000 Hz. The clock source is fixed-rate and advertises read-only frequency/validity controls. Exact bytes and parser checks are in `evidence/descriptor-evidence.json`; `onWireCapture` remains null.
+
+### USB-UAC-TRN01-CORE-002 — IMPLEMENTED / NATIVE TEST NOT YET EXECUTED
+
+The source now contains a separate audio core with Q16.16 exact-unity bypass, saturated symmetric non-unity gain, channel routing, mute, a 1,024-frame power-of-two SPSC ring with a per-frame lifecycle epoch, and explicit stream state. Its test source covers all 65,536 PCM16 values in identity mode, representative gain/routing, complete-frame admission, empty/full/overflow/underflow/wraparound, randomized chunks, concurrent producer/consumer traffic and lifecycle stale-data recovery. The local Windows host lacks `pthread.h`, so this native test did not run locally; the hosted CMake/CTest job is pending. Do not mark this regression gate PASS until its CI result is available.
+
+The pinned UAC component was adapted by three version-checked source patches. They add alternate-setting and mount/suspend/resume/disconnect lifecycle callbacks, invalidate pending capture blocks by generation, avoid overwriting a capture block until consumed, and pass playback into the bounded application sink from TinyUSB task context instead of a single overwrite-prone component staging slot. This is a source-level correction that still requires physical streaming and scheduling evidence.
+
+### USB-UAC-TRN01-HOST-002 — HOST-REPRODUCED SOFTWARE CHECKS
+
+The Windows evaluator's locked restore and Release build pass with .NET SDK 10.0.402, NAudio 3.3.0 and HidSharp 2.6.4; the build reports 0 warnings and 0 errors. Its offline self-check passes determinism, sample correlation/equality, startup-versus-steady counter bucketing and 18 negative cases including corrupt PCM, channel swaps, truncation, inserted/dropped/duplicated frames, silence, wrong endpoint selection and stale/failed/unavailable HID acknowledgement. No audio device or hardware is opened by this self-check. Physical WASAPI remains NOT-RUN.
+
+### USB-UAC-TRN01-PHYSICAL-002 — AUTHORIZED / NOT-RUN
+
+Board A installation is authorized and prepared in `firmware/flash.ps1`, which only accepts COM22. It validates the committed build/descriptor receipts and all three artifacts, reidentifies chip and flash, checks read-only security state, rejects concurrent flash/debug processes, makes a new private 4 MiB backup, writes the normal ESP-IDF images, and reads back their hashes. No flash write, eFuse change, driver install or wiring change has happened yet. Board B remains reserved and unprogrammed by this mission.
+
+The next gate is physical installation followed by Windows UAC class binding, endpoint/format/channel inspection, stereo playback and capture, simultaneous duplex, exact identity and channel tests, WASAPI shared/exclusive comparison, latency/drift measurement, sustained streaming and stop/restart/reconnect/recovery. Raw captures and structured results are not available yet. DSP effects, instrument firmware and wireless expansion remain deferred until the single-board audio baseline passes.
+
+The component registry release notes continue to apply: the component documents host-platform compatibility constraints and a single build is not a universal Windows/Linux claim. UAC2 full-speed enumeration does not imply ASIO or DAW success. Relevant primary references: [Espressif usb_device_uac 1.3.2](https://components.espressif.com/components/espressif/usb_device_uac/versions/1.3.2), [pinned USB device guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html), [Microsoft USB Audio 2.0 driver documentation](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/usb-2-0-audio-drivers).
+
+---
+
+## Historical v0.1 candidate record
 
 This record captures one ESP32-S3 UAC2 firmware build and its pre-install Windows host inventory. The firmware has not been flashed or enumerated. Build, generated descriptors and offline host simulation are not physical USB audio evidence.
 

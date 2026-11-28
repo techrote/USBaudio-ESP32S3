@@ -1,68 +1,84 @@
 # TRN-01 — Espressif UAC2 stereo duplex
 
-**Issue:** USB-TRANSPORT-001 (#1)
-
+**Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 **Candidate:** TRN-01, pinned Espressif USB Audio Class component
+**Source:** `a3b718687f3079a06f56c3a5c8a7dfac58f16169`
+**Disposition:** Draft/HOLD. Firmware builds and the compiled descriptors validate. Board A has not yet been programmed with this candidate; physical UAC operation is NOT-RUN.
 
-**State:** Firmware is build-qualified from source commit `8bf823d8479631e30f43f8282ef289e06f68f7cf`; the Windows utility has passed locked restore, Release build and offline self-check in this delivery branch. Firmware has not been installed or executed; all on-device USB, host-streaming, integrity, latency and recovery gates remain NOT-RUN. See [qualification record](QUALIFICATION.md).
+TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo PCM16 playback and capture. It routes host playback through an internal digital frame ring or returns deterministic generated PCM. The baseline needs no ADC, DAC, external codec, custom driver, serial PCM path or network connection. Vendor HID is an optional control/diagnostic interface; ordinary UAC streaming does not depend on running the host utility.
 
-This is a native ESP32-S3 USB Audio Class 2.0 specimen using the Espressif `usb_device_uac` component and its bundled TinyUSB integration. It begins with fixed 48 kHz stereo PCM16 playback and recording, deterministic internally generated PCM, host-to-device receive/sink counters, simultaneous duplex, digital identity loopback, and gain, mute and channel-routing controls. It has no ADC or DAC. The vendor HID interface carries controls and counters; PCM remains on UAC endpoints. There is no serial PCM transport, network path, radio stack, or ASIO claim.
-
-## Qualification gates
+## Current qualification state
 
 | Gate | State | Evidence boundary |
 | --- | --- | --- |
-| Source implementation | IMPLEMENTED | Source and exact dependency lock are in `firmware/`. |
-| Firmware build | PASS | ESP-IDF 5.5.6; app image and SHA-256 are in the qualification record. |
-| Compiled descriptor validation | PASS | Exact device, configuration and HID report bytes are extracted from the ELF; no on-wire capture exists. |
-| Windows utility build / offline self-check | PASS | .NET 10.0.402, NAudio 3.3.0, HidSharp 2.6.4. |
-| Windows host inventory | PASS, pre-install only | Two Realtek render endpoints, no active capture endpoint, no UAC or TRN-01 HID endpoints. |
-| Windows UAC enumeration / WASAPI | NOT-RUN | The host has no running TRN-01 device. |
-| Device execution / digital integrity / latency / drift / soak | NOT-RUN | Both verified boards have blank flash. Persistent install requires bootloader and partition-table writes. |
-| DAW and ASIO | NOT-RUN | UAC enumeration does not imply ASIO support. |
+| Source implementation | IMPLEMENTED | Fixed-rate UAC2 profile, bounded DSP controls, deterministic generator, identity ring and stream lifecycle. |
+| Pinned firmware build | PASS | ESP-IDF 5.5.6 build; local clean rebuild reproduced the same app image hash. |
+| Compiled descriptor validation | PASS | Exact descriptor arrays extracted from the ELF and checked; no on-wire capture. |
+| Numerical and ring regression suite | IMPLEMENTED; CI PENDING | Exhaustive PCM16 identity and randomized/concurrent SPSC tests are present. Local Windows host lacks `pthread.h`; hosted CI is the execution gate. |
+| Windows utility | PASS, software-only | Locked .NET Release build and offline positive/negative self-check pass without opening hardware. |
+| Board A install | AUTHORIZED; NOT-RUN | Board A has been reidentified and privately backed up; no firmware write has occurred yet. |
+| Windows UAC enumeration / WASAPI | NOT-RUN | No target UAC endpoint or on-wire descriptor evidence yet. |
+| Duplex integrity, latency, drift, soak and recovery | NOT-RUN | No physical capture or streaming measurements yet. |
+| DSP / instrument demonstration | NOT-RUN | Defer until the standalone transport baseline passes its physical integrity gates. |
+| DAW / ASIO | NOT-RUN | UAC enumeration does not imply ASIO support. |
 
-Status and remaining gates are machine-readable in [qualification.json](evidence/qualification.json). Do not treat a build or generated descriptor dump as on-wire or physical evidence.
+The machine-readable status is in [qualification.json](evidence/qualification.json), build hashes in [build-receipt.json](evidence/build-receipt.json), and ELF descriptor bytes/checks in [descriptor-evidence.json](evidence/descriptor-evidence.json). Build evidence is not physical qualification.
 
-## Exact implementation profile
+## USB profile
 
-- USB Audio Class 2.0 function with one playback stream and one recording stream.
-- USB OUT endpoint `0x01`: host playback to S3.
-- USB IN endpoint `0x82`: S3 recording to host.
-- Explicit asynchronous playback feedback endpoint `0x81`.
-- Alternate settings 0 (zero bandwidth) and 1 (active) on both audio streaming interfaces.
-- HID control/status interface 3, input endpoint `0x83`; HID output report is sent over the control pipe.
-- Fixed clock source advertises only 48,000 Hz. Clock `GET_CUR`, `GET_RANGE`, and same-rate `SET_CUR` are serviced by the pinned component.
-- Stereo channel configuration is Front Left + Front Right. Speaker feature unit exposes master mute and master volume only; the component callback has no channel argument. No unsupported microphone feature unit is advertised.
-- Full-speed packets are sized for one extra audio sample frame: 196 bytes maximum for each 48 kHz stereo PCM16 data endpoint. Nominal payload is 192 bytes per USB frame per direction. These are descriptor and arithmetic values, not measured transfer results.
-- The component uses FIFO-count explicit feedback on asynchronous playback. Its configured task intervals are initially 10 ms; host/device start-up buffering and end-to-end latency require physical measurement.
+- UAC2, native ESP32-S3 USB full-speed, fixed 48,000 Hz stereo PCM16.
+- Host playback enters device OUT endpoint `0x01`; device recording leaves through IN endpoint `0x82`.
+- Playback has an explicit isochronous feedback IN endpoint `0x81`.
+- Audio streaming alternate settings 0 and 1 represent zero and active bandwidth.
+- The 261-byte configuration advertises four interfaces: AudioControl, playback, recording and vendor HID.
+- Stereo channels are Front Left and Front Right. The speaker feature unit offers master mute and volume; no unsupported microphone feature controls are advertised.
+- Each audio endpoint allows 196 bytes per full-speed USB frame; nominal 48 kHz stereo PCM16 payload is 192 bytes/ms per direction. These are descriptor/arithmetic limits, not measured transport throughput.
+- The internal SPSC ring stores 1,024 complete stereo frames (21.33 ms, 8 KiB of PCM plus frame epochs). It never admits a partial stereo frame.
 
-The locally adapted descriptor header is derived from the pinned Espressif/TinyUSB UAC descriptor source. It corrects the stereo channel map and removes microphone feature controls that the component does not service. See [descriptor notes](evidence/DESCRIPTORS.md) and the source-embedded MIT license.
+The audio core implements exact PCM16 identity at Q16.16 unity, symmetric round-to-nearest and saturation for non-unity gain, mute, channel swap, left/right duplication and mono averaging. Lifecycle generations invalidate stale ring data across stream changes, suspend/resume, disconnect and mode changes. The deterministic generator restarts from a known seed when its epoch changes.
 
-## Toolchain and dependencies
+The pinned component is Espressif `usb_device_uac` 1.3.2 with Espressif TinyUSB `0.19.0~3`. Version-checked patches add alternate-setting and bus-lifecycle notifications, invalidate capture blocks across lifecycle changes, prevent a producer from overwriting an unconsumed capture block, and deliver playback synchronously from TinyUSB task context to the bounded application ring. The last change removes the component's overwrite-prone single-slot playback handoff. These changes remain subject to physical streaming and scheduling measurement.
 
-- ESP-IDF `v5.5.6`, source commit `880a203ae603d08a94d06aa01e0d6761958e5e9`.
-- Espressif `usb_device_uac` `1.3.2`, component content hash `68911d8cf5412a6620bcfe846ab97fdaecaa0718e31dbdbef87fa9e0b6fb5e26`.
-- Espressif TinyUSB `0.19.0~3`, component content hash `a40b7f67df6ac254a4afd96c6401cc56f2059ae747d6d7e66b568bca53ad0edc`.
-- Espressif `cmake_utilities` `1.4.1`, component content hash `afc935d5a93cda71ce3223b817de128d07484439d585e6fe613bde820e17f36a`.
-- Upstream source identities recorded by the registry manifests: `esp-iot-solution` `58c2f852125cb1606c2137fc9b697efc3ce1c3d0`; Espressif TinyUSB fork `ab4a1817907ed865b10a712b5e03e5e0a9902df5`; upstream TinyUSB v0.19.0 `331c263400dd5ccf77264cab1fa6bbd9f374b44e`.
-- Toolchain: `xtensa-esp-elf-gcc 14.2.0_20260121`; Python `3.12.10`; esptool `4.14.0`.
-- Firmware app version: `1.0.0` (`firmware/version.txt`; source revision is recorded separately in the build receipts).
-- Windows tool: .NET SDK `10.0.402`, NAudio `3.3.0`, HidSharp `2.6.4` (exact package lock in `tools/windows-uac-control/`).
+The capture producer interval is initially 10 ms. Startup buffering, host buffering, callback scheduling and actual roundtrip latency are separate quantities and remain unmeasured. Feedback is FIFO-count based; physical clock drift and host synchronization remain qualification work.
 
-`firmware/dependencies.lock` pins ESP-IDF component-manager inputs. Run `firmware\build.cmd` from PowerShell or Command Prompt with the pinned ESP-IDF v5.5.6 environment installed. The built app is included at [trn01-uac2-48k-stereo-pcm16.bin](evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin); its receipt names the exact source, ELF, bootloader and partition-table hashes.
+## Pinned build and artifacts
 
-## Board and USB path evidence
+- ESP-IDF `v5.5.6`, source commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`.
+- `usb_device_uac` `1.3.2`; Espressif TinyUSB `0.19.0~3`; `cmake_utilities` `1.4.1`. Exact component identities and content hashes are in `firmware/dependencies.lock`.
+- Compiler `xtensa-esp-elf-gcc 14.2.0_20260121`, Python `3.12.10`, esptool `4.14.0`.
+- `CONFIG_APP_COMPILE_TIME_DATE` is disabled so identical source/configuration builds do not embed different dates.
 
-Windows currently reports COM22 and COM23 as `USB Serial Device` children at VID:PID `303A:1001`, with a corresponding `USB JTAG/serial debug unit` interface for each. These are ESP32-S3 native USB Serial/JTAG interfaces, not CP210x/CH34x USB-UART bridges. The native USB-OTG controller uses GPIO19/20 and shares the internal PHY with USB Serial/JTAG; the UAC component switches that PHY at runtime. Serial/JTAG is therefore unavailable while the UAC device owns the PHY. The exact devboard SKU, silkscreen connector name and physical D+/D− route have not been identified on the board itself; successful UAC enumeration over the selected cable remains the physical confirmation gate. See Espressif's [ESP32-S3 USB Serial/JTAG documentation](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-serial-jtag-console.html) and [USB device/OTG documentation](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html).
+Build from Windows with the pinned ESP-IDF installation:
 
-Verified 4 MiB reads for both boards are blank (`FF` throughout); COM22's baseline image SHA-256 is `0dc8e79f4bbd9837d8f17e9e6050eed696530921d1fd215ab24a59458215decc`. The read files are private and are not in this repository. A persistent first install must program the normal ESP-IDF bootloader, partition table and app. The user authorized firmware writes but also explicitly prohibited boot-configuration changes. No flash write has been made; [flash.ps1](firmware/flash.ps1) requires a separate explicit switch for bootloader and partition-table writes, restricts selection to COM22/COM23, and takes a fresh private full-flash backup before invoking `idf.py flash`.
+```powershell
+cd specimens/usb-transport/TRN-01-espressif-uac/firmware
+cmd /d /c build.cmd
+```
 
-No eFuse write, boot-configuration write, driver install, or wiring change has occurred. The ROM downloader remains available through the native USB Serial/JTAG connection after reset. The full-flash read and its hash receipt are the recovery baseline; the recorded image contains only erased bytes. The install and recovery steps are in [QUALIFICATION.md](QUALIFICATION.md).
+The checked application, bootloader and partition-table binaries are in [evidence/artifacts](evidence/artifacts). Their offsets, sizes and SHA-256 values are in [build-receipt.json](evidence/build-receipt.json). The app image is 241,936 bytes and leaves 806,640 bytes in the 1 MiB application partition. The ELF stays as a generated build output and its hash is recorded in the receipt.
 
-## Windows capture and controls
+## Board allocation and approved install
 
-See [Windows utility README](../../../tools/windows-uac-control/README.md). `list` and `probe` have run on Windows 11 Pro build 26300 before UAC installation. At that time the host had two active Realtek render endpoints, no active capture endpoint and no TRN-01 HID interface. This is a host inventory baseline only. `run` and `stress` are prepared but have not been run against a TRN-01 device.
+Fresh pre-write inspection identifies COM22 and COM23 as ESP32-S3 native USB Serial/JTAG interfaces (`VID:PID 303A:1001`), not USB-UART bridge interfaces. Board A is COM22. Its 4 MiB XMC flash contains a prior ESP-IDF 4.4.7 `arduino-lib-builder` app, contrary to an older report that it was erased. A complete 4 MiB pre-write backup was verified and remains private. Board B / COM23 is reserved and has not been programmed.
 
-## Limitations and next work
+The owner explicitly authorized ordinary ESP-IDF bootloader, partition-table and application writes to Board A, with read-only eFuse/security inspection and a private pre-write backup. The prepared script is limited to COM22. It rechecks the USB device, chip/flash identity, recovery/security state and the committed artifact hashes; takes a fresh full-flash backup; writes the standard ESP-IDF images at `0x0000`, `0x8000` and `0x10000`; then reads back and compares each image hash. It does not burn eFuses or alter secure-boot, flash-encryption or ROM-download settings.
 
-The component is fixed to one sample rate and its pinned README says one build cannot be compatible with Windows and Linux simultaneously. Its macOS option can change compatibility and remains disabled. UAC2 on ESP32-S3 is still full-speed USB. `probe` reports whether WASAPI accepts the exact client format in shared mode, any closest format, and exact exclusive support. The Windows Audio Engine can still mix or process shared-mode streams. DAW routing, channel labels, suspend/resume, reconnect, host synchronization, clock drift, Windows exclusive buffering, and sustained audio are not yet qualified. Multichannel, 44.1 kHz, 96 kHz, packed-24, MIDI and independent virtual buses are out of scope until the initial profile passes.
+After the source, artifact and receipt commits are present and the hosted checks pass, install Board A using a private backup directory outside the repository:
+
+```powershell
+cd specimens/usb-transport/TRN-01-espressif-uac/firmware
+$backup = Join-Path $env:LOCALAPPDATA 'USB-UAC-001R\private\2026-11-28'
+.\flash.ps1 -Port COM22 -BackupDirectory $backup
+```
+
+The installation script publishes only the image hashes and readback result in `evidence/hardware/board-a-install.json`; private flash data, logs, device serials and MAC addresses remain outside the repository. The flash and ROM recovery procedure is documented in [QUALIFICATION.md](QUALIFICATION.md).
+
+ESP32-S3 USB-OTG and USB Serial/JTAG share the internal PHY. While mounted UAC owns that PHY, the Serial/JTAG interface disappears; after reset the ROM downloader remains available. The board's connector trace/label and successful UAC path still require physical confirmation. See Espressif's [ESP32-S3 USB device guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html) and [USB Serial/JTAG guide](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-serial-jtag-console.html).
+
+## Windows evaluation
+
+The [Windows utility](../../../tools/windows-uac-control/README.md) uses explicit WASAPI render/capture endpoint IDs and optional HID selection. It reports device association as TRUE/FALSE/UNKNOWN using Windows Container ID; this groups functions but is not independent USB-parent proof. The utility retains raw playback and capture PCM, validates format/length/channel order, checks fresh control acknowledgements, reports startup and steady-state counter intervals separately, and distinguishes host timestamp estimates from measured device latency.
+
+The offline self-check covers deterministic source output, sample correlation and exact equality plus rejection of bad PCM, channel swaps, silence, truncation, inserted/dropped/duplicated frames, incorrect endpoint selection and failed/stale/unavailable control. This is software-only evidence. Target endpoint enumeration, shared/exclusive WASAPI behavior, Windows mixing/conversion, DAW routing and hardware send/return remain NOT-RUN. Do not infer ASIO support from UAC enumeration.
+
+The component's pinned documentation notes platform compatibility constraints: a single build cannot claim universal Windows/Linux support. This specimen currently targets Windows qualification; other host platforms remain untested. Multichannel, 44.1/96 kHz, packed-24, MIDI, multiple virtual buses, DSP effects, synthesis and wireless experiments remain outside the qualified initial profile.

@@ -1,0 +1,49 @@
+{
+  "schema": "trn01-local-build-receipt-v1",
+  "evidenceClass": "LOCAL-REPRODUCED-BUILD",
+  "physicalQualification": "NOT_RUN",
+  "buildStatus": "PASS",
+  "sourceCommit": "a3b718687f3079a06f56c3a5c8a7dfac58f16169",
+  "target": "esp32s3",
+  "profile": "UAC2 full-speed stereo PCM16 48000 Hz",
+  "command": "cmd /d /c build.cmd",
+  "cleanBuild": "PASS: idf.py clean followed by pinned build.cmd; all 1098 target build steps completed",
+  "bitReproducibility": "PASS: app image SHA-256 identical after two full builds with CONFIG_APP_COMPILE_TIME_DATE disabled",
+  "espIdfVersion": "5.5.6",
+  "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "xtensaCompiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
+  "pythonVersion": "3.12.10",
+  "esptoolVersion": "4.14.0",
+  "dependenciesLockSha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+  "appPartitionBytes": 1048576,
+  "appPartitionFreeBytes": 806640,
+  "artifacts": {
+    "application": {
+      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
+      "offset": "0x010000",
+      "sizeBytes": 241936,
+      "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
+    },
+    "bootloader": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
+      "offset": "0x000000",
+      "sizeBytes": 20464,
+      "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569"
+    },
+    "partitionTable": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
+      "offset": "0x008000",
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "elf": {
+      "path": "firmware/build/trn01_uac.elf",
+      "committed": false,
+      "sizeBytes": 4280580,
+      "sha256": "c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973"
+    }
+  },
+  "descriptorEvidence": "evidence/descriptor-evidence.json",
+  "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+  "onWireCapture": null
+}

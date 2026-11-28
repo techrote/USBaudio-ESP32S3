@@ -1,10 +1,10 @@
 {
-  "schema": "trn01-qualification-v1",
+  "schema": "trn01-qualification-v2",
   "candidate": "TRN-01",
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
-  "repositoryBaseCommit": "3ef7a6ce2b169fb8529cfc59d52bff03f379508c",
-  "sourceCommit": "8bf823d8479631e30f43f8282ef289e06f68f7cf",
+  "status": "DRAFT_HOLD",
+  "sourceCommit": "a3b718687f3079a06f56c3a5c8a7dfac58f16169",
   "profile": {
     "class": "UAC2",
     "speed": "full-speed",
@@ -28,81 +28,97 @@
       "endpointAddress": "0x81"
     },
     "control": {
-      "kind": "vendor-HID",
+      "kind": "optional-vendor-HID",
       "interface": 3,
-      "inputEndpointAddress": "0x83"
+      "inputEndpointAddress": "0x83",
+      "requiredForAudio": false
     }
   },
   "states": {
     "source": "IMPLEMENTED",
-    "firmwareBuild": "PASS",
-    "hostUtilityBuild": "PASS",
-    "hostUtilitySelfCheck": "PASS",
-    "windowsPreinstallInventory": "PASS",
-    "windowsUacEnumeration": "NOT-RUN",
-    "wasapiPlaybackAndCapture": "NOT-RUN",
-    "digitalIdentityIntegrity": "NOT-RUN",
-    "roundtripLatency": "NOT-RUN",
-    "clockDrift": "NOT-RUN",
-    "sustainedOperation": "NOT-RUN",
-    "reconnectSuspendResume": "NOT-RUN",
-    "daw": "NOT-RUN",
-    "physical": "NOT-RUN"
+    "pinnedFirmwareBuild": "PASS",
+    "appImageBitReproducibility": "PASS",
+    "numericalIdentityAndBufferTests": "NOT_RUN_LOCALLY_HOSTED_CI_PENDING",
+    "descriptorValidation": "PASS_BUILD_ELF_ONLY",
+    "windowsUtilityBuild": "PASS",
+    "windowsUtilityOfflineSelfCheck": "PASS",
+    "boardAInstall": "AUTHORIZED_NOT_RUN",
+    "windowsUacEnumeration": "NOT_RUN",
+    "stereoPlayback": "NOT_RUN",
+    "stereoCapture": "NOT_RUN",
+    "simultaneousDuplex": "NOT_RUN",
+    "exactIdentityIntegrity": "NOT_RUN",
+    "roundtripLatency": "NOT_RUN",
+    "clockDrift": "NOT_RUN",
+    "sustainedOperation": "NOT_RUN",
+    "lifecycleAndRecovery": "NOT_RUN",
+    "usefulOnboardDsp": "NOT_RUN",
+    "internallyGeneratedInstrument": "NOT_RUN",
+    "dawRouting": "NOT_RUN",
+    "nativeAsio": "NOT_CLAIMED",
+    "wirelessExpansion": "OPTIONAL_NOT_RUN"
   },
-  "physicalBlocker": "COM22 and COM23 are ESP32-S3 native USB Serial/JTAG interfaces, and both 4 MiB flash reads are blank (all 0xFF). Persistent application startup requires programming the standard ESP-IDF bootloader at 0x0000 and partition table at 0x8000 as well as the app at 0x10000. No writes were made because the owner instruction explicitly prohibits boot-configuration changes. The prepared flash script requires an additional explicit -AllowBootloaderAndPartitionWrite switch and takes a fresh private backup before writing.",
+  "physicalBlocker": null,
+  "nextPhysicalAction": "Run committed firmware build/hosted gates, then install only Board A (COM22) using firmware/flash.ps1 and the owner's already-authorized standard ESP-IDF images.",
   "boards": [
     {
-      "port": "COM22",
-      "usbInterface": "ESP32-S3 USB Serial/JTAG, VID:PID 303A:1001",
-      "flashSizeBytes": 4194304,
-      "flashContents": "all-0xFF",
-      "firmwareWritten": false
+      "role": "Board A primary USB audio specimen",
+      "portAtPreflight": "COM22",
+      "usbInterface": "ESP32-S3 native USB Serial/JTAG, VID:PID 303A:1001",
+      "chip": "ESP32-S3 QFN56 revision 0.2",
+      "flash": "XMC, detected capacity 4 MiB",
+      "preWriteFlashObservation": "Prior ESP-IDF 4.4.7 arduino-lib-builder application present; complete 4 MiB private backup size/hash verified",
+      "preWriteBackupContentsPublic": false,
+      "preWriteBackupSha256Public": false,
+      "securityInspection": "Read-only; secure boot and flash encryption disabled; USB/ROM download recovery enabled",
+      "firmwareWrittenByThisMission": false,
+      "currentMissionFirmware": "prior ESP-IDF 4.4.7 arduino-lib-builder; TRN-01 not installed"
     },
     {
-      "port": "COM23",
-      "usbInterface": "ESP32-S3 USB Serial/JTAG, VID:PID 303A:1001",
-      "flashSizeBytes": 4194304,
-      "flashContents": "all-0xFF",
-      "firmwareWritten": false
+      "role": "Board B reserved control/recovery device",
+      "portAtPreflight": "COM23",
+      "usbInterface": "ESP32-S3 native USB Serial/JTAG, VID:PID 303A:1001",
+      "firmwareWrittenByThisMission": false,
+      "currentFlashContents": "NOT_REVALIDATED_THIS_MISSION",
+      "allocation": "Reserved; no write permitted before Board A acceptance gates"
     }
   ],
-  "boardPnpEvidence": "evidence/board-pnp-baseline.json",
-  "privateBackup": {
-    "sizeBytes": 4194304,
-    "sha256": "0dc8e79f4bbd9837d8f17e9e6050eed696530921d1fd215ab24a59458215decc",
-    "contents": "all-0xFF",
-    "published": false
-  },
   "firmwareBuild": {
     "command": "cmd /d /c build.cmd",
     "result": "PASS",
-    "sourceCommit": "8bf823d8479631e30f43f8282ef289e06f68f7cf",
+    "sourceCommit": "a3b718687f3079a06f56c3a5c8a7dfac58f16169",
     "firmwareVersion": "1.0.0",
     "espIdf": "5.5.6",
-    "espIdfSourceCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9",
+    "espIdfSourceCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
     "compiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
     "python": "3.12.10",
     "esptool": "4.14.0",
     "appImage": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-      "sizeBytes": 240480,
-      "sha256": "45b4aec0539f646fdb192a438eb353e2a54ea526f93a6e9df1e97d24964b81c1"
+      "sizeBytes": 241936,
+      "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
     },
+    "cleanRebuildAppSha256Match": true,
+    "bitReproducibilityScope": "Two full builds on the same committed source, checkout path, Windows host and pinned toolchain; not a cross-platform reproducibility claim",
     "elf": {
       "path": "firmware/build/trn01_uac.elf (generated; not committed)",
-      "sizeBytes": 4273828,
-      "sha256": "7252919461571bdfb0e6e7caf1bb72c003e4e95e394ce711e7e7e3e15541ad1e"
+      "sizeBytes": 4280788,
+      "sha256": "c6a0727cd2417584ac373412e43693d2a34ac5f3454143fe695596d344c8b973"
     },
     "bootloader": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
+      "offset": "0x0000",
       "sizeBytes": 20464,
-      "sha256": "068b7c36179d4527e257e50fdb80143a406aeb1a5a3702bc20d91408885de283"
+      "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569"
     },
     "partitionTable": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
+      "offset": "0x8000",
       "sizeBytes": 3072,
       "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
     },
     "smallestAppPartitionBytes": 1048576,
-    "appPartitionFreeBytes": 808096
+    "appPartitionFreeBytes": 806640
   },
   "descriptorEvidence": {
     "class": "BUILD-REPRODUCED-ELF-SYMBOLS",
@@ -120,6 +136,21 @@
     },
     "onWireCapture": null
   },
+  "nativeCoreTests": {
+    "source": "firmware/tests/audio_core_test.c",
+    "localExecution": "NOT_RUN; Windows host lacks pthread.h",
+    "hostedCi": "PENDING",
+    "coverage": [
+      "exhaustive all-65536 PCM16 values in bit-exact identity",
+      "gain rounding and saturation",
+      "stereo routes and mute",
+      "frame-aligned byte admission",
+      "ring empty/full/partial-capacity/overflow/underflow/wraparound",
+      "randomized producer/consumer chunks",
+      "concurrent SPSC producer/consumer",
+      "lifecycle generation and stale-frame recovery"
+    ]
+  },
   "hostUtility": {
     "dotnetSdk": "10.0.402",
     "naudio": "3.3.0",
@@ -132,22 +163,26 @@
       "alignmentOffsetFrames": 12345,
       "correlation": 1.0,
       "digitalIdentityMismatchSamples": 0,
-      "zeroClockDriftPpm": 0.0
+      "zeroClockDriftPpm": 0.0,
+      "negativeChecks": 18
     }
   },
   "hostBaseline": {
     "path": "evidence/windows-preinstall-baseline.json",
     "os": "Windows 11 Pro",
     "build": "26300",
-    "activeUacEndpoints": 0,
-    "activeTrn01HidInterfaces": 0,
-    "activeCaptureEndpoints": 0,
-    "activeRealtekRenderEndpoints": 2,
-    "scope": "pre-install enumeration and Realtek host format probe only"
+    "activeUacEndpointsBeforeInstall": 0,
+    "activeTrn01HidInterfacesBeforeInstall": 0,
+    "activeCaptureEndpointsBeforeInstall": 0,
+    "activeRealtekRenderEndpointsBeforeInstall": 2,
+    "scope": "pre-install host inventory and Realtek format probes only"
   },
   "artifacts": {
     "firmwareImage": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
-    "firmwareImageSha256": "45b4aec0539f646fdb192a438eb353e2a54ea526f93a6e9df1e97d24964b81c1",
+    "firmwareImageSha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9",
+    "bootloader": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin",
+    "partitionTable": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin",
+    "buildReceipt": "evidence/build-receipt.json",
     "descriptorEvidence": "evidence/descriptor-evidence.json",
     "rawAudioCaptures": [],
     "latencyResults": []
