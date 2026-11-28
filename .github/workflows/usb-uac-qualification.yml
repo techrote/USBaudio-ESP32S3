@@ -54,7 +54,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      - name: Reconfigure, apply version-checked lifecycle and buffer patches, and build ESP32-S3
+      - name: Reconfigure, apply version-checked lifecycle, buffer, and pacing patches, and build ESP32-S3
         shell: bash
         run: |
           set -euxo pipefail
@@ -85,6 +85,9 @@ jobs:
           python "$FIRMWARE_PATH/patches/apply_uac_buffer_safety_patch.py" \
             "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/buffer-safety-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_capture_pacing_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/capture-pacing-patch.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" build 2>&1 | tee evidence/build.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size 2>&1 | tee evidence/size.txt
 
@@ -168,6 +171,7 @@ jobs:
           set -euxo pipefail
           mkdir -p evidence
           git rev-parse HEAD | tee evidence/source-commit.txt
+          python "$FIRMWARE/tests/test_capture_pacing_patch.py" 2>&1 | tee evidence/capture-pacing-patch-test.log
           cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
           ctest --test-dir build/trn01-audio-core --output-on-failure \

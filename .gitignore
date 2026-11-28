@@ -10,6 +10,7 @@ specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.mic-1ms
 **/bin/
 **/obj/
 **/captures/
+**/__pycache__/
 
 # Local physical evidence is kept out of the source tree unless explicitly curated.
 private-backups/
