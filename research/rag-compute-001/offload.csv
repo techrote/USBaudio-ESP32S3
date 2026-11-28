@@ -1,0 +1,16 @@
+kernel,scenario,localUs,remoteUs,baseOverheadUs,extraBytes,serviceBps,packUs,totalOverheadUs,savingsPerJobUs,minSequentialBatch,single_remote_total_us
+osc-f32,optimistic-wired-hypothesis,318,265,100,0,,0,100,53,2,365
+osc-f32,observed-min-echo-screen,318,265,4980,0,,0,4980,53,94,5245
+osc-f32,espnow-fullscreen-p99-upper-screen,318,265,65536,0,,0,65536,53,1237,65801
+modal-f32,optimistic-wired-hypothesis,1916,1741,100,0,,0,100,175,1,1841
+modal-f32,observed-min-echo-screen,1916,1741,4980,0,,0,4980,175,29,6721
+modal-f32,espnow-fullscreen-p99-upper-screen,1916,1741,65536,0,,0,65536,175,375,67277
+modal-q15,optimistic-wired-hypothesis,3713,3346,100,0,,0,100,367,1,3446
+modal-q15,observed-min-echo-screen,3713,3346,4980,0,,0,4980,367,14,8326
+modal-q15,espnow-fullscreen-p99-upper-screen,3713,3346,65536,0,,0,65536,367,179,68882
+cellular,optimistic-wired-hypothesis,4977,4065,100,0,,0,100,912,1,4165
+cellular,observed-min-echo-screen,4977,4065,4980,0,,0,4980,912,6,9045
+cellular,espnow-fullscreen-p99-upper-screen,4977,4065,65536,0,,0,65536,912,72,69601
+indexed-feedback,optimistic-wired-hypothesis,4489,3974,100,0,,0,100,515,1,4074
+indexed-feedback,observed-min-echo-screen,4489,3974,4980,0,,0,4980,515,10,8954
+indexed-feedback,espnow-fullscreen-p99-upper-screen,4489,3974,65536,0,,0,65536,515,128,69510
