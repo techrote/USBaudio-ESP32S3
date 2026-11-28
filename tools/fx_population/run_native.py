@@ -11,6 +11,8 @@ import shlex
 import subprocess
 import sys
 
+from source_identity import source_identity
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TOOLS = ROOT/"tools/fx_population"
 
@@ -49,8 +51,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     receipt = {
         "schema":"fx-native-qualification-v1",
-        "source_commit":subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip(),
-        "working_tree_dirty":bool(subprocess.check_output(["git","status","--porcelain"], cwd=ROOT)),
+        **source_identity(ROOT),
         "host":platform.platform(), "machine":platform.machine(), "python":platform.python_version(),
         "compiler":subprocess.check_output([args.compiler,"--version"], text=True).splitlines()[0],
         "flags":args.flags, "ASAN_OPTIONS":os.getenv("ASAN_OPTIONS"),

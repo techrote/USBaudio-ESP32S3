@@ -8,7 +8,8 @@ import hashlib
 import json
 import pathlib
 import struct
-import subprocess
+
+from source_identity import source_identity
 
 from elftools.elf.elffile import ELFFile
 from elftools.elf.sections import SymbolTableSection
@@ -120,7 +121,7 @@ def main():
     record = {
         "schema": "fx-target-audit-v1", "specimen": spec["id"], "status": "PASS",
         "evidence_class": "BUILD-REPRODUCED-ELF-SYMBOLS",
-        "source_commit": subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip(),
+        **source_identity(ROOT),
         "transport_source": index["transport_source"], "physical_usb_streaming": "NOT-RUN",
         "on_wire_descriptors": "NOT-RUN", "target_cpu_time": "NOT-RUN",
         "application": {"bytes": image.stat().st_size, "sha256": sha(image)},

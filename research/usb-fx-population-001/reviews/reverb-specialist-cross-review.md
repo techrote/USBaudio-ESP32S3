@@ -2,7 +2,7 @@
 
 Reviewer: reverb/granular implementation specialist, independently examining the
 delay/modulation specialist's code and the orchestrator's firmware adapter.
-Date: 2026-11-28. Scope: native source/tests and one actual ESP32-S3 linked ELF.
+Date: 2026-11-28. Scope: native source/tests and actual precursor/repaired ESP32-S3 ELFs.
 No physical devices were accessed. **Physical USB streaming remains NOT-RUN.**
 
 ## Disposition
@@ -17,8 +17,10 @@ Lifecycle wrappers were absent from the linked firmware, and the close callback
 was spelled incorrectly. Consequently the adapter's streaming-active flags
 could never become true, although the native callback harness and descriptor
 audit passed. This initial artifact must not be described as a usable effects
-firmware or a successful streaming candidate. Root owns the repair and a new
-target call-site gate; final disposition requires that repaired build evidence.
+firmware or a successful streaming candidate. The orchestrator repaired the
+adapter and added a target call-site gate. Independent inspection of repaired
+source `b329af327e3d505864586b0a8a99b5d8a015707a` now **closes this compiled
+linkage defect**, as recorded below. Physical streaming is still NOT-RUN.
 
 ## Blocking finding: target lifecycle callbacks bypassed the adapter
 
@@ -283,3 +285,65 @@ int main(){
  std::puts("PASS actual-HID-reset of audible frozen FX10 clears capture and rearms clean freeze; native HAL doubles only");
 }
 ```
+
+## Repaired target linkage — independently verified
+
+**BUILD-REPRODUCED, source `b329af327e3d505864586b0a8a99b5d8a015707a`.**
+[Workflow run 46107829775](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107829775),
+[FX-05 artifact 15248810313](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107829775/artifacts/15248810313).
+The reviewer recomputed the downloaded ZIP hash
+`dea8ab0195c77d643c59b0094fbfffebca8a814d5880262b054539f5a535efca`, matching the
+GitHub digest independently checked by root. No physical execution occurred.
+
+Actual ELF SHA-256:
+`7ec7c0a6fef400c405ec6101553eeb6e6d9a46eca8e3ef26f6de6904a6010447`.
+Application: **237,296 bytes**, SHA-256
+`e85123b211b0a1c731c64280f0fab38acfcb808e6c9a696228d893e057be890e`.
+Compiler: Xtensa GCC 14.2.0, `esp-14.2.0_20260121`. ESP-IDF commit:
+`880a203ae603d08a94d06aa01e0d6761958e5e9e` (5.5.6).
+
+Independent `readelf`/disassembly inspection found global public application
+hooks, separately named component originals, and these **actual linked calls**:
+
+| Caller | Instruction address | Destination |
+|---|---|---|
+| `audiod_control_xfer_cb` | `0x4200b66e` | `tud_audio_set_itf_close_ep_cb` at `0x42008e58` |
+| `audiod_control_xfer_cb` | `0x4200b6c1` | Same public close hook |
+| `audiod_control_xfer_cb` | `0x4200b779` | `tud_audio_set_itf_cb` at `0x42008df0` |
+| Public set-interface hook | `0x42008e51` | `fx_component_set_itf_cb` at `0x4200a330` |
+| Public close hook | `0x42008ead` | `fx_component_set_itf_close_ep_cb` at `0x4200a2f0` |
+
+The public hook bodies contain critical-section entry/exit and adapter state
+updates before forwarding to component originals. There is no direct
+TinyUSB-to-renamed-component call in the audited control function. Independently
+rerunning `audit_linkage.py` on this disassembly returned **6/6 PASS**; the same
+script rejected the precursor. Disassembly SHA-256:
+`31c6919cdc2506818f34f4aca436ba8fb908df881853fea224209773df923df6`.
+
+The retained pinned source witnesses confirm why the repair is necessary:
+TinyUSB defines weak default callbacks in the same audio source file, and the
+Espressif component defines the strong original callbacks with lowercase
+`close_ep`. Source remains unmodified; private component compile definitions
+rename its originals, while the application supplies the public hooks.
+Witness SHA-256 values are
+`a74ec3ce51c92e668d4f24a22cce7d8e11446cc83554a79078c0f0b05c00ac52`
+for the UAC component and
+`5b684293f812f6948ea27193a1d190d27bd9f75e195175d344b560e919f5dcf9`
+for TinyUSB audio.
+
+The actual FX-05 target constants report **131,168 B DSP state**, **8,256 B
+transport state**, and **384 B working PCM buffers**. IDF size reporting shows
+200,819 B linked DIRAM usage and 140,941 B remaining in that linker region;
+remaining linker space is **not a measured runtime heap/stack margin**. The
+237,296 B application fits the 1,048,576 B app partition. Descriptor/configuration
+receipts retain two 196-byte audio data endpoints, a four-byte feedback endpoint,
+a 64-byte HID endpoint, 4,312/2,156-byte IN/OUT software FIFOs, 48 kHz stereo
+PCM16 and no PSRAM enablement. These are compiled resource facts, not USB bus
+admission or successful streaming.
+
+**Disposition:** the initial compiled lifecycle blocker is repaired and verified
+for this exact FX-05 artifact. Later source revisions require their own gate
+receipt; this manual inspection is not silently attributed to a later package
+commit. The original failed artifact and finding remain retained. Physical
+Windows enumeration, full-duplex PCM integrity, latency, target CPU/heap behavior
+and sustained audio operation remain NOT-RUN.

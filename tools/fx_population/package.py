@@ -16,27 +16,71 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def verify_checksums(directory):
+    names=set()
+    for line in (directory/"SHA256SUMS").read_text().splitlines():
+        expected,name=line.split("  ",1)
+        rel=pathlib.PurePosixPath(name)
+        assert not rel.is_absolute() and ".." not in rel.parts, name
+        assert expected==digest(directory/pathlib.Path(name)), name
+        names.add(name)
+    return names
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--artifacts",type=pathlib.Path,required=True)
     p.add_argument("--out",type=pathlib.Path,required=True)
     args=p.parse_args()
     source=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    subprocess.run(["git","diff","--exit-code","HEAD","--"],cwd=ROOT,check=True,
+                   stdout=subprocess.DEVNULL)
+    source_files=[pathlib.Path(p) for p in subprocess.check_output(
+        ["git","ls-files","-z"],cwd=ROOT,text=True).split("\0") if p]
     index=json.loads((ROOT/"tools/fx_population/specimens.json").read_text())
     native=args.artifacts/"fx-native-gcc-o2"
     native_receipt=json.loads((native/"native-receipt.json").read_text())
     assert native_receipt["source_commit"]==source and native_receipt["status"]=="PASS"
     assert not native_receipt["working_tree_dirty"], "Native evidence must come from clean source"
+    receipts=[native_receipt]
     for name in ["fx-native-clang-o3","fx-native-sanitizers"]:
         other=json.loads((args.artifacts/name/"native-receipt.json").read_text())
         assert other["source_commit"]==source and other["status"]=="PASS"
         assert not other["working_tree_dirty"]
+        receipts.append(other)
+    expected_ids={spec["id"] for spec in index["specimens"]}
+    for receipt in receipts:
+        assert len(receipt["specimens"])==len(expected_ids)
+        assert {s["id"] for s in receipt["specimens"]}==expected_ids
+        for spec in index["specimens"]:
+            row=next(s for s in receipt["specimens"] if s["id"]==spec["id"])
+            assert row["status"]=="PASS"
+            assert row["dsp_sha256"]==digest(ROOT/"specimens/fx"/spec["directory"]/"dsp.hpp")
     audition=json.loads((native/"audition-audit.json").read_text())
     assert audition["status"]=="PASS" and len(audition["specimens"])==6
+    assert {s["id"] for s in audition["specimens"]}==expected_ids
+    for row in audition["specimens"]:
+        assert len(row["presets"])==3 and {p["index"] for p in row["presets"]}=={0,1,2}
+        for preset in row["presets"]:
+            assert preset["sha256"]==digest(native/row["id"]/f'preset-{preset["index"]}.wav')
+    stimuli=json.loads((native/"audio/stimuli.json").read_text())
+    for item in stimuli["files"]:
+        assert item["sha256"]==digest(native/"audio"/item["filename"])
     out=args.out
     if out.exists():
         raise SystemExit("Refuse to mix an existing delivery with a new source")
     out.mkdir(parents=True)
+    # Preserve the exact repository layout so relative links and all reproduction
+    # commands work without cloning. Only committed, unchanged files are copied.
+    source_hashes={}
+    for rel in source_files:
+        dest=out/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(ROOT/rel,dest)
+        source_hashes[rel.as_posix()]=digest(dest)
+    (out/"source-manifest.json").write_text(json.dumps({
+        "schema":"usb-fx-source-snapshot-v1","source_commit":source,
+        "files":source_hashes},indent=2)+"\n")
     shutil.copytree(native/"audio",out/"audio")
     records=[]
     cards=[]
@@ -46,15 +90,24 @@ def main():
         build=json.loads((target/"target-audit.json").read_text())
         linkage=json.loads((target/"linkage-audit.json").read_text())
         assert build["source_commit"]==source and build["status"]=="PASS"
+        assert not build["source_files_modified"], "Target source changed during build"
+        assert build["specimen"]==ident
+        assert (target/"source.txt").read_text().strip()==source
+        assert (target/"idf.txt").read_text().strip()==index["idf_commit"]
         assert linkage["status"]=="PASS"
+        assert verify_checksums(target)=={spec["namespace"]+"_uac.bin",
+            spec["namespace"]+"_uac.elf","bootloader.bin","partition-table.bin"}
+        assert linkage["disassembly_sha256"]==digest(target/"disassembly.txt")
+        assert build["elf_sha256"]==digest(target/(spec["namespace"]+"_uac.elf"))
+        assert build["sdkconfig_sha256"]==digest(target/"sdkconfig")
+        assert build["dependency_lock_sha256"]==digest(target/"dependencies.lock")
+        assert build["dependency_lock_sha256"]==digest(
+            ROOT/"specimens/fx"/spec["directory"]/"firmware/dependencies.lock")
         dest=out/ident
         dest.mkdir()
         for file in (native/ident).iterdir():
             if file.suffix in (".wav",".json",".txt",".csv"):
                 shutil.copy2(file,dest/file.name)
-        # Keep an independently buildable source tree per effect in this delivery.
-        shutil.copytree(ROOT/"specimens/fx"/spec["directory"],dest/"source",
-                        ignore=shutil.ignore_patterns("build","managed_components","sdkconfig","sdkconfig.old","*.csv"))
         shutil.copytree(target,dest/"firmware")
         firmware=dest/"firmware"
         (firmware/"bootloader").mkdir()
@@ -88,14 +141,10 @@ def main():
         cards.append(f'<article><span class="tag">{ident}</span><h2>{html.escape(spec["title"])}</h2>'
                      f'<p>DSP state {build["actual_target_state_bytes"]["fx_engine_state_bytes"]:,} bytes · '
                      f'app {build["application"]["bytes"]:,} bytes</p>{players}'
-                     f'<p class="links"><a href="{ident}/source/README.md">Controls &amp; source</a> · '
+                     f'<p class="links"><a href="specimens/fx/{spec["directory"]}/README.md">Controls &amp; source</a> · '
                      f'<a href="{ident}/firmware/target-audit.json">Firmware receipt</a> · '
                      f'<a href="{ident}/firmware/linkage-audit.json">Linkage gate</a> · '
                      f'<a href="{ident}/firmware/{spec["namespace"]}_uac.bin">Application image</a></p></article>')
-    shutil.copytree(ROOT/"tools/fx_population",out/"tools/fx_population",
-                    ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(ROOT/"research/usb-fx-population-001",out/"research",
-                    ignore=shutil.ignore_patterns("__pycache__","*.csv"))
     for name in ["fx-native-gcc-o2","fx-native-clang-o3","fx-native-sanitizers"]:
         dest=out/"qualification"/name
         shutil.copytree(args.artifacts/name,dest,
@@ -129,8 +178,8 @@ Every WAV here is a native/offline render. No physical board was accessed or fla
 <div class="dry"><h2>Dry source</h2><audio controls preload="none" src="audio/dry-demo.wav"></audio>
 <p>Start at a low listening level. Compare the preset outputs at unchanged playback volume; levels differ by design.</p></div>
 <section class="grid">"""+"".join(cards)+"""</section><footer>
-<p><a href="research/OWNER-EVALUATION.md">Owner evaluation &amp; recovery</a> ·
-<a href="research/README.md">Evidence and reproduction guide</a> ·
+<p><a href="research/usb-fx-population-001/OWNER-EVALUATION.md">Owner evaluation &amp; recovery</a> ·
+<a href="research/usb-fx-population-001/README.md">Evidence and reproduction guide</a> ·
 <a href="delivery.json">Delivery manifest</a> · <a href="audition-audit.json">Audio analysis</a> ·
 <a href="SHA256SUMS">Checksums</a></p><p>Exact source <code>"""+source+"""</code>.
 Default firmware uses internal RAM, 48 kHz stereo PCM16 UAC2, ordinary playback/capture, and no radio, external codec or custom DAW plugin.</p>

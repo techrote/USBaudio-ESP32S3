@@ -19,9 +19,10 @@ The common source contains eight seconds of stereo plucks, bass, noise and bell-
 | `SHA256SUMS` | Checksums for the extracted delivery files at their delivered relative paths. |
 | `audio/` | Dry source, impulses, sine, sweep and silence. |
 | `FX-05/` through `FX-10/` | Preset WAVs, numerical/study receipts and host timing evidence for each effect. |
-| `FX-nn/source/` | The independently buildable specimen, controls/presets README and source license. |
+| `specimens/fx/FX-nn-*/` | The independently buildable specimen, controls/presets README and source license, at its original repository path. |
 | `FX-nn/firmware/` | Application binary, ELF/map, bootloader/partition images, `flash_args`, `flasher_args.json`, checksums and target/linkage audits. |
 | `qualification/` | Native/compiler/sanitizer receipts from the qualified source. |
+| `source-manifest.json` | Exact source identity and hashes, verified by reproduction tools even without Git metadata. |
 | `tools/fx_population/control.py` | Optional preset/bypass/reset/status tool. Ordinary audio does not require it. |
 
 On Windows, `Get-FileHash -Algorithm SHA256 <path>` can check a chosen file against the delivery manifest/checksum line. Use the top-level `SHA256SUMS` for the complete extracted layout. Keep the archive's separate `.zip.sha256` value with the archive. A matching checksum establishes file identity, not hardware compatibility or audio acceptance.

@@ -29,7 +29,7 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 /tmp/f
 
 LeakSanitizer could not finalize under the local environment's ptrace. The local address/undefined-behavior run passed with `detect_leaks=0`; leak checking remains unqualified locally. The failed attempt and successful scope are preserved in [local execution provenance](evidence/local-execution.json). Hosted CI can execute leak checking where supported.
 
-The independent [firmware](firmware/) project pins ESP-IDF 5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, `espressif/usb_device_uac ==1.3.2` and `espressif/tinyusb ==0.19.0~3`. Export that IDF environment and run `firmware/build.sh` or `firmware/build.cmd`. Linux `FX_PRESET=2 firmware/build.sh` selects vibrato at startup. The provisional transport lineage is TRN-01 `4e0243e9d71bffa20da7dbcd53b32a2b3d1bc073`; exact later build and descriptor outcomes are in the population's qualification index. Compilation is not USB streaming proof.
+The independent [firmware](firmware/) project pins ESP-IDF 5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, `espressif/usb_device_uac ==1.3.2` and `espressif/tinyusb ==0.19.0~3`. Export that IDF environment and run `bash firmware/build.sh` or `firmware/build.cmd`. Linux `FX_PRESET=2 bash firmware/build.sh` selects vibrato at startup. The provisional transport lineage is TRN-01 `4e0243e9d71bffa20da7dbcd53b32a2b3d1bc073`; exact later build and descriptor outcomes are in the population's qualification index. Compilation is not USB streaming proof.
 
 ## Presets
 

@@ -25,6 +25,10 @@ Extract the artifact's inner `USB-FX-POPULATION-001.zip` and open `index.html`. 
 
 `delivery.json` records exact source commit, application SHA-256, compiled target state sizes and independent gates. `SHA256SUMS` covers all packaged files except itself. Firmware folders preserve paths referenced by `flasher_args.json`, including bootloader and partition table. Packaging verifies those files exist but never flashes hardware.
 
+The archive preserves the repository's `specimens/`, `tools/`, `research/` and `docs/` paths. The same native commands work from its extracted root. `source-manifest.json` binds every included source file to the declared commit; reproduction verifies these hashes and marks edited snapshots dirty. It takes precedence over any unrelated Git checkout surrounding the extraction directory. Assembly also verifies each ELF, configuration, dependency lock and disassembly against its receipt.
+
+Target build receipts distinguish `source_files_modified` from `working_tree_dirty`: the latter can include untracked build/evidence output. Delivery requires unchanged tracked target source, validates the original binary checksums before moving any files, and binds the dry/preset WAVs to their generation/audition hashes.
+
 The original dry demonstration has eight seconds of generated stereo plucks, bass, noise percussion and bell tones followed by eight seconds of exact silence. Impulses, stereo sweeps, silence, stereo sine and exact-bypass renders accompany it. Mathematical source material is CC0-1.0; no sampled recording is used.
 
 ## Native reproduction
