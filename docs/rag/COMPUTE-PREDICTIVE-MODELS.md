@@ -41,4 +41,6 @@ HOST-REPRODUCED stochastic model, not measured packet loss. PCM16 stereo, 8..128
 
 ## RCM-006 — Reproducibility and limits
 
+HOST-REPRODUCED model arithmetic; physical qualification NOT-RUN. No hardware was flashed and the computational mission did not prove working native USB audio.
+
 No native target builds, hardware tests, OS admission, physical latency, optimized-kernel timings, or raw RTT/IQ replay occurred. Tests include exact packet cadence, FIFO gates, raw bus limit, strict break-even, drift boundary, deterministic loss simulation and conservation, overload, and wired serialization. Model source and machine outputs are research aids only, not a required implementation framework. Hardware qualification must use exact firmware/descriptor hashes and measured distributions under realistic concurrent workload.

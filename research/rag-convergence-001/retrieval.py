@@ -66,6 +66,7 @@ summary=dict(structural="PASS",claims=len(chunks),original_index=len(orig["claim
              relative_file_links=len(links),all_required_top12=sum(r["all_top12"] for r in report),
              all_required_top5=sum(r["all_top5"] for r in report),
              missing_class=[i for i,c in chunks.items() if not c["evidence_classes"]],
+             misses_top12=[dict(id=r["id"],rank=r["rank"]) for r in report if not r["all_top12"]],
              limitations="Deterministic lexical BM25-like ranking; expected answers and labels never enter scoring. Retrieval coverage is not answer correctness, semantic entailment, external provenance or all-claim unit validation. Misses retained; no independent LLM answer generation.")
 (out/"claim-index.json").write_text(json.dumps({"schema":"rag-convergence/index-v1","claims":list(chunks.values())},indent=2)+"\n")
 (out/"retrieval-receipt.json").write_text(json.dumps({"summary":summary,"results":report},indent=2)+"\n")

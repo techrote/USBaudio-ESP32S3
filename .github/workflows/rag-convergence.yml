@@ -56,6 +56,7 @@ jobs:
           test "$(git -C /tmp/diviner-reference rev-parse HEAD)" = 771064d419c4391f8252a31107606f4a801e8186
           python3 research/rag-convergence-001/archive_recovery.py /tmp/diviner-reference/evidence | tee convergence-evidence/archive-recovery.json
           node research/rag-compute-001/verify.mjs /tmp/diviner-reference/evidence | tee convergence-evidence/empirical-replay.txt
+          python3 research/rag-convergence-001/raw_replay.py /tmp/diviner-reference/evidence convergence-evidence | tee convergence-evidence/raw-replay.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

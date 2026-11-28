@@ -116,6 +116,8 @@ Never claim continuous audio from enumeration, finite capture, a host replay or 
 
 ## USB-QUESTIONS-001 — Retrieval backlog
 
+PROPOSED retrieval and experiment backlog; physical measurements NOT-RUN.
+
 1. Exact S3 native UAC endpoint and FIFO allocations, official v1.3.2 Windows-vs-Linux incompatibility cause, custom TinyUSB descriptors and alternatives; pin source/commit and reproduce.
 2. Minimum achievable stable digital host roundtrip on Windows 11 at 48 kHz stereo, configurable buffering and clock/feedback policy; compare actual DAW and WASAPI, not just USB cadence.
 3. Scalar versus S3-optimized DSP throughput at realistic block lengths and precision; voice/filter/FFT/reverb budgets with USB and optional radio active.
