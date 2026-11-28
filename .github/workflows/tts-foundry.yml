@@ -41,6 +41,32 @@ jobs:
           path: out/tts/
           if-no-files-found: error
           retention-days: 30
+
+  transport-tsan:
+    name: Native / transport ThreadSanitizer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Stress production transport SPSC ownership under ThreadSanitizer
+        run: |
+          set -euo pipefail
+          mkdir -p out/tts-tsan
+          gcc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=thread -fno-omit-frame-pointer -pthread \
+            -Isupport/tts-uac-cdc \
+            support/tts-uac-cdc/transport_core.c tests/tts/test_transport_concurrency.c \
+            -o out/tts-tsan/test_transport_concurrency
+          ./out/tts-tsan/test_transport_concurrency | tee out/tts-tsan/result.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tts-transport-tsan
+          path: out/tts-tsan/
+          if-no-files-found: error
+          retention-days: 30
+
   firmware:
     name: ESP32-S3 / ${{ matrix.specimen }}
     runs-on: ubuntu-24.04
@@ -76,8 +102,6 @@ jobs:
         if: always()
         with:
           name: tts-target-${{ matrix.specimen }}
-          path: |
-            out/firmware/
-            specimens/tts/${{ matrix.specimen }}/firmware/build/**/*.bin
+          path: out/firmware/
           if-no-files-found: error
           retention-days: 30
