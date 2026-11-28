@@ -7,3 +7,5 @@ Independent optional research tools; no common runtime or firmware dependency. O
 - Hosted CI checks exact head (not synthetic merge ref). Inspect every job, artifact and source hash. Pending/failure not pass.
 - Retrieval outputs are lexical ranking and structural results; no independent answer-generating model. Expected-answer rubrics never enter scoring. Human review semantic evidence and caveats. The original claim index stays versioned.
 - See [physical protocol and UAC advisory](../../docs/rag/CONVERGENCE-QUALIFICATION.md) and [USB clusters](../../docs/rag/CONVERGENCE-USB-CLUSTER.md). No physical work; no flash, reference mutation, USB-UAC modifications or merge.
+
+For raw archived kernels and wireless counter reconstruction (after pinned archive integrity checks): `python3 research/rag-convergence-001/raw_replay.py /path/to/diviner/evidence /tmp/replay`. The kernel result includes per-repetition statistics, matched metadata and fingerprints; wireless results use exact recorded counters and histogram bounds, not inferred individual RTTs. Re-demodulation of retained SDR buffers is NOT-RUN.

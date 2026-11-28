@@ -149,6 +149,8 @@ void numerical(){
     }
     bqa.report("aes3_biquad_vs_df2",3e-6);
     gate("aes3_biquad_refuse_unpadded",!aes3_biquad(a,N,out,N,coeff,state2));
+    gate("aes3_biquad_refuse_overlap",!aes3_biquad(a,2*N+T,a+1,N,coeff,state2));
+    gate("aes3_dot_refuse_null",!aes3_dot(nullptr,b,32,x)&&!aes3_dot(a,nullptr,32,x));
     gate("aes3_fft_init",dsps_fft2r_init_fc32(ew,N)==ESP_OK);
 #endif
     reset_modes();double m1[V]={},m2[V]={};Stats ma,ms2;

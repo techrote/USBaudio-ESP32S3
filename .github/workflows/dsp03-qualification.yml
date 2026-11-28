@@ -71,7 +71,8 @@ jobs:
           export ESP_DSP_PATH=/tmp/esp-dsp
           git -C "$ESP_DSP_PATH" rev-parse HEAD | tee evidence/esp-dsp.txt
           test "$(cat evidence/esp-dsp.txt)" = 3a8bade3e4f702770cc8e9ff22329c803acea51b
-          xtensa-esp-elf-g++ --version > evidence/compiler.txt
+          xtensa-esp32s3-elf-g++ --version > evidence/compiler.txt
+          xtensa-esp32s3-elf-objdump --version | tee evidence/objdump-version.txt
           idf.py -C "$SPEC/firmware" set-target esp32s3
           idf.py -C "$SPEC/firmware" build 2>&1 | tee evidence/build.log
           idf.py -C "$SPEC/firmware" size | tee evidence/size.txt
@@ -80,17 +81,24 @@ jobs:
           cp "$SPEC/firmware/build/bootloader/bootloader.bin" evidence/
           cp "$SPEC/firmware/build/partition_table/partition-table.bin" evidence/
           cp "$SPEC/firmware/build/flasher_args.json" evidence/
-          xtensa-esp-elf-objdump -d -C evidence/s3_accel_benchmark.elf > evidence/disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_dotprod_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-dot-disassembly.txt
-          grep -qi 'ee.ldf.128.ip' evidence/aes3-dot-disassembly.txt
-          grep -qi 'madd.s' evidence/aes3-dot-disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_fft2r_fc32_aes3_ evidence/s3_accel_benchmark.elf > evidence/aes3-fft-disassembly.txt
-          grep -qi 'ee.ldf.64.ip' evidence/aes3-fft-disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_biquad_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-biquad-disassembly.txt
-          grep -qi 'madd.s' evidence/aes3-biquad-disassembly.txt
+          xtensa-esp32s3-elf-objdump -d -C evidence/s3_accel_benchmark.elf > evidence/disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_dotprod_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-dot-disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_fft2r_fc32_aes3_ evidence/s3_accel_benchmark.elf > evidence/aes3-fft-disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_biquad_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-biquad-disassembly.txt
           cp "$ESP_DSP_PATH/LICENSE" evidence/ESP-DSP-LICENSE
           cp "$IDF_PATH/LICENSE" evidence/ESP-IDF-LICENSE
           (cd evidence && sha256sum *.bin *.elf > SHA256SUMS)
+          # Inspect each named linked function, not an arbitrary instruction elsewhere in the ELF.
+          for f in evidence/aes3-{dot,fft,biquad}-disassembly.txt; do
+            echo "=== $f ==="
+            cat "$f"
+          done
+          grep -Eqi 'ee[.]ldf[.]128[.]ip' evidence/aes3-dot-disassembly.txt
+          grep -Eqi 'madd[.]s' evidence/aes3-dot-disassembly.txt
+          grep -Eqi 'ee[.]ldf[.]64[.]ip' evidence/aes3-fft-disassembly.txt
+          grep -Eqi 'ee[.]stf[.]64[.]ip' evidence/aes3-fft-disassembly.txt
+          grep -Eqi 'madd[.]s' evidence/aes3-biquad-disassembly.txt
+          echo 'PASS: linked S3 dot, FFT and biquad instruction gates'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
