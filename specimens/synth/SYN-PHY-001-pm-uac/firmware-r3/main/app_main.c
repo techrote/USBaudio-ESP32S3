@@ -11,6 +11,7 @@
 
 #define SAMPLE_RATE 48000u
 #define CAPTURE_INTERFACE 1
+#ifndef SYN_R3_DIAGNOSTIC_SEQUENCE
 #define TABLE_BITS 11u
 #define TABLE_SIZE (1u << TABLE_BITS)
 #define TABLE_MASK (TABLE_SIZE - 1u)
@@ -27,8 +28,10 @@
 #define ALARM_GLIDE_FRAMES 2800u
 #define ALARM_DECAY_FRAMES 3900u
 #define KICK_SWEEP_TABLE 256u
+#endif
 #define CALLBACK_BUDGET_CYCLES 2400000u
 
+#ifndef SYN_R3_DIAGNOSTIC_SEQUENCE
 /* Four bars: Fm, Db, Eb, C7(b9). The C bar turns back into the F minor tonic. */
 static const uint8_t bass_roots[4] = {41, 37, 39, 36};
 static const uint8_t alarm_b9[4] = {66, 62, 64, 61};
@@ -82,6 +85,7 @@ static uint32_t alarm_age;
 static uint32_t noise_state;
 static uint32_t lfo_phase;
 static uint32_t lfo_step;
+#endif
 static int64_t last_callback_end_us;
 
 #ifdef SYN_R3_DIAGNOSTIC_SEQUENCE
@@ -106,6 +110,7 @@ static volatile uint32_t callback_max_us;
 static volatile uint32_t callback_late_blocks;
 static volatile uint32_t callback_bad_buffers;
 
+#ifndef SYN_R3_DIAGNOSTIC_SEQUENCE
 static uint32_t phase_step(float hz)
 {
     const double scaled = ((double)hz * 4294967296.0) / (double)SAMPLE_RATE;
@@ -227,6 +232,7 @@ static inline float distort_and_crush(float x)
     const int32_t quantized = (int32_t)(driven * 31.0f);
     return (float)quantized * (1.0f / 31.0f);
 }
+#endif
 
 static esp_err_t capture_source(uint8_t *buffer, size_t required, size_t *received, void *ctx)
 {
@@ -392,8 +398,10 @@ static esp_err_t capture_source(uint8_t *buffer, size_t required, size_t *receiv
 
 void app_main(void)
 {
+#ifndef SYN_R3_DIAGNOSTIC_SEQUENCE
     synth_init();
     noise_state = 0xa341316cu;
+#endif
     uac_device_config_t config = {
         .output_cb = NULL,
         .input_cb = capture_source,
