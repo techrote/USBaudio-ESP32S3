@@ -16,6 +16,7 @@ status: convergence-draft-hold
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
+| [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 

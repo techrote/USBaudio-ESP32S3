@@ -14,6 +14,69 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  native:
+    name: Native / ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gcc-O2, compiler: gcc, flags: '-O2'}
+          - {name: gcc-O3, compiler: gcc, flags: '-O3'}
+          - {name: clang-O3, compiler: clang, flags: '-O3'}
+          - {name: sanitizers, compiler: gcc, flags: '-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer'}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Execute independent numerical and lifecycle suites
+        env:
+          CC: ${{ matrix.compiler }}
+          CFLAGS: ${{ matrix.flags }}
+        run: python3 tools/synth/run_native.py --compiler "$CC" --flags="$CFLAGS" --out out/native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synth-native-${{ matrix.name }}
+          path: out/native/
+          if-no-files-found: error
+          retention-days: 30
+  audition:
+    name: Offline audition and comparative evidence
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned analysis dependencies
+        run: python3 -m pip install -r tools/synth/requirements.txt
+      - name: Render all presets, independently audit PCM, measure native scaling
+        run: |
+          python3 tools/synth/run_native.py --compiler gcc --flags=-O2 --out out/native-audio --audio --benchmark
+          python3 tools/synth/audio_analysis.py --input out/native-audio
+          python3 tools/synth/make_audition.py --input out/native-audio --out out/audition
+          python3 specimens/synth/SYN-02A-phase-garden/tests/compare.py --output out/comparative/phase-garden.json
+          python3 specimens/synth/SYN-03A-modal-glass/tests/compare.py --output out/comparative/modal-glass.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synth-audition-31-presets
+          path: out/audition/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synth-native-capacity-and-comparisons
+          path: |
+            out/native-audio/receipt.json
+            out/native-audio/*/*.csv
+            out/native-audio/*/clock-calibration.json
+            out/comparative/
+          if-no-files-found: error
+          retention-days: 30
   firmware:
     name: ${{ matrix.specimen }} / ${{ matrix.profile }} target
     runs-on: ubuntu-24.04

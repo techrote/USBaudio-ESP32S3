@@ -28,6 +28,7 @@ float synth_test_oscillator(unsigned waveform, float phase, float increment,
 void synth_test_filter_impulse(float cutoff, float q, float *output, size_t count);
 void synth_test_envelope(float attack, float decay, float sustain, float release,
                          size_t off_frame, float *output, size_t count);
+float synth_test_voice_output_peak(void);
 #endif
 
 #endif

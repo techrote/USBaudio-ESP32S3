@@ -1,5 +1,5 @@
 /* SYN-01A Copperline: independent polyBLEP subtractive synthesizer.
- * Original implementation for USB-SYNTH-POPULATION-001, repository license.
+ * Original implementation for USB-SYNTH-POPULATION-001; no license is asserted.
  * Fixed 48 kHz; no allocation, host synthesis, radio, or optional RAM required.
  */
 #include "synth.h"
@@ -63,11 +63,11 @@ typedef struct {
 typedef struct {
     Voice voice[SYNTH_MAX_VOICES];
     uint32_t age, rng;
-    unsigned preset, sustain;
+    unsigned preset, sustain, demo_running;
     float volume, volume_target, mod, mod_target;
     float cutoff, cutoff_target, resonance, resonance_target;
     float lfo_phase;
-    uint64_t demo_frame;
+    uint32_t demo_position, demo_step;
     uint8_t demo_notes[3];
     unsigned demo_note_count;
 } State;
@@ -206,6 +206,7 @@ void synth_panic(void) {
     memset(state.voice, 0, sizeof(state.voice));
     state.demo_note_count = 0;
     state.sustain = 0;
+    state.demo_running = 0;
 }
 
 void synth_set_preset(unsigned preset) {
@@ -295,6 +296,7 @@ void synth_control(uint8_t cc, uint8_t value) {
         state.mod_target = 0.f; state.cutoff_target = state.resonance_target = 1.f;
         synth_control(64, 0); break;
     case 123:
+        state.demo_running = 0;
         for (unsigned i = 0; i < SYNTH_MAX_VOICES; ++i) {
             state.voice[i].held = 0;
             release_voice(&state.voice[i]);
@@ -349,7 +351,10 @@ static void render_frame(float *left, float *right) {
         }
         if (v->tail_frames) {
             float fade = (float)v->tail_frames / (float)STEAL_FADE;
-            vl += v->tail_l * fade; vr += v->tail_r * fade;
+            /* Convex replacement, not additive tails: repeated retriggers
+             * cannot recursively amplify a previously captured transition. */
+            vl = vl * (1.f - fade) + v->tail_l * fade;
+            vr = vr * (1.f - fade) + v->tail_r * fade;
             --v->tail_frames;
         }
         v->last_l = vl; v->last_r = vr;
@@ -369,6 +374,7 @@ void synth_demo_reset(uint32_t seed) {
     unsigned preset = state.preset;
     synth_init(seed);
     synth_set_preset(preset);
+    state.demo_running = 1;
 }
 
 static void demo_notes_off(void) {
@@ -378,9 +384,8 @@ static void demo_notes_off(void) {
 }
 
 static void demo_event(void) {
-    const uint32_t step_frames = 12000u; /* 120 BPM, eighth notes */
-    unsigned step = (unsigned)(state.demo_frame / step_frames) % 32u;
-    unsigned inside = (unsigned)(state.demo_frame % step_frames);
+    unsigned step = state.demo_step;
+    unsigned inside = state.demo_position;
     static const uint8_t roots[4] = {48, 44, 51, 46};
     static const uint8_t degrees[8] = {0, 7, 12, 3, 10, 7, 3, 12};
     if (!inside) {
@@ -412,10 +417,15 @@ static void demo_event(void) {
 
 void synth_demo_render(float *interleaved_stereo, size_t frames) {
     if (!interleaved_stereo) return;
+    if (!state.demo_running) { synth_render(interleaved_stereo, frames); return; }
     for (size_t i = 0; i < frames; ++i) {
         demo_event();
         render_frame(&interleaved_stereo[2 * i], &interleaved_stereo[2 * i + 1]);
-        ++state.demo_frame;
+        /* Bounded counters avoid 64-bit division in the audio hot path. */
+        if (++state.demo_position == 12000u) {
+            state.demo_position = 0;
+            state.demo_step = (state.demo_step + 1u) & 31u;
+        }
     }
 }
 
@@ -448,5 +458,14 @@ void synth_test_envelope(float attack, float decay, float sustain, float release
         if (i == off_frame) env_release(&e);
         output[i] = env_next(&e);
     }
+}
+
+float synth_test_voice_output_peak(void) {
+    float peak = 0.f;
+    for (unsigned i = 0; i < SYNTH_MAX_VOICES; ++i) {
+        peak = fmaxf(peak, fabsf(state.voice[i].last_l));
+        peak = fmaxf(peak, fabsf(state.voice[i].last_r));
+    }
+    return peak;
 }
 #endif

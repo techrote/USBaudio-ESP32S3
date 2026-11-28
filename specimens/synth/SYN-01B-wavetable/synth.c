@@ -46,10 +46,10 @@ typedef struct {
     int16_t table[MORPH_SHAPES][BANK_COUNT][TABLE_SIZE + 1u];
     Voice voice[SYNTH_MAX_VOICES];
     uint32_t rng, age;
-    unsigned preset, sustain;
+    unsigned preset, sustain, demo_running;
     float master, master_target, modulation, modulation_target, color, color_target;
     float width, width_target;
-    uint64_t demo_frame;
+    uint32_t demo_position, demo_step;
     unsigned demo_count;
     uint8_t demo_notes[4];
 } State;
@@ -162,6 +162,7 @@ void synth_panic(void) {
     memset(state.voice, 0, sizeof(state.voice));
     state.demo_count = 0;
     state.sustain = 0;
+    state.demo_running = 0;
 }
 
 void synth_set_preset(unsigned preset) {
@@ -244,6 +245,7 @@ void synth_control(uint8_t cc, uint8_t value) {
         state.modulation_target = .30f; state.color_target = 0.f;
         state.width_target = 1.f; synth_control(64, 0); break;
     case 123:
+        state.demo_running = 0;
         for (unsigned i = 0; i < SYNTH_MAX_VOICES; ++i) {
             state.voice[i].held = 0; envelope_release(&state.voice[i]);
         }
@@ -281,7 +283,10 @@ static void render_frame(float *left, float *right) {
         }
         if (v->tail_left) {
             float fade = (float)v->tail_left / (float)STEAL_FADE;
-            vl += fade * v->tail_l; vr += fade * v->tail_r;
+            /* Convex crossfade bounds recursive retriggers by the old/new
+             * signals instead of accumulating another additive held tail. */
+            vl = vl * (1.f - fade) + fade * v->tail_l;
+            vr = vr * (1.f - fade) + fade * v->tail_r;
             --v->tail_left;
         }
         v->last_l = vl; v->last_r = vr;
@@ -301,6 +306,7 @@ void synth_demo_reset(uint32_t seed) {
     unsigned preset = state.preset;
     synth_init(seed);
     synth_set_preset(preset);
+    state.demo_running = 1;
 }
 
 static void demo_release(void) {
@@ -309,9 +315,8 @@ static void demo_release(void) {
 }
 
 static void demo_events(void) {
-    const uint32_t period = 14400u; /* 100 BPM eighth notes, 9.6-second phrase */
-    unsigned step = (unsigned)(state.demo_frame / period) % 32u;
-    unsigned within = (unsigned)(state.demo_frame % period);
+    unsigned step = state.demo_step;
+    unsigned within = state.demo_position;
     static const uint8_t root[4] = {48, 53, 44, 51};
     static const uint8_t arpeggio[8] = {0, 7, 12, 15, 19, 12, 7, 3};
     if (!within) {
@@ -341,10 +346,14 @@ static void demo_events(void) {
 
 void synth_demo_render(float *interleaved_stereo, size_t frames) {
     if (!interleaved_stereo) return;
+    if (!state.demo_running) { synth_render(interleaved_stereo, frames); return; }
     for (size_t i = 0; i < frames; ++i) {
         demo_events();
         render_frame(&interleaved_stereo[2 * i], &interleaved_stereo[2 * i + 1]);
-        ++state.demo_frame;
+        if (++state.demo_position == 14400u) {
+            state.demo_position = 0;
+            state.demo_step = (state.demo_step + 1u) & 31u;
+        }
     }
 }
 
@@ -374,5 +383,14 @@ uint32_t synth_test_phase_increment(unsigned note) {
 
 float synth_test_morph(float morph, unsigned bank, uint32_t phase) {
     return bank < BANK_COUNT ? morph_lookup(morph, bank, phase) : 0.f;
+}
+
+float synth_test_voice_output_peak(void) {
+    float peak = 0.f;
+    for (unsigned i = 0; i < SYNTH_MAX_VOICES; ++i) {
+        peak = fmaxf(peak, fabsf(state.voice[i].last_l));
+        peak = fmaxf(peak, fabsf(state.voice[i].last_r));
+    }
+    return peak;
 }
 #endif

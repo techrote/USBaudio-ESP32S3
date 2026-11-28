@@ -67,7 +67,7 @@ typedef struct {
     uint32_t age, seed, demo_sample, lfo_phase;
     float index_scale, index_target, gain, gain_target;
     float last_l, last_r, switch_l, switch_r;
-    uint8_t sustain, switch_count;
+    uint8_t sustain, switch_count, demo_running;
 } Garden;
 static Garden garden;
 
@@ -118,6 +118,7 @@ void synth_panic(void) {
     garden.sustain = 0;
     garden.last_l = garden.last_r = garden.switch_l = garden.switch_r = 0;
     garden.switch_count = 0;
+    garden.demo_running = 0;
 }
 
 void synth_init(uint32_t seed) {
@@ -139,7 +140,8 @@ void synth_set_preset(unsigned p) {
     garden.preset = p;
     /* A bounded 64-sample continuation of the last output avoids a hard edge
      * while dropping every old operator/envelope state. Panic stays immediate. */
-    garden.switch_l = left; garden.switch_r = right; garden.switch_count = 64;
+    garden.switch_l = left; garden.switch_r = right;
+    garden.switch_count = (left != 0 || right != 0) ? 64 : 0;
     garden.index_scale = garden.index_target = 1;
 }
 
@@ -163,8 +165,9 @@ void synth_note_on(uint8_t note, uint8_t velocity) {
     }
     Voice *v = &garden.voice[slot];
     float old_l = v->previous_l, old_r = v->previous_r;
+    uint8_t was_active = v->active;
     memset(v, 0, sizeof(*v));
-    v->steal_l = old_l; v->steal_r = old_r; v->steal_count = 64;
+    v->steal_l = old_l; v->steal_r = old_r; v->steal_count = was_active ? 64 : 0;
     v->note = note; v->active = v->held = 1; v->age = ++garden.age;
     v->velocity = (float)velocity / 127.0f;
     v->velocity *= .6f + .4f * v->velocity;
@@ -264,7 +267,9 @@ static void render_one(float *left, float *right) {
         float vl = out * v->pan_l, vr = out * v->pan_r;
         if (v->steal_count) {
             float a = (float)v->steal_count / 64.0f;
-            vl += a * v->steal_l; vr += a * v->steal_r; --v->steal_count;
+            /* Convex blend: repeated retriggers cannot accumulate old tails. */
+            vl = (1-a)*vl + a*v->steal_l;
+            vr = (1-a)*vr + a*v->steal_r; --v->steal_count;
         }
         v->previous_l = vl; v->previous_r = vr;
         l += vl; r += vr;
@@ -273,7 +278,8 @@ static void render_one(float *left, float *right) {
     l *= garden.gain; r *= garden.gain;
     if (garden.switch_count) {
         float a = (float)garden.switch_count / 64.0f;
-        l += a * garden.switch_l; r += a * garden.switch_r; --garden.switch_count;
+        l = (1-a)*l + a*garden.switch_l;
+        r = (1-a)*r + a*garden.switch_r; --garden.switch_count;
     }
     /* Nominal six full-scale carriers are below 0.78; emergency clamp also
      * bounds overlap during repeated steals/preset changes. No gain makeup. */
@@ -288,7 +294,7 @@ void synth_render(float *output, size_t frames) {
 
 void synth_demo_reset(uint32_t seed) {
     unsigned p = garden.preset;
-    synth_init(seed); garden.preset = p;
+    synth_init(seed); garden.preset = p; garden.demo_running = 1;
 }
 
 static void demo_event(uint32_t frame) {
@@ -313,6 +319,7 @@ static void demo_event(uint32_t frame) {
 
 void synth_demo_render(float *output, size_t frames) {
     if (!output) return;
+    if (!garden.demo_running) { synth_render(output, frames); return; }
     for (size_t f = 0; f < frames; ++f) {
         demo_event(garden.demo_sample);
         render_one(&output[2*f], &output[2*f+1]);

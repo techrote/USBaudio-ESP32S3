@@ -34,7 +34,7 @@ typedef struct {
     uint32_t age, seed, demo_sample;
     float decay_scale, strike_override, gain, gain_target;
     float last_l, last_r, switch_l, switch_r;
-    uint8_t sustain, switch_count;
+    uint8_t sustain, switch_count, demo_running;
 } Glass;
 static Glass glass;
 
@@ -84,6 +84,7 @@ void synth_panic(void) {
     glass.sustain = 0;
     glass.last_l = glass.last_r = glass.switch_l = glass.switch_r = 0;
     glass.switch_count = 0;
+    glass.demo_running = 0;
 }
 void synth_init(uint32_t seed) {
     memset(&glass, 0, sizeof(glass));
@@ -97,7 +98,8 @@ void synth_set_preset(unsigned p) {
     if (p >= synth_preset_count()) return;
     float l = glass.last_l, r = glass.last_r;
     synth_panic(); glass.preset = p;
-    glass.switch_l = l; glass.switch_r = r; glass.switch_count = 64;
+    glass.switch_l = l; glass.switch_r = r;
+    glass.switch_count = (l != 0 || r != 0) ? 64 : 0;
     glass.strike_override = -1; glass.decay_scale = 1;
 }
 
@@ -138,8 +140,9 @@ void synth_note_on(uint8_t note, uint8_t velocity) {
     }
     Object *o = &glass.object[slot];
     float old_l = o->previous_l, old_r = o->previous_r;
+    uint8_t was_active = o->active;
     memset(o, 0, sizeof(*o));
-    o->steal_l = old_l; o->steal_r = old_r; o->steal_count = 64;
+    o->steal_l = old_l; o->steal_r = old_r; o->steal_count = was_active ? 64 : 0;
     o->note = note; o->held = o->active = 1; o->age = ++glass.age;
     const Material *m = &materials[glass.preset];
     unsigned desired_modes = m->distribution == 5 ? 1 : glass.mode_count;
@@ -213,7 +216,9 @@ static void render_one(float *left, float *right) {
         }
         if (o->steal_count) {
             float a = (float)o->steal_count / 64;
-            vl += a * o->steal_l; vr += a * o->steal_r; --o->steal_count;
+            /* A convex handover bounds recursively displaced tails. */
+            vl = (1-a)*vl + a*o->steal_l;
+            vr = (1-a)*vr + a*o->steal_r; --o->steal_count;
         }
         o->previous_l = vl; o->previous_r = vr;
         l += vl; r += vr;
@@ -221,7 +226,13 @@ static void render_one(float *left, float *right) {
          * No forced maximum duration is needed: all admitted poles decay. */
         if ((++o->samples & 255u) == 0) {
             float energy = 0;
-            for (unsigned j = 0; j < o->count; ++j) energy += o->x[j]*o->x[j] + o->y[j]*o->y[j];
+            for (unsigned j = 0; j < o->count; ++j) {
+                float mode_energy = o->x[j]*o->x[j] + o->y[j]*o->y[j];
+                /* Fast high modes can reach subnormals while the fundamental
+                 * still rings. Retire them independently, far below PCM16. */
+                if (mode_energy < 1e-18f) o->x[j] = o->y[j] = 0;
+                else energy += mode_energy;
+            }
             if (energy < 1e-14f && !o->steal_count) {
                 memset(o, 0, sizeof(*o));
             }
@@ -230,7 +241,8 @@ static void render_one(float *left, float *right) {
     l *= glass.gain; r *= glass.gain;
     if (glass.switch_count) {
         float a = (float)glass.switch_count / 64;
-        l += a * glass.switch_l; r += a * glass.switch_r; --glass.switch_count;
+        l = (1-a)*l + a*glass.switch_l;
+        r = (1-a)*r + a*glass.switch_r; --glass.switch_count;
     }
     glass.last_l = *left = clampf(l, -.8f, .8f);
     glass.last_r = *right = clampf(r, -.8f, .8f);
@@ -241,7 +253,7 @@ void synth_render(float *output, size_t frames) {
 }
 void synth_demo_reset(uint32_t seed) {
     unsigned p = glass.preset;
-    synth_init(seed); glass.preset = p;
+    synth_init(seed); glass.preset = p; glass.demo_running = 1;
 }
 static void demo_event(uint32_t frame) {
     static const uint8_t sequence[16] = {60,67,72,63,70,67,75,72,58,65,70,62,69,74,65,77};
@@ -257,6 +269,7 @@ static void demo_event(uint32_t frame) {
 }
 void synth_demo_render(float *output, size_t frames) {
     if (!output) return;
+    if (!glass.demo_running) { synth_render(output, frames); return; }
     for (size_t f = 0; f < frames; ++f) {
         demo_event(glass.demo_sample);
         render_one(&output[2*f], &output[2*f+1]);

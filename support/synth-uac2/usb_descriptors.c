@@ -1,4 +1,5 @@
-/* Descriptor macros: TinyUSB MIT, Ha Thach and contributors. Adapter: MIT. */
+/* Descriptor macros: TinyUSB MIT, Ha Thach and contributors.
+ * Original population adapter; no repository-wide license is asserted. */
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>

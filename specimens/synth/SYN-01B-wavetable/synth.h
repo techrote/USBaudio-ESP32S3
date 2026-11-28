@@ -27,6 +27,7 @@ unsigned synth_test_bank(float frequency);
 unsigned synth_test_harmonics(unsigned bank);
 uint32_t synth_test_phase_increment(unsigned note);
 float synth_test_morph(float morph, unsigned bank, uint32_t phase);
+float synth_test_voice_output_peak(void);
 #endif
 
 #endif

@@ -1,4 +1,5 @@
-/* Original USB-SYNTH-POPULATION-001 transport adapter; MIT license. */
+/* Original USB-SYNTH-POPULATION-001 transport adapter.
+ * No repository-wide license is asserted. */
 #ifndef SYNTH_AUDIO_QUEUE_H
 #define SYNTH_AUDIO_QUEUE_H
 #include <stdbool.h>

@@ -21,7 +21,7 @@
     {
       "id": "SYN-01B",
       "directory": "specimens/synth/SYN-01B-wavetable",
-      "name": "Prism Atlas",
+      "name": "Prismatic",
       "family": "Wavetable",
       "product_id_uac": "0x80a2",
       "product_id_midi": "0x80b2"

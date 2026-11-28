@@ -1,4 +1,4 @@
-/* SYN-03B String Field. Original implementation, repository license.
+/* SYN-03B String Field. Original implementation for this repository.
  * A fractional-delay, passive one-loop string model. There is no shared voice
  * engine or runtime dependency. A convex two-tap loop filter models losses.
  * The fractional coefficient solves its fundamental phase exactly, rather than
@@ -31,7 +31,7 @@ typedef struct {
     float delay[STRING_DELAY];
     float fraction, loss, damping, previous, lowpass;
     float amplitude, release_factor, attack, attack_step;
-    float pan_l, pan_r, last, steal_tail, energy;
+    float pan_l, pan_r, last_l, last_r, tail_l, tail_r, energy;
     uint32_t write, integer_delay, life, tail_left;
     uint64_t order;
     uint8_t note, active, released, pending_release;
@@ -124,10 +124,12 @@ void synth_note_on(uint8_t note, uint8_t velocity)
     if (velocity == 0u) { synth_note_off(note); return; }
     const StringPreset *p = &presets[state.preset];
     StringVoice *v = choose_voice();
-    const float tail = v->active ? v->last : 0.0f;
+    const float tail_l = v->active ? v->last_l : 0.0f;
+    const float tail_r = v->active ? v->last_r : 0.0f;
     memset(v, 0, sizeof(*v));
-    v->steal_tail = tail;
-    v->tail_left = tail == 0.0f ? 0u : 96u;
+    v->tail_l = tail_l;
+    v->tail_r = tail_r;
+    v->tail_left = tail_l == 0.0f && tail_r == 0.0f ? 0u : 96u;
     v->note = note;
     v->active = 1u;
     v->order = ++state.order;
@@ -236,23 +238,28 @@ static void render_frame(float *left, float *right)
         }
         if (v->released) v->amplitude *= v->release_factor;
         const float body = (1.0f - p->body) * y + p->body * v->lowpass;
-        float sample = body * v->amplitude * v->attack;
-        v->last = sample;
+        const float sample = body * v->amplitude * v->attack;
+        float vl = sample * v->pan_l, vr = sample * v->pan_r;
         if (v->tail_left != 0u) {
-            sample += v->steal_tail * (float)v->tail_left / 96.0f;
+            const float fade = (float)v->tail_left / 96.0f;
+            vl = vl * (1.0f - fade) + v->tail_l * fade;
+            vr = vr * (1.0f - fade) + v->tail_r * fade;
             --v->tail_left;
         }
         v->energy += 0.0005f * (y * y - v->energy);
         ++v->life;
-        if (v->amplitude < 0.000001f || (v->life > 48000u && v->energy < 1.0e-11f)) {
+        if ((v->amplitude < 0.000001f || (v->life > 48000u && v->energy < 1.0e-11f)) && v->tail_left == 0u) {
             v->active = 0u;
-            sample = 0.0f;
+            vl = vr = 0.0f;
         }
-        l += sample * v->pan_l;
-        r += sample * v->pan_r;
+        v->last_l = vl;
+        v->last_r = vr;
+        l += vl;
+        r += vr;
     }
     /* Passive convex feedback + bounded excitation gives |voice| <= 1.
-     * Six voices plus bounded steal tails, scale .06: |output| <= .72.
+     * Stereo replacement tails use a convex crossfade, so repeated retriggers
+     * cannot recursively amplify them. Six voices, scale .06: |output| <= .36.
      * No nonlinear output limiter is needed to conceal a growing loop. */
     *left = l * 0.06f * state.gain;
     *right = r * 0.06f * state.gain;
@@ -307,7 +314,7 @@ void synth_demo_render(float *interleaved_stereo, size_t frames)
     }
 }
 
-size_t synth_state_bytes(void) { return sizeof(state) + sizeof(presets); }
+size_t synth_state_bytes(void) { return sizeof(state); }
 
 unsigned synth_active_voices(void)
 {

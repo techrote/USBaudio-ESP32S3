@@ -1,4 +1,4 @@
-/* SYN-04A Seed Choir. Original implementation, repository license.
+/* SYN-04A Seed Choir. Original implementation for this repository.
  * A 16-cell periodic cellular population organizes a bounded grain choir.
  * Elementary cellular rules choose candidates; density, metrical accents and
  * a small pitch walk turn them into finite musical events. Each grain uses
@@ -34,7 +34,7 @@ static const SeedPreset presets[PRESET_COUNT] = {
 typedef struct {
     float sin_phase[3], cos_phase[3], sin_rotation[3], cos_rotation[3], weights[3];
     float env, attack_step, decay_factor, release_factor, sustain, velocity;
-    float noise, pan_l, pan_r, last, tail;
+    float noise, pan_l, pan_r, last_l, last_r, tail_l, tail_r;
     uint64_t order;
     uint32_t life, gate_left, tail_left, noise_rng;
     uint8_t note, active, stage, pending_release;
@@ -138,10 +138,12 @@ static void start_grain(uint8_t note, uint8_t velocity, uint32_t gate_frames)
     if (note < 24u || note > 108u || velocity == 0u || velocity > 127u) return;
     const SeedPreset *p = &presets[state.preset];
     Grain *g = choose_grain();
-    const float tail = g->active ? g->last : 0.0f;
+    const float tail_l = g->active ? g->last_l : 0.0f;
+    const float tail_r = g->active ? g->last_r : 0.0f;
     memset(g, 0, sizeof(*g));
-    g->tail = tail;
-    g->tail_left = tail == 0.0f ? 0u : 96u;
+    g->tail_l = tail_l;
+    g->tail_r = tail_r;
+    g->tail_left = tail_l == 0.0f && tail_r == 0.0f ? 0u : 96u;
     g->note = note;
     g->active = 1u;
     g->order = ++state.order;
@@ -241,8 +243,11 @@ static void render_frame(float *left, float *right)
             if (g->sustain > 0.0f && g->env - g->sustain < 0.00001f) g->stage = 2u;
         } else if (g->stage == 3u) g->env *= g->release_factor;
         if (g->env < 0.000001f && g->stage != 0u) {
-            g->active = 0u;
-            continue;
+            if (g->tail_left == 0u) {
+                g->active = 0u;
+                continue;
+            }
+            g->env = 0.0f;
         }
         float tonal = 0.0f;
         for (unsigned i = 0; i < 3u; ++i) {
@@ -263,18 +268,23 @@ static void render_frame(float *left, float *right)
             }
         }
         g->noise += p->noise_filter * (random_bipolar(&g->noise_rng) - g->noise);
-        float sample = ((1.0f - noise_weight) * tonal + noise_weight * g->noise) * g->env * g->velocity;
-        g->last = sample;
+        const float sample = ((1.0f - noise_weight) * tonal + noise_weight * g->noise) * g->env * g->velocity;
+        float vl = sample * g->pan_l, vr = sample * g->pan_r;
         if (g->tail_left != 0u) {
-            sample += g->tail * (float)g->tail_left / 96.0f;
+            const float fade = (float)g->tail_left / 96.0f;
+            vl = vl * (1.0f - fade) + g->tail_l * fade;
+            vr = vr * (1.0f - fade) + g->tail_r * fade;
             --g->tail_left;
         }
-        l += sample * g->pan_l;
-        r += sample * g->pan_r;
+        g->last_l = vl;
+        g->last_r = vr;
+        l += vl;
+        r += vr;
         ++g->life;
     }
     /* At most eight grains, each normalized to <=1 (apart from tiny bounded
-     * rotation roundoff), plus <=1 steal tail: conservative peak below .641. */
+     * rotation roundoff). Convex stereo replacement fades cannot accumulate
+     * old tails even under one-frame retriggers: conservative peak < .321. */
     *left = l * 0.04f * state.gain;
     *right = r * 0.04f * state.gain;
 }
@@ -363,7 +373,7 @@ void synth_demo_render(float *interleaved_stereo, size_t frames)
     }
 }
 
-size_t synth_state_bytes(void) { return sizeof(state) + sizeof(presets); }
+size_t synth_state_bytes(void) { return sizeof(state); }
 
 unsigned synth_active_voices(void)
 {
