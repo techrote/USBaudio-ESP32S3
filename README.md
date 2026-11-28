@@ -1,0 +1,31 @@
+# USBaudio-ESP32S3
+
+Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
+
+**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+
+## Scope
+
+- Class-compliant USB Audio Class (UAC) playback and capture: digital host-to-device and device-to-host streams, including virtual audio channels without an analog codec.
+- Standalone DSP/FX, USB audio loopback, wet/dry routing, sample clocks, buffering, latency, numerical accuracy and usable host/DAW integration.
+- USB-connected synthesizers/instruments, optional MIDI/control, and independently qualified local I2S audio.
+- Heterogeneous ESP32/CYD bridges and asynchronous compute expansion; wireless audio is experimental, not a required transport.
+- Reproducible host computation, portable DSP kernels, ESP32-S3-specific optimisation and owner-authorized physical hardware investigation.
+
+## Retrieval corpus
+
+- [Empirical ESP32/CYD/S3 baseline](docs/rag/ESP32-EMPIRICAL-BASELINE.md): scoped measurements from Diviner, with source pins and explicit limitations.
+- [USB audio and DSP research seed](docs/rag/USB-AUDIO-DSP-RESEARCH.md): primary documentation, candidate architectures, calculated budgets, open questions and validation matrix.
+- [RAG maintenance contract](docs/rag/README.md): evidence classes, claim IDs, contribution rules and retrieval guidance.
+
+The empirical baseline is a versioned synthesis of the owner-led Diviner characterisation, not a new hardware result or a dependency on Diviner code.
+
+## Related projects
+
+- [cyd-diviner PR #7](https://github.com/techrote/cyd-diviner/pull/7): physical evidence and measurement tools.
+- [CYD SYNTH VIBEWARE #8](https://github.com/techrote/cyd-SYNTH-VIBEWARE/issues/8): empirical performance handover.
+- [CYD SYNTH VIBEWARE #9](https://github.com/techrote/cyd-SYNTH-VIBEWARE/issues/9): heterogeneous compute and distributed instruments.
+- [WiDAC-ESP32S3-SDR](https://github.com/techrote/WiDAC-ESP32S3-SDR): separate experimental RF research.
+- [FM-1-VIBEWARE](https://github.com/techrote/FM-1-VIBEWARE): instrument applications.
+
+Prefer isolated, versioned experiments, pinned toolchains and upstream references, exact source/firmware identities and independent qualification. No automatic flash, dependency adoption, or merge of experimental implementations. Keep reference code read-only unless explicitly authorized. No repository-wide license is asserted by this bootstrap; record provenance and rights before importing code.
