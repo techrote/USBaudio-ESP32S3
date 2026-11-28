@@ -1,0 +1,24 @@
+{
+  "schema": "syn-phy-001-r3-diagnostic-build-v1",
+  "evidenceClass": "HOSTED_TARGET_BUILD",
+  "buildOutcome": "PASS",
+  "physicalQualification": "NOT_RUN",
+  "sourceCommit": "0b75c201b54c9256af43b79a65ca69fdf8a4fb9b",
+  "workflowRun": "46155420369",
+  "workflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46155420369",
+  "target": "esp32s3",
+  "idfVersion": "ESP-IDF v5.5.6",
+  "profile": "CONFIG_SYN_R3_DIAGNOSTIC_SEQUENCE=y",
+  "signal": "Stereo PCM16 24-bit modulo sample-frame index plus CRC-8",
+  "image": {
+    "name": "syn_phy_001_arcing_toaster.bin",
+    "sizeBytes": 222224,
+    "sha256": "f554964c9f26b89aec1aeffbeda45bddf6348bfc3b5d3a56114d8112ea8971a1"
+  },
+  "transportAndDescriptorScope": "R3 capture-only UAC2 profile; descriptor source is unchanged from the musical R3 image; this hosted receipt is not on-wire evidence",
+  "physicalImageInstallation": "NOT_RUN",
+  "notes": [
+    "The full-range diagnostic stream must not be monitored audibly.",
+    "A correct physical sequence capture is still required to distinguish host position gaps from missing, duplicated, reordered or corrupted PCM frames."
+  ]
+}

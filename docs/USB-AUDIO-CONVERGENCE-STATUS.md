@@ -6,7 +6,7 @@
 
 | Gate | Result | Evidence and scope |
 | --- | --- | --- |
-| Pinned firmware builds and artifact identity | **PASS hosted / PHYSICAL INTEGRATED PROFILES NOT-RUN** | PR #23's six profiles pass ESP-IDF 5.5.6 CI. Two independent hosted runs produced byte-identical R1/R2/R3 app, bootloader and partition images. PR #28 consumer run [46158159605](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46158159605) built all three renderers and its nine image hashes and sizes matched the PR #23 hosted artifacts. The updated consumer script now enforces this match; its new CI run is pending. |
+| Pinned firmware builds and artifact identity | **PASS hosted / PHYSICAL INTEGRATED PROFILES NOT-RUN** | PR #23's six profiles pass ESP-IDF 5.5.6 CI. Two independent hosted runs produced byte-identical R1/R2/R3 app, bootloader and partition images. PR #28 consumer run [46160624564](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46160624564), using the corrected PR #23 pin `5046658`, built all three renderers and the script verified all nine image hashes and lengths. |
 | Numerical identity, frame buffers and native regressions | **PASS** | PR #23 native audio-core/renderer tests include exhaustive PCM16 identity, frame-aligned ring behavior and lifecycle recovery. Its continuity oracle rejects loss, duplication, reorder, corruption, reset, channel swap and truncation. |
 | Descriptor validation | **PASS compiled / NOT-RUN on wire** | Hosted ELF extraction validates all six PR #23 profiles and the three TRN-01 renderers. The common UAC configuration descriptor is 261 bytes. No independent USB bus capture was made. |
 | Windows evaluator build and offline checks | **PASS** | PR #23 locked utility checks and PR #28 corrected recorder builds/offline tests pass hosted CI. The direct exclusive path uses an MTA-owned event-driven WASAPI client and does not call `GetNextPacketSize` in exclusive mode. |
@@ -28,7 +28,7 @@
 
 ## Reproducibility and population handover
 
-PR #23 is the authoritative transport candidate. PR #28 now pins `5046658cf3d3b2f9a48370bbd60978a2b0b38530`; the consumer script compares all R1/R2/R3 app, bootloader and partition images to the hosted PR #23 manifest. PR #23 runs `46157323047` and `46157329011` are byte-identical for all nine images. The PR #28 consumer run `46158159605` manually matched all nine image digests and sizes against the first run. That comparison exposed a 48-byte bootloader size error in the PR #23 receipt; PR #23 corrected it in `5046658`. CI for the newly automated cross-lineage enforcement is pending this update.
+PR #23 is the authoritative transport candidate. PR #28 now pins `5046658cf3d3b2f9a48370bbd60978a2b0b38530`; the consumer script compares all R1/R2/R3 app, bootloader and partition images to the hosted PR #23 manifest. PR #23 runs `46157323047` and `46157329011` are byte-identical for all nine images. The PR #28 consumer run `46158159605` manually matched all nine image digests and sizes against the first run. That comparison exposed a 48-byte bootloader size error in the PR #23 receipt; PR #23 corrected it in `5046658`. Automated cross-lineage enforcement passed in run `46160624564` and is retained in the [automated consumer receipt](../integrations/trn01-consumer-build-automated-20261128.json).
 
 FX specimens can use TRN-01 stereo playback/capture with bounded processing and independent references; synth specimens can select an integrated renderer or remain standalone. The transport is an optional dependency, not a repository-wide runtime requirement. Review PR #23 first, then review PR #28's explicit pin and consumer checks. Keep both in Draft/HOLD until the remaining physical continuity and lifecycle gates are reviewed.
 
@@ -38,7 +38,9 @@ FX specimens can use TRN-01 stereo playback/capture with bounded processing and 
 - [PR #23 renderer hashes and hosted artifact receipt](../integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/evidence/syn-ports-hosted-builds-20261128.json)
 - [PR #28 five-minute corrected R3 recorder receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/r3-corrected-recorder-exclusive-5min-20261128.json)
 - [PR #28 thirty-minute corrected R3 recorder receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/r3-corrected-recorder-exclusive-30min-20261128.json)
+- [R3 frame-sequence diagnostic hosted build receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/r3-diagnostic-sequence-hosted-build-20261128.json)
 - [Thirty-minute lossless R3 capture and direct machine evidence](https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f)
 - [PR #28 diagnostic firmware hosted build](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46155420369)
 - [PR #28 TRN-01 consumer build receipt](../integrations/trn01-consumer-build-reproducible-20261128.json)
+- [PR #28 automated consumer identity receipt](../integrations/trn01-consumer-build-automated-20261128.json)
 - [TRN-01 consumption instructions](../integrations/TRN-01-CONSUMPTION.md)
