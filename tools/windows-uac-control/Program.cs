@@ -202,6 +202,58 @@ internal static class Program
         if (drift.State != "MEASURED_FROM_PCM_CORRELATION" || Math.Abs(drift.EstimatedRelativeDriftPpm ?? double.MaxValue) > 0.001)
             throw new InvalidOperationException("Synthetic zero-drift oracle did not measure zero relative clock drift.");
 
+        var syntheticCaptureFrames = syntheticCapture.Length / BlockAlign;
+        var continuousBlock = new CaptureBlock(0, 0, 0, syntheticCaptureFrames,
+            syntheticCapture.Length, 0, 0, 0, "None");
+        var positionAligned = CompareAlignedCaptureBlocks(pattern, syntheticCapture,
+            [continuousBlock], drift.Points, testFrames);
+        if (positionAligned.MismatchSamples != 0 || positionAligned.ComparedFrames != patternFrames)
+            throw new InvalidOperationException($"Device-position-aligned integrity failed on a continuous exact capture: compared={positionAligned.ComparedFrames}, expected={patternFrames}, mismatches={positionAligned.MismatchSamples}, alignedBlocks={positionAligned.AlignedCaptureBlocks}, unalignedBlocks={positionAligned.UnalignedCaptureBlocks}.");
+
+        const int syntheticGapFrames = 17;
+        var syntheticGapAt = captureLeadFrames + ProbeFrames + 8;
+        var gappedCapture = syntheticCapture;
+        for (var i = 0; i < syntheticGapFrames; i++)
+            gappedCapture = DeleteStereoFrame(gappedCapture, syntheticGapAt);
+        var gappedFrameCount = gappedCapture.Length / BlockAlign;
+        var framesBeforeGap = syntheticGapAt;
+        var framesAfterGap = gappedFrameCount - framesBeforeGap;
+        var gappedBlocks = new[]
+        {
+            new CaptureBlock(0, 0, 0, framesBeforeGap, framesBeforeGap * BlockAlign, 0, 0, 0, "None"),
+            new CaptureBlock(framesBeforeGap, framesBeforeGap * BlockAlign,
+                framesBeforeGap + syntheticGapFrames, framesAfterGap, framesAfterGap * BlockAlign, 0, 0, 0, "None"),
+        };
+        var gappedAlignment = FindCorrelation(pattern, gappedCapture);
+        var gappedDrift = EstimateClockDrift(pattern, gappedCapture, gappedAlignment.CapturedFrameOffset,
+            2, gappedBlocks, gappedAlignment.Correlation);
+        var gappedIntegrity = CompareAlignedCaptureBlocks(pattern, gappedCapture,
+            gappedBlocks, gappedDrift.Points, testFrames);
+        var reportedGapFrames = gappedBlocks[1].DevicePosition -
+                                (gappedBlocks[0].DevicePosition + gappedBlocks[0].Frames);
+        if (gappedAlignment.CapturedFrameOffset != captureLeadFrames || gappedIntegrity.MismatchSamples != 0 ||
+            gappedIntegrity.ComparedFrames != patternFrames - syntheticGapFrames ||
+            reportedGapFrames != syntheticGapFrames)
+            throw new InvalidOperationException("Capture-file gap was not excluded from sample comparison and retained as a device-position discontinuity.");
+
+        const int hiddenSourceDropFrames = 1;
+        var hiddenDropAt = captureLeadFrames + ProbeFrames + 8;
+        var hiddenDropCapture = syntheticCapture;
+        for (var i = 0; i < hiddenSourceDropFrames; i++)
+            hiddenDropCapture = DeleteStereoFrame(hiddenDropCapture, hiddenDropAt);
+        var hiddenDropFramesBefore = hiddenDropAt;
+        var hiddenDropFramesAfter = hiddenDropCapture.Length / BlockAlign - hiddenDropFramesBefore;
+        var hiddenDropBlocks = new[]
+        {
+            new CaptureBlock(0, 0, 0, hiddenDropFramesBefore, hiddenDropFramesBefore * BlockAlign, 0, 0, 0, "None"),
+            new CaptureBlock(hiddenDropFramesBefore, hiddenDropFramesBefore * BlockAlign,
+                hiddenDropFramesBefore, hiddenDropFramesAfter, hiddenDropFramesAfter * BlockAlign, 0, 0, 0, "None"),
+        };
+        var hiddenDropIntegrity = CompareAlignedCaptureBlocks(pattern, hiddenDropCapture,
+            hiddenDropBlocks, drift.Points, testFrames);
+        if (hiddenDropIntegrity.MismatchSamples == 0)
+            throw new InvalidOperationException("A missing source frame with continuous WASAPI device positions was hidden by block re-alignment.");
+
         var corruptCapture = (byte[])syntheticCapture.Clone();
         corruptCapture[(captureLeadFrames + ProbeFrames + 3) * BlockAlign] ^= 0x01;
         var corruptIntegrity = CompareAlignedSamples(pattern, corruptCapture, captureLeadFrames);
@@ -273,13 +325,64 @@ internal static class Program
         {
             new TimedHidStatus(timingStartQpc + 2_000_000, statusBaseline with { UnderflowFrames = 2, DroppedFrames = 1, StatusSequence = 101 }),
             new TimedHidStatus(timingStartQpc + 6_000_000, statusBaseline with { UnderflowFrames = 5, DroppedFrames = 2, StatusSequence = 102 }),
-            new TimedHidStatus(timingStartQpc + 10_000_000, statusBaseline with { UnderflowFrames = 7, DroppedFrames = 2, StatusSequence = 103 }),
         };
-        var counterTiming = SplitStatusCounterDeltas(statusBaseline, timingSamples, timingStartQpc, 0.5);
-        if (counterTiming.Startup.UnderflowFrames != 2 || counterTiming.Boundary.UnderflowFrames != 3 ||
-            counterTiming.SteadyState.UnderflowFrames != 2 || counterTiming.Startup.DroppedFrames != 1 ||
-            counterTiming.Boundary.DroppedFrames != 1 || counterTiming.SteadyState.DroppedFrames != 0)
-            throw new InvalidOperationException("Startup, boundary, and steady-state firmware counter attribution failed.");
+        var timingSamplesWithStop = timingSamples.Concat(new[]
+        {
+            new TimedHidStatus(timingStartQpc + 7_000_000, statusBaseline with { UnderflowFrames = 7, DroppedFrames = 2, PlaybackFrames = 300, StatusSequence = 103 }),
+            new TimedHidStatus(timingStartQpc + 9_000_000, statusBaseline with { UnderflowFrames = 9, DroppedFrames = 2, PlaybackFrames = 300, StatusSequence = 104 }),
+            new TimedHidStatus(timingStartQpc + 11_000_000, statusBaseline with { UnderflowFrames = 12, DroppedFrames = 2, PlaybackFrames = 300, StatusSequence = 105 }),
+        }).ToArray();
+        var counterTiming = SplitStatusCounterDeltas(statusBaseline, timingSamplesWithStop,
+            timingStartQpc, timingStartQpc, timingStartQpc + 8_000_000, 0.5);
+        if (counterTiming.Startup.UnderflowFrames != 2 || counterTiming.StartupBoundary.UnderflowFrames != 3 ||
+            counterTiming.SteadyState.UnderflowFrames != 2 || counterTiming.PlaybackStopBoundary.UnderflowFrames != 2 ||
+            counterTiming.PostPlayback.UnderflowFrames != 3 || counterTiming.Startup.DroppedFrames != 1 ||
+            counterTiming.StartupBoundary.DroppedFrames != 1 || counterTiming.SteadyState.DroppedFrames != 0 ||
+            counterTiming.PlaybackStopBoundary.DroppedFrames != 0 || counterTiming.PostPlayback.DroppedFrames != 0)
+            throw new InvalidOperationException("Startup, steady-state, playback-stop-boundary, and post-playback firmware counter attribution failed.");
+        if (!HasSteadyStateUsbFault(counterTiming))
+            throw new InvalidOperationException("Attributed steady-state firmware underflow was not classified as an audio fault.");
+
+        var sparseTimingSamples = new[]
+        {
+            new TimedHidStatus(timingStartQpc + 11_000_000,
+                statusBaseline with { UnderflowFrames = 4, StatusSequence = 101 }),
+            new TimedHidStatus(timingStartQpc + 31_000_000,
+                statusBaseline with { UnderflowFrames = 8, StatusSequence = 102 }),
+        };
+        var sparseTiming = SplitStatusCounterDeltas(statusBaseline, sparseTimingSamples,
+            timingStartQpc, timingStartQpc, timingStartQpc + 20_000_000, 0.5);
+        if (sparseTiming.State != "INCOMPLETE" || !sparseTiming.Issues.Any(issue => issue.Contains("interval", StringComparison.OrdinalIgnoreCase)) ||
+            sparseTiming.SteadyState.UnderflowFrames != 0 || HasSteadyStateUsbFault(sparseTiming))
+            throw new InvalidOperationException("Sparse HID samples spanning the run were incorrectly accepted as steady-state counter attribution.");
+
+        var phaseTimingSamples = new[]
+        {
+            new TimedHidStatus(timingStartQpc + 1_000_000, statusBaseline with { UnderflowFrames = 2, StatusSequence = 101 }),
+            new TimedHidStatus(timingStartQpc + 3_000_000, statusBaseline with { UnderflowFrames = 4, StatusSequence = 102 }),
+            new TimedHidStatus(timingStartQpc + 5_000_000, statusBaseline with { UnderflowFrames = 5, StatusSequence = 103 }),
+            new TimedHidStatus(timingStartQpc + 8_000_000, statusBaseline with { UnderflowFrames = 6, StatusSequence = 104 }),
+            new TimedHidStatus(timingStartQpc + 11_000_000, statusBaseline with { UnderflowFrames = 6, StatusSequence = 105 }),
+            new TimedHidStatus(timingStartQpc + 15_000_000, statusBaseline with { UnderflowFrames = 7, StatusSequence = 106 }),
+            new TimedHidStatus(timingStartQpc + 17_000_000, statusBaseline with { UnderflowFrames = 8, StatusSequence = 107 }),
+        };
+        var phaseTiming = SplitStatusCounterDeltas(statusBaseline, phaseTimingSamples,
+            timingStartQpc, timingStartQpc + 2_000_000, timingStartQpc + 14_000_000, 0.5);
+        if (phaseTiming.State != "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" ||
+            phaseTiming.PrePlayback.UnderflowFrames != 2 || phaseTiming.PlaybackStartBoundary.UnderflowFrames != 2 ||
+            phaseTiming.Startup.UnderflowFrames != 1 || phaseTiming.StartupBoundary.UnderflowFrames != 1 ||
+            phaseTiming.SteadyState.UnderflowFrames != 0 || phaseTiming.PlaybackStopBoundary.UnderflowFrames != 1 ||
+            phaseTiming.PostPlayback.UnderflowFrames != 1)
+            throw new InvalidOperationException("HID counters sampled before play, across playback start, during startup, steady-state, and after stop were misattributed.");
+
+        var incompleteTailOutcome = EvaluateCaptureOutcome(true, true, patternFrames - 1,
+            patternFrames, alignment.Correlation, integrity, false, false);
+        if (incompleteTailOutcome != "FAIL")
+            throw new InvalidOperationException("A capture missing even one active source frame was incorrectly accepted as complete identity coverage.");
+        if (ApplyEventWaitObservation("PASS", 1) != "INCONCLUSIVE" ||
+            ApplyEventWaitObservation("FAIL", 1) != "FAIL" ||
+            ApplyEventWaitObservation("PASS", 0) != "PASS")
+            throw new InvalidOperationException("WASAPI event-wait timeouts were not distinguished from demonstrated packet or PCM failure.");
 
         var statusPayload = BuildTestHidStatusPayload();
         var parsedStatus = ParseHidStatusReport(statusPayload);
@@ -328,7 +431,16 @@ internal static class Program
                 failedControlAckRejected = failedControlOutcome == "FAIL",
                 unavailableControlAckNotRun = notRunWithoutAck == "NOT-RUN",
                 wrongDeviceSelectionRejected = !SelectionFlowMatches(DataFlow.Capture, DataFlow.Render),
-                startupBoundaryAndSteadyCounterDeltasSeparated = true,
+                startupSteadyStopBoundaryAndPostPlaybackCountersSeparated = true,
+                prePlaybackAndPlaybackStartCounterIntervalsSeparated = true,
+                steadyStateCounterFaultDetected = HasSteadyStateUsbFault(counterTiming),
+                incompleteCounterAttributionDoesNotBecomeSteadyFault = !HasSteadyStateUsbFault(sparseTiming),
+                devicePositionAlignedCaptureComparisonVerified = true,
+                incompleteActiveSignalTailRejected = incompleteTailOutcome == "FAIL",
+                eventWaitTimeoutAloneIsInconclusive = ApplyEventWaitObservation("PASS", 1) == "INCONCLUSIVE",
+                droppedCaptureFramesRemainReportedAsPositionGaps = true,
+                missingSourceFrameWithContinuousDevicePositionsRejected = hiddenDropIntegrity.MismatchSamples > 0,
+                sparseHidSamplesMakeCounterTimingIncomplete = sparseTiming.State == "INCOMPLETE",
                 hidStatusOffsetsAndOptionalReportIdVerified = true,
                 malformedHidStatusRejected = malformedStatusRejected,
                 unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
@@ -445,6 +557,12 @@ internal static class Program
     {
         var renderId = Required(options, "render-id");
         var captureId = Required(options, "capture-id");
+        var rawCapture = Option(options, "raw-capture")?.ToLowerInvariant() switch
+        {
+            null or "false" => false,
+            "true" => true,
+            _ => throw new ArgumentException("raw-capture must be true or false"),
+        };
         var shareModeText = (Option(options, "mode") ?? "shared").ToLowerInvariant();
         var shareMode = shareModeText switch
         {
@@ -463,6 +581,9 @@ internal static class Program
         using var captureDevice = enumerator.GetDevice(captureId);
         if (!SelectionFlowMatches(renderDevice.DataFlow, DataFlow.Render) || !SelectionFlowMatches(captureDevice.DataFlow, DataFlow.Capture))
             return WriteNotRun(outputDirectory, stress, "Selected MMDevice endpoint flow does not match its render-id/capture-id option.", "NOT-RUN", 4);
+
+        var renderEndpointVolume = EndpointVolumeSnapshot(renderDevice);
+        var captureEndpointVolume = EndpointVolumeSnapshot(captureDevice);
 
         var hid = OpenHid(Option(options, "hid-id"));
         using var hidStream = hid.Stream;
@@ -489,8 +610,6 @@ internal static class Program
             if (!CommandStateMatches(armedStatus, 3, 100)) throw new InvalidDataException("Fresh command acknowledgement did not report unity gain.");
             armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 4, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unmuted
             if (!CommandStateMatches(armedStatus, 4, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report unmuted state.");
-            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 5, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // reset diagnostic counters
-            if (!CommandStateMatches(armedStatus, 5, 0)) throw new InvalidDataException("Fresh reset acknowledgement was not valid.");
         }
         catch (Exception ex)
         {
@@ -520,17 +639,25 @@ internal static class Program
         Exception? recordingError = null;
         var stopSignal = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        using var recorder = new WasapiRecorderBuilder()
+        var recorderBuilder = new WasapiRecorderBuilder()
             .WithDevice(captureDevice)
             .WithFormat(waveFormat)
             .WithBufferLength(bufferMs)
-            .WithMmcssThreadPriority("Pro Audio")
-            .ApplyShareMode(shareMode)
-            .Build();
+            .WithMmcssThreadPriority("Pro Audio");
+        if (shareMode == AudioClientShareMode.Shared)
+        {
+            recorderBuilder.WithSharedMode();
+            if (rawCapture) recorderBuilder.WithRawMode();
+        }
+        using var recorder = shareMode == AudioClientShareMode.Shared ? recorderBuilder.Build() : null;
+        using var exclusiveRecorder = shareMode == AudioClientShareMode.Exclusive
+            ? new ExclusiveEventWasapiCapture(captureDevice, waveFormat, bufferMs, rawCapture)
+            : null;
 
-        var captureClientFormat = recorder.WaveFormat;
-        recorder.RecordingStopped += (_, e) => stopSignal.TrySetResult(e.Exception);
-        recorder.DataAvailable += (ReadOnlySpan<byte> data, AudioClientBufferFlags flags, long devicePosition, long qpcPosition) =>
+        var captureClientFormat = recorder?.WaveFormat ?? exclusiveRecorder!.WaveFormat;
+        if (recorder is not null) recorder.RecordingStopped += (_, e) => stopSignal.TrySetResult(e.Exception);
+        if (exclusiveRecorder is not null) exclusiveRecorder.RecordingStopped += ex => stopSignal.TrySetResult(ex);
+        void OnCaptureData(ReadOnlySpan<byte> data, AudioClientBufferFlags flags, long devicePosition, long qpcPosition)
         {
             if (data.Length == 0) return;
             var callbackBlockAlign = Math.Max(1, captureClientFormat.BlockAlign);
@@ -559,7 +686,9 @@ internal static class Program
                 if ((flags & AudioClientBufferFlags.TimestampError) != 0) timestampErrorFlagBlocks++;
                 if ((flags & AudioClientBufferFlags.Silent) != 0) silentFlagBlocks++;
             }
-        };
+        }
+        if (recorder is not null) recorder.DataAvailable += OnCaptureData;
+        if (exclusiveRecorder is not null) exclusiveRecorder.DataAvailable += OnCaptureData;
 
         using var player = new WasapiPlayerBuilder()
             .WithDevice(renderDevice)
@@ -570,16 +699,35 @@ internal static class Program
         player.Init(source);
 
         var outputClientFormat = player.OutputWaveFormat;
+        var playbackSessionVolume = PlayerSessionVolumeSnapshot(player);
         var exactFormat = IsExactPcm16Stereo48k(outputClientFormat) && IsExactPcm16Stereo48k(captureClientFormat);
         var playbackTimeline = new List<PlaybackPosition>();
-        var timer = Stopwatch.StartNew();
+        var timer = new Stopwatch();
 
-        recorder.StartRecording();
-        await Task.Delay(200);
-        var playCallQpc = QpcNow100ns();
-        player.Play();
+        // Reset and establish the cumulative-counter baseline only after the WASAPI
+        // clients are initialized. This prevents setup time from turning ordinary
+        // startup counters into an unattributed steady-state failure.
+        try
+        {
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 5, 0,
+                TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armedStatus, 5, 0))
+                throw new InvalidDataException("Fresh reset acknowledgement was not valid.");
+        }
+        catch (Exception ex)
+        {
+            return WriteNotRun(outputDirectory, stress,
+                $"HID diagnostic-counter baseline failed before streaming ({ex.GetType().Name}).", "NOT-RUN", 4, association);
+        }
+        var armedStatusQpc = QpcNow100ns();
         var statusPollingTask = Task.Run(() => PollDeviceStatus(hidStream, armedStatus,
             timedStatusSamples, statusSampleGate, statusStop.Token, error => statusPollingError = error));
+        if (recorder is not null) recorder.StartRecording();
+        if (exclusiveRecorder is not null) exclusiveRecorder.StartRecording();
+        var captureStartObservedQpc = exclusiveRecorder?.CaptureStartedQpc100ns ?? QpcNow100ns();
+        var playCallQpc = QpcNow100ns();
+        player.Play();
+        timer.Start();
         var positionTask = Task.Run(async () =>
         {
             while (timer.Elapsed.TotalSeconds < seconds)
@@ -596,8 +744,17 @@ internal static class Program
         });
 
         await Task.Delay(TimeSpan.FromSeconds(seconds));
+        var playbackStopQpc = QpcNow100ns();
+        timer.Stop();
         player.Stop();
-        try { recorder.StopRecording(); } catch (Exception ex) { recordingError = ex; }
+        var captureTailDrainMs = Math.Max(100, bufferMs);
+        await Task.Delay(captureTailDrainMs);
+        try
+        {
+            if (recorder is not null) recorder.StopRecording();
+            if (exclusiveRecorder is not null) exclusiveRecorder.StopRecording();
+        }
+        catch (Exception ex) { recordingError = ex; }
         try { recordingError ??= await stopSignal.Task.WaitAsync(TimeSpan.FromSeconds(5)); }
         catch (TimeoutException) { recordingError ??= new TimeoutException("WASAPI capture stop callback did not arrive within 5 seconds."); }
         await positionTask;
@@ -608,8 +765,18 @@ internal static class Program
         try { renderedBytes = player.GetPosition(); } catch { }
         HidStatus deviceStatus;
         var finalStatusFresh = true;
-        try { deviceStatus = ReadStatusAfter(hidStream, armedStatus, TimeSpan.FromSeconds(3)); }
-        catch { deviceStatus = armedStatus; finalStatusFresh = false; }
+        long finalStatusQpc;
+        try
+        {
+            deviceStatus = ReadStatusAfter(hidStream, armedStatus, TimeSpan.FromSeconds(3));
+            finalStatusQpc = QpcNow100ns();
+        }
+        catch
+        {
+            deviceStatus = armedStatus;
+            finalStatusQpc = QpcNow100ns();
+            finalStatusFresh = false;
+        }
 
         byte[] captureCopy;
         byte[] rawCaptureCopy;
@@ -624,6 +791,9 @@ internal static class Program
         }
         lock (playbackTimeline) timelineCopy = playbackTimeline.ToArray();
         lock (statusSampleGate) statusSamplesCopy = timedStatusSamples.ToArray();
+        if (finalStatusFresh && (statusSamplesCopy.Length == 0 ||
+            statusSamplesCopy[^1].Status.StatusSequence != deviceStatus.StatusSequence))
+            statusSamplesCopy = statusSamplesCopy.Append(new TimedHidStatus(finalStatusQpc, deviceStatus)).ToArray();
 
         var capturePath = Path.Combine(outputDirectory, "recording-capture.wav");
         var sourcePath = Path.Combine(outputDirectory, "playback-source.wav");
@@ -641,8 +811,14 @@ internal static class Program
         var correlation = exactFormat ? FindCorrelation(pattern, captureCopy) : new CorrelationResult(-1, 0);
         var alignmentValid = correlation.CapturedFrameOffset >= 0 && Math.Abs(correlation.Correlation) >= MinimumAlignmentCorrelation;
         var alignedCaptureOffset = alignmentValid ? correlation.CapturedFrameOffset : -1;
-        var integrity = CompareAlignedSamples(pattern, captureCopy, alignedCaptureOffset);
-        var clockDrift = alignmentValid ? EstimateClockDrift(pattern, captureCopy, alignedCaptureOffset, seconds) : ClockDriftResult.Unavailable("Identity alignment was not available.");
+        var clockDrift = alignmentValid
+            ? EstimateClockDrift(pattern, captureCopy, alignedCaptureOffset, seconds, blocksCopy, correlation.Correlation)
+            : ClockDriftResult.Unavailable("Identity alignment was not available.");
+        var sequentialFileIntegrity = CompareAlignedSamples(pattern, captureCopy, alignedCaptureOffset);
+        var activeSourceFrames = (long)seconds * SampleRate;
+        var integrity = alignmentValid
+            ? CompareAlignedCaptureBlocks(pattern, captureCopy, blocksCopy, clockDrift.Points, activeSourceFrames)
+            : sequentialFileIntegrity;
         var captureQpc = alignmentValid && exactFormat ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
         var signalStartOutputFrame = (long)Math.Round(WarmupFrames * outputClientFormat.SampleRate / (double)SampleRate);
         var renderQpc = alignmentValid ? EstimatePlaybackQpc(signalStartOutputFrame, timelineCopy) : null;
@@ -650,24 +826,37 @@ internal static class Program
             ? (captureQpc.Value - renderQpc.Value) / 10_000.0
             : (double?)null;
 
-        var minimumComparedFrames = Math.Max(ProbeFrames, (long)seconds * SampleRate - WarmupFrames - SampleRate / 10);
+        var minimumComparedFrames = Math.Max(ProbeFrames, (long)seconds * SampleRate - WarmupFrames);
         var captureFrameCount = exactFormat ? captureCopy.Length / BlockAlign : captureCopy.Length / Math.Max(1, captureClientFormat.BlockAlign);
-        var statusCounterTiming = SplitStatusCounterDeltas(armedStatus, statusSamplesCopy, playCallQpc,
-            WarmupFrames / (double)SampleRate);
-        var badUsbCounters = deviceStatus.UnderflowFrames > 0 || deviceStatus.DroppedFrames > 0 || deviceStatus.InvalidBytes > 0 || deviceStatus.StaleFrames > 0;
+        var statusCounterTiming = SplitStatusCounterDeltas(armedStatus, statusSamplesCopy, armedStatusQpc, playCallQpc,
+            playbackStopQpc, WarmupFrames / (double)SampleRate);
+        var counterTimingAvailable = statusCounterTiming.State == "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS";
+        var badUsbCounters = HasSteadyStateUsbFault(statusCounterTiming);
         var captureDiscontinuities = captureGaps > 0 || captureOverlaps > 0 || captureUnalignedBytes > 0 || discontinuityFlagBlocks > 0 || timestampErrorFlagBlocks > 0;
+        var captureEventWaitTimeouts = exclusiveRecorder?.EventWaitTimeoutCount ?? 0;
         var captureOutcome = EvaluateCaptureOutcome(exactFormat, alignmentValid, integrity.ComparedFrames, minimumComparedFrames,
-            correlation.Correlation, integrity, recordingError is not null, captureDiscontinuities || badUsbCounters);
+            correlation.Correlation, integrity, recordingError is not null,
+            captureDiscontinuities || badUsbCounters || integrity.UnalignedCaptureBlocks > 0);
+        if (captureOutcome == "PASS" && (!counterTimingAvailable || !string.IsNullOrEmpty(statusPollingError)))
+            captureOutcome = "INCONCLUSIVE";
+        captureOutcome = ApplyEventWaitObservation(captureOutcome, captureEventWaitTimeouts);
         var overallOutcome = CombineOutcomes(captureOutcome, association.Overall, finalStatusFresh);
         var reasons = new List<string>();
         if (!exactFormat) reasons.Add("The negotiated render or capture format is not exactly stereo PCM16 at 48 kHz; exact identity comparison was not valid.");
         if (!alignmentValid) reasons.Add("No usable initial stereo PCM correlation was found.");
         if (integrity.ComparedFrames < minimumComparedFrames) reasons.Add($"Only {integrity.ComparedFrames} aligned frames were compared; at least {minimumComparedFrames} were required.");
         if (integrity.MismatchSamples > 0) reasons.Add($"Digital identity had {integrity.MismatchSamples} mismatched PCM samples.");
+        if (integrity.UnalignedCaptureBlocks > 0) reasons.Add($"{integrity.UnalignedCaptureBlocks} capture blocks could not be aligned to the deterministic PCM fingerprint; {integrity.UnalignedCaptureFrames} frames remain unverified.");
         if (recordingError is not null) reasons.Add("WASAPI recording stopped with an error.");
         if (captureDiscontinuities) reasons.Add("Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data.");
-        if (badUsbCounters) reasons.Add("Firmware reports nonzero underflow, dropped, invalid, or stale counters; startup, boundary, and steady-state deltas are reported separately where timed HID samples permit.");
-        if (!string.IsNullOrEmpty(statusPollingError)) reasons.Add("Timed HID diagnostic sampling had a read error; cumulative counters remain available, but startup versus steady-state attribution is incomplete.");
+        if (badUsbCounters) reasons.Add("Firmware reports nonzero steady-state underflow, stale, dropped, or malformed playback counters; startup and stop-boundary counts are reported separately.");
+        if (!counterTimingAvailable && (deviceStatus.UnderflowFrames > 0 || deviceStatus.DroppedFrames > 0 ||
+            deviceStatus.InvalidBytes > 0 || deviceStatus.StaleFrames > 0))
+            reasons.Add("Cumulative firmware counters are nonzero but their increments could not be attributed to playback phases; this is INCONCLUSIVE unless PCM integrity or capture metadata independently failed.");
+        if (captureEventWaitTimeouts > 0) reasons.Add("One or more WASAPI event waits timed out. Packet continuity and exact PCM comparison are retained; timeout alone is not treated as proof of lost audio.");
+        if (!string.IsNullOrEmpty(statusPollingError)) reasons.Add("Timed HID diagnostic sampling had a read error; cumulative counters remain available, but playback-edge versus steady-state attribution is incomplete.");
+        if (!counterTimingAvailable) reasons.Add("Timed HID reports did not provide continuous, sufficiently dense startup/playback/post-stop counter attribution." +
+            (statusCounterTiming.Issues.Length == 0 ? string.Empty : " " + string.Join(" ", statusCounterTiming.Issues)));
         if (!finalStatusFresh) reasons.Add("The final HID status did not advance after streaming; final diagnostic counters are stale.");
         if (association.Overall == "INCONCLUSIVE") reasons.Add("PnP container association could not be established for every selected audio/HID interface.");
 
@@ -683,6 +872,20 @@ internal static class Program
             requestedDurationSeconds = seconds,
             windowsShareMode = shareMode.ToString(),
             requestedBufferMs = bufferMs,
+            captureTailDrainMs,
+            captureStartObservedQpc100ns = captureStartObservedQpc,
+            captureStartObservationSemantics = exclusiveRecorder is not null
+                ? "Host QPC sampled immediately after the exclusive IAudioClient.Start() call succeeded."
+                : "Host QPC sampled after NAudio StartRecording returned; its background capture-thread start is not directly observed.",
+            windowsAudio = new
+            {
+                captureRawModeRequested = rawCapture,
+                captureSynchronization = "event",
+                exclusiveCaptureEventWaitTimeouts = captureEventWaitTimeouts,
+                renderEndpointVolumeAtOpen = renderEndpointVolume,
+                captureEndpointVolumeAtOpen = captureEndpointVolume,
+                playbackSessionVolumeAfterInit = playbackSessionVolume,
+            },
             deviceAssociation = association.ToObject(),
             checks = new
             {
@@ -733,11 +936,13 @@ internal static class Program
                 minimumAcceptedCorrelation = MinimumAlignmentCorrelation,
                 clockDrift = clockDrift.ToObject(),
                 digitalIdentitySampleIntegrity = integrity,
+                sequentialFileIdentityComparison = sequentialFileIntegrity,
                 exactFormatMatch = exactFormat,
                 estimatedSignalStartOutputFrame = signalStartOutputFrame,
                 renderedBytes = renderedBytes,
                 playbackPositionSamples = timelineCopy.Length,
                 playbackPlayInvocationQpc100ns = playCallQpc,
+                playbackStopInvocationQpc100ns = playbackStopQpc,
                 playbackPlayInvocationTimestampSemantics = "Host QPC sampled immediately before calling player.Play(); it is not a hardware presentation timestamp.",
                 hostSideLatencyEstimate = new
                 {
@@ -761,8 +966,10 @@ internal static class Program
                 usbMalformedBytes = deviceStatus.InvalidBytes,
                 usbStaleFrames = deviceStatus.StaleFrames,
                 startupCounterDeltas = statusCounterTiming.Startup.ToObject(),
-                boundaryCounterDeltas = statusCounterTiming.Boundary.ToObject(),
+                startupBoundaryCounterDeltas = statusCounterTiming.StartupBoundary.ToObject(),
                 steadyStateCounterDeltas = statusCounterTiming.SteadyState.ToObject(),
+                playbackStopBoundaryCounterDeltas = statusCounterTiming.PlaybackStopBoundary.ToObject(),
+                postPlaybackCounterDeltas = statusCounterTiming.PostPlayback.ToObject(),
                 captureDevicePositionGapFrames = captureGaps,
                 captureDevicePositionOverlapFrames = captureOverlaps,
                 captureDataDiscontinuityFlagBlocks = discontinuityFlagBlocks,
@@ -794,8 +1001,36 @@ internal static class Program
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, "capture-blocks.json"), JsonSerializer.Serialize(metadata, JsonOptions));
         var jsonPath = Path.Combine(outputDirectory, "result.json");
         await File.WriteAllTextAsync(jsonPath, JsonSerializer.Serialize(result, JsonOptions));
-        Console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-        Console.WriteLine($"Artifacts: {Path.GetFullPath(jsonPath)}");
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            outcome = overallOutcome,
+            operation = stress ? "sustained" : "roundtrip",
+            durationSeconds = seconds,
+            mode = shareMode.ToString(),
+            requestedBufferMs = bufferMs,
+            deviceAssociation = association.Overall,
+            exactFormat,
+            comparedFrames = integrity.ComparedFrames,
+            comparedSeconds = integrity.ComparedFrames / (double)SampleRate,
+            mismatchSamples = integrity.MismatchSamples,
+            maxErrorLsb = integrity.MaxAbsErrorLsb,
+            captureDevicePositionGaps = captureGaps,
+            captureDevicePositionOverlaps = captureOverlaps,
+            firmwareCounters = new
+            {
+                timing = statusCounterTiming.State,
+                samples = statusCounterTiming.Samples,
+                steadyUnderflow = statusCounterTiming.SteadyState.UnderflowFrames,
+                steadyStaleFrames = statusCounterTiming.SteadyState.StaleFrames,
+                playbackStopBoundaryUnderflow = statusCounterTiming.PlaybackStopBoundary.UnderflowFrames,
+                postPlaybackUnderflow = statusCounterTiming.PostPlayback.UnderflowFrames,
+            },
+            exclusiveCaptureEventWaitTimeouts = captureEventWaitTimeouts,
+            hostSideLatencyEstimateMs = latencyEstimateMs,
+            hostSideLatencySemantics = "Estimate only; includes Windows/driver/endpoint buffering and is not USB frame timing or firmware latency.",
+            reasons,
+            evidenceDirectoryName = Path.GetFileName(Path.GetFullPath(outputDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
+        }, JsonOptions));
         return OutcomeExitCode(overallOutcome);
     }
 
@@ -810,6 +1045,170 @@ internal static class Program
             samples[frame * 2 + 1] = NextNoise(ref rightState);
         }
         return samples;
+    }
+
+    private delegate void CaptureDataHandler(ReadOnlySpan<byte> data, AudioClientBufferFlags flags,
+        long devicePosition, long qpcPosition);
+
+    /// <summary>
+    /// NAudio 3.3.0's exclusive recorder uses hnsPeriodicity=0 even when event sync is selected,
+    /// which Windows rejects for exclusive event-driven capture. This small capture loop uses the
+    /// public AudioClient API and supplies equal buffer and period durations as required by WASAPI.
+    /// </summary>
+    private sealed class ExclusiveEventWasapiCapture : IDisposable
+    {
+        private const uint BufferSizeNotAligned = 0x88890019;
+        private const long ReferenceTimeUnitsPerSecond = 10_000_000;
+        private readonly MMDevice _device;
+        private readonly int _bufferMilliseconds;
+        private readonly bool _rawMode;
+        private AudioClient? _client;
+        private EventWaitHandle? _frameEvent;
+        private Thread? _captureThread;
+        private volatile bool _stopping;
+        private readonly TaskCompletionSource<long> _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private long _eventWaitTimeouts;
+
+        public WaveFormat WaveFormat { get; }
+        public long CaptureStartedQpc100ns => _started.Task.IsCompletedSuccessfully ? _started.Task.Result : 0;
+        public long EventWaitTimeoutCount => Interlocked.Read(ref _eventWaitTimeouts);
+        public event CaptureDataHandler? DataAvailable;
+        public event Action<Exception?>? RecordingStopped;
+
+        public ExclusiveEventWasapiCapture(MMDevice device, WaveFormat format, int bufferMilliseconds, bool rawMode)
+        {
+            _device = device;
+            WaveFormat = format;
+            _bufferMilliseconds = bufferMilliseconds;
+            _rawMode = rawMode;
+        }
+
+        public void StartRecording()
+        {
+            if (_captureThread is not null) throw new InvalidOperationException("Exclusive capture has already been started.");
+            _client = _device.CreateAudioClient();
+            var duration = checked((long)_bufferMilliseconds * ReferenceTimeUnitsPerSecond / 1000);
+            InitializeExclusiveEventClient(duration);
+            _frameEvent = new EventWaitHandle(false, EventResetMode.AutoReset);
+            _client.SetEventHandle(_frameEvent.SafeWaitHandle.DangerousGetHandle());
+            _captureThread = new Thread(CaptureThread)
+            {
+                IsBackground = true,
+                Name = "TRN-01 exclusive WASAPI capture",
+            };
+            _captureThread.Start();
+            try
+            {
+                _started.Task.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            }
+            catch
+            {
+                _stopping = true;
+                try { _frameEvent.Set(); } catch (ObjectDisposedException) { }
+                _captureThread.Join();
+                throw;
+            }
+        }
+
+        public void StopRecording()
+        {
+            _stopping = true;
+            try { _frameEvent?.Set(); } catch (ObjectDisposedException) { }
+        }
+
+        private void InitializeExclusiveEventClient(long duration)
+        {
+            var client = _client ?? throw new InvalidOperationException("WASAPI capture client is unavailable.");
+            if (_rawMode) client.SetClientProperties(AudioStreamCategory.Other, AudioClientStreamOptions.Raw);
+            try
+            {
+                client.Initialize(AudioClientShareMode.Exclusive, AudioClientStreamFlags.EventCallback,
+                    duration, duration, WaveFormat, Guid.Empty);
+            }
+            catch (COMException ex) when (unchecked((uint)ex.HResult) == BufferSizeNotAligned)
+            {
+                // Windows requires a fresh IAudioClient after this alignment result. GetBufferSize
+                // supplies the next aligned frame count; retry with that exact duration and period.
+                var alignedFrames = client.BufferSize;
+                client.Dispose();
+                client = _device.CreateAudioClient();
+                _client = client;
+                if (_rawMode) client.SetClientProperties(AudioStreamCategory.Other, AudioClientStreamOptions.Raw);
+                var alignedDuration = checked((long)Math.Round(
+                    alignedFrames * (double)ReferenceTimeUnitsPerSecond / WaveFormat.SampleRate,
+                    MidpointRounding.AwayFromZero));
+                client.Initialize(AudioClientShareMode.Exclusive, AudioClientStreamFlags.EventCallback,
+                    alignedDuration, alignedDuration, WaveFormat, Guid.Empty);
+            }
+        }
+
+        private void CaptureThread()
+        {
+            Exception? failure = null;
+            var taskIndex = 0u;
+            var mmcssHandle = AvSetMmThreadCharacteristicsW("Pro Audio", ref taskIndex);
+            AudioCaptureClient? capture = null;
+            try
+            {
+                var client = _client ?? throw new InvalidOperationException("WASAPI capture client is unavailable.");
+                capture = client.AudioCaptureClient;
+                client.Start();
+                _started.TrySetResult(QpcNow100ns());
+                var frameEvent = _frameEvent ?? throw new InvalidOperationException("WASAPI event is unavailable.");
+                while (true)
+                {
+                    var signaled = frameEvent.WaitOne(3 * _bufferMilliseconds);
+                    if (!signaled && !_stopping) Interlocked.Increment(ref _eventWaitTimeouts);
+                    ReadAvailablePackets(capture);
+                    if (_stopping) break;
+                }
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+                _started.TrySetException(ex);
+            }
+            finally
+            {
+                if (!_started.Task.IsCompleted)
+                    _started.TrySetException(failure ?? new InvalidOperationException("Exclusive capture stopped before WASAPI start completed."));
+                try { _client?.Stop(); } catch { }
+                try { _client?.Reset(); } catch { }
+                capture?.Dispose();
+                if (mmcssHandle != IntPtr.Zero) AvRevertMmThreadCharacteristics(mmcssHandle);
+                RecordingStopped?.Invoke(failure);
+            }
+        }
+
+        private void ReadAvailablePackets(AudioCaptureClient capture)
+        {
+            var packetSize = capture.GetNextPacketSize();
+            while (packetSize > 0)
+            {
+                using var lease = capture.GetBufferLease(WaveFormat.BlockAlign);
+                if ((lease.Flags & AudioClientBufferFlags.Silent) != 0)
+                {
+                    DataAvailable?.Invoke(new byte[lease.Buffer.Length], lease.Flags,
+                        lease.DevicePosition, lease.QPCPosition);
+                }
+                else
+                {
+                    DataAvailable?.Invoke(lease.Buffer, lease.Flags,
+                        lease.DevicePosition, lease.QPCPosition);
+                }
+                packetSize = capture.GetNextPacketSize();
+            }
+        }
+
+        public void Dispose()
+        {
+            StopRecording();
+            _captureThread?.Join();
+            _frameEvent?.Dispose();
+            _client?.Dispose();
+            _frameEvent = null;
+            _client = null;
+        }
     }
 
     private static short NextNoise(ref uint state)
@@ -905,39 +1304,143 @@ internal static class Program
             capturedFrameOffset);
     }
 
-    private static ClockDriftResult EstimateClockDrift(short[] source, byte[] capture, long initialCaptureOffset, int requestedSeconds)
+    private static SampleIntegrityResult CompareAlignedCaptureBlocks(short[] source, byte[] capture,
+        CaptureBlock[] blocks, ClockDriftPoint[] anchors, long activeSourceFrames)
+    {
+        var captureFrames = capture.Length / BlockAlign;
+        if (blocks.Length == 0 || anchors.Length == 0)
+            return new SampleIntegrityResult(0, 0, 0, 0, 0, null,
+                Math.Max(0, activeSourceFrames - WarmupFrames), captureFrames, -1,
+                captureFrames, 0, blocks.Length);
+
+        long comparedFrames = 0;
+        long comparedSamples = 0;
+        long exactSamples = 0;
+        long sumSquaredError = 0;
+        long unalignedCaptureFrames = 0;
+        var alignedBlocks = 0;
+        var unalignedBlocks = 0;
+        var maxAbsError = 0;
+        var firstCaptureFrame = -1L;
+        var firstAnchor = anchors[0];
+
+        foreach (var block in blocks)
+        {
+            if (block.DevicePosition + block.Frames <= firstAnchor.CapturedDevicePosition) continue;
+            var startOffsetInBlock = (int)Math.Max(0, firstAnchor.CapturedDevicePosition - block.DevicePosition);
+            var blockStartFileFrame = block.FileFrameStart + startOffsetInBlock;
+            var blockStartDevicePosition = block.DevicePosition + startOffsetInBlock;
+            var expectedSourceStart = firstAnchor.SourceFrame + (blockStartDevicePosition - firstAnchor.CapturedDevicePosition);
+            var blockFramesInCapture = (int)Math.Max(0, Math.Min(block.Frames - startOffsetInBlock, captureFrames - blockStartFileFrame));
+            if (blockFramesInCapture <= 0) continue;
+            alignedBlocks++;
+            for (var frameInBlock = 0; frameInBlock < blockFramesInCapture; frameInBlock++)
+            {
+                var fileFrame = blockStartFileFrame + frameInBlock;
+                if (fileFrame < 0 || fileFrame >= captureFrames) continue;
+                // Device positions define the only permitted mapping after the first
+                // correlation anchor. Never re-correlate each callback independently:
+                // doing so can hide an inserted, dropped, or duplicated source frame.
+                var expectedSourceFrame = expectedSourceStart + frameInBlock;
+                if (expectedSourceFrame < WarmupFrames || expectedSourceFrame >= activeSourceFrames ||
+                    expectedSourceFrame >= source.Length / Channels) continue;
+
+                if (firstCaptureFrame < 0) firstCaptureFrame = fileFrame;
+                comparedFrames++;
+                for (var channel = 0; channel < Channels; channel++)
+                {
+                    var expected = source[checked((int)(expectedSourceFrame * Channels + channel))];
+                    var byteIndex = checked((int)(fileFrame * BlockAlign + channel * sizeof(short)));
+                    var actual = (short)(capture[byteIndex] | (capture[byteIndex + 1] << 8));
+                    var error = Math.Abs((int)actual - expected);
+                    comparedSamples++;
+                    if (error == 0) exactSamples++;
+                    sumSquaredError += (long)error * error;
+                    if (error > maxAbsError) maxAbsError = error;
+                }
+            }
+        }
+
+        return new SampleIntegrityResult(
+            comparedFrames,
+            comparedSamples,
+            exactSamples,
+            comparedSamples - exactSamples,
+            maxAbsError,
+            comparedSamples == 0 ? null : Math.Sqrt(sumSquaredError / (double)comparedSamples),
+            Math.Max(0, activeSourceFrames - WarmupFrames - comparedFrames),
+            Math.Max(0, captureFrames - comparedFrames),
+            firstCaptureFrame,
+            unalignedCaptureFrames,
+            alignedBlocks,
+            unalignedBlocks);
+    }
+
+    private static ClockDriftResult EstimateClockDrift(short[] source, byte[] capture, long initialCaptureOffset,
+        int requestedSeconds, CaptureBlock[]? blocks = null, double initialCorrelation = 1)
     {
         var captureFrames = capture.Length / BlockAlign;
         if (initialCaptureOffset < 0 || initialCaptureOffset >= captureFrames)
             return ClockDriftResult.Unavailable("No initial PCM correlation was found.");
 
+        long initialDevicePosition;
+        if (blocks is { Length: > 0 })
+        {
+            var initialBlock = FindBlockForFileFrame(blocks, initialCaptureOffset);
+            if (initialBlock is null)
+                return ClockDriftResult.Unavailable("Initial correlated frame has no matching WASAPI device-position metadata.");
+            initialDevicePosition = initialBlock.Value.DevicePosition + (initialCaptureOffset - initialBlock.Value.FileFrameStart);
+        }
+        else
+        {
+            initialDevicePosition = initialCaptureOffset;
+        }
+
         var points = new List<ClockDriftPoint>();
-        var priorCaptureOffset = initialCaptureOffset;
-        for (var elapsed = 0; elapsed < requestedSeconds; elapsed += ClockProbeIntervalSeconds)
+        var initialSourceFrame = WarmupFrames;
+        points.Add(new ClockDriftPoint(0, initialSourceFrame, initialCaptureOffset, initialDevicePosition, 0, initialCorrelation));
+        var priorDevicePosition = initialDevicePosition;
+        for (var elapsed = ClockProbeIntervalSeconds; elapsed < requestedSeconds; elapsed += ClockProbeIntervalSeconds)
         {
             var sourceStartFrame = WarmupFrames + elapsed * SampleRate;
-            var center = elapsed == 0 ? initialCaptureOffset : priorCaptureOffset + SampleRate * ClockProbeIntervalSeconds;
-            var radius = elapsed == 0 ? 0 : ClockProbeSearchRadiusFrames;
-            var first = Math.Max(0, center - radius);
-            var last = Math.Min(captureFrames - ProbeFrames, center + radius);
-            if (first > last || sourceStartFrame + ProbeFrames > source.Length / Channels) break;
+            if (sourceStartFrame + ProbeFrames > source.Length / Channels) break;
 
-            var best = new CorrelationResult(-1, double.NegativeInfinity);
-            for (var captureOffset = first; captureOffset <= last; captureOffset++)
+            var centerDevicePosition = priorDevicePosition + SampleRate * ClockProbeIntervalSeconds;
+            var bestRawOffset = -1L;
+            var bestDevicePosition = 0L;
+            var bestCorrelation = double.NegativeInfinity;
+            for (var devicePosition = centerDevicePosition - ClockProbeSearchRadiusFrames;
+                 devicePosition <= centerDevicePosition + ClockProbeSearchRadiusFrames;
+                 devicePosition++)
             {
-                var normalized = CorrelateAt(source, capture, sourceStartFrame, (int)captureOffset, 1);
-                if (best.CapturedFrameOffset < 0 || Math.Abs(normalized) > Math.Abs(best.Correlation))
-                    best = new CorrelationResult(captureOffset, normalized);
-            }
-            if (best.CapturedFrameOffset < 0 || Math.Abs(best.Correlation) < MinimumAlignmentCorrelation) break;
+                long rawOffset;
+                if (blocks is { Length: > 0 })
+                {
+                    if (!TryMapDeviceWindowToFileFrame(blocks, devicePosition, ProbeFrames, out rawOffset)) continue;
+                }
+                else
+                {
+                    rawOffset = devicePosition;
+                }
+                if (rawOffset < 0 || rawOffset + ProbeFrames > captureFrames) continue;
 
-            var delta = best.CapturedFrameOffset - (initialCaptureOffset + elapsed * SampleRate);
-            points.Add(new ClockDriftPoint(elapsed, sourceStartFrame, best.CapturedFrameOffset, delta, best.Correlation));
-            priorCaptureOffset = best.CapturedFrameOffset;
+                var normalized = CorrelateAt(source, capture, sourceStartFrame, (int)rawOffset, 1);
+                if (bestRawOffset < 0 || Math.Abs(normalized) > Math.Abs(bestCorrelation))
+                {
+                    bestRawOffset = rawOffset;
+                    bestDevicePosition = devicePosition;
+                    bestCorrelation = normalized;
+                }
+            }
+            if (bestRawOffset < 0 || Math.Abs(bestCorrelation) < MinimumAlignmentCorrelation) break;
+
+            var delta = bestDevicePosition - (initialDevicePosition + elapsed * SampleRate);
+            points.Add(new ClockDriftPoint(elapsed, sourceStartFrame, bestRawOffset, bestDevicePosition, delta, bestCorrelation));
+            priorDevicePosition = bestDevicePosition;
         }
 
         if (points.Count < 2)
-            return new ClockDriftResult("INSUFFICIENT_CAPTURE", "One 512-frame correlation window per second; each later window searches within 128 frames of the prior offset advanced by 48,000 frames.", null, points.ToArray(), "Fewer than two correlation windows were available.");
+            return new ClockDriftResult("INSUFFICIENT_CAPTURE", "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a ±128-frame drift window.", null, points.ToArray(), "Fewer than two correlation windows were available.");
 
         var meanX = points.Average(p => (double)p.ElapsedSeconds);
         var meanY = points.Average(p => (double)p.DeltaFramesFromNominal);
@@ -945,8 +1448,43 @@ internal static class Program
         var denominator = points.Sum(p => Math.Pow(p.ElapsedSeconds - meanX, 2));
         var slopeFramesPerSecond = denominator == 0 ? 0 : numerator / denominator;
         return new ClockDriftResult("MEASURED_FROM_PCM_CORRELATION",
-            "One 512-frame correlation window per second; each later window searches within 128 frames of the prior offset advanced by 48,000 frames.",
+            "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a ±128-frame drift window.",
             slopeFramesPerSecond, points.ToArray(), null);
+    }
+
+    private static CaptureBlock? FindBlockForFileFrame(CaptureBlock[] blocks, long fileFrame)
+    {
+        foreach (var block in blocks)
+        {
+            var withinBlock = fileFrame - block.FileFrameStart;
+            if (withinBlock >= 0 && withinBlock < block.Frames) return block;
+        }
+        return null;
+    }
+
+    private static bool TryMapDeviceWindowToFileFrame(CaptureBlock[] blocks, long devicePosition,
+        int windowFrames, out long fileFrame)
+    {
+        fileFrame = -1;
+        if (windowFrames <= 0) return false;
+        var startBlock = FindBlockForDevicePosition(blocks, devicePosition);
+        var endBlock = FindBlockForDevicePosition(blocks, devicePosition + windowFrames - 1);
+        if (startBlock is null || endBlock is null) return false;
+        var start = startBlock.Value.FileFrameStart + (devicePosition - startBlock.Value.DevicePosition);
+        var end = endBlock.Value.FileFrameStart + (devicePosition + windowFrames - 1 - endBlock.Value.DevicePosition);
+        if (end - start != windowFrames - 1) return false;
+        fileFrame = start;
+        return true;
+    }
+
+    private static CaptureBlock? FindBlockForDevicePosition(CaptureBlock[] blocks, long devicePosition)
+    {
+        foreach (var block in blocks)
+        {
+            var withinBlock = devicePosition - block.DevicePosition;
+            if (withinBlock >= 0 && withinBlock < block.Frames) return block;
+        }
+        return null;
     }
 
     private static long? EstimateCaptureQpc(long capturedFrameOffset, CaptureBlock[] blocks)
@@ -1198,34 +1736,71 @@ internal static class Program
     }
 
     private static StatusCounterTiming SplitStatusCounterDeltas(HidStatus baseline, TimedHidStatus[] samples,
-        long playbackStartQpc100ns, double startupBoundarySeconds)
+        long baselineQpc100ns, long playbackStartQpc100ns, long playbackStopQpc100ns, double startupBoundarySeconds)
     {
+        const long maximumStatusInterval100ns = 5_000_000; // 500 ms; device reports nominally every 100 ms.
+        var prePlayback = CounterDeltas.Zero;
+        var playbackStartBoundary = CounterDeltas.Zero;
         var startup = CounterDeltas.Zero;
-        var boundary = CounterDeltas.Zero;
+        var startupBoundary = CounterDeltas.Zero;
         var steady = CounterDeltas.Zero;
+        var playbackStopBoundary = CounterDeltas.Zero;
+        var postPlayback = CounterDeltas.Zero;
+        var issues = new List<string>();
         var previous = baseline;
-        var previousElapsedSeconds = 0.0;
+        var previousQpc = baselineQpc100ns;
+        var playbackStartBoundaryQpc = playbackStartQpc100ns;
+        var startupBoundaryQpc = playbackStartQpc100ns + (long)Math.Round(startupBoundarySeconds * 10_000_000.0);
         foreach (var sample in samples)
         {
-            var elapsedSeconds = Math.Max(0, (sample.Qpc100ns - playbackStartQpc100ns) / 10_000_000.0);
+            var interval = sample.Qpc100ns - previousQpc;
+            if (interval <= 0)
+                issues.Add("HID status receive QPC values are not strictly increasing.");
+            else if (interval > maximumStatusInterval100ns)
+                issues.Add($"A HID status interval exceeded 500 ms ({interval / 10_000.0:F1} ms); cumulative counter attribution is incomplete.");
+            var sequenceDelta = unchecked((ushort)(sample.Status.StatusSequence - previous.StatusSequence));
+            if (sequenceDelta != 1)
+                issues.Add($"HID status sequence advanced by {sequenceDelta} reports instead of one; one or more cumulative intervals are missing.");
+            if (previousQpc < startupBoundaryQpc && sample.Qpc100ns >= playbackStopQpc100ns)
+                issues.Add("One HID status interval spans both startup and playback-stop boundaries.");
+
             var delta = CounterDeltas.Between(previous, sample.Status);
-            if (elapsedSeconds <= startupBoundarySeconds)
+            if (sample.Qpc100ns <= playbackStartQpc100ns)
+                prePlayback += delta;
+            else if (previousQpc < playbackStartBoundaryQpc)
+                playbackStartBoundary += delta;
+            else if (sample.Qpc100ns <= startupBoundaryQpc)
                 startup += delta;
-            else if (previousElapsedSeconds < startupBoundarySeconds)
-                boundary += delta;
+            else if (previousQpc < startupBoundaryQpc)
+                startupBoundary += delta;
+            else if (previousQpc < playbackStopQpc100ns && sample.Qpc100ns >= playbackStopQpc100ns)
+                playbackStopBoundary += delta;
+            else if (sample.Qpc100ns >= playbackStopQpc100ns)
+                postPlayback += delta;
             else
                 steady += delta;
             previous = sample.Status;
-            previousElapsedSeconds = elapsedSeconds;
+            previousQpc = sample.Qpc100ns;
         }
+
+        var hasSteadyCoverage = samples.Any(sample => sample.Qpc100ns > startupBoundaryQpc &&
+            sample.Qpc100ns < playbackStopQpc100ns);
+        var hasPostPlaybackCoverage = samples.Any(sample => sample.Qpc100ns >= playbackStopQpc100ns);
+        var timingAvailable = samples.Length >= 2 && hasSteadyCoverage && hasPostPlaybackCoverage && issues.Count == 0;
         return new StatusCounterTiming(
-            samples.Length > 0 ? "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" : "UNAVAILABLE",
+            timingAvailable ? "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" : "INCOMPLETE",
             samples.Length,
             startupBoundarySeconds,
+            playbackStopQpc100ns,
+            prePlayback,
+            playbackStartBoundary,
             startup,
-            boundary,
+            startupBoundary,
             steady,
-            "Counter increments are assigned using the status report's host receive time; a polling interval that crosses the startup boundary is kept in the explicit boundary bucket. These are diagnostic time buckets, not per-sample firmware timestamps.");
+            playbackStopBoundary,
+            postPlayback,
+            issues.ToArray(),
+            "Counter increments use HID status report host-receive QPC times. HID sequence continuity and maximum 500 ms spacing are required. Pre-playback samples, intervals crossing playback start, startup, intervals crossing the startup or playback-stop boundaries, steady state, and post-playback are kept in separate buckets. HID reports are periodic cumulative snapshots, not per-sample firmware timestamps.");
     }
 
     private static HidStatus ParseHidStatusReport(byte[] report)
@@ -1261,10 +1836,48 @@ internal static class Program
     {
         try
         {
-            using var properties = device.Properties;
+            // MMDevice.Properties returns its cached PropertyStore, which is owned and
+            // disposed by MMDevice. Disposing it here also breaks later WASAPI setup
+            // that reads the endpoint's FriendlyName from the same property store.
+            var properties = device.Properties;
             return properties.TryGetValue<Guid>(DeviceContainerIdKey, out var containerId) ? containerId : null;
         }
         catch { return null; }
+    }
+
+    private static object EndpointVolumeSnapshot(MMDevice device)
+    {
+        try
+        {
+            var volume = device.AudioEndpointVolume;
+            return new
+            {
+                state = "AVAILABLE",
+                masterVolumeScalar = (double)volume.MasterVolumeLevelScalar,
+                muted = volume.Mute,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new { state = "UNAVAILABLE", errorType = ex.GetType().Name };
+        }
+    }
+
+    private static object PlayerSessionVolumeSnapshot(WasapiPlayer player)
+    {
+        try
+        {
+            return new
+            {
+                state = "AVAILABLE",
+                volume = (double)player.Volume,
+                muted = player.IsMuted,
+            };
+        }
+        catch (Exception ex)
+        {
+            return new { state = "UNAVAILABLE", errorType = ex.GetType().Name };
+        }
     }
 
     private static Guid? GetHidContainerId(string devicePath)
@@ -1355,6 +1968,16 @@ internal static class Program
         return "PASS";
     }
 
+    private static bool HasSteadyStateUsbFault(StatusCounterTiming timing) =>
+        timing.State == "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" &&
+        (timing.SteadyState.UnderflowFrames > 0 ||
+         timing.SteadyState.DroppedFrames > 0 ||
+         timing.SteadyState.InvalidBytes > 0 ||
+         timing.SteadyState.StaleFrames > 0);
+
+    private static string ApplyEventWaitObservation(string outcome, long eventWaitTimeouts) =>
+        outcome == "PASS" && eventWaitTimeouts > 0 ? "INCONCLUSIVE" : outcome;
+
     private static string CombineOutcomes(string captureOutcome, string associationOutcome, bool finalStatusFresh)
     {
         if (captureOutcome == "FAIL" || associationOutcome == "FAIL" || !finalStatusFresh) return "FAIL";
@@ -1409,6 +2032,13 @@ internal static class Program
     private const int CrSuccess = 0;
     private const int CrBufferSmall = 0x1A;
     private const uint DevPropTypeGuid = 0x0000000D;
+
+    [DllImport("avrt.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "AvSetMmThreadCharacteristicsW")]
+    private static extern IntPtr AvSetMmThreadCharacteristicsW(string taskName, ref uint taskIndex);
+
+    [DllImport("avrt.dll", SetLastError = true, EntryPoint = "AvRevertMmThreadCharacteristics")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AvRevertMmThreadCharacteristics(IntPtr avrtHandle);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SpDeviceInterfaceData
@@ -1506,7 +2136,7 @@ internal static class Program
         Console.WriteLine("  trn01-uac self-check");
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value ...] [--hid-id <exact HID path>]");
-        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--buffer-ms 40] [--seconds 8] [--outdir captures/run]");
+        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--buffer-ms 40] [--seconds 8] [--raw-capture true|false] [--outdir captures/run]");
         Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--buffer-ms 40] [--seconds 120]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
     }
@@ -1540,7 +2170,8 @@ internal static class Program
     }
 
     private readonly record struct CorrelationResult(long CapturedFrameOffset, double Correlation);
-    private readonly record struct ClockDriftPoint(int ElapsedSeconds, long SourceFrame, long CapturedFrameOffset, long DeltaFramesFromNominal, double Correlation);
+    private readonly record struct ClockDriftPoint(int ElapsedSeconds, long SourceFrame, long CapturedFrameOffset,
+        long CapturedDevicePosition, long DeltaFramesFromNominal, double Correlation);
     private readonly record struct CaptureBlock(long FileFrameStart, long FileRawByteStart, long DevicePosition, int Frames,
         int RawBytes, int UnalignedBytes, long QpcPosition100ns, int FlagsNumeric, string Flags);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
@@ -1567,22 +2198,32 @@ internal static class Program
         };
     }
     private sealed record StatusCounterTiming(string State, int Samples, double StartupBoundarySeconds,
-        CounterDeltas Startup, CounterDeltas Boundary, CounterDeltas SteadyState, string Semantics)
+        long PlaybackStopQpc100ns, CounterDeltas PrePlayback, CounterDeltas PlaybackStartBoundary,
+        CounterDeltas Startup, CounterDeltas StartupBoundary,
+        CounterDeltas SteadyState, CounterDeltas PlaybackStopBoundary, CounterDeltas PostPlayback,
+        string[] Issues, string Semantics)
     {
         public object ToObject() => new
         {
             state = State,
             statusSamples = Samples,
             startupBoundarySeconds = StartupBoundarySeconds,
+            playbackStopQpc100ns = PlaybackStopQpc100ns,
+            prePlayback = PrePlayback.ToObject(),
+            playbackStartBoundary = PlaybackStartBoundary.ToObject(),
             startup = Startup.ToObject(),
-            boundary = Boundary.ToObject(),
+            startupBoundary = StartupBoundary.ToObject(),
             steadyState = SteadyState.ToObject(),
+            playbackStopBoundary = PlaybackStopBoundary.ToObject(),
+            postPlayback = PostPlayback.ToObject(),
+            issues = Issues,
             semantics = Semantics,
         };
     }
     private readonly record struct SampleIntegrityResult(long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
         int MaxAbsErrorLsb, double? RmsErrorLsb, long UnmatchedSourceFrames, long UnmatchedCaptureFramesAfterAlignment,
-        long CaptureFramesBeforeAlignment)
+        long CaptureFramesBeforeAlignment, long UnalignedCaptureFrames = 0, int AlignedCaptureBlocks = 0,
+        int UnalignedCaptureBlocks = 0)
     {
         public double ExactSampleFraction => ComparedSamples == 0 ? 0 : ExactSamples / (double)ComparedSamples;
     }
@@ -1658,9 +2299,6 @@ internal static class Program
 
 internal static class WasapiBuilderExtensions
 {
-    public static WasapiRecorderBuilder ApplyShareMode(this WasapiRecorderBuilder builder, AudioClientShareMode mode) =>
-        mode == AudioClientShareMode.Exclusive ? builder.WithExclusiveMode() : builder.WithSharedMode();
-
     public static WasapiPlayerBuilder ApplyPlayerShareMode(this WasapiPlayerBuilder builder, AudioClientShareMode mode) =>
         mode == AudioClientShareMode.Exclusive ? builder.WithExclusiveMode() : builder.WithSharedMode();
 }

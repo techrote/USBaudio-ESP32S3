@@ -1,5 +1,21 @@
 @echo off
 setlocal
+set "TRN01_PROFILE=%~1"
+if not defined TRN01_PROFILE set "TRN01_PROFILE=baseline"
+if /I "%TRN01_PROFILE%"=="baseline" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig"
+  set "TRN01_BUILD_DIR=build"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
+) else if /I "%TRN01_PROFILE%"=="mic-1ms" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.mic-1ms.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.mic-1ms"
+  set "TRN01_BUILD_DIR=build-mic-1ms"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+) else (
+  echo Usage: build.cmd [baseline^|mic-1ms] 1>&2
+  exit /b 2
+)
 if not defined IDF_PATH set "IDF_PATH=C:\Espressif\frameworks\esp-idf-v5.5.6"
 if not defined IDF_TOOLS_PATH set "IDF_TOOLS_PATH=C:\Espressif"
 for %%I in ("%IDF_PATH%") do set "IDF_DIR_NAME=%%~nxI"
@@ -16,8 +32,15 @@ set "PATH=%IDF_TOOLS_PATH%\python_env\idf5.5_py3.12_env\Scripts;%PATH%"
 call "%IDF_PATH%\export.bat"
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0"
-idf.py reconfigure
+echo Building TRN-01 profile "%TRN01_PROFILE%"
+idf.py -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" reconfigure
 if errorlevel 1 (
+  popd
+  exit /b 1
+)
+findstr /X /C:"CONFIG_UAC_MIC_INTERVAL_MS=%TRN01_EXPECTED_MIC_INTERVAL_MS%" "%TRN01_SDKCONFIG%" >nul
+if errorlevel 1 (
+  echo Expected CONFIG_UAC_MIC_INTERVAL_MS=%TRN01_EXPECTED_MIC_INTERVAL_MS% in "%TRN01_SDKCONFIG%" after reconfigure. Refusing to build the wrong profile. 1>&2
   popd
   exit /b 1
 )
@@ -36,7 +59,7 @@ if errorlevel 1 (
   popd
   exit /b 1
 )
-idf.py build
+idf.py -B "%TRN01_BUILD_DIR%" build
 set "BUILD_EXIT=%errorlevel%"
 popd
 exit /b %BUILD_EXIT%

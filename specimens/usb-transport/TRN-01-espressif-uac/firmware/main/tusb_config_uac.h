@@ -51,13 +51,14 @@ extern "C" {
 // MIC IN EP (device-to-host = TX): keep EP size aligned to one complete audio frame.
 #define CFG_TUD_AUDIO_FUNC_1_FORMAT_1_EP_SZ_IN    ((CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE / 1000 * CFG_TUD_AUDIO_FUNC_1_FORMAT_1_FRAME_SZ_TX) + CFG_TUD_AUDIO_FUNC_1_FORMAT_1_FRAME_SZ_TX)
 
-// EP-IN FIFO: TinyUSB flow control needs >= 4 packets, and the refill gate
-// (waits for MIC_INTERVAL_MS of free space) needs depth > 2*MIC_INTERVAL_MS
-// to be able to reach the depth/2 setpoint.
-#if (2 * MIC_INTERVAL_MS + 2) > 4
+// EP-IN FIFO: TinyUSB flow control needs >= 4 packets. Keep a minimum
+// 22-packet cushion for experimental 1 ms producer cadence as well as the
+// baseline 10 ms refill block; a shorter callback interval must not silently
+// shrink this host-facing FIFO and confound the cadence A/B.
+#if (2 * MIC_INTERVAL_MS + 2) > 22
 #define UAC_MIC_FIFO_PACKETS  (2 * MIC_INTERVAL_MS + 2)
 #else
-#define UAC_MIC_FIFO_PACKETS  4
+#define UAC_MIC_FIFO_PACKETS  22
 #endif
 #define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ      CFG_TUD_AUDIO_FUNC_1_FORMAT_1_EP_SZ_IN * UAC_MIC_FIFO_PACKETS
 #define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX         CFG_TUD_AUDIO_FUNC_1_FORMAT_1_EP_SZ_IN  // Maximum EP IN size for all AS alternate settings used

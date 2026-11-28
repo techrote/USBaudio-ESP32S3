@@ -25,9 +25,29 @@ env:
 
 jobs:
   firmware-build:
-    name: Pinned ESP-IDF build and ELF descriptors
+    name: Pinned ESP-IDF build and ELF descriptors (${{ matrix.profile }})
     runs-on: ubuntu-24.04
     container: espressif/idf:v5.5.6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: baseline
+            build_dir: build
+            sdkconfig: sdkconfig
+            sdkconfig_defaults: sdkconfig.defaults
+            mic_interval_ms: 10
+          - profile: mic-1ms
+            build_dir: build-mic-1ms
+            sdkconfig: sdkconfig.mic-1ms
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults
+            mic_interval_ms: 1
+    env:
+      PROFILE: ${{ matrix.profile }}
+      BUILD_DIR_NAME: ${{ matrix.build_dir }}
+      SDKCONFIG_NAME: ${{ matrix.sdkconfig }}
+      SDKCONFIG_DEFAULTS_NAMES: ${{ matrix.sdkconfig_defaults }}
+      MIC_INTERVAL_MS: ${{ matrix.mic_interval_ms }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -44,10 +64,17 @@ jobs:
           source "$IDF_PATH/export.sh"
           idf.py --version | tee evidence/idf-version.txt
           git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf-commit.txt
+          BUILD_PATH="$FIRMWARE/$BUILD_DIR_NAME"
+          SDKCONFIG_PATH="$FIRMWARE/$SDKCONFIG_NAME"
+          IFS=';' read -ra DEFAULT_NAMES <<< "$SDKCONFIG_DEFAULTS_NAMES"
+          DEFAULT_PATHS=()
+          for default_name in "${DEFAULT_NAMES[@]}"; do DEFAULT_PATHS+=("$FIRMWARE/$default_name"); done
+          SDKCONFIG_DEFAULTS_PATHS="$(IFS=';'; echo "${DEFAULT_PATHS[*]}")"
           test "$(cat evidence/idf-version.txt)" = "ESP-IDF v5.5.6"
           test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
-          idf.py -C "$FIRMWARE" set-target esp32s3
-          idf.py -C "$FIRMWARE" reconfigure 2>&1 | tee evidence/reconfigure.log
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATH" set-target esp32s3
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATH" reconfigure 2>&1 | tee evidence/reconfigure.log
+          grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           python "$FIRMWARE/patches/apply_uac_lifecycle_patch.py" \
             "$FIRMWARE/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/lifecycle-patch.log
@@ -57,8 +84,8 @@ jobs:
           python "$FIRMWARE/patches/apply_uac_buffer_safety_patch.py" \
             "$FIRMWARE/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/buffer-safety-patch.log
-          idf.py -C "$FIRMWARE" build 2>&1 | tee evidence/build.log
-          idf.py -C "$FIRMWARE" size 2>&1 | tee evidence/size.txt
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" build 2>&1 | tee evidence/build.log
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" size 2>&1 | tee evidence/size.txt
 
       - name: Validate descriptors from the built ELF and write build receipt
         shell: bash
@@ -66,28 +93,29 @@ jobs:
           set -euxo pipefail
           source "$IDF_PATH/export.sh"
           python -m pip install --require-hashes -r "$SPECIMEN/evidence/requirements.lock.txt"
+          BUILD_PATH="$FIRMWARE/$BUILD_DIR_NAME"
+          SDKCONFIG_PATH="$FIRMWARE/$SDKCONFIG_NAME"
           mkdir -p evidence/firmware
-          temp_root="$(mktemp -d)"
-          trap 'rm -rf "$temp_root"' EXIT
-          mkdir -p "$temp_root/evidence" "$temp_root/firmware/build"
-          cp "$SPECIMEN/evidence/extract-descriptors.py" "$temp_root/evidence/"
-          cp "$FIRMWARE/build/trn01_uac.elf" "$temp_root/firmware/build/"
-          cp "$FIRMWARE/build/trn01_uac.bin" "$temp_root/firmware/build/"
           python -c 'import elftools'
-          python "$temp_root/evidence/extract-descriptors.py" \
-            --elf "$temp_root/firmware/build/trn01_uac.elf" \
+          python "$SPECIMEN/evidence/extract-descriptors.py" \
+            --elf "$BUILD_PATH/trn01_uac.elf" \
+            --firmware-image "$BUILD_PATH/trn01_uac.bin" \
             --out "$GITHUB_WORKSPACE/evidence/descriptor-evidence.json" \
-            --source-commit "$(cat evidence/source-commit.txt)"
+            --source-commit "$(cat evidence/source-commit.txt)" \
+            --profile "$PROFILE" \
+            --mic-interval-ms "$MIC_INTERVAL_MS" \
+            --sdkconfig "$SDKCONFIG_PATH"
 
-          cp "$FIRMWARE/build/trn01_uac.bin" evidence/firmware/trn01_uac.bin
-          cp "$FIRMWARE/build/trn01_uac.elf" evidence/firmware/trn01_uac.elf
-          cp "$FIRMWARE/build/bootloader/bootloader.bin" evidence/firmware/bootloader.bin
-          cp "$FIRMWARE/build/partition_table/partition-table.bin" evidence/firmware/partition-table.bin
-          cp "$FIRMWARE/sdkconfig" evidence/firmware/sdkconfig
+          cp "$BUILD_PATH/trn01_uac.bin" "evidence/firmware/trn01_uac-$PROFILE.bin"
+          cp "$BUILD_PATH/trn01_uac.elf" "evidence/firmware/trn01_uac-$PROFILE.elf"
+          cp "$BUILD_PATH/bootloader/bootloader.bin" "evidence/firmware/bootloader-$PROFILE.bin"
+          cp "$BUILD_PATH/partition_table/partition-table.bin" "evidence/firmware/partition-table-$PROFILE.bin"
+          cp "$SDKCONFIG_PATH" evidence/firmware/sdkconfig
           (cd evidence/firmware && sha256sum *.bin *.elf > SHA256SUMS)
           python - <<'PY'
           import hashlib
           import json
+          import os
           from pathlib import Path
 
           files = sorted(p for p in Path("evidence/firmware").iterdir() if p.is_file())
@@ -96,6 +124,9 @@ jobs:
               "evidenceClass": "HOSTED-SOFTWARE-BUILD",
               "physicalQualification": "NOT_RUN",
               "buildStatus": "PASS",
+              "profile": os.environ["PROFILE"],
+              "micIntervalMs": int(os.environ["MIC_INTERVAL_MS"]),
+              "sdkconfigSha256": hashlib.sha256(Path("evidence/firmware/sdkconfig").read_bytes()).hexdigest(),
               "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
               "target": "esp32s3",
               "espIdfVersion": Path("evidence/idf-version.txt").read_text().strip(),
@@ -116,7 +147,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: trn01-hosted-firmware-${{ github.run_id }}
+          name: trn01-hosted-firmware-${{ matrix.profile }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
 

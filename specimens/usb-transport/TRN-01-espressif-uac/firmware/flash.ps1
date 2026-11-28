@@ -1,7 +1,13 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('COM22')]
+    [ValidatePattern('^COM\d+$')]
     [string] $Port,
+
+    [ValidateSet('baseline', 'mic-1ms')]
+    [string] $Profile = 'baseline',
+
+    [Parameter(Mandatory = $true)]
+    [string] $BoardIdentityFile,
 
     [Parameter(Mandatory = $true)]
     [string] $BackupDirectory
@@ -11,10 +17,23 @@ $ErrorActionPreference = 'Stop'
 $firmwareDirectory = $PSScriptRoot
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
 $backupPath = [System.IO.Path]::GetFullPath($BackupDirectory)
+$identityPath = [System.IO.Path]::GetFullPath($BoardIdentityFile)
 $repoPrefix = $repositoryRoot.TrimEnd('\') + '\'
 if ($backupPath.Equals($repositoryRoot, [StringComparison]::OrdinalIgnoreCase) -or
-    $backupPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "Backups must be outside the public repository. Supplied: $backupPath"
+    $backupPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+    $identityPath.Equals($repositoryRoot, [StringComparison]::OrdinalIgnoreCase) -or
+    $identityPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'The private Board A identity and full-flash backup must remain outside the public repository.'
+}
+if (-not (Test-Path -LiteralPath $identityPath -PathType Leaf)) {
+    throw "Private Board A identity allowlist not found: $identityPath"
+}
+$privateIdentity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
+$expectedBoardMac = ([string]$privateIdentity.chipMac).Trim().ToUpperInvariant()
+if ($privateIdentity.schema -ne 'trn01-private-board-identity-v1' -or
+    $privateIdentity.boardRole -ne 'Board A primary USB audio specimen' -or
+    $expectedBoardMac -notmatch '^(?:[0-9A-F]{2}:){5}[0-9A-F]{2}$') {
+    throw 'Private identity file must contain the verified Board A chip MAC allowlist. No device access attempted.'
 }
 
 $headCommit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
@@ -26,14 +45,23 @@ $dirtyMissionFiles = & git -C $repositoryRoot status --porcelain -- `
     'tools/windows-uac-control' `
     '.github/workflows/usb-uac-qualification.yml' `
     'specimens/usb-transport/TRN-01-espressif-uac/evidence/descriptor-evidence.json' `
+    'specimens/usb-transport/TRN-01-espressif-uac/evidence/mic-1ms-descriptor-evidence.json' `
     'specimens/usb-transport/TRN-01-espressif-uac/evidence/build-receipt.json' `
+    'specimens/usb-transport/TRN-01-espressif-uac/evidence/mic-1ms-build.json' `
+    'specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md' `
     'specimens/usb-transport/TRN-01-espressif-uac/evidence/artifacts'
 if ($LASTEXITCODE -ne 0 -or $dirtyMissionFiles) {
     throw 'Firmware, evaluator or qualification workflow has uncommitted changes. Commit the exact candidate before flashing.'
 }
 
-$descriptorReceiptPath = Join-Path $repositoryRoot 'specimens\usb-transport\TRN-01-espressif-uac\evidence\descriptor-evidence.json'
-$buildReceiptPath = Join-Path $repositoryRoot 'specimens\usb-transport\TRN-01-espressif-uac\evidence\build-receipt.json'
+$expectedMicIntervalMs = if ($Profile -eq 'baseline') { 10 } else { 1 }
+$descriptorFileName = if ($Profile -eq 'baseline') { 'descriptor-evidence.json' } else { 'mic-1ms-descriptor-evidence.json' }
+$descriptorReceiptPath = Join-Path $repositoryRoot ("specimens\usb-transport\TRN-01-espressif-uac\evidence\{0}" -f $descriptorFileName)
+$buildReceiptPath = if ($Profile -eq 'baseline') {
+    Join-Path $repositoryRoot 'specimens\usb-transport\TRN-01-espressif-uac\evidence\build-receipt.json'
+} else {
+    Join-Path $repositoryRoot 'specimens\usb-transport\TRN-01-espressif-uac\evidence\mic-1ms-build.json'
+}
 if (-not (Test-Path -LiteralPath $descriptorReceiptPath)) {
     throw "Compiled descriptor receipt is missing: $descriptorReceiptPath"
 }
@@ -46,7 +74,9 @@ if ($descriptorReceipt.sourceCommit -notmatch '^[0-9a-f]{40}$') {
     throw 'Compiled descriptor evidence does not name an exact firmware source commit. Rebuild and refresh evidence before flashing.'
 }
 $sourceCommit = $descriptorReceipt.sourceCommit
-if ($buildReceipt.sourceCommit -ne $sourceCommit -or $buildReceipt.buildStatus -ne 'PASS') {
+if ($buildReceipt.sourceCommit -ne $sourceCommit -or $buildReceipt.buildStatus -ne 'PASS' -or
+    $buildReceipt.profile -ne $Profile -or $buildReceipt.micIntervalMs -ne $expectedMicIntervalMs -or
+    $descriptorReceipt.profile -ne $Profile -or $descriptorReceipt.micIntervalMs -ne $expectedMicIntervalMs) {
     throw 'The committed firmware build receipt and descriptor receipt do not identify the same passed source revision.'
 }
 & git -C $repositoryRoot merge-base --is-ancestor $sourceCommit $headCommit
@@ -63,6 +93,17 @@ if ($LASTEXITCODE -ne 0) {
 
 $idfPath = if ($env:IDF_PATH) { $env:IDF_PATH } else { 'C:\Espressif\frameworks\esp-idf-v5.5.6' }
 $toolsPath = if ($env:IDF_TOOLS_PATH) { $env:IDF_TOOLS_PATH } else { 'C:\Espressif' }
+if ((Split-Path -Leaf $idfPath) -ne 'esp-idf-v5.5.6') {
+    throw "Expected pinned ESP-IDF v5.5.6 path, got $idfPath"
+}
+$idfCommit = (& git -C $idfPath rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $idfCommit -ne '880a203ae603d08a94d06aa01e0d6761958e5e9e') {
+    throw 'ESP-IDF checkout does not match the pinned v5.5.6 commit. No device access attempted.'
+}
+$idfStatus = & git -C $idfPath status --porcelain
+if ($LASTEXITCODE -ne 0 -or $idfStatus) {
+    throw 'ESP-IDF checkout has local modifications or untracked files. No device access attempted.'
+}
 $python = Join-Path $toolsPath 'python_env\idf5.5_py3.12_env\Scripts\python.exe'
 $esptoolModule = Join-Path $idfPath 'components\esptool_py\esptool\esptool.py'
 $espefuse = Join-Path $toolsPath 'python_env\idf5.5_py3.12_env\Scripts\espefuse.exe'
@@ -72,9 +113,25 @@ foreach ($required in @($python, $esptoolModule, $espefuse)) {
     }
 }
 
-$bootloader = Join-Path $firmwareDirectory 'build\bootloader\bootloader.bin'
-$partitionTable = Join-Path $firmwareDirectory 'build\partition_table\partition-table.bin'
-$application = Join-Path $firmwareDirectory 'build\trn01_uac.bin'
+$profileBuildDirectory = if ($Profile -eq 'baseline') { 'build' } else { 'build-mic-1ms' }
+$profileBuildPath = Join-Path $firmwareDirectory $profileBuildDirectory
+$sdkconfigFileName = if ($Profile -eq 'baseline') { 'sdkconfig' } else { 'sdkconfig.mic-1ms' }
+$sdkconfigPath = Join-Path $firmwareDirectory $sdkconfigFileName
+if (-not (Test-Path -LiteralPath $sdkconfigPath -PathType Leaf)) {
+    throw "Effective profile configuration not found: $sdkconfigPath. No device access attempted."
+}
+$sdkconfigLines = @(Get-Content -LiteralPath $sdkconfigPath | Where-Object { $_ -like 'CONFIG_UAC_MIC_INTERVAL_MS=*' })
+$expectedSdkconfigLine = "CONFIG_UAC_MIC_INTERVAL_MS=$expectedMicIntervalMs"
+if ($sdkconfigLines.Count -ne 1 -or $sdkconfigLines[0] -ne $expectedSdkconfigLine) {
+    throw "Effective $Profile config does not contain exactly $expectedSdkconfigLine. No device access attempted."
+}
+$sdkconfigHash = (Get-FileHash -LiteralPath $sdkconfigPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($buildReceipt.sdkconfigSha256 -ne $sdkconfigHash -or $descriptorReceipt.sdkconfigSha256 -ne $sdkconfigHash) {
+    throw 'The effective sdkconfig hash does not match the committed profile receipts. No device access attempted.'
+}
+$bootloader = Join-Path $profileBuildPath 'bootloader\bootloader.bin'
+$partitionTable = Join-Path $profileBuildPath 'partition_table\partition-table.bin'
+$application = Join-Path $profileBuildPath 'trn01_uac.bin'
 foreach ($image in @($bootloader, $partitionTable, $application)) {
     if (-not (Test-Path -LiteralPath $image)) {
         throw "Firmware image missing. Run build.cmd successfully first: $image"
@@ -93,9 +150,9 @@ if (-not $descriptorReceipt.firmwareAppImage -or
     throw 'Built application image does not match the committed descriptor/build evidence. No device access attempted.'
 }
 $artifactChecks = @(
-    @{ Path = 'evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin'; BuildPath = $application; Key = 'application' },
-    @{ Path = 'evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader.bin'; BuildPath = $bootloader; Key = 'bootloader' },
-    @{ Path = 'evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table.bin'; BuildPath = $partitionTable; Key = 'partitionTable' }
+    @{ Path = $buildReceipt.artifacts.application.path; BuildPath = $application; Key = 'application' },
+    @{ Path = $buildReceipt.artifacts.bootloader.path; BuildPath = $bootloader; Key = 'bootloader' },
+    @{ Path = $buildReceipt.artifacts.partitionTable.path; BuildPath = $partitionTable; Key = 'partitionTable' }
 )
 foreach ($check in $artifactChecks) {
     $artifact = Join-Path $repositoryRoot ('specimens\usb-transport\TRN-01-espressif-uac\' + $check.Path.Replace('/', '\'))
@@ -159,6 +216,10 @@ $chipInfo = Invoke-PrivateTool -Executable $python -Arguments @(
 if ($chipInfo -notmatch 'Chip is ESP32-S3 \(QFN56\) \(revision v0\.2\)') {
     throw 'Detected chip type/revision does not match the revalidated primary board. No write attempted.'
 }
+$chipMacMatch = [regex]::Match($chipInfo, '(?im)^MAC:\s*(?<mac>(?:[0-9a-f]{2}:){5}[0-9a-f]{2})\s*$')
+if (-not $chipMacMatch.Success -or $chipMacMatch.Groups['mac'].Value.ToUpperInvariant() -ne $expectedBoardMac) {
+    throw 'Selected chip does not match the private Board A identity allowlist. No write attempted; Board B remains protected.'
+}
 
 $flashInfo = Invoke-PrivateTool -Executable $python -Arguments @(
     $esptoolModule, '--chip', 'esp32s3', '--port', $Port, '--before', 'no_reset', '--after', 'no_reset', 'flash_id'
@@ -187,8 +248,14 @@ foreach ($requirement in $safeFuseRequirements) {
         throw "Read-only security preflight did not confirm $($requirement.Name) is in the expected recoverable state. No write attempted."
     }
 }
+$usbPhySelectionMatch = [regex]::Match($efuseInfo,
+    '(?is)\bUSB_PHY_SEL\s+\(BLOCK0\).*?R/W\s*\(0b(?<value>[01])\)')
+if (-not $usbPhySelectionMatch.Success) {
+    throw 'Read-only eFuse summary did not report USB_PHY_SEL. No flash write attempted.'
+}
+$usbPhySelection = [int]$usbPhySelectionMatch.Groups['value'].Value
 
-Write-Host 'Preflight passed: ESP32-S3 rev0.2, XMC 4 MiB, USB recovery enabled, secure boot/encryption disabled.'
+Write-Host "Preflight passed for profile '$Profile': private Board A chip identity, ESP32-S3 rev0.2, XMC 4 MiB, USB_PHY_SEL=$usbPhySelection (read-only), ROM download recovery enabled, secure boot/encryption disabled."
 Write-Host 'Taking a fresh, complete, private 4 MiB backup before any flash write.'
 $null = Invoke-PrivateTool -Executable $python -Arguments @(
     $esptoolModule, '--chip', 'esp32s3', '--port', $Port, '--baud', '460800',
@@ -244,11 +311,15 @@ $receipt = [ordered]@{
     schema = 'trn01-board-install-receipt-v1'
     evidenceClass = 'PHYSICAL-FIRMWARE-INSTALL-READBACK'
     boardRole = 'Board A primary USB audio specimen'
+    firmwareProfile = $Profile
+    captureIntervalMs = $expectedMicIntervalMs
     sourceCommit = $sourceCommit
     target = 'esp32s3'
     chip = 'ESP32-S3 QFN56 revision v0.2'
     detectedFlash = 'XMC 4 MiB'
     securityPreflight = 'PASS; secure boot and flash encryption disabled; USB/ROM recovery enabled; read-only'
+    usbPhySelection = "USB_PHY_SEL=$usbPhySelection; read-only; no eFuse writes"
+    boardIdentity = 'PASS; selected chip MAC matched the private Board A allowlist; value withheld'
     backup = 'private full-flash backup verified before write; private receipt contains its SHA-256'
     bootloader = [ordered]@{ offset = '0x000000'; sizeBytes = $bootLength; sha256 = $bootHash; readbackMatch = $true }
     partitionTable = [ordered]@{ offset = '0x008000'; sizeBytes = $partitionLength; sha256 = $partitionHash; readbackMatch = $true }
@@ -258,7 +329,7 @@ $receipt = [ordered]@{
     originalFlashContentsPublic = $false
     installedUtc = [DateTime]::UtcNow.ToString('o')
 }
-$evidenceFile = Join-Path $evidenceDirectory 'board-a-install.json'
+$evidenceFile = Join-Path $evidenceDirectory "board-a-install-$Profile-$timestamp.json"
 $receipt | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $evidenceFile -Encoding utf8
 Write-Host "Verified installation receipt: $evidenceFile"
-Write-Host 'Board A reset after readback. USB Audio Class enumeration and streaming remain to be qualified.'
+Write-Host "Board A reset after readback of profile '$Profile'. USB Audio Class enumeration and streaming must be rechecked after every install."

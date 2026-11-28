@@ -1,0 +1,3 @@
+# Experimental cadence A/B profile. Apply after sdkconfig.defaults.
+# Capture producer callback requests 48 stereo frames per 1 ms tick.
+CONFIG_UAC_MIC_INTERVAL_MS=1

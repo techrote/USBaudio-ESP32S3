@@ -163,9 +163,27 @@ def parse_hid_report_layout(data: bytes) -> dict[str, dict[str, int]]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--elf", type=Path, default=DEFAULT_ELF)
+    parser.add_argument("--firmware-image", type=Path)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--source-commit")
+    parser.add_argument("--profile", choices=("baseline", "mic-1ms"), default="baseline")
+    parser.add_argument("--mic-interval-ms", type=int, choices=(1, 10))
+    parser.add_argument("--sdkconfig", type=Path)
     args = parser.parse_args()
+
+    expected_interval_ms = 1 if args.profile == "mic-1ms" else 10
+    mic_interval_ms = args.mic_interval_ms if args.mic_interval_ms is not None else expected_interval_ms
+    if mic_interval_ms != expected_interval_ms:
+        raise ValueError(f"Profile {args.profile} requires MIC_INTERVAL_MS={expected_interval_ms}, got {mic_interval_ms}")
+    sdkconfig_path = args.sdkconfig.resolve() if args.sdkconfig else None
+    sdkconfig_sha256 = None
+    if sdkconfig_path is not None:
+        config_lines = [line.strip() for line in sdkconfig_path.read_text(encoding="utf-8").splitlines()
+                        if line.startswith("CONFIG_UAC_MIC_INTERVAL_MS=")]
+        expected_line = f"CONFIG_UAC_MIC_INTERVAL_MS={mic_interval_ms}"
+        if config_lines != [expected_line]:
+            raise ValueError(f"Effective sdkconfig does not match profile: expected exactly {expected_line}, got {config_lines}")
+        sdkconfig_sha256 = sha256(sdkconfig_path)
 
     elf_path = args.elf.resolve()
     with elf_path.open("rb") as stream:
@@ -235,13 +253,18 @@ def main() -> int:
             ["git", "rev-parse", "HEAD"], cwd=SPECIMEN, check=True, capture_output=True, text=True
         ).stdout.strip()
 
-    firmware_image = SPECIMEN / "firmware" / "build" / "trn01_uac.bin"
+    firmware_image = args.firmware_image.resolve() if args.firmware_image else (
+        SPECIMEN / "firmware" / "build" / "trn01_uac.bin"
+    )
     if not firmware_image.exists():
         firmware_image = SPECIMEN / "evidence" / "artifacts" / "trn01-uac2-48k-stereo-pcm16.bin"
     output = {
         "schema": "trn01-usb-descriptor-evidence-v1",
         "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
         "sourceCommit": source_commit,
+        "profile": args.profile,
+        "micIntervalMs": mic_interval_ms,
+        "sdkconfigSha256": sdkconfig_sha256,
         "elf": {"path": elf_path.relative_to(SPECIMEN).as_posix(), "sizeBytes": elf_path.stat().st_size, "sha256": sha256(elf_path)},
         "firmwareAppImage": ({"path": firmware_image.relative_to(SPECIMEN).as_posix(), "sizeBytes": firmware_image.stat().st_size, "sha256": sha256(firmware_image)} if firmware_image.exists() else None),
         "onWireCapture": None,
