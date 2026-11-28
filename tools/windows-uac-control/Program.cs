@@ -291,6 +291,27 @@ internal static class Program
             reportedGapFrames != syntheticGapFrames)
             throw new InvalidOperationException("Capture-file gap was not excluded from sample comparison and retained as a device-position discontinuity.");
 
+        const int largeGapFrames = 480;
+        const int largeDevicePositionGapFrames = 960;
+        var largeGappedCapture = syntheticCapture;
+        for (var i = 0; i < largeGapFrames; i++)
+            largeGappedCapture = DeleteStereoFrame(largeGappedCapture, syntheticGapAt);
+        var largeGapFrameCount = largeGappedCapture.Length / BlockAlign;
+        var largeGapFramesAfter = largeGapFrameCount - framesBeforeGap;
+        var largeGapBlocks = new[]
+        {
+            new CaptureBlock(0, 0, 0, framesBeforeGap, framesBeforeGap * BlockAlign, 0, 0, 0),
+            new CaptureBlock(framesBeforeGap, framesBeforeGap * BlockAlign,
+                framesBeforeGap + largeDevicePositionGapFrames, largeGapFramesAfter, largeGapFramesAfter * BlockAlign, 0, 0, 0),
+        };
+        var largeGapAlignment = FindCorrelation(pattern, largeGappedCapture);
+        var partialClockDrift = EstimateClockDrift(pattern, largeGappedCapture,
+            largeGapAlignment.CapturedFrameOffset, 2, largeGapBlocks, largeGapAlignment.Correlation);
+        var partialClockDriftReported = partialClockDrift.State == "PARTIAL_MEASUREMENT" &&
+            partialClockDrift.RequestedPoints == 2 && partialClockDrift.Points.Length == 1;
+        if (!partialClockDriftReported)
+            throw new InvalidOperationException($"A clock-drift estimate truncated by a capture-position jump was not marked partial: state={partialClockDrift.State}, requested={partialClockDrift.RequestedPoints}, observed={partialClockDrift.Points.Length}, alignment={largeGapAlignment.CapturedFrameOffset}, reason={partialClockDrift.Reason ?? "none"}.");
+
         const int hiddenSourceDropFrames = 1;
         var hiddenDropAt = captureLeadFrames + ProbeFrames + 8;
         var hiddenDropCapture = syntheticCapture;
@@ -604,6 +625,7 @@ internal static class Program
                 steadyStateCounterFaultDetected = HasSteadyStateUsbFault(counterTiming),
                 incompleteCounterAttributionDoesNotBecomeSteadyFault = !HasSteadyStateUsbFault(sparseTiming),
                 devicePositionAlignedCaptureComparisonVerified = true,
+                incompleteClockDriftCoverageMarkedPartial = partialClockDriftReported,
                 incompleteActiveSignalTailRejected = incompleteTailOutcome == "FAIL",
                 eventWaitTimeoutAloneIsInconclusive = ApplyEventWaitObservation("PASS", 1) == "INCONCLUSIVE",
                 droppedCaptureFramesRemainReportedAsPositionGaps = true,
@@ -741,7 +763,8 @@ internal static class Program
         };
         var seconds = ParseInt(Option(options, "seconds") ?? "5", 1, MaximumRunSeconds, "seconds");
         var bufferMs = ParseInt(Option(options, "buffer-ms") ?? "40", 1, 2000, "buffer-ms");
-        var rawCapture = (Option(options, "raw-capture") ?? "false").ToLowerInvariant() switch
+        var rawCaptureDefault = signalName == "noise" ? "true" : "false";
+        var rawCapture = (Option(options, "raw-capture") ?? rawCaptureDefault).ToLowerInvariant() switch
         {
             "false" => false,
             "true" => true,
@@ -2143,14 +2166,14 @@ internal static class Program
     {
         var captureFrames = capture.Length / BlockAlign;
         if (initialCaptureOffset < 0 || initialCaptureOffset >= captureFrames)
-            return ClockDriftResult.Unavailable("No initial PCM correlation was found.");
+            return ClockDriftResult.Unavailable("No initial PCM correlation was found.", requestedSeconds);
 
         long initialDevicePosition;
         if (blocks is { Length: > 0 })
         {
             var initialBlock = FindBlockForFileFrame(blocks, initialCaptureOffset);
             if (initialBlock is null)
-                return ClockDriftResult.Unavailable("Initial correlated frame has no matching WASAPI device-position metadata.");
+                return ClockDriftResult.Unavailable("Initial correlated frame has no matching WASAPI device-position metadata.", requestedSeconds);
             initialDevicePosition = initialBlock.Value.DevicePosition + (initialCaptureOffset - initialBlock.Value.FileFrameStart);
         }
         else
@@ -2201,17 +2224,21 @@ internal static class Program
             priorDevicePosition = bestDevicePosition;
         }
 
+        const string method = "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a ±128-frame drift window.";
+        var partialReason = points.Count < requestedSeconds
+            ? $"Only {points.Count} of {requestedSeconds} requested one-second correlation points were available; the observed prefix ends at {points[^1].ElapsedSeconds} s. The reported slope, if present, does not describe the full run."
+            : null;
         if (points.Count < 2)
-            return new ClockDriftResult("INSUFFICIENT_CAPTURE", "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a ±128-frame drift window.", null, points.ToArray(), "Fewer than two correlation windows were available.");
+            return new ClockDriftResult("PARTIAL_MEASUREMENT", method, null, points.ToArray(),
+                partialReason ?? "Fewer than two correlation windows were available.", requestedSeconds);
 
         var meanX = points.Average(p => (double)p.ElapsedSeconds);
         var meanY = points.Average(p => (double)p.DeltaFramesFromNominal);
         var numerator = points.Sum(p => (p.ElapsedSeconds - meanX) * (p.DeltaFramesFromNominal - meanY));
         var denominator = points.Sum(p => Math.Pow(p.ElapsedSeconds - meanX, 2));
         var slopeFramesPerSecond = denominator == 0 ? 0 : numerator / denominator;
-        return new ClockDriftResult("MEASURED_FROM_PCM_CORRELATION",
-            "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a ±128-frame drift window.",
-            slopeFramesPerSecond, points.ToArray(), null);
+        return new ClockDriftResult(partialReason is null ? "MEASURED_FROM_PCM_CORRELATION" : "PARTIAL_MEASUREMENT",
+            method, slopeFramesPerSecond, points.ToArray(), partialReason, requestedSeconds);
     }
 
     private static CaptureBlock? FindBlockForFileFrame(CaptureBlock[] blocks, long fileFrame)
@@ -3052,7 +3079,7 @@ internal static class Program
         Console.WriteLine("  trn01-uac self-check");
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
-        Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5 (max 1800)] [--buffer-ms 40] [--raw-capture true|false] [--outdir captures/generated]");
+        Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5 (max 1800)] [--buffer-ms 40] [--raw-capture true|false (noise defaults true)] [--outdir captures/generated]");
         Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 8 (max 1800)] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
         Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 120 (max 1800)] [--render-tail-ms 100]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
@@ -3157,16 +3184,22 @@ internal static class Program
     }
 
     private sealed record ClockDriftResult(string State, string Method, double? EstimatedRelativeDriftFramesPerSecond,
-        ClockDriftPoint[] Points, string? Reason)
+        ClockDriftPoint[] Points, string? Reason, int RequestedPoints = 0)
     {
         public double? EstimatedRelativeDriftPpm => EstimatedRelativeDriftFramesPerSecond / SampleRate * 1_000_000;
-        public static ClockDriftResult Unavailable(string reason) => new("UNAVAILABLE", "PCM correlation offsets across one-second intervals.", null, Array.Empty<ClockDriftPoint>(), reason);
+        public static ClockDriftResult Unavailable(string reason, int requestedPoints = 0) =>
+            new("UNAVAILABLE", "PCM correlation offsets across one-second intervals.", null,
+                Array.Empty<ClockDriftPoint>(), reason, requestedPoints);
         public object ToObject() => new
         {
             state = State,
             method = Method,
             estimatedRelativeDriftFramesPerSecond = EstimatedRelativeDriftFramesPerSecond,
             estimatedRelativeDriftPpm = EstimatedRelativeDriftPpm,
+            requestedPoints = RequestedPoints,
+            observedPoints = Points.Length,
+            measuredThroughElapsedSeconds = Points.Length == 0 ? (int?)null : Points[^1].ElapsedSeconds,
+            coverageFraction = RequestedPoints <= 0 ? (double?)null : Points.Length / (double)RequestedPoints,
             points = Points,
             reason = Reason,
             semantics = "Relative sample-position drift inferred from Windows playback/capture PCM correlation; this does not isolate either endpoint's oscillator or USB feedback loop.",
