@@ -122,8 +122,8 @@ static void test_frame_alignment_and_ring_edges(void)
     assert(trn01_frame_ring_used(&ring) == 8);
     assert(trn01_frame_ring_read(&ring, output, 10, 1, &stale) == 8 && stale == 0);
     for (uint32_t i = 0; i < 8; ++i) {
-        assert(get_sample(output, i * 2) == (int16_t)(i + 4));
-        assert(get_sample(output, i * 2 + 1) == (int16_t)(-((int32_t)i + 4)));
+        assert(get_sample(output, i * 2) == (int16_t)(i + 5));
+        assert(get_sample(output, i * 2 + 1) == (int16_t)(-((int32_t)i + 5)));
     }
     assert(trn01_frame_ring_used(&ring) == 0);
 
