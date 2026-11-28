@@ -1,0 +1,99 @@
+{
+  "specimen": "FX-07",
+  "scope": "native host qualification, no target hardware or USB streaming",
+  "timestamp_utc": "2026-11-28T04:06:30Z",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "source_files_sha256": {
+    "dsp.hpp": "51d5898439c05aaa70109b41fe5cab0c64ec86aae05e1825b78233a55670eb64",
+    "tests.cpp": "3617dff0d2b8a0fb35149577390b3dc0eb0c08341f153c11c5f4595b127d6ed2",
+    "study.cpp": "a15b210e895abf564167daf585fcec5835bd07112fba4629e068ce8adb4f6a8f"
+  },
+  "runs": [
+    {
+      "name": "optimized",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-07-adaa-saturator/tests.cpp",
+        "-o",
+        "/tmp/fx-07-optimized"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "e453afb8e210a2e5cf65ec7bebd8c58c313d9124998e35a50bf222cffd9166e1",
+      "run_exit_code": 0,
+      "stdout_file": "optimized.txt",
+      "stdout_sha256": "4963e45888f330e3d8a9f15910f0d186e64009b4030781498be126cd32dc8b0c",
+      "stderr": "",
+      "environment_overrides": {}
+    },
+    {
+      "name": "address_undefined",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-07-adaa-saturator/tests.cpp",
+        "-o",
+        "/tmp/fx-07-address_undefined"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "701ae0d3009b9726360e32b1d005df3c05303c96b0c3285230ce71e93a9f1231",
+      "run_exit_code": 0,
+      "stdout_file": "address_undefined.txt",
+      "stdout_sha256": "4963e45888f330e3d8a9f15910f0d186e64009b4030781498be126cd32dc8b0c",
+      "stderr": "",
+      "environment_overrides": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1"
+      }
+    },
+    {
+      "name": "study",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-07-adaa-saturator/study.cpp",
+        "-o",
+        "/tmp/fx-07-study"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "0612885adb36d3d73aa10ab4265cbd5ba9d2010d5e66f30dcb265c34993a07bd",
+      "run_exit_code": 0,
+      "stdout_file": "study.json",
+      "stdout_sha256": "44bebba6f5f724464eb51a44e0dc25b39ceebee932e564fd7afb6729893adc51",
+      "stderr": "",
+      "environment_overrides": {}
+    }
+  ],
+  "physical_usb_streaming": "NOT-RUN",
+  "target_cpu_time": "NOT-RUN",
+  "negative_results": [
+    {
+      "gate": "LeakSanitizer local execution",
+      "status": "BLOCKED",
+      "message": "detect_leaks=1 aborts under this ptrace-based container: LeakSanitizer does not work under ptrace. ASan/UBSan rerun with detect_leaks=0 PASS; leak detection requires hosted CI."
+    }
+  ]
+}

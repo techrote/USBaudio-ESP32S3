@@ -28,10 +28,13 @@ target_include_directories(${UAC_COMPONENT_LIB} BEFORE PRIVATE
 )
 
 target_compile_features(${COMPONENT_LIB} PRIVATE cxx_std_17)
-# Observe lifecycle in this specimen without patching the pinned UAC component.
-target_link_options(${COMPONENT_LIB} INTERFACE
-    "-Wl,--wrap=tud_audio_set_itf_cb"
-    "-Wl,--wrap=tud_audio_set_itf_close_EP_cb")
+target_compile_options(${COMPONENT_LIB} PRIVATE -ffp-contract=off)
+# Own the public hooks and rename only component originals. This also overrides
+# TinyUSB same-translation-unit weak defaults, which GNU --wrap cannot guarantee.
+# Pinned upstream source bytes remain unchanged.
+target_compile_definitions(${UAC_COMPONENT_LIB} PRIVATE
+    tud_audio_set_itf_cb=fx_component_set_itf_cb
+    tud_audio_set_itf_close_ep_cb=fx_component_set_itf_close_ep_cb)
 if(DEFINED FX_DEFAULT_PRESET)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE FX_DEFAULT_PRESET=${FX_DEFAULT_PRESET})
 endif()

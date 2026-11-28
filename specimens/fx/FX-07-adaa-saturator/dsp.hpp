@@ -10,8 +10,11 @@
 namespace fx07 {
 
 inline float bounded(float x, float lo, float hi, float fallback) noexcept {
-    return std::isfinite(x) ? std::max(lo, std::min(hi, x)) : fallback;
+    if(!std::isfinite(x))return fallback;
+    if(std::abs(x)<1e-20f)x=0;
+    return std::max(lo,std::min(hi,x));
 }
+inline float zero_tiny(float x) noexcept { return std::abs(x)<1e-20f ? 0.0f : x; }
 
 // C1-continuous cubic clipper. This exact same curve is used by both paths.
 struct Curve {
@@ -99,6 +102,16 @@ public:
                 !std::isfinite(s.dc_input) || !std::isfinite(s.dc_output) || !std::isfinite(s.tone)) return false;
         return true;
     }
+    // Stopped-stream diagnostic; never needed by the real-time adapter.
+    bool has_subnormal_state() const noexcept {
+        const float controls[]={current_.drive,current_.bias,current_.emphasis,current_.mix,current_.output,tone_current_,adaa_mix_};
+        for(float x:controls)if(std::fpclassify(x)==FP_SUBNORMAL)return true;
+        for(const auto& s:channel_){
+            const float values[]={s.low_input,s.previous_nonlinear,s.dc_input,s.dc_output,s.tone,s.previous_dry};
+            for(float x:values)if(std::fpclassify(x)==FP_SUBNORMAL)return true;
+        }
+        return false;
+    }
     // Exact in-place operation is supported. Partial overlapping buffers are not.
     // Control setters/reset must be serialized with processing by the caller.
     void process(const int16_t* input, int16_t* output, std::size_t frames) noexcept {
@@ -112,7 +125,7 @@ public:
             for (unsigned c=0;c<2;++c) {
                 Channel& s=channel_[c];
                 const float dry=static_cast<float>(input[2*i+c])*(1.0f/32768.0f);
-                s.low_input += 0.230334587f*(dry-s.low_input); // fixed 2 kHz one-pole
+                s.low_input=zero_tiny(s.low_input+0.230334587f*(dry-s.low_input)); // fixed 2 kHz one-pole
                 const float driven=current_.drive*(dry+current_.emphasis*(dry-s.low_input))+current_.bias;
                 const float plain=Curve::shape(driven);
                 const float integrated=adaa_mix_>0 ? Curve::average(driven,s.previous_nonlinear) : plain;
@@ -120,8 +133,8 @@ public:
                 const float shaped=plain+adaa_mix_*(integrated-plain)-bias_level;
                 const float dc=shaped-s.dc_input+0.997385442f*s.dc_output; // ~20 Hz DC rejection
                 s.dc_input=shaped;
-                s.dc_output=std::isfinite(dc) ? std::max(-4.0f,std::min(4.0f,dc)) : 0;
-                s.tone += tone_current_*(s.dc_output-s.tone);
+                s.dc_output=std::isfinite(dc) ? zero_tiny(std::max(-4.0f,std::min(4.0f,dc))) : 0;
+                s.tone=zero_tiny(s.tone+tone_current_*(s.dc_output-s.tone));
                 // Match the ADAA path's half-sample average in the parallel dry
                 // path. Hard bypass remains bit-exact and has no DSP latency.
                 const float aligned_dry=dry+adaa_mix_*0.5f*(s.previous_dry-dry);
@@ -137,7 +150,7 @@ public:
         // Explicit nearest rounding, halfway away from zero, then saturation.
         const float scaled=x*32768.0f;
         const int32_t v=static_cast<int32_t>(scaled>=0 ? scaled+.5f : scaled-.5f);
-        return static_cast<int16_t>(std::max(-32768,std::min(32767,v)));
+        return static_cast<int16_t>(std::max<int32_t>(-32768,std::min<int32_t>(32767,v)));
     }
 private:
     struct Channel { float low_input=0,previous_nonlinear=0,dc_input=0,dc_output=0,tone=0,previous_dry=0; };
@@ -148,11 +161,11 @@ private:
     void snap_controls() noexcept { current_=target_; tone_current_=tone_target_; adaa_mix_=target_.adaa?1.0f:0.0f; }
     void smooth_controls() noexcept {
         constexpr float a=0.00208116470f; // 10 ms time constant at 48 kHz
-        current_.drive += a*(target_.drive-current_.drive);
-        current_.bias += a*(target_.bias-current_.bias);
-        current_.emphasis += a*(target_.emphasis-current_.emphasis);
-        current_.mix += a*(target_.mix-current_.mix);
-        current_.output += a*(target_.output-current_.output);
+        current_.drive=zero_tiny(current_.drive+a*(target_.drive-current_.drive));
+        current_.bias=zero_tiny(current_.bias+a*(target_.bias-current_.bias));
+        current_.emphasis=zero_tiny(current_.emphasis+a*(target_.emphasis-current_.emphasis));
+        current_.mix=zero_tiny(current_.mix+a*(target_.mix-current_.mix));
+        current_.output=zero_tiny(current_.output+a*(target_.output-current_.output));
         tone_current_ += a*(tone_target_-tone_current_);
         const float target=target_.adaa?1.0f:0.0f;
         adaa_mix_ += a*(target-adaa_mix_);

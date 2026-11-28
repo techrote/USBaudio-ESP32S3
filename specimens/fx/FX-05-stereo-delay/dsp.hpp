@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 
 // FX-05: independent stereo feedback delay. Original implementation for this
@@ -26,8 +27,11 @@ struct Params {
 };
 
 inline float finite_clamp(float value, float low, float high, float fallback) {
-    return std::isfinite(value) ? std::max(low, std::min(value, high)) : fallback;
+    if (!std::isfinite(value)) return fallback;
+    if (std::fabs(value) < 1.0e-20f) value = 0.0f;
+    return std::max(low, std::min(value, high));
 }
+inline float zero_tiny(float value) { return std::fabs(value) < 1.0e-20f ? 0.0f : value; }
 
 inline int16_t pcm16(float value) {
     if (!std::isfinite(value)) return 0;
@@ -118,10 +122,10 @@ public:
             const float right = static_cast<float>(input[2 * i + 1]) / 32768.0f;
             const float delayed_left = read(0, left_delay_);
             const float delayed_right = read(1, right_delay_);
-            damping_state_[0] = current_.damping * damping_state_[0] +
-                               (1.0f - current_.damping) * delayed_left;
-            damping_state_[1] = current_.damping * damping_state_[1] +
-                               (1.0f - current_.damping) * delayed_right;
+            damping_state_[0] = zero_tiny(current_.damping * damping_state_[0] +
+                                         (1.0f - current_.damping) * delayed_left);
+            damping_state_[1] = zero_tiny(current_.damping * damping_state_[1] +
+                                         (1.0f - current_.damping) * delayed_right);
             const float cross = current_.cross_feedback;
             const float feedback_left = (1.0f - cross) * damping_state_[0] +
                                         cross * damping_state_[1];
@@ -146,6 +150,13 @@ public:
             for (const auto value : channel) maximum = std::max(maximum, std::fabs(load(value)));
         return maximum;
     }
+    bool has_subnormal_state() const {
+        const float values[] = {damping_state_[0], damping_state_[1], current_.feedback,
+            current_.cross_feedback, current_.wet, current_.damping, current_.input_gain,
+            current_.output_gain, left_delay_, right_delay_};
+        for (float value : values) if (std::fpclassify(value) == FP_SUBNORMAL) return true;
+        return false;
+    }
 
 private:
     static float load(Storage value) {
@@ -156,10 +167,12 @@ private:
     static Storage store(float value) {
         if (!std::isfinite(value)) value = 0.0f;
         value = std::max(-0.98f, std::min(value, 0.98f));
-        // Remove sub-LSB feedback limit cycles. Same deadband in both storage
-        // variants keeps the comparison matched; it is not hidden dither.
+        // Same sub-LSB deadband in both storage variants. Compact history uses
+        // truncation toward zero: nearest rounding can sustain a 1--3 LSB
+        // feedback limit cycle at gain .86. Output conversion remains nearest.
         if (std::fabs(value) < 1.0f / 32768.0f) value = 0.0f;
-        if constexpr (std::is_same<Storage, int16_t>::value) return pcm16(value);
+        if constexpr (std::is_same<Storage, int16_t>::value)
+            return static_cast<int16_t>(static_cast<int>(value * 32768.0f));
         else return value;
     }
     float read(unsigned channel, float delay) const {
@@ -180,12 +193,12 @@ private:
         left_delay_ += std::max(-0.25f, std::min(target_.left_ms * 48.0f - left_delay_, 0.25f));
         right_delay_ += std::max(-0.25f, std::min(target_.right_ms * 48.0f - right_delay_, 0.25f));
         constexpr float speed = 0.001f;
-        current_.feedback += speed * (target_.feedback - current_.feedback);
-        current_.cross_feedback += speed * (target_.cross_feedback - current_.cross_feedback);
-        current_.wet += speed * (target_.wet - current_.wet);
-        current_.damping += speed * (target_.damping - current_.damping);
-        current_.input_gain += speed * (target_.input_gain - current_.input_gain);
-        current_.output_gain += speed * (target_.output_gain - current_.output_gain);
+        current_.feedback = zero_tiny(current_.feedback + speed * (target_.feedback - current_.feedback));
+        current_.cross_feedback = zero_tiny(current_.cross_feedback + speed * (target_.cross_feedback - current_.cross_feedback));
+        current_.wet = zero_tiny(current_.wet + speed * (target_.wet - current_.wet));
+        current_.damping = zero_tiny(current_.damping + speed * (target_.damping - current_.damping));
+        current_.input_gain = zero_tiny(current_.input_gain + speed * (target_.input_gain - current_.input_gain));
+        current_.output_gain = zero_tiny(current_.output_gain + speed * (target_.output_gain - current_.output_gain));
     }
 
     std::array<std::array<Storage, history_frames>, 2> history_{};

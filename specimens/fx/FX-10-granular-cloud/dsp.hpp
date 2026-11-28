@@ -22,7 +22,12 @@ struct Params {
 };
 namespace detail {
 inline float bounded(float x,float lo,float hi,float fallback) {
-    return std::isfinite(x) ? std::max(lo,std::min(hi,x)) : fallback;
+    const float value=std::isfinite(x) ? std::max(lo,std::min(hi,x)) : fallback;
+    return std::fabs(value)<1.0e-20f ? 0.0f : value;
+}
+inline float smooth_control(float value,float target) {
+    value+=(1.0f/480.0f)*(target-value);
+    return std::fabs(value)<1.0e-20f ? 0.0f : value;
 }
 inline int16_t pcm(float x) {
     if(!std::isfinite(x)) return 0;
@@ -82,6 +87,9 @@ public:
         bypass_=enabled;
     }
     bool bypass() const{return bypass_;}
+    bool controls_are_normal() const {
+        return std::fpclassify(wet_)!=FP_SUBNORMAL && std::fpclassify(level_)!=FP_SUBNORMAL;
+    }
     bool frozen() const{return frozen_;}
     unsigned available_history() const{return available_;}
     uint32_t birth_count() const{return births_;}
@@ -103,8 +111,8 @@ public:
         for(size_t n=0;n<frames;++n) {
             // Read before writing output: exact input/output aliasing is supported.
             const int16_t il=input?input[2*n]:0,ir=input?input[2*n+1]:0;
-            wet_+=smoothing*(target_.wet-wet_);
-            level_+=smoothing*(target_.level-level_);
+            wet_=detail::smooth_control(wet_,target_.wet);
+            level_=detail::smooth_control(level_,target_.level);
             density_+=smoothing*(target_.density-density_);
             const bool desired=target_.freeze && available_==history_frames;
             if(desired!=frozen_) transition_=true;
@@ -140,9 +148,9 @@ public:
                     const float f=hp-h;
                     env=hann_[h]+f*(hann_[h+1]-hann_[h]);
                 }
-                const unsigned a=static_cast<unsigned>(g.position)&(history_frames-1);
+                const unsigned a=g.position;
                 const unsigned b=(a+1)&(history_frames-1);
-                const float frac=g.position-static_cast<float>(a);
+                const float frac=static_cast<float>(g.fraction)*(1.0f/33554432.0f);
                 float l,r;
                 if(g.interpolation==Interpolation::Nearest) {
                     const unsigned at=frac<0.5f?a:b;
@@ -154,9 +162,18 @@ public:
                 }
                 const float wl=env*g.pan_l,wr=env*g.pan_r;
                 sum_l+=wl*l;sum_r+=wr*r;weight_l+=wl;weight_r+=wr;
-                g.position+=g.step;
-                if(g.position<0) g.position+=history_frames;
-                else if(g.position>=history_frames) g.position-=history_frames;
+                // A large absolute float ring coordinate loses small playback
+                // increments. Q25 retains every allowed float rate exactly,
+                // without audio-rate double/64-bit arithmetic or cumulative
+                // float rounding. The signed intermediate is bounded to
+                // [-2*2^25,3*2^25), safely inside int32_t.
+                int32_t next=static_cast<int32_t>(g.fraction)+g.step_q25;
+                int advance=0;
+                if(next<0) {next+=2*33554432;advance=-2;}
+                advance+=next/33554432;
+                g.fraction=static_cast<uint32_t>(next)&33554431u;
+                g.position=static_cast<unsigned>(static_cast<int>(g.position)+
+                                                 int(history_frames)+advance)&(history_frames-1);
                 if(++g.age==g.length) g.active=false;
             }
             peak_active_=std::max(peak_active_,active);
@@ -170,7 +187,10 @@ public:
 
 private:
     struct Grain {
-        float position=0,step=0,pan_l=1,pan_r=1;
+        unsigned position=0;
+        uint32_t fraction=0;
+        int32_t step_q25=0;
+        float pan_l=1,pan_r=1;
         unsigned age=0,length=0;
         Envelope envelope=Envelope::Hann;
         Interpolation interpolation=Interpolation::Linear;
@@ -198,9 +218,14 @@ private:
         const float pan=target_.stereo_spread*random_signed();
         if(maximum<minimum) {++skipped_;return;}
         const float delay=std::max(minimum,std::min(maximum,proposed));
-        float position=static_cast<float>(write_)-delay;
-        if(position<0) position+=history_frames;
-        slot->position=position;slot->step=step;slot->length=length;slot->age=0;
+        // Split the float delay BEFORE subtracting from the large write index.
+        // This preserves its fractional part at every ring location.
+        const unsigned delay_integer=static_cast<unsigned>(delay);
+        const float delay_fraction=delay-static_cast<float>(delay_integer);
+        slot->position=(write_+history_frames-delay_integer-(delay_fraction>0?1u:0u))&(history_frames-1);
+        slot->fraction=delay_fraction>0?static_cast<uint32_t>((1-delay_fraction)*33554432.0f):0;
+        slot->step_q25=static_cast<int32_t>(step*33554432.0f);
+        slot->length=length;slot->age=0;
         slot->pan_l=std::sqrt(1-pan);slot->pan_r=std::sqrt(1+pan);
         slot->envelope=target_.envelope;slot->interpolation=target_.interpolation;slot->active=true;
         ++births_;last_birth_={delay,step,length};

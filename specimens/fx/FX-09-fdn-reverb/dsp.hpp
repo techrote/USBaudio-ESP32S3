@@ -21,7 +21,12 @@ struct Params {
 
 namespace detail {
 inline float bounded(float x, float lo, float hi, float fallback) {
-    return std::isfinite(x) ? std::max(lo, std::min(hi, x)) : fallback;
+    const float value=std::isfinite(x) ? std::max(lo, std::min(hi, x)) : fallback;
+    return std::fabs(value)<1.0e-20f ? 0.0f : value;
+}
+inline float smooth_control(float value,float target) {
+    value+=(1.0f/480.0f)*(target-value);
+    return std::fabs(value)<1.0e-20f ? 0.0f : value;
 }
 inline float state(float x) {
     if (!std::isfinite(x) || std::fabs(x) < 1.0e-20f) return 0.0f;
@@ -33,6 +38,15 @@ inline int16_t pcm(float x) {
     const float y = x * 32768.0f;
     // Explicit nearest, ties away from zero; conversion is now in int16 range.
     return static_cast<int16_t>(static_cast<int32_t>(y >= 0 ? y + 0.5f : y - 0.5f));
+}
+inline void hadamard8(std::array<float,8>& h) {
+    // Unnormalized Walsh-Hadamard butterfly; caller applies 1/sqrt(8).
+    for(unsigned stride=1;stride<8;stride*=2)
+        for(unsigned base=0;base<8;base+=2*stride)
+            for(unsigned j=0;j<stride;++j) {
+                const float a=h[base+j],b=h[base+j+stride];
+                h[base+j]=a+b; h[base+j+stride]=a-b;
+            }
 }
 } // namespace detail
 
@@ -82,6 +96,11 @@ public:
         bypass_=enabled;
     }
     bool bypass() const { return bypass_; }
+    bool controls_are_normal() const {
+        for(float value:{current_.damping,current_.diffusion,current_.early,current_.wet,current_.level})
+            if(std::fpclassify(value)==FP_SUBNORMAL) return false;
+        return true;
+    }
 
     void process(const int16_t* input, int16_t* output, size_t frames) {
         if (!output || frames == 0) return;
@@ -104,11 +123,11 @@ public:
     void process_frame(float l,float r,float& yl,float& yr) {
         l=detail::bounded(l,-1,1,0); r=detail::bounded(r,-1,1,0);
         constexpr float smooth=1.0f/480.0f; // ~10 ms one-pole time constant.
-        current_.damping += smooth*(target_.damping-current_.damping);
-        current_.diffusion += smooth*(target_.diffusion-current_.diffusion);
-        current_.early += smooth*(target_.early-current_.early);
-        current_.wet += smooth*(target_.wet-current_.wet);
-        current_.level += smooth*(target_.level-current_.level);
+        current_.damping=detail::smooth_control(current_.damping,target_.damping);
+        current_.diffusion=detail::smooth_control(current_.diffusion,target_.diffusion);
+        current_.early=detail::smooth_control(current_.early,target_.early);
+        current_.wet=detail::smooth_control(current_.wet,target_.wet);
+        current_.level=detail::smooth_control(current_.level,target_.level);
         for(unsigned k=0;k<8;++k) gain_[k]+=smooth*(gain_target_[k]-gain_[k]);
 
         const unsigned e=early_position_;
@@ -135,12 +154,7 @@ public:
             h[k]=lowpass_[k]; offset+=lengths[k];
         }
         // Walsh-Hadamard butterfly: 24 adds/subtracts, orthonormal scale.
-        for(unsigned stride=1;stride<8;stride*=2)
-            for(unsigned base=0;base<8;base+=2*stride)
-                for(unsigned j=0;j<stride;++j) {
-                    const float a=h[base+j],b=h[base+j+stride];
-                    h[base+j]=a+b; h[base+j+stride]=a-b;
-                }
+        detail::hadamard8(h);
         constexpr float norm=0.3535533905932737622f;
         constexpr int in_l[8]={1,1,1,1,-1,-1,-1,-1};
         constexpr int in_r[8]={1,1,-1,-1,1,1,-1,-1};

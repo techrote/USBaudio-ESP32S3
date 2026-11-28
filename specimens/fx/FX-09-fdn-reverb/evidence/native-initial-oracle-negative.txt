@@ -1,0 +1,31 @@
+PASS internal-RAM Engine below 96 KiB
+PASS short-room
+PASS wide-hall
+PASS glass-orbit
+PASS bypass preserves all 65536 PCM16 codes in both channels
+PASS bypass supports exact in-place PCM
+PASS wet=0 level=1 preserves all PCM16 codes
+FAIL first fully wet reflection at exact 1493-frame delay
+FAIL dense double-matrix reference: max float error < 2e-7 over 2 seconds
+FAIL dense double-matrix reference: PCM difference <= 1 LSB
+METRIC reference_max_float_error 0.0365625
+METRIC reference_max_pcm_lsb 1198
+PASS undamped EDC T20 extrapolated RT60 within 0.1 seconds of 1.8-second model
+METRIC undamped_rt60_seconds 1.797292455
+PASS wide-hall decay is more than twice short-room decay
+METRIC short_room_rt60_seconds 0.5996880601
+METRIC wide_hall_rt60_seconds 1.551439641
+PASS left impulse produces decorrelated stereo tail
+PASS FDN produces dense nonzero late reverberation
+METRIC late_stereo_correlation -0.1194578325
+PASS processing is invariant to arbitrary block segmentation
+PASS DSP supports exact in-place buffers
+PASS reset removes complete reverb and early-reflection history
+PASS bypass transitions clear stale tail
+PASS parameter nonfinite fallback and range clamp
+PASS 10-second full-scale/control-corner stress remains finite and state bounded
+METRIC stress_float_output_peak 0.9797400832
+METRIC state_bytes 83352
+METRIC host_benchmark_us_per_128_frame_block 9.45379125
+METRIC benchmark_checksum 128881334
+SUMMARY 20 3

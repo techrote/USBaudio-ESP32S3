@@ -9,8 +9,11 @@
 
 namespace fx08 {
 inline float bounded(float x,float low,float high,float fallback) noexcept {
-    return std::isfinite(x)?std::max(low,std::min(high,x)):fallback;
+    if(!std::isfinite(x))return fallback;
+    if(std::abs(x)<1e-20f)x=0;
+    return std::max(low,std::min(high,x));
 }
+inline float zero_tiny(float x) noexcept {return std::abs(x)<1e-20f?0.0f:x;}
 struct Coefficients {
     float g=0,k=1,a1=1,a2=0,a3=0;
     static Coefficients make(float cutoff,float q) noexcept {
@@ -50,6 +53,7 @@ public:
         return {low,band,high};
     }
     bool finite_state() const noexcept { return std::isfinite(s1_)&&std::isfinite(s2_); }
+    bool has_subnormal_state() const noexcept {return std::fpclassify(s1_)==FP_SUBNORMAL||std::fpclassify(s2_)==FP_SUBNORMAL;}
     float peak_state() const noexcept { return std::max(std::abs(s1_),std::abs(s2_)); }
     uint64_t guard_count() const noexcept { return guards_; }
 private:
@@ -105,6 +109,13 @@ public:
         envelope_=0;phase_=0;control_counter_=0;updates_=0;current_=target_;configure();
     }
     bool finite_state() const noexcept {return filter_[0].finite_state()&&filter_[1].finite_state()&&std::isfinite(envelope_);}
+    // Stopped-stream numerical diagnostic, not an audio deadline operation.
+    bool has_subnormal_state() const noexcept {
+        if(filter_[0].has_subnormal_state()||filter_[1].has_subnormal_state())return true;
+        const float values[]={envelope_,current_.cutoff_hz,current_.q,current_.morph,current_.lfo_hz,current_.lfo_octaves,current_.stereo_phase,current_.envelope_octaves,current_.drive,current_.mix,current_.output};
+        for(float x:values)if(std::fpclassify(x)==FP_SUBNORMAL)return true;
+        return false;
+    }
     uint64_t guard_count() const noexcept {return filter_[0].guard_count()+filter_[1].guard_count();}
     uint64_t control_updates() const noexcept {return updates_;}
     float cutoff(unsigned channel) const noexcept {return cutoff_[channel&1u];}
@@ -116,7 +127,7 @@ public:
         for(std::size_t i=0;i<frames;++i) {
             const float in[2]={input[2*i]*(1.0f/32768),input[2*i+1]*(1.0f/32768)};
             const float level=std::max(std::abs(in[0]),std::abs(in[1]));
-            envelope_+=(level>envelope_?.004158f:.00020831f)*(level-envelope_);
+            envelope_=zero_tiny(envelope_+(level>envelope_?.004158f:.00020831f)*(level-envelope_));
             if(control_counter_==0){control_step();++updates_;}
             control_counter_=(control_counter_+1)%ControlStride;
             for(unsigned c=0;c<2;++c){
@@ -139,7 +150,7 @@ public:
         if(!std::isfinite(x))return 0;
         const float y=std::max(-1.0f,std::min(32767.0f/32768,x))*32768;
         const int32_t v=static_cast<int32_t>(y>=0?y+.5f:y-.5f);
-        return static_cast<int16_t>(std::max(-32768,std::min(32767,v)));
+        return static_cast<int16_t>(std::max<int32_t>(-32768,std::min<int32_t>(32767,v)));
     }
 private:
     Params target_{},current_{};
@@ -163,16 +174,16 @@ private:
     void control_step() noexcept {
         // 12 ms one-pole smoothing, same time constant in both study variants.
         const float a=1-std::exp(-static_cast<float>(ControlStride)/(sample_rate*.012f));
-        current_.cutoff_hz+=a*(target_.cutoff_hz-current_.cutoff_hz);
-        current_.q+=a*(target_.q-current_.q);
-        current_.morph+=a*(target_.morph-current_.morph);
-        current_.lfo_hz+=a*(target_.lfo_hz-current_.lfo_hz);
-        current_.lfo_octaves+=a*(target_.lfo_octaves-current_.lfo_octaves);
-        current_.stereo_phase+=a*(target_.stereo_phase-current_.stereo_phase);
-        current_.envelope_octaves+=a*(target_.envelope_octaves-current_.envelope_octaves);
-        current_.drive+=a*(target_.drive-current_.drive);
-        current_.mix+=a*(target_.mix-current_.mix);
-        current_.output+=a*(target_.output-current_.output);
+        current_.cutoff_hz=zero_tiny(current_.cutoff_hz+a*(target_.cutoff_hz-current_.cutoff_hz));
+        current_.q=zero_tiny(current_.q+a*(target_.q-current_.q));
+        current_.morph=zero_tiny(current_.morph+a*(target_.morph-current_.morph));
+        current_.lfo_hz=zero_tiny(current_.lfo_hz+a*(target_.lfo_hz-current_.lfo_hz));
+        current_.lfo_octaves=zero_tiny(current_.lfo_octaves+a*(target_.lfo_octaves-current_.lfo_octaves));
+        current_.stereo_phase=zero_tiny(current_.stereo_phase+a*(target_.stereo_phase-current_.stereo_phase));
+        current_.envelope_octaves=zero_tiny(current_.envelope_octaves+a*(target_.envelope_octaves-current_.envelope_octaves));
+        current_.drive=zero_tiny(current_.drive+a*(target_.drive-current_.drive));
+        current_.mix=zero_tiny(current_.mix+a*(target_.mix-current_.mix));
+        current_.output=zero_tiny(current_.output+a*(target_.output-current_.output));
         configure();
         const double increment=static_cast<double>(current_.lfo_hz)*(4294967296.0*ControlStride/sample_rate);
         phase_+=static_cast<uint32_t>(increment+.5); // defined uint32 phase wrap

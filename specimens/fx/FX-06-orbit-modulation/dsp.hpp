@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 #pragma once
 
 // FX-06: a three-voice stereo chorus / flanger / vibrato. Independent engine.
@@ -28,8 +29,11 @@ struct Params {
 };
 
 inline float finite_clamp(float value, float low, float high, float fallback) {
-    return std::isfinite(value) ? std::max(low, std::min(value, high)) : fallback;
+    if (!std::isfinite(value)) return fallback;
+    if (std::fabs(value) < 1.0e-20f) value = 0.0f;
+    return std::max(low, std::min(value, high));
 }
+inline float zero_tiny(float value) { return std::fabs(value) < 1.0e-20f ? 0.0f : value; }
 
 inline int16_t pcm16(float value) {
     if (!std::isfinite(value)) return 0;
@@ -135,10 +139,10 @@ public:
             }
             const float norm = 1.0f / static_cast<float>(target_.voices);
             wet_left *= norm; wet_right *= norm;
-            damping_state_[0] = current_.damping * damping_state_[0] +
-                               (1.0f - current_.damping) * wet_left;
-            damping_state_[1] = current_.damping * damping_state_[1] +
-                               (1.0f - current_.damping) * wet_right;
+            damping_state_[0] = zero_tiny(current_.damping * damping_state_[0] +
+                                         (1.0f - current_.damping) * wet_left);
+            damping_state_[1] = zero_tiny(current_.damping * damping_state_[1] +
+                                         (1.0f - current_.damping) * wet_right);
             const float cross = current_.cross_feedback;
             history_[0][write_] = bounded(current_.input_gain * left + current_.feedback *
                                           ((1.0f - cross) * damping_state_[0] + cross * damping_state_[1]));
@@ -149,8 +153,9 @@ public:
             output[2 * i + 1] = pcm16(current_.output_gain *
                                       ((1.0f - current_.wet) * right + current_.wet * wet_right));
             write_ = (write_ + 1) & (history_frames - 1);
-            // Defined unsigned wrap. Quantization <= fs/2^33 Hz, not accumulated
-            // float phase drift. No per-sample trigonometry.
+            // Defined unsigned wrap. One phase-count step is fs/2^32 Hz;
+            // float conversion/rounding is bounded and never accumulates in
+            // phase magnitude. No per-sample trigonometry.
             phase_ += static_cast<uint32_t>(current_.rate_hz * (4294967296.0f / 48000.0f) + 0.5f);
         }
     }
@@ -161,6 +166,14 @@ public:
         for (const auto& channel : history_)
             for (float value : channel) maximum = std::max(maximum, std::fabs(value));
         return maximum;
+    }
+    bool has_subnormal_state() const {
+        const float values[] = {damping_state_[0], damping_state_[1], current_.base_ms,
+            current_.depth_ms, current_.rate_hz, current_.stereo_phase, current_.feedback,
+            current_.cross_feedback, current_.wet, current_.damping, current_.input_gain,
+            current_.output_gain};
+        for (float value : values) if (std::fpclassify(value) == FP_SUBNORMAL) return true;
+        return false;
     }
 
 private:
@@ -192,15 +205,15 @@ private:
     void smooth() {
         constexpr float speed = 0.0015f; // ~13.9 ms one-pole constant.
         current_.base_ms += speed * (target_.base_ms - current_.base_ms);
-        current_.depth_ms += speed * (target_.depth_ms - current_.depth_ms);
-        current_.rate_hz += speed * (target_.rate_hz - current_.rate_hz);
-        current_.stereo_phase += speed * (target_.stereo_phase - current_.stereo_phase);
-        current_.feedback += speed * (target_.feedback - current_.feedback);
-        current_.cross_feedback += speed * (target_.cross_feedback - current_.cross_feedback);
-        current_.wet += speed * (target_.wet - current_.wet);
-        current_.damping += speed * (target_.damping - current_.damping);
-        current_.input_gain += speed * (target_.input_gain - current_.input_gain);
-        current_.output_gain += speed * (target_.output_gain - current_.output_gain);
+        current_.depth_ms = zero_tiny(current_.depth_ms + speed * (target_.depth_ms - current_.depth_ms));
+        current_.rate_hz = zero_tiny(current_.rate_hz + speed * (target_.rate_hz - current_.rate_hz));
+        current_.stereo_phase = zero_tiny(current_.stereo_phase + speed * (target_.stereo_phase - current_.stereo_phase));
+        current_.feedback = zero_tiny(current_.feedback + speed * (target_.feedback - current_.feedback));
+        current_.cross_feedback = zero_tiny(current_.cross_feedback + speed * (target_.cross_feedback - current_.cross_feedback));
+        current_.wet = zero_tiny(current_.wet + speed * (target_.wet - current_.wet));
+        current_.damping = zero_tiny(current_.damping + speed * (target_.damping - current_.damping));
+        current_.input_gain = zero_tiny(current_.input_gain + speed * (target_.input_gain - current_.input_gain));
+        current_.output_gain = zero_tiny(current_.output_gain + speed * (target_.output_gain - current_.output_gain));
     }
 
     std::array<std::array<float, history_frames>, 2> history_{};

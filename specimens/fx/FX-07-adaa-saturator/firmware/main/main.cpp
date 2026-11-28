@@ -112,19 +112,20 @@ static void volume_cb(uint32_t value, void *) {
     portENTER_CRITICAL(&state_lock); state.gain_q15 = target; portEXIT_CRITICAL(&state_lock);
 }
 
-// Linker wrappers observe stream alternates without changing the pinned component.
-extern "C" bool __real_tud_audio_set_itf_cb(uint8_t, tusb_control_request_t const *);
-extern "C" bool __real_tud_audio_set_itf_close_EP_cb(uint8_t, tusb_control_request_t const *);
-extern "C" bool __wrap_tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *r) {
+// Public hooks observe stream alternates; component originals are renamed by
+// PRIVATE compile definitions without modifying pinned vendor source bytes.
+extern "C" bool fx_component_set_itf_cb(uint8_t, tusb_control_request_t const *);
+extern "C" bool fx_component_set_itf_close_ep_cb(uint8_t, tusb_control_request_t const *);
+extern "C" bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *r) {
     const unsigned itf = tu_u16_low(tu_le16toh(r->wIndex));
     const unsigned alt = tu_u16_low(tu_le16toh(r->wValue));
     portENTER_CRITICAL(&state_lock); state.interface_change(itf, alt); portEXIT_CRITICAL(&state_lock);
-    return __real_tud_audio_set_itf_cb(rhport, r);
+    return fx_component_set_itf_cb(rhport, r);
 }
-extern "C" bool __wrap_tud_audio_set_itf_close_EP_cb(uint8_t rhport, tusb_control_request_t const *r) {
+extern "C" bool tud_audio_set_itf_close_ep_cb(uint8_t rhport, tusb_control_request_t const *r) {
     const unsigned itf = tu_u16_low(tu_le16toh(r->wIndex));
     portENTER_CRITICAL(&state_lock); state.interface_change(itf, 0); portEXIT_CRITICAL(&state_lock);
-    return __real_tud_audio_set_itf_close_EP_cb(rhport, r);
+    return fx_component_set_itf_close_ep_cb(rhport, r);
 }
 extern "C" void tud_mount_cb(void) {
     portENTER_CRITICAL(&state_lock); state.mount(true); portEXIT_CRITICAL(&state_lock);
