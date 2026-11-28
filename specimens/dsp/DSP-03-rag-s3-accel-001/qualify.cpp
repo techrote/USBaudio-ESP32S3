@@ -252,11 +252,19 @@ template<class F> void bench(const char* id,unsigned n,unsigned units,F fn){
 #endif
         ts[i]=now_ns()-t;
     }
+    // Emit paired unsorted readings after the measurement loop; serial I/O is excluded.
+    for(unsigned i=0;i<reps;++i){
+#ifdef ESP_PLATFORM
+        std::printf("RAW,%s,%u,%u,%u,%llu,%llu\n",id,n,units,i,(unsigned long long)ts[i],(unsigned long long)cs[i]);
+#else
+        std::printf("RAW,%s,%u,%u,%u,%llu,NA\n",id,n,units,i,(unsigned long long)ts[i]);
+#endif
+    }
     std::sort(ts,ts+reps);
     std::printf("BENCH,%s,%u,%u,%u,%llu,%llu,%llu,%llu\n",id,n,units,reps,(unsigned long long)ts[50],(unsigned long long)ts[95],(unsigned long long)ts[99],(unsigned long long)ts[100]);
 #ifdef ESP_PLATFORM
     std::sort(cs,cs+reps);
-    std::printf("CYCLES,%s,%u,%u,%u,%u,%u,%u,%u\n",id,n,units,reps,cs[50],cs[95],cs[99],cs[100]);
+    std::printf("CYCLES,%s,%u,%u,%u,%u,%u,%u,%u\n",id,n,units,reps,unsigned(cs[50]),unsigned(cs[95]),unsigned(cs[99]),unsigned(cs[100]));
     vTaskDelay(1);
 #endif
 }
@@ -327,7 +335,8 @@ void benchmark(){
 #ifdef ESP_PLATFORM
         bench("fft_aes3_including_input_copy_bitrev",n,n,[&]{for(unsigned i=0;i<n;++i){ez[2*i]=a[i];ez[2*i+1]=a[i+N];}return aes3_fft(ez,n,N)?ez[0]:std::numeric_limits<float>::quiet_NaN();});
 #endif
-        for(unsigned i=0;i<n;++i)z[i]={a[i],0};fft(z,n,tw);
+        for(unsigned i=0;i<n;++i){z[i]={a[i],0};}
+        fft(z,n,tw);
         bench("spectral_features",n,n/2+1,[&]{return spectral_features(z,n).centroid_bin;});
         std::fill_n(ring,1024,0);std::size_t pos=0;
         bench("delay_modulo_1024",n,n,[&]{for(unsigned i=0;i<n;++i)out[i]=delay(a[i],ring,1024,pos,17,0.37f);return out[n-1];});
@@ -357,6 +366,7 @@ int run(){
 #endif
     std::puts("SCHEMA,CHECK,id,status,max_or_indicator,limit");
     std::puts("SCHEMA,QUALITY,id,count,max_abs,rmse,bias,signal_to_error_dB");
+    std::puts("SCHEMA,RAW,id,block,work_units,repetition,elapsed_ns,cycles_or_NA");
     std::puts("SCHEMA,BENCH,id,block,work_units,reps,median_ns,p95_ns,p99_ns,max_ns");
 #ifdef ESP_PLATFORM
     std::puts("SCHEMA,CYCLES,id,block,work_units,reps,median_cycles,p95_cycles,p99_cycles,max_cycles");

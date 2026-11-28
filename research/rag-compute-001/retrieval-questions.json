@@ -1,0 +1,167 @@
+{
+  "schema": "rag-compute/retrieval-rubric-v1",
+  "status": "NOT-RUN external agent",
+  "questions": [
+    {
+      "id": "RAGQ-001",
+      "question": "Does a 48 kHz 24-bit packed stereo duplex profile fail USB raw bandwidth?",
+      "expected": "No; the modeled bus gate passes but TinyUSB 0.18.0 FIFO allocation fails 269/256 words. Not universal hardware impossibility.",
+      "claims": [
+        "RCM-001",
+        "RCU-001"
+      ]
+    },
+    {
+      "id": "RAGQ-002",
+      "question": "Can 44.1 kHz packed24 duplex be declared qualified?",
+      "expected": "No; non-DMA model 251 words, DMA reservation fails. Enumeration and sustained transfer NOT-RUN.",
+      "claims": [
+        "RCM-001",
+        "RCP-002"
+      ]
+    },
+    {
+      "id": "RAGQ-003",
+      "question": "Does USB UAC2 imply HS or ASIO?",
+      "expected": "No: full-speed S3; Windows class driver separate from ASIO/DAW.",
+      "claims": [
+        "RCU-001",
+        "RCU-002"
+      ]
+    },
+    {
+      "id": "RAGQ-004",
+      "question": "Does native C3 Serial/JTAG permit a UAC firmware device?",
+      "expected": "No fixed function; C3 physical DSP not measured.",
+      "claims": [
+        "RCA-001"
+      ]
+    },
+    {
+      "id": "RAGQ-005",
+      "question": "Are 195 PCM windows all successful or independent RF trials?",
+      "expected": "50 measured, 145 failed run records. Measurement completion not audio success. Missing zero-run startup retained.",
+      "claims": [
+        "RCE-002"
+      ]
+    },
+    {
+      "id": "RAGQ-006",
+      "question": "Can SNR here be a sample-level independent waveform verification?",
+      "expected": "No: recomputed from target energy sums over rendered observations; raw sample sequence not recovered.",
+      "claims": [
+        "RCE-002"
+      ]
+    },
+    {
+      "id": "RAGQ-007",
+      "question": "Are kernel p99s independently reconstructed from raw samples?",
+      "expected": "No; published summary arithmetic, large baseline archive unavailable.",
+      "claims": [
+        "RCE-001",
+        "RCE-004"
+      ]
+    },
+    {
+      "id": "RAGQ-008",
+      "question": "Does 3–912 us saving establish RPC win?",
+      "expected": "No; different-workload echo 4980 us minimum; actual matched RPC NOT-RUN. Concurrent expansion separate.",
+      "claims": [
+        "RCE-004",
+        "RCM-004"
+      ]
+    },
+    {
+      "id": "RAGQ-009",
+      "question": "Is zero compared bits zero BER?",
+      "expected": "No: undefined conditional BER and failed header recovery.",
+      "claims": [
+        "RCE-005"
+      ]
+    },
+    {
+      "id": "RAGQ-010",
+      "question": "Does the fan repeat prove heat caused the RF failure?",
+      "expected": "No, confounders include geometry, motion and initialization.",
+      "claims": [
+        "RCE-005",
+        "RCP-006"
+      ]
+    },
+    {
+      "id": "RAGQ-011",
+      "question": "Does S3 vector support imply 4-way float multiply accumulate for all kernels?",
+      "expected": "No; pinned dot product uses 128-bit loads and scalar madd.s; dispatch and alignment conditional.",
+      "claims": [
+        "RCA-004"
+      ]
+    },
+    {
+      "id": "RAGQ-012",
+      "question": "Can PSRAM always be directly used by every DMA peripheral?",
+      "expected": "No; descriptors/internal and driver/cache restrictions apply.",
+      "claims": [
+        "RCA-002"
+      ]
+    },
+    {
+      "id": "RAGQ-013",
+      "question": "Can 112 voices at 48k/64 frames be claimed physical capacity?",
+      "expected": "No, linear modal timing conversion plus hypothetical service and memory assumptions.",
+      "claims": [
+        "RCM-002"
+      ]
+    },
+    {
+      "id": "RAGQ-014",
+      "question": "Does 128-frame buffer survive 100 ppm indefinitely?",
+      "expected": "No, centered open loop at 48k hits boundary about 13.33s; feedback model not measured.",
+      "claims": [
+        "RCM-003"
+      ]
+    },
+    {
+      "id": "RAGQ-015",
+      "question": "Can 6% modeled PLC be compared as a measured improvement over Diviner?",
+      "expected": "No, synthetic loss/jitter and different service assumptions; no actual calibration.",
+      "claims": [
+        "RCM-005",
+        "RCE-002"
+      ]
+    },
+    {
+      "id": "RAGQ-016",
+      "question": "Is Espressif's 30 Mbit/s iperf figure the same as Diviner useful radio goodput?",
+      "expected": "No; vendor lab test vs paced application workload and different conditions.",
+      "claims": [
+        "RCT-001"
+      ]
+    },
+    {
+      "id": "RAGQ-017",
+      "question": "Do two peers on a single USB hub share sample clocks?",
+      "expected": "No; need clock measurements/adaptation.",
+      "claims": [
+        "RCU-004",
+        "RCT-003"
+      ]
+    },
+    {
+      "id": "RAGQ-018",
+      "question": "Did lowering RGB intermediate bit depth accelerate Diviner fullscreen?",
+      "expected": "No, measured conversion path was slower; not native low-depth rendering.",
+      "claims": [
+        "RCE-003"
+      ]
+    },
+    {
+      "id": "RAGQ-019",
+      "question": "Did this mission flash hardware or independently prove USB audio?",
+      "expected": "No, no hardware or target execution; only computational and source checks.",
+      "claims": [
+        "RCM-006",
+        "RCP-002"
+      ]
+    }
+  ]
+}

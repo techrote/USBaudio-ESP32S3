@@ -1,0 +1,252 @@
+{
+  "schema": "rag-compute/claim-index-v1",
+  "date": "2026-11-28",
+  "reference_revisions": {
+    "diviner": "771064d419c4391f8252a31107606f4a801e8186",
+    "esp_idf_v5_5_5": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "esp_dsp_v1_6_0": "3a8bade3e4f702770cc8e9ff22329c803acea51b",
+    "tinyusb_0_18_0": "86ad6e56c1700e85f1c5678607a762cfe3aa2f47"
+  },
+  "claims": [
+    {
+      "id": "RCE-001",
+      "status": "HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-EMPIRICAL-AUDIT.md",
+      "result": [
+        "research/rag-compute-001/empirical.json"
+      ],
+      "limitation": "3 ZIP SHA and member CRC; large archives inaccessible"
+    },
+    {
+      "id": "RCE-002",
+      "status": "HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-EMPIRICAL-AUDIT.md",
+      "result": [
+        "research/rag-compute-001/empirical.json"
+      ],
+      "limitation": "PCM target counters/energy, not raw waveform"
+    },
+    {
+      "id": "RCE-003",
+      "status": "HOST-REPRODUCED/DERIVED",
+      "document": "docs/rag/COMPUTE-EMPIRICAL-AUDIT.md",
+      "result": [
+        "research/rag-compute-001/empirical.json"
+      ],
+      "limitation": "raw colour windows; SPI published summary"
+    },
+    {
+      "id": "RCE-004",
+      "status": "DERIVED",
+      "document": "docs/rag/COMPUTE-EMPIRICAL-AUDIT.md",
+      "result": [
+        "research/rag-compute-001/empirical.json"
+      ],
+      "limitation": "derived kernel and radio CSV, no raw distribution"
+    },
+    {
+      "id": "RCE-005",
+      "status": "DERIVED",
+      "document": "docs/rag/COMPUTE-EMPIRICAL-AUDIT.md",
+      "result": [
+        "research/rag-compute-001/empirical.json"
+      ],
+      "limitation": "conditional SDR BER, missing headers not zero"
+    },
+    {
+      "id": "RCA-001",
+      "status": "DOCUMENTED",
+      "document": "docs/rag/COMPUTE-PROCESSOR-MEMORY.md",
+      "result": [],
+      "limitation": "IDF v5.5.5 SoC caps; C3 physical not run"
+    },
+    {
+      "id": "RCA-002",
+      "status": "DOCUMENTED/PHYSICAL-REPORTED",
+      "document": "docs/rag/COMPUTE-PROCESSOR-MEMORY.md",
+      "result": [],
+      "limitation": "IDF PSRAM DMA/cache and earlier heap observations"
+    },
+    {
+      "id": "RCA-003",
+      "status": "DOCUMENTED/PROPOSED",
+      "document": "docs/rag/COMPUTE-PROCESSOR-MEMORY.md",
+      "result": [],
+      "limitation": "RTOS SMP affinity and float pinning"
+    },
+    {
+      "id": "RCA-004",
+      "status": "DOCUMENTED/PHYSICAL-REPORTED",
+      "document": "docs/rag/COMPUTE-PROCESSOR-MEMORY.md",
+      "result": [],
+      "limitation": "ESP-DSP v1.6 source; vendor benchmark provenance incomplete"
+    },
+    {
+      "id": "RCA-005",
+      "status": "DERIVED/PROPOSED",
+      "document": "docs/rag/COMPUTE-PROCESSOR-MEMORY.md",
+      "result": [],
+      "limitation": "nominal cycles and deadline scope"
+    },
+    {
+      "id": "RCU-001",
+      "status": "DOCUMENTED",
+      "document": "docs/rag/COMPUTE-NATIVE-USB.md",
+      "result": [],
+      "limitation": "TinyUSB 0.18.0 FIFO gates; host config separate"
+    },
+    {
+      "id": "RCU-002",
+      "status": "DOCUMENTED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-NATIVE-USB.md",
+      "result": [],
+      "limitation": "class and Windows requirements; no actual enumeration"
+    },
+    {
+      "id": "RCU-003",
+      "status": "DOCUMENTED",
+      "document": "docs/rag/COMPUTE-NATIVE-USB.md",
+      "result": [],
+      "limitation": "registry features not S3 simultaneous capacity"
+    },
+    {
+      "id": "RCU-004",
+      "status": "DERIVED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-NATIVE-USB.md",
+      "result": [],
+      "limitation": "clock and latency boundaries"
+    },
+    {
+      "id": "RCT-001",
+      "status": "DOCUMENTED/PHYSICAL-REPORTED",
+      "document": "docs/rag/COMPUTE-TRANSPORT.md",
+      "result": [],
+      "limitation": "PHY/vendor iperf/Diviner distinct"
+    },
+    {
+      "id": "RCT-002",
+      "status": "DOCUMENTED/DERIVED",
+      "document": "docs/rag/COMPUTE-TRANSPORT.md",
+      "result": [
+        "research/rag-compute-001/wires.csv"
+      ],
+      "limitation": "serial timing not measured"
+    },
+    {
+      "id": "RCT-003",
+      "status": "DERIVED/PROPOSED",
+      "document": "docs/rag/COMPUTE-TRANSPORT.md",
+      "result": [
+        "research/rag-compute-001/nodes.csv"
+      ],
+      "limitation": "no measured offload win"
+    },
+    {
+      "id": "RCT-004",
+      "status": "HOST-REPRODUCED/PROPOSED",
+      "document": "docs/rag/COMPUTE-TRANSPORT.md",
+      "result": [
+        "research/rag-compute-001/radio.csv"
+      ],
+      "limitation": "PLC sensitivity, not observed RF loss"
+    },
+    {
+      "id": "RCM-001",
+      "status": "DERIVED/HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/usb.csv"
+      ],
+      "limitation": "stack-specific FIFO model"
+    },
+    {
+      "id": "RCM-002",
+      "status": "DERIVED/HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/voices.csv"
+      ],
+      "limitation": "assumed linear scaling and service budget"
+    },
+    {
+      "id": "RCM-003",
+      "status": "DERIVED/HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/clocks.csv"
+      ],
+      "limitation": "fluid model, not UAC feedback implementation"
+    },
+    {
+      "id": "RCM-004",
+      "status": "DERIVED/HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/offload.csv",
+        "research/rag-compute-001/nodes.csv"
+      ],
+      "limitation": "hypothetical RPC cost; shared service"
+    },
+    {
+      "id": "RCM-005",
+      "status": "HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/radio.csv",
+        "research/rag-compute-001/wires.csv"
+      ],
+      "limitation": "stochastic sensitivity and serialization only"
+    },
+    {
+      "id": "RCM-006",
+      "status": "NOT-RUN/HOST-REPRODUCED",
+      "document": "docs/rag/COMPUTE-PREDICTIVE-MODELS.md",
+      "result": [
+        "research/rag-compute-001/models.json"
+      ],
+      "limitation": "test invariants, no hardware qualification"
+    },
+    {
+      "id": "RCP-001",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    },
+    {
+      "id": "RCP-002",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    },
+    {
+      "id": "RCP-003",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    },
+    {
+      "id": "RCP-004",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    },
+    {
+      "id": "RCP-005",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    },
+    {
+      "id": "RCP-006",
+      "status": "PROPOSED/NOT-RUN",
+      "document": "docs/rag/COMPUTE-PHYSICAL-PRIORITIES.md",
+      "result": [],
+      "limitation": "experiment design, no execution"
+    }
+  ]
+}
