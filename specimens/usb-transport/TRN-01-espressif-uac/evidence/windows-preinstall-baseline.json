@@ -1,0 +1,53 @@
+{
+  "schema": "trn01-windows-host-baseline-v1",
+  "date": "2026-11-28",
+  "classification": "HOST-REPRODUCED-PREINSTALL-INVENTORY",
+  "host": {
+    "os": "Windows 11 Pro",
+    "build": "26300"
+  },
+  "target": {
+    "trn01UacRenderEndpoints": 0,
+    "trn01UacCaptureEndpoints": 0,
+    "trn01HidInterfaces": 0,
+    "targetPlaybackFormatSupport": "NOT-RUN",
+    "targetCaptureFormatSupport": "NOT-RUN"
+  },
+  "activeEndpoints": [
+    {
+      "flow": "Render",
+      "friendlyName": "Realtek Digital Output (Realtek(R) Audio)",
+      "mixFormat": {
+        "sampleRateHz": 48000,
+        "channels": 2,
+        "containerBits": 32,
+        "blockAlignBytes": 8,
+        "encoding": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT"
+      },
+      "wasapiPcm16Stereo48k": {
+        "sharedExact": true,
+        "exclusiveExact": true
+      },
+      "endpointId": "REDACTED_LOCAL_MMDEVICE_ID"
+    },
+    {
+      "flow": "Render",
+      "friendlyName": "Speakers (Realtek(R) Audio)",
+      "mixFormat": {
+        "sampleRateHz": 48000,
+        "channels": 2,
+        "containerBits": 32,
+        "blockAlignBytes": 8,
+        "encoding": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT"
+      },
+      "wasapiPcm16Stereo48k": {
+        "sharedExact": true,
+        "exclusiveExact": true
+      },
+      "endpointId": "REDACTED_LOCAL_MMDEVICE_ID"
+    }
+  ],
+  "activeCaptureEndpoints": [],
+  "interpretation": "The host inventory and format probe operated on built-in Realtek playback endpoints before TRN-01 firmware was installed. WASAPI IsFormatSupported returned S_OK for the exact shared-mode client format and provided no closest-format result. This does not identify the native hardware format or bypass Windows Audio Engine processing. These results provide no evidence of UAC enumeration, device channel mapping, or target playback/capture compatibility.",
+  "rawSystemEndpointIdsPublished": false
+}

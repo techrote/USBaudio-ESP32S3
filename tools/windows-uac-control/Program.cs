@@ -114,7 +114,7 @@ internal static class Program
         {
             requested = new { sampleRate = SampleRate, channels = Channels, bitsPerSample = BitsPerSample, encoding = "PCM" },
             endpoints = results,
-            note = "Shared-mode support can include Windows Audio Engine conversion. Exclusive exact support is the stronger host-side format check.",
+            note = "sharedExact is the WASAPI IsFormatSupported S_OK result; sharedClosest is populated when WASAPI reports only a closest shared-mode format. The Windows Audio Engine may still mix/process the accepted client format. Exclusive exact support is the stronger endpoint-format check.",
         }, JsonOptions));
         return 0;
     }
@@ -135,7 +135,7 @@ internal static class Program
                     id = device.ID,
                     name = device.FriendlyName,
                     mixFormat = FormatInfo(client.MixFormat),
-                    sharedExactOrConvertible = shared,
+                    sharedExact = shared,
                     sharedClosest = closestShared is null ? null : FormatInfo(closestShared),
                     exclusiveExact = exclusive,
                     exclusiveClosest = closestExclusive is null ? null : FormatInfo(closestExclusive),

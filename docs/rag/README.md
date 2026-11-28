@@ -12,7 +12,8 @@ status: research-bootstrap
 | Document | Retrieval topics | Evidence boundary |
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
-| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; no locally demonstrated UAC capability yet |
+| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; TRN-01 source/build/ELF descriptor evidence is in a separate record, with physical UAC still NOT-RUN |
+| [USB-UAC-001 TRN-01](USB-UAC-001-TRN-01.md) | ESP32-S3 UAC2 stereo duplex build, exact compiled descriptors, full-speed packet budget, Windows pre-install formats, native USB/flash blocker, qualification gates | Build-reproduced firmware and ELF descriptors, host-reproduced pre-install inventory, derived bandwidth, physical NOT-RUN |
 
 The initial empirical document is also submitted to [CYD SYNTH VIBEWARE Draft PR #12](https://github.com/techrote/cyd-SYNTH-VIBEWARE/pull/12). Both initial copies are a snapshot of the same pinned Diviner publication; do not treat them as independent corroboration. Synchronize substantive amendments explicitly with source provenance rather than silently diverging.
 
@@ -51,6 +52,7 @@ Do not silently change historical claim values, suppress failures or collapse di
 - Can S3 replace a CYD audio callback over ESP-NOW? Retrieve EMP-DSP-001, EMP-RADIO-001, EMP-OFFLOAD-001; current answer is no demonstrated deadline-critical offload win, not a proof of impossibility.
 - Is 98.9 °C invalid because the driver requested 10–80 °C? EMP-THERMAL-001: no, initial range can auto-switch; accuracy and thermal causation unverified.
 - Does UAC2 imply USB high speed or ASIO support? USB-HW-001, USB-HOST-001: no.
+- Has this ESP32-S3 specimen enumerated as UAC or produced measured roundtrip latency? USB-UAC-TRN01-DESC-001, USB-UAC-TRN01-PHYSICAL-001: no; current evidence ends at build/ELF extraction and a pre-install Windows inventory.
 - Can a 4×4 48 kHz 32-bit-slot interface fit S3 full-speed USB? USB-BUDGET-001: nominal PCM alone exceeds 12 Mbit/s, reject that single-bus configuration.
 - Has ESP32-S3 been demonstrated as a PC USB FX processor? USB-FX-001 and USB-PHYSICAL-001: not in this corpus yet. Distinguish prior serial PCM and raw RF evidence.
 - Can the initial 4.416 Mbaud SDR result support four continuous audio channels? EMP-SDR-001: finite source-matched recovery with conditional BER; continuous playout not demonstrated.

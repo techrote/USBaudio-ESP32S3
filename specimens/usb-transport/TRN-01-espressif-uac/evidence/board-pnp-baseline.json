@@ -1,0 +1,37 @@
+{
+  "schema": "trn01-board-pnp-baseline-v1",
+  "date": "2026-11-28",
+  "classification": "HOST-REPRODUCED-PNP-INVENTORY",
+  "usbVidPid": "303A:1001",
+  "instances": [
+    {
+      "port": "COM22",
+      "portInterface": "MI_00",
+      "friendlyName": "USB Serial Device (COM22)",
+      "pnpClass": "Ports",
+      "status": "OK",
+      "debugInterface": {
+        "interface": "MI_02",
+        "friendlyName": "USB JTAG/serial debug unit",
+        "pnpClass": "USBDevice",
+        "status": "OK"
+      }
+    },
+    {
+      "port": "COM23",
+      "portInterface": "MI_00",
+      "friendlyName": "USB Serial Device (COM23)",
+      "pnpClass": "Ports",
+      "status": "OK",
+      "debugInterface": {
+        "interface": "MI_02",
+        "friendlyName": "USB JTAG/serial debug unit",
+        "pnpClass": "USBDevice",
+        "status": "OK"
+      }
+    }
+  ],
+  "usbUartBridgeObserved": false,
+  "instanceSerialsPublished": false,
+  "boardSkuAndConnectorSilkscreen": "NOT-IDENTIFIED"
+}
