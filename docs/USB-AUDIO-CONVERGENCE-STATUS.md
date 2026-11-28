@@ -28,9 +28,9 @@
 
 ## Population handover and review order
 
-PR #23 is the authoritative transport candidate. PR #28 carries the optional submodule pin `e68b6fa9e4cd813b5c7cc487f309d6dfd98275db` and a reproducible consumer build for its R1/R2/R3 profiles. FX specimens can start from TRN-01's stereo playback/capture path and add bounded processing with independent references; instrument specimens can select a renderer profile or remain standalone. Neither lane is required to adopt a repository-wide runtime.
+PR #23 is the authoritative transport candidate. PR #28 now carries optional submodule pin `fd96a02313cadba6991a31aa4a82c80654575693`; consumer CI is rebuilding R1/R2/R3 and will compare exact image hashes to PR #23's reproducible artifacts. FX specimens can start from TRN-01's stereo playback/capture path and add bounded processing with independent references; instrument specimens can select a renderer profile or remain standalone. Neither lane is required to adopt a repository-wide runtime.
 
-The first consumer build passes, but its app and bootloader hashes differ from separate PR #23 hosted artifacts even though the R1 sdkconfig, descriptors and partition image match. Detailed R1 binary comparison found embedded ELF/build identity bytes and a bootloader timestamp. PR #23 now turns on `CONFIG_APP_REPRODUCIBLE_BUILD=y`; do not claim cross-lineage binary identity until a fresh consumer build against that commit matches all three PR #23 profile artifacts byte for byte.
+The first consumer build passed, but its app and bootloader hashes differed from separate PR #23 hosted artifacts even though the R1 sdkconfig, descriptors and partition image matched. Detailed R1 binary comparison found embedded ELF/build identity bytes and a bootloader timestamp. PR #23 now turns on `CONFIG_APP_REPRODUCIBLE_BUILD=y`. Its push and PR builds at `fd96a02` produced byte-identical R1/R2/R3 app, bootloader and partition images; the consumer rebuild against that pin is pending.
 
 Review PR #23 first. Once its owner-approved merge strategy determines a stable source revision, move PR #28's submodule pin to that revision and rerun consumer CI; keep both candidates Draft/HOLD until their evidence and remaining physical gates are reviewed. The integration contract and exact build procedure are in [TRN-01 consumption](../integrations/TRN-01-CONSUMPTION.md).
 

@@ -47,6 +47,7 @@ for profile in syn-r1 syn-r2 syn-r3; do
         -D "SDKCONFIG=$sdkconfig" \
         -D "SDKCONFIG_DEFAULTS=$defaults" reconfigure
     grep -Fx 'CONFIG_UAC_MIC_INTERVAL_MS=10' "$sdkconfig"
+    grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$sdkconfig"
     grep -Fx "$expected_renderer" "$sdkconfig"
 
     component="$firmware/managed_components/espressif__usb_device_uac"
