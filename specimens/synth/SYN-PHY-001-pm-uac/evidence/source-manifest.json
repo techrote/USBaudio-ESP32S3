@@ -20,8 +20,8 @@
   "sourceFiles": [
     {
       "path": "specimens/synth/SYN-PHY-001-pm-uac/README.md",
-      "sizeBytes": 12461,
-      "sha256": "ccea2f41ab84642f1124de271e96e5919e13c4edf89133ecb2c544f1bc050d4f"
+      "sizeBytes": 13082,
+      "sha256": "4fbf84992863db540e9ddd4770bbcc0a8500bcee6092d43de74aa3426af66a6b"
     },
     {
       "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/CMakeLists.txt",

@@ -94,3 +94,13 @@ To audition with an ordinary Windows recording app or DAW, select the **Micropho
 The current board firmware is SYN-PHY-001 r1, app image SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`. While UAC is active, the old Serial/JTAG COM port is absent and the device enumerates as USB audio. The private 4 MiB original flash backup is outside Git and hash-verified, with its private receipt stored beside the image. Image restoration has not been physically tested.
 
 To enter ROM download mode, hold **BOOT**, tap **RESET**, release **RESET**, then release **BOOT** after reset. Wait for a USB device to enumerate, reidentify the ESP32-S3 and use the newly assigned port with ESP-IDF/esptool. This BOOT/RESET recovery sequence and ROM USB-OTG enumeration have not been physically exercised after setting the one-way `USB_PHY_SEL` fuse. Do not assume the old COM13 number will return. Restoring the private original flash image does not restore the eFuse value. The normal eFuse write was the only hardware operation that was irreversible; secure boot, flash encryption, USB disable and ROM recovery fuses remain unchanged.
+
+After physically confirming the newly enumerated ROM port, the original full-flash image can be written back from the configured ESP-IDF Python environment. Substitute the reidentified port and the path from the private backup receipt:
+
+```powershell
+$romPort = 'COMxx'
+$backup = '<private original 4 MiB flash image>'
+python -m esptool --chip esp32s3 --port $romPort write_flash --flash_mode keep --flash_freq keep --flash_size keep --verify 0x0 $backup
+```
+
+This restore command has not been physically exercised. Read-back verification runs during flashing, but restoring this image leaves `USB_PHY_SEL=1` in effect.
