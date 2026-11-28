@@ -14,3 +14,4 @@ specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.mic-1ms
 
 # Local physical evidence is kept out of the source tree unless explicitly curated.
 private-backups/
+specimens/usb-transport/TRN-01-espressif-uac/evidence/physical/*-20261128/

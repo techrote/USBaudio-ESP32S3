@@ -1,6 +1,6 @@
 ---
 id: RAG-USB-UAC-001-TRN-01
-version: 0.4.0
+version: 0.5.0
 date: 2026-11-28
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
@@ -13,59 +13,21 @@ candidate: TRN-01
 
 ## USB-UAC-001R — current software and physical evidence
 
-Historical sections below still contain the state as of their recorded source commits. This amendment is the current 2026-11-28 qualification snapshot and supersedes older `NOT-RUN`, erased-flash and pre-install statements.
+### USB-UAC-001R — Definitive qualification update (2026-11-28)
 
-### USB-UAC-TRN01-PHYSICAL-004 — ENUMERATED / STREAMING NOT QUALIFIED
+Current source is `019579c07d26a7093e5f17f036f63746a69a0b5b`. The installed Board A image is the preceding USB-IN-paced mic-1ms firmware, SHA-256 `690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390`, source `b8d61347f5cad935a3361f78d8d52ae3d4c362a2`. It enumerates as standard Windows UAC playback/capture endpoints and passed exact exclusive WASAPI full-duplex identity for 552,000 active frames (11.5 s) and 8,616,000 active frames (179.5 s). Both captures had zero mismatched samples, zero reported position gaps/overlaps, zero capture flags and zero steady-state underflow; PCM correlation reported zero relative sample-position drift over 12 and 180 one-second anchors. This is host-observed relative position, not USB SOF or independent oscillator drift.
 
-**Physical observation:** Board A has the baseline image `d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055` installed and readback-verified. Its native USB connection enumerated Windows Audio render and capture endpoints plus optional HID diagnostics. Exclusive WASAPI opened both directions at exact stereo PCM16/48 kHz without a vendor audio driver. The selected render, capture and HID functions had matching Windows PnP `ContainerId` values. This establishes Windows function grouping but is not an independently captured USB parent chain. No on-wire descriptor capture is available.
+The exclusive test requested a 40 ms WASAPI buffer and kept playback active for a recorded extra 100 ms after the comparison window. That guard prevents host render shutdown from truncating the last 20 ms seen in an earlier attempt; every active source frame inside the declared comparison interval was still checked. Host QPC roundtrip estimates were 61.922 ms and 61.5586 ms, not calibrated USB or hardware latency. A separate shared-mode trial failed bit-exact identity: 412,970 of 1,104,000 scalar samples differed by at most 2 LSB (RMS 0.679 LSB), with one capture data-discontinuity flag and no position gap/overlap. The cause has not been isolated.
 
-**Exclusive event trials, 40 ms requested WASAPI duration:**
+The installed predecessor also passed a 5-second capture-only deterministic generator test through the Windows UAC microphone endpoint: 240,000 frames captured, with 239,509 exact stereo PRNG frames after a 491-frame startup interval and zero PCM mismatches, discontinuities, position gaps/overlaps or event timeouts. Firmware counters were fresh within 56.314 ms at capture stop, continuous across 52 HID reports, and within 2,496 frames of host capture count. An evaluator defect was found and corrected: empty callbacks with position zero no longer create position faults, and the status poll now runs throughout capture. The utility restored identity mode with a fresh control acknowledgement. Both initial false-fail records remain retained under the specimen evidence tree.
 
-- An 8-second run failed with 529,951 mismatched scalar PCM samples, maximum absolute error 13,095 LSB, and no WASAPI device-position gaps/overlaps. Its original evaluator attributed 48 frames to steady underflow, but the armed HID baseline preceded WASAPI setup. The PCM mismatch is evidence of a failed identity run; that exact counter phase attribution is not relied on.
-- Another 8-second run matched 715,274 scalar samples exactly, but compared only 357,637 of 360,000 required active frames (7.4508 of 7.5 seconds). Its former PASS is now `INCONCLUSIVE`; 2,363 frames (49.2 ms) remain unverified. The run reported zero WASAPI device-position gaps/overlaps.
-- A 180-second trial failed with 23,113 mismatched scalar samples and two unaligned blocks. The strict comparator covered 8,609,797 of 8,611,200 required active frames. WASAPI device-position gaps/overlaps were zero. The older evaluator's counter phase attribution has the same setup-baseline limitation.
+A newer local candidate at source `019579c` builds application SHA-256 `5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa`. It retains the 261-byte UAC descriptor shape and adds a fixed-point soft clipper, bounded 120 ms feedback delay and deterministic stereo six-note synth. Native numerical tests and Windows utility self-check pass locally. Hosted CI is pending and these modes are not yet physically qualified. Board A remains on the exact-tested predecessor image; Board B is untouched. See specimen [QUALIFICATION.md](../../specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), machine-readable [qualification.json](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/qualification.json), and retained raw trial data in the specimen's `evidence/physical/` tree.
 
-The per-trial raw playback/capture PCM, gzip-compressed capture-position metadata, hashes and redacted structured records are retained in the specimen's `evidence/physical/` directory. Decompress `capture-blocks.json.gz` to restore the exact UTF-8 JSON bytes. No endpoint IDs, container GUIDs, HID paths, user paths or private flash images are published.
-
-**Engineering interpretation:** A 48-frame shortage fits the baseline 10 ms capture task requesting 480 frames while the playback ring has 432 visible frames; the remaining 48 are zero-filled. The ring read snapshots available frames and does not wait for data published just after the snapshot. This is a plausible failure mechanism, not a proven scheduler trigger. TinyUSB's `AUDIO_FEEDBACK_METHOD_FIFO_COUNT` regulates host playback using OUT FIFO occupancy; it does not discipline the application loopback ring or capture task. The device-to-host IN FIFO follows a separate TinyUSB path. There is no instrumentation yet for OUT packet lengths, ring occupancy at read, mic-task wake lateness or IN FIFO depth/packet choice. No oscillator-rate or clock-drift conclusion is established.
-
-**Cadence experiment:** the separately configured `mic-1ms` profile requests 48 frames each millisecond while holding the TinyUSB IN FIFO at 22 maximum packets (4,312 bytes), equal to the 10 ms baseline. Three exclusive Windows trials on its earlier firmware build failed: the 8-second capture had 2,112 mismatched scalar samples at the active-signal tail; the first 12-second capture had 304,806 mismatches; a 12-second repeat had 876,635 mismatches. Windows device-position gaps/overlaps remained zero. In both long trials, HID interval snapshots showed the capture-source callback temporarily delivering about 24,000 frames/s while the 1,024-frame playback ring filled and dropped frames. This is associated evidence for producer starvation/backpressure, not proof of a single scheduler root cause.
-
-### USB-UAC-TRN01-PACING-005 — PINNED BUILD / PHYSICAL NOT RUN
-
-The candidate now includes a fourth version-checked patch for Espressif `usb_device_uac` 1.3.2. The old capture task produced a block and then used `vTaskDelayUntil(MIC_INTERVAL_MS)`, independent of endpoint FIFO consumption. In the corrected source, `tud_audio_tx_done_isr` notifies the producer task only after the staged block has been admitted to the TinyUSB IN FIFO; the task prepares the next complete block on that event and waits indefinitely while a block is pending. Empty or failed source callbacks retain a bounded cadence retry. TinyUSB invokes this audio transfer callback while servicing its device task; the application callback remains out of the hardware ISR.
-
-Both baseline and `mic-1ms` profiles built locally from source `b8d61347f5cad935a3361f78d8d52ae3d4c362a2` with ESP-IDF 5.5.6 and extracted the same 261-byte descriptor shape. The patch application/idempotence regression passed locally. The new baseline image SHA-256 is `4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1`; the new `mic-1ms` image SHA-256 is `690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390`. At this evidence point Board A still has the earlier baseline image `d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055`. The event-paced correction is not yet installed or physically measured, so it has no accepted continuity or latency result.
-
-**Next experiment:** install the event-paced baseline on Board A, repeat the strict 12-second identity test and extend any exact result to a several-minute run. If loss recurs, instrument the source callback rate, OUT receive sizes, ring occupancy at each read, task wake reason, IN FIFO depth and packet cadence before changing feedback policy.
-
-**Host-side timing:** the 8-second runs estimate 69.02 and 69.47 ms; the 180-second run estimates 71.15 ms from Windows playback position polling and capture packet QPC timestamps. These estimates include Windows/driver/endpoint behavior and are not calibrated hardware latency, USB-frame timing or firmware-only latency. The requested 40 ms WASAPI duration is not the measured roundtrip.
-
-**Evidence:** [current qualification record](../../specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), [baseline install/readback receipt](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/hardware/board-a-install.json), and the raw trial folders under `specimens/usb-transport/TRN-01-espressif-uac/evidence/physical/`. Board B remains reserved and unmodified.
-
-### USB-UAC-TRN01-BUILD-003 — PROFILED
-
-The baseline remains pinned ESP-IDF v5.5.6 / commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, `usb_device_uac` 1.3.2, TinyUSB 0.19.0~3, Xtensa compiler `esp-14.2.0_20260121`. Baseline app SHA-256 remains `d1a162…e055`. The experimental 1 ms profile has its own `sdkconfig`, build directory, app hash `3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec`, and compiled 261-byte UAC configuration validated against the same interface/endpoint shape. Exact profile build and ELF receipts are separate from baseline receipts. Its build alone does not establish physical improvement.
-
-### USB-UAC-TRN01-HOST-003 — EVALUATOR CORRECTIONS
-
-The Windows tool's strict comparison anchors once to the WASAPI device position and does not re-align later capture blocks. Offline negatives reject a one-frame source drop with continuous device positions and HID samples that are sparse, sequence-gapped or span multiple timing boundaries. Exclusive capture waits for successful `IAudioClient.Start()`, drains packets on stop and counts event-wait timeouts. It requires complete active-signal coverage for an exact-identity PASS; incomplete HID attribution and event timeouts alone are not converted into a steady-state audio FAIL. The updated Release build and synthetic positive/negative checks passed locally; hosted CI must be rerun on the current source commit.
-
-### USB-UAC-TRN01-DEFECT-003 — INTERMITTENT FRAME SHORTAGE
-
-**Confirmed:** baseline physical identity is intermittent: one short run contains extensive PCM mismatches and the 180-second run contains mismatches; a second short run was exact only over an incomplete interval. The former evaluator's `steady underflow` bucket is not treated as precise because its cumulative counter baseline predates WASAPI setup.
-
-**Likely but not proven:** 10 ms mic-task snapshot phase relative to USB OUT callback cadence, potentially combined with relative rate mismatch.
-
-**Corrected evaluator defects:** exclusive capture start race, stop-time queue drain, sparse HID attribution, and block-wise re-alignment that could hide source slips.
-
-**Next experiment:** matched Board A `mic-1ms` A/B, then several-minute sustained exact comparison. The standalone UAC baseline is not yet qualified. DSP, instrument and wireless work remain subordinate.
-
----
+Physical result class: PASS for exclusive-mode stereo UAC enumeration, exact digital duplex identity, 180-second sustained streaming and deterministic generator-only capture on the predecessor image; FAIL for strict shared-mode exact identity; NOT-RUN for candidate DSP/synth, lifecycle/reconnect/suspend, DAW routing, calibrated hardware latency and on-wire descriptor capture. PR #23 remains Draft/HOLD.
 
 ## USB-UAC-001R amendment — historical software and pre-write hardware baseline
 
-This amendment reflected source commit `ad7c26e7a21f8096bbcadaf35429a76238a30ce4`, before the Board A install. It is retained for history and is superseded by PHYSICAL-004 above.
+This amendment reflected source commit `ad7c26e7a21f8096bbcadaf35429a76238a30ce4`, before the Board A install. It is retained for history and is superseded by the definitive qualification update above.
 
 ### USB-UAC-TRN01-CORRECTION-002 — PHYSICAL-REPORTED / NO UAC INSTALL YET
 

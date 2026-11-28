@@ -1,0 +1,68 @@
+{
+  "schema": "trn01-physical-generated-capture-record-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-GENERATOR-CAPTURE",
+  "trialId": "mic-1ms-generated-noise-exclusive-40ms-5s",
+  "currentDisposition": "PASS",
+  "firmwareProfile": "mic-1ms",
+  "firmwareSourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+  "firmwareApplicationSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
+  "hostUtilitySourceState": "local changes to candidate utility; see PR source update",
+  "windowsShareMode": "Exclusive",
+  "requestedWasapiBufferMs": 40,
+  "requestedDurationSeconds": 5,
+  "sampleFormat": "stereo PCM16 48000 Hz exact",
+  "deviceAssociation": "PASS; selected capture endpoint and HID share PnP ContainerId",
+  "captureFrames": 238080,
+  "minimumRequiredFrames": 228000,
+  "capturePositionGaps": 0,
+  "capturePositionOverlaps": 0,
+  "emptyDataCallbacks": 124,
+  "emptyDataCallbacksAffectPositionContinuity": false,
+  "dataDiscontinuityFlagBlocks": 0,
+  "timestampErrorFlagBlocks": 0,
+  "eventWaitTimeouts": 0,
+  "unalignedCaptureBytes": 0,
+  "signalAnalysis": {
+    "rmsLsb": 2362.678760544297,
+    "peakLsb": 4096,
+    "nonzeroSamples": 475178,
+    "zeroCrossingFrequencyHz": null
+  },
+  "deterministicReference": {
+    "signal": "TRN-01 deterministic stereo xorshift PCM reference",
+    "state": "ALIGNED",
+    "capturedFrameOffset": 443,
+    "comparedFrames": 237637,
+    "comparedSamples": 475274,
+    "exactSamples": 475274,
+    "mismatchSamples": 0,
+    "maxAbsErrorLsb": 0,
+    "rmsErrorLsb": 0
+  },
+  "firmwareCounters": {
+    "generatedFrames": 237456,
+    "captureFrames": 237456,
+    "underflowFrames": 0,
+    "droppedFrames": 0,
+    "staleFrames": 0,
+    "firmwareFrameCountMatchesCapture": true,
+    "comparisonToleranceFrames": 3840,
+    "finalStatusFreshAtCaptureStop": true,
+    "statusAgeAtCaptureStopMs": 56.5241,
+    "statusSamplesRetained": 52
+  },
+  "postTrialControl": "PASS; identity mode reapplied with fresh HID acknowledgement",
+  "artifacts": {
+    "rawPcm": "recording-capture.raw",
+    "rawPcmBytes": 952320,
+    "rawPcmSha256": "fe12c713b9b23e88153d90511906fe5894f75e3347be1ee11f9eb69864ee11b5",
+    "wave": "recording-capture.wav",
+    "captureBlocks": "capture-blocks.json",
+    "toolResult": "result.json"
+  },
+  "limitations": [
+    "This is a 5 s generator-only capture and does not qualify the DSP candidate synth.",
+    "The requested WASAPI buffer duration is not a measured roundtrip latency.",
+    "No on-wire USB trace was captured."
+  ]
+}

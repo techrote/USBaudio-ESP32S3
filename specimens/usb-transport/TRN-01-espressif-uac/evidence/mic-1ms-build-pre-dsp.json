@@ -1,0 +1,62 @@
+{
+  "schema": "trn01-local-build-receipt-v1",
+  "evidenceClass": "LOCAL-REPRODUCED-BUILD",
+  "physicalQualification": "NOT_RUN",
+  "buildStatus": "PASS",
+  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+  "target": "esp32s3",
+  "profile": "mic-1ms",
+  "micIntervalMs": 1,
+  "command": "cmd /d /c build.cmd mic-1ms",
+  "buildEnvironment": "Windows local host using the pinned ESP-IDF 5.5.6 installation",
+  "effectiveProfileIntervalVerifiedAfterReconfigure": true,
+  "espIdfVersion": "5.5.6",
+  "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "xtensaCompiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
+  "pythonVersion": "3.12.10",
+  "esptoolVersion": "4.14.0",
+  "dependenciesLockSha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+  "sdkconfigSha256": "97a2edbfddcc8cfc7a3c8ef3e3b91f2922401e007198059b09f0e3d670201eca",
+  "firmwareVersion": "1.0.0",
+  "appPartitionBytes": 1048576,
+  "appPartitionFreeBytes": 806800,
+  "artifacts": {
+    "application": {
+      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-experiment.bin",
+      "offset": "0x010000",
+      "sizeBytes": 241776,
+      "sha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
+      "matchesCurrentBuild": true
+    },
+    "bootloader": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-bootloader-mic-1ms-profile.bin",
+      "offset": "0x000000",
+      "sizeBytes": 20464,
+      "sha256": "28630edd934d72586fdb160d4b0317aa4bf298aa304b90931c79f9aa30e2547b",
+      "matchesCurrentBuild": true
+    },
+    "partitionTable": {
+      "path": "evidence/artifacts/trn01-esp-idf-v5.5.6-partition-table-mic-1ms-profile.bin",
+      "offset": "0x008000",
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "matchesCurrentBuild": true
+    }
+  },
+  "elf": {
+    "path": "firmware/build-mic-1ms/trn01_uac.elf",
+    "committed": false,
+    "sizeBytes": 4281040,
+    "sha256": "ec035dbb1aafd4c8c6948f2fba15403ee28516d4f757972b9498825e6603a2f1"
+  },
+  "descriptorEvidence": "mic-1ms-descriptor-evidence.json",
+  "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+  "onWireCapture": null,
+  "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
+  "hostedBuild": {
+    "status": "PASS",
+    "pushRunId": 46124724336,
+    "pullRequestRunId": 46124727560,
+    "workflowHead": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2"
+  }
+}

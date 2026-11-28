@@ -1,19 +1,19 @@
 {
   "schema": "trn01-usb-descriptor-evidence-v1",
   "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
-  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+  "sourceCommit": "019579c07d26a7093e5f17f036f63746a69a0b5b",
   "profile": "mic-1ms",
   "micIntervalMs": 1,
   "sdkconfigSha256": "97a2edbfddcc8cfc7a3c8ef3e3b91f2922401e007198059b09f0e3d670201eca",
   "elf": {
     "path": "firmware/build-mic-1ms/trn01_uac.elf",
-    "sizeBytes": 4281040,
-    "sha256": "ec035dbb1aafd4c8c6948f2fba15403ee28516d4f757972b9498825e6603a2f1"
+    "sizeBytes": 4290348,
+    "sha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335"
   },
   "firmwareAppImage": {
     "path": "firmware/build-mic-1ms/trn01_uac.bin",
-    "sizeBytes": 241776,
-    "sha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390"
+    "sizeBytes": 244128,
+    "sha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa"
   },
   "onWireCapture": null,
   "deviceDescriptor": {

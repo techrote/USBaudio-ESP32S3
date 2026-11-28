@@ -1,0 +1,439 @@
+{
+  "schema": "trn01-usb-descriptor-evidence-v1",
+  "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+  "profile": "mic-1ms",
+  "micIntervalMs": 1,
+  "sdkconfigSha256": "97a2edbfddcc8cfc7a3c8ef3e3b91f2922401e007198059b09f0e3d670201eca",
+  "elf": {
+    "path": "firmware/build-mic-1ms/trn01_uac.elf",
+    "sizeBytes": 4281040,
+    "sha256": "ec035dbb1aafd4c8c6948f2fba15403ee28516d4f757972b9498825e6603a2f1"
+  },
+  "firmwareAppImage": {
+    "path": "firmware/build-mic-1ms/trn01_uac.bin",
+    "sizeBytes": 241776,
+    "sha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390"
+  },
+  "onWireCapture": null,
+  "deviceDescriptor": {
+    "length": 18,
+    "vid": "0x303A",
+    "pid": "0x8001",
+    "hex": "12 01 00 02 ef 02 01 40 3a 30 01 80 00 01 01 02 03 01"
+  },
+  "configurationDescriptor": {
+    "length": 261,
+    "declaredTotalLength": 261,
+    "interfaceCount": 4,
+    "hex": "09 02 05 01 04 01 00 80 32 08 0b 00 03 01 00 20 00 09 04 00 00 00 01 01 20 04 09 24 01 00 02 04 5d 00 00 08 24 0a 04 01 05 00 00 11 24 02 01 01 01 00 04 02 03 00 00 00 00 00 00 00 12 24 06 02 01 0f 00 00 00 00 00 00 00 00 00 00 00 00 0c 24 03 03 01 03 00 02 04 00 00 00 11 24 02 11 01 02 13 04 02 03 00 00 00 00 00 00 00 0c 24 03 13 01 01 00 11 04 00 00 00 09 04 01 00 00 01 02 20 05 09 04 01 01 02 01 02 20 05 10 24 01 01 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 01 05 c4 00 01 08 25 01 00 00 01 01 00 07 05 81 11 04 00 01 09 04 02 00 00 01 02 20 06 09 04 02 01 01 01 02 20 06 10 24 01 13 00 01 01 00 00 00 02 03 00 00 00 00 06 24 02 01 02 10 07 05 82 05 c4 00 01 08 25 01 00 00 00 00 00 09 04 03 00 01 03 00 00 07 09 21 11 01 00 01 22 1f 00 07 05 83 03 40 00 0a"
+  },
+  "audioControl": {
+    "offset": 26,
+    "declaredTotalLength": 93,
+    "actualTotalLength": 93,
+    "headerControls": 0,
+    "clockSources": [
+      {
+        "entityId": 4,
+        "attributes": "0x01",
+        "controls": "0x05",
+        "associatedTerminal": 0
+      }
+    ]
+  },
+  "hidReportDescriptor": {
+    "length": 31,
+    "hex": "06 00 ff 09 01 a1 01 85 01 09 10 15 00 26 ff 00 75 08 95 08 91 02 85 02 09 11 95 30 81 02 c0"
+  },
+  "hidReportPayloadBits": {
+    "input": {
+      "2": 384
+    },
+    "output": {
+      "1": 64
+    }
+  },
+  "descriptors": [
+    {
+      "offset": 0,
+      "length": 9,
+      "type": "0x02"
+    },
+    {
+      "offset": 9,
+      "length": 8,
+      "type": "0x0B",
+      "descriptor": "IAD",
+      "firstInterface": 0,
+      "interfaceCount": 3,
+      "functionClass": "0x01",
+      "functionSubclass": "0x00",
+      "functionProtocol": "0x20"
+    },
+    {
+      "offset": 17,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 0,
+      "alternate": 0,
+      "declaredEndpoints": 0,
+      "class": "0x01",
+      "subclass": "0x01",
+      "protocol": "0x20"
+    },
+    {
+      "offset": 26,
+      "length": 9,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x01",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "audioControlHeaderControls": 0
+    },
+    {
+      "offset": 35,
+      "length": 8,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x0A",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "clockSource": {
+        "entityId": 4,
+        "attributes": "0x01",
+        "controls": "0x05",
+        "associatedTerminal": 0
+      }
+    },
+    {
+      "offset": 43,
+      "length": 17,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x02",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "terminal": "Input",
+      "entityId": 1,
+      "controls": 0
+    },
+    {
+      "offset": 60,
+      "length": 18,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x06",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      }
+    },
+    {
+      "offset": 78,
+      "length": 12,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x03",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "terminal": "Output",
+      "entityId": 3,
+      "controls": 0
+    },
+    {
+      "offset": 90,
+      "length": 17,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x02",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "terminal": "Input",
+      "entityId": 17,
+      "controls": 0
+    },
+    {
+      "offset": 107,
+      "length": 12,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x03",
+      "interface": {
+        "number": 0,
+        "alternate": 0,
+        "declaredEndpoints": 0,
+        "class": 1,
+        "subclass": 1
+      },
+      "terminal": "Output",
+      "entityId": 19,
+      "controls": 0
+    },
+    {
+      "offset": 119,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 1,
+      "alternate": 0,
+      "declaredEndpoints": 0,
+      "class": "0x01",
+      "subclass": "0x02",
+      "protocol": "0x20"
+    },
+    {
+      "offset": 128,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 1,
+      "alternate": 1,
+      "declaredEndpoints": 2,
+      "class": "0x01",
+      "subclass": "0x02",
+      "protocol": "0x20"
+    },
+    {
+      "offset": 137,
+      "length": 16,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x01",
+      "interface": {
+        "number": 1,
+        "alternate": 1,
+        "declaredEndpoints": 2,
+        "class": 1,
+        "subclass": 2
+      }
+    },
+    {
+      "offset": 153,
+      "length": 6,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x02",
+      "interface": {
+        "number": 1,
+        "alternate": 1,
+        "declaredEndpoints": 2,
+        "class": 1,
+        "subclass": 2
+      },
+      "formatTypeI": {
+        "formatType": 1,
+        "subslotBytes": 2,
+        "bitResolution": 16
+      }
+    },
+    {
+      "offset": 159,
+      "length": 7,
+      "type": "0x05",
+      "descriptor": "Endpoint",
+      "interface": {
+        "number": 1,
+        "alternate": 1,
+        "declaredEndpoints": 2,
+        "class": 1,
+        "subclass": 2
+      },
+      "address": "0x01",
+      "direction": "OUT",
+      "attributes": "0x05",
+      "interval": 1,
+      "maxPacketBytes": 196
+    },
+    {
+      "offset": 166,
+      "length": 8,
+      "type": "0x25"
+    },
+    {
+      "offset": 174,
+      "length": 7,
+      "type": "0x05",
+      "descriptor": "Endpoint",
+      "interface": {
+        "number": 1,
+        "alternate": 1,
+        "declaredEndpoints": 2,
+        "class": 1,
+        "subclass": 2
+      },
+      "address": "0x81",
+      "direction": "IN",
+      "attributes": "0x11",
+      "interval": 1,
+      "maxPacketBytes": 4
+    },
+    {
+      "offset": 181,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 2,
+      "alternate": 0,
+      "declaredEndpoints": 0,
+      "class": "0x01",
+      "subclass": "0x02",
+      "protocol": "0x20"
+    },
+    {
+      "offset": 190,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 2,
+      "alternate": 1,
+      "declaredEndpoints": 1,
+      "class": "0x01",
+      "subclass": "0x02",
+      "protocol": "0x20"
+    },
+    {
+      "offset": 199,
+      "length": 16,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x01",
+      "interface": {
+        "number": 2,
+        "alternate": 1,
+        "declaredEndpoints": 1,
+        "class": 1,
+        "subclass": 2
+      }
+    },
+    {
+      "offset": 215,
+      "length": 6,
+      "type": "0x24",
+      "descriptor": "Audio class-specific interface",
+      "subtype": "0x02",
+      "interface": {
+        "number": 2,
+        "alternate": 1,
+        "declaredEndpoints": 1,
+        "class": 1,
+        "subclass": 2
+      },
+      "formatTypeI": {
+        "formatType": 1,
+        "subslotBytes": 2,
+        "bitResolution": 16
+      }
+    },
+    {
+      "offset": 221,
+      "length": 7,
+      "type": "0x05",
+      "descriptor": "Endpoint",
+      "interface": {
+        "number": 2,
+        "alternate": 1,
+        "declaredEndpoints": 1,
+        "class": 1,
+        "subclass": 2
+      },
+      "address": "0x82",
+      "direction": "IN",
+      "attributes": "0x05",
+      "interval": 1,
+      "maxPacketBytes": 196
+    },
+    {
+      "offset": 228,
+      "length": 8,
+      "type": "0x25"
+    },
+    {
+      "offset": 236,
+      "length": 9,
+      "type": "0x04",
+      "descriptor": "Interface",
+      "number": 3,
+      "alternate": 0,
+      "declaredEndpoints": 1,
+      "class": "0x03",
+      "subclass": "0x00",
+      "protocol": "0x00"
+    },
+    {
+      "offset": 245,
+      "length": 9,
+      "type": "0x21",
+      "descriptor": "HID",
+      "interface": {
+        "number": 3,
+        "alternate": 0,
+        "declaredEndpoints": 1,
+        "class": 3,
+        "subclass": 0
+      },
+      "hidBcd": "0x0111",
+      "reportDescriptorLength": 31
+    },
+    {
+      "offset": 254,
+      "length": 7,
+      "type": "0x05",
+      "descriptor": "Endpoint",
+      "interface": {
+        "number": 3,
+        "alternate": 0,
+        "declaredEndpoints": 1,
+        "class": 3,
+        "subclass": 0
+      },
+      "address": "0x83",
+      "direction": "IN",
+      "attributes": "0x03",
+      "interval": 10,
+      "maxPacketBytes": 64
+    }
+  ],
+  "validation": {
+    "configurationLengthMatches": true,
+    "interfacesAndAlternatesMatchExpected": true,
+    "endpointsTypesIntervalsAndMaxPacketSizesMatchExpected": true,
+    "audioControlLengthMatches": true,
+    "interfaceEndpointCountsMatch": true,
+    "typeIFormatIsPcm16Stereo": true,
+    "terminalControlsAreUnadvertised": true,
+    "fixedClockAndSupportedControlsMatchComponent": true,
+    "hidReportLengthsMatchFirmware": true,
+    "allIsochronousPayloadsWithinFullSpeedLimit": true
+  }
+}

@@ -306,6 +306,34 @@ internal static class Program
             EvaluateCaptureOutcome(true, true, integrity.ComparedFrames, integrity.ComparedFrames, alignment.Correlation, integrity, false, HasIncompleteStereoFrame(partialFrameCapture)) != "FAIL")
             throw new InvalidOperationException("Non-frame-aligned truncated capture negative check was not rejected.");
 
+        var positionBlocksWithEmptyCallback = new[]
+        {
+            new CaptureBlock(0, 0, 100, 20, 20 * BlockAlign, 0, 1, 0, "None"),
+            new CaptureBlock(20, 20 * BlockAlign, 0, 0, 0, 0, 0, 0, "None"),
+            new CaptureBlock(20, 20 * BlockAlign, 120, 20, 20 * BlockAlign, 0, 2, 0, "None"),
+        };
+        var emptyCallbackContinuity = MeasureCaptureDevicePositionContinuity(positionBlocksWithEmptyCallback);
+        var brokenPositionContinuity = MeasureCaptureDevicePositionContinuity(new[]
+        {
+            positionBlocksWithEmptyCallback[0],
+            positionBlocksWithEmptyCallback[2] with { DevicePosition = 121 },
+            positionBlocksWithEmptyCallback[2] with { DevicePosition = 140 },
+        });
+        if (emptyCallbackContinuity.Gaps != 0 || emptyCallbackContinuity.Overlaps != 0 ||
+            brokenPositionContinuity.Gaps != 1 || brokenPositionContinuity.Overlaps != 1)
+            throw new InvalidOperationException("Empty WASAPI callbacks must not create position faults, while real gaps and overlaps remain detectable.");
+
+        var generatedNoiseReference = BuildDeterministicGeneratedNoise(2_048);
+        var generatedNoiseCapture = new byte[checked(37 * BlockAlign + generatedNoiseReference.Length)];
+        generatedNoiseReference.CopyTo(generatedNoiseCapture, 37 * BlockAlign);
+        var generatedNoiseIntegrity = CompareDeterministicGeneratedNoise(generatedNoiseCapture, 100);
+        var corruptedGeneratedNoise = (byte[])generatedNoiseCapture.Clone();
+        corruptedGeneratedNoise[(37 + 1_000) * BlockAlign] ^= 0x01;
+        var corruptedGeneratedNoiseIntegrity = CompareDeterministicGeneratedNoise(corruptedGeneratedNoise, 100);
+        if (generatedNoiseIntegrity.AlignmentState != "ALIGNED" || generatedNoiseIntegrity.CapturedFrameOffset != 37 ||
+            generatedNoiseIntegrity.MismatchSamples != 0 || corruptedGeneratedNoiseIntegrity.MismatchSamples == 0)
+            throw new InvalidOperationException("Deterministic generated-noise reference or corruption rejection failed.");
+
         var inserted = InsertStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8, duplicatePrevious: false);
         var dropped = DeleteStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8);
         var duplicated = InsertStereoFrame(syntheticCapture, captureLeadFrames + ProbeFrames + 8, duplicatePrevious: true);
@@ -341,6 +369,25 @@ internal static class Program
             throw new InvalidOperationException("Incorrect render endpoint selection negative check failed.");
 
         const long timingStartQpc = 1_000_000;
+        var freshTimedStatus = new TimedHidStatus(timingStartQpc + 500_000,
+            statusBaseline with { StatusSequence = 101 });
+        if (!IsFreshStatusAt(freshTimedStatus, statusBaseline, timingStartQpc + 1_000_000) ||
+            IsFreshStatusAt(freshTimedStatus, statusBaseline, timingStartQpc + 6_000_000))
+            throw new InvalidOperationException("Freshness evaluation accepted a stale HID status sample or rejected a current one.");
+        var continuousCaptureStatuses = new[]
+        {
+            new TimedHidStatus(timingStartQpc + 1_000_000, statusBaseline with { StatusSequence = 101 }),
+            new TimedHidStatus(timingStartQpc + 2_000_000, statusBaseline with { StatusSequence = 102 }),
+        };
+        var gappedCaptureStatuses = new[]
+        {
+            new TimedHidStatus(timingStartQpc + 6_000_000, statusBaseline with { StatusSequence = 101 }),
+        };
+        if (!HasContinuousHidSamples(statusBaseline, continuousCaptureStatuses,
+                timingStartQpc, timingStartQpc + 2_500_000) ||
+            HasContinuousHidSamples(statusBaseline, gappedCaptureStatuses,
+                timingStartQpc, timingStartQpc + 6_500_000))
+            throw new InvalidOperationException("Capture HID status polling accepted a missed or stale status interval.");
         var timingSamples = new[]
         {
             new TimedHidStatus(timingStartQpc + 2_000_000, statusBaseline with { UnderflowFrames = 2, DroppedFrames = 1, StatusSequence = 101 }),
@@ -451,6 +498,16 @@ internal static class Program
                 unappliedAcknowledgementRejected = !IsFreshAcknowledgement(unappliedAck, statusBaseline, 11),
                 failedControlAckRejected = failedControlOutcome == "FAIL",
                 unavailableControlAckNotRun = notRunWithoutAck == "NOT-RUN",
+                zeroLengthCaptureCallbacksDoNotCreatePositionFaults = emptyCallbackContinuity.Gaps == 0 && emptyCallbackContinuity.Overlaps == 0,
+                realCapturePositionGapsAndOverlapsDetected = brokenPositionContinuity.Gaps == 1 && brokenPositionContinuity.Overlaps == 1,
+                deterministicGeneratedNoiseReferenceVerified = generatedNoiseIntegrity.MismatchSamples == 0,
+                corruptedGeneratedNoiseRejected = corruptedGeneratedNoiseIntegrity.MismatchSamples > 0,
+                freshHidStatusRequiredForCaptureCounters = IsFreshStatusAt(freshTimedStatus, statusBaseline, timingStartQpc + 1_000_000),
+                staleHidStatusRejectedForCaptureCounters = !IsFreshStatusAt(freshTimedStatus, statusBaseline, timingStartQpc + 6_000_000),
+                continuousCaptureStatusSequenceRequired = HasContinuousHidSamples(statusBaseline, continuousCaptureStatuses,
+                    timingStartQpc, timingStartQpc + 2_500_000),
+                missingCaptureStatusIntervalRejected = !HasContinuousHidSamples(statusBaseline, gappedCaptureStatuses,
+                    timingStartQpc, timingStartQpc + 6_500_000),
                 wrongDeviceSelectionRejected = !SelectionFlowMatches(DataFlow.Capture, DataFlow.Render),
                 startupSteadyStopBoundaryAndPostPlaybackCountersSeparated = true,
                 prePlaybackAndPlaybackStartCounterIntervalsSeparated = true,
@@ -630,26 +687,21 @@ internal static class Program
         var captureBlocks = new List<CaptureBlock>();
         long fileFrames = 0;
         long rawBytes = 0;
-        long positionGaps = 0;
-        long positionOverlaps = 0;
         long unalignedBytes = 0;
         var discontinuityBlocks = 0;
         var timestampErrorBlocks = 0;
         var silentFlagBlocks = 0;
         Exception? recordingError = null;
+        var timedStatusSamples = new List<TimedHidStatus>();
+        var statusSampleGate = new object();
+        using var statusStop = new CancellationTokenSource();
+        string? statusPollingError = null;
         var stopped = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var recorder = new ExclusiveEventWasapiCapture(captureDevice, requestedFormat, bufferMs, rawCapture);
         recorder.DataAvailable += (data, flags, devicePosition, qpcPosition) =>
         {
             var alignedLength = data.Length - data.Length % recorder.WaveFormat.BlockAlign;
             var frames = alignedLength / recorder.WaveFormat.BlockAlign;
-            if (captureBlocks.Count > 0)
-            {
-                var previous = captureBlocks[^1];
-                var delta = devicePosition - (previous.DevicePosition + previous.Frames);
-                if (delta > 0) positionGaps += delta;
-                else if (delta < 0) positionOverlaps -= delta;
-            }
             var rawStart = rawBytes;
             var frameStart = fileFrames;
             var unaligned = data.Length - alignedLength;
@@ -666,11 +718,16 @@ internal static class Program
         };
         recorder.RecordingStopped += error => stopped.TrySetResult(error);
         var captureStartedQpc = 0L;
+        var captureStopQpc = 0L;
+        var armedStatusQpc = QpcNow100ns();
+        var statusPollingTask = Task.Run(() => PollDeviceStatus(hidStream, armed, timedStatusSamples,
+            statusSampleGate, statusStop.Token, error => statusPollingError = error));
         try
         {
             recorder.StartRecording();
             captureStartedQpc = recorder.CaptureStartedQpc100ns;
             await Task.Delay(TimeSpan.FromSeconds(seconds));
+            captureStopQpc = QpcNow100ns();
             recorder.StopRecording();
             recordingError = await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5));
         }
@@ -679,11 +736,24 @@ internal static class Program
             recordingError = ex;
             try { recorder.StopRecording(); } catch { }
         }
+        if (captureStopQpc == 0) captureStopQpc = QpcNow100ns();
 
-        var finalFresh = true;
-        HidStatus final;
-        try { final = ReadStatusAfter(hidStream, armed, TimeSpan.FromSeconds(3)); }
-        catch { final = armed; finalFresh = false; }
+        await Task.Delay(120);
+        statusStop.Cancel();
+        await statusPollingTask;
+        TimedHidStatus[] statusSamples;
+        lock (statusSampleGate) statusSamples = timedStatusSamples.ToArray();
+        var counterSamples = statusSamples.Where(sample => sample.Qpc100ns <= captureStopQpc).ToArray();
+        var counterSampleIndex = counterSamples.Length - 1;
+        var hasFreshCounterSample = counterSampleIndex >= 0;
+        var counterSample = hasFreshCounterSample ? counterSamples[counterSampleIndex] : default;
+        var finalStatusAgeMs = hasFreshCounterSample
+            ? Math.Max(0, (captureStopQpc - counterSample.Qpc100ns) / 10_000.0)
+            : (double?)null;
+        var finalFresh = IsFreshStatusAt(hasFreshCounterSample ? counterSample : null, armed, captureStopQpc) &&
+            HasContinuousHidSamples(armed, counterSamples, armedStatusQpc, captureStopQpc) &&
+            statusPollingError is null;
+        var final = hasFreshCounterSample ? counterSample.Status : armed;
 
         var pcm = captureBytes.ToArray();
         var rawPcm = rawCaptureBytes.ToArray();
@@ -692,14 +762,27 @@ internal static class Program
         var capturedFrames = exactFormat ? pcm.Length / BlockAlign : pcm.Length / Math.Max(1, captureFormat.BlockAlign);
         var rmsPeak = MeasurePcmLevel(pcm, captureFormat);
         var enoughFrames = capturedFrames >= seconds * SampleRate * 95L / 100L;
+        var positionContinuity = MeasureCaptureDevicePositionContinuity(captureBlocks);
+        var positionGaps = positionContinuity.Gaps;
+        var positionOverlaps = positionContinuity.Overlaps;
+        GeneratedNoiseIntegrityResult? deterministicNoise = signalName == "noise"
+            ? CompareDeterministicGeneratedNoise(pcm, SampleRate / 2)
+            : null;
+        var generatedFrameDelta = unchecked(final.GeneratedFrames - armed.GeneratedFrames);
+        var captureFrameDelta = unchecked(final.CaptureFrames - armed.CaptureFrames);
+        var expectedFrameDelta = Math.Max(generatedFrameDelta, captureFrameDelta);
+        var counterFrameTolerance = Math.Max(2 * bufferMs * SampleRate / 1000, 1024);
+        var firmwareFrameCountMatchesCapture = Math.Abs((long)expectedFrameDelta - capturedFrames) <= counterFrameTolerance;
         var packetFault = positionGaps != 0 || positionOverlaps != 0 || unalignedBytes != 0 ||
             discontinuityBlocks != 0 || timestampErrorBlocks != 0 || recorder.EventWaitTimeoutCount != 0;
         var signalPresent = rmsPeak.NonzeroSamples > capturedFrames && rmsPeak.PeakLsb >= 512 && rmsPeak.RmsLsb >= 128;
+        var deterministicNoisePass = deterministicNoise is null ||
+            (deterministicNoise.Value.AlignmentState == "ALIGNED" && deterministicNoise.Value.MismatchSamples == 0);
         var outcome = !exactFormat || association is null || !enoughFrames || recordingError is not null || !finalFresh
             ? "INCONCLUSIVE"
             : packetFault || !signalPresent || final.UnderflowFrames != armed.UnderflowFrames ||
               final.DroppedFrames != armed.DroppedFrames || final.InvalidBytes != armed.InvalidBytes ||
-              final.StaleFrames != armed.StaleFrames
+              final.StaleFrames != armed.StaleFrames || !firmwareFrameCountMatchesCapture || !deterministicNoisePass
                 ? "FAIL"
                 : "PASS";
         object? frequency = signalName == "synth" ? new
@@ -727,12 +810,37 @@ internal static class Program
             format = FormatInfo(captureFormat), exactFormat,
             capture = new { frames = capturedFrames, requiredMinimumFrames = seconds * SampleRate * 95L / 100L,
                 rawBytes = rawPcm.Length, alignedBytes = pcm.Length, unalignedBytes, blocks = captureBlocks.Count,
+                emptyDataCallbacks = captureBlocks.Count(block => block.Frames == 0),
                 positionGaps, positionOverlaps, discontinuityBlocks, timestampErrorBlocks, silentFlagBlocks,
                 eventWaitTimeouts = recorder.EventWaitTimeoutCount, enoughFrames },
+            deterministicSignalIntegrity = deterministicNoise is null ? null : new
+            {
+                signal = "TRN-01 deterministic stereo xorshift PCM reference",
+                state = deterministicNoise.Value.AlignmentState,
+                capturedFrameOffset = deterministicNoise.Value.CapturedFrameOffset,
+                comparedFrames = deterministicNoise.Value.ComparedFrames,
+                comparedSamples = deterministicNoise.Value.ComparedSamples,
+                exactSamples = deterministicNoise.Value.ExactSamples,
+                mismatchSamples = deterministicNoise.Value.MismatchSamples,
+                maxAbsErrorLsb = deterministicNoise.Value.MaxAbsErrorLsb,
+                rmsErrorLsb = deterministicNoise.Value.RmsErrorLsb,
+            },
             signalAnalysis = new { rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
                 nonzeroSamples = rmsPeak.NonzeroSamples, zeroCrossingFrequencyHz = frequency },
             firmware = new { armed = armed.ToObject(), final = final.ToObject(), finalStatusFresh = finalFresh,
-                generatedFrames = unchecked(final.GeneratedFrames - armed.GeneratedFrames),
+                generatedFrames = generatedFrameDelta,
+                captureFrames = captureFrameDelta,
+                counterFrameTolerance,
+                firmwareFrameCountMatchesCapture,
+                statusAgeAtCaptureStopMs = finalStatusAgeMs,
+                statusSequenceContinuousThroughCaptureStop = HasContinuousHidSamples(armed, counterSamples,
+                    armedStatusQpc, captureStopQpc),
+                statusPollingError,
+                statusSamples = statusSamples.Select(sample => new
+                {
+                    qpc100ns = sample.Qpc100ns,
+                    status = sample.Status.ToObject(),
+                }).ToArray(),
                 underflowFrames = unchecked(final.UnderflowFrames - armed.UnderflowFrames),
                 droppedFrames = unchecked(final.DroppedFrames - armed.DroppedFrames),
                 staleFrames = unchecked(final.StaleFrames - armed.StaleFrames) },
@@ -743,8 +851,10 @@ internal static class Program
         await File.WriteAllTextAsync(resultPath, JsonSerializer.Serialize(result, JsonOptions));
         Console.WriteLine(JsonSerializer.Serialize(new { outcome, signal = signalName, format = FormatInfo(captureFormat),
             capturedFrames, rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
-            zeroCrossingFrequencyHz = frequency, generatedFrames = unchecked(final.GeneratedFrames - armed.GeneratedFrames),
-            positionGaps, discontinuityBlocks, eventWaitTimeouts = recorder.EventWaitTimeoutCount,
+            zeroCrossingFrequencyHz = frequency, generatedFrames = generatedFrameDelta,
+            captureFrames = captureFrameDelta, firmwareFrameCountMatchesCapture,
+            finalStatusAgeMsAtCaptureStop = finalStatusAgeMs,
+            positionGaps, positionOverlaps, discontinuityBlocks, eventWaitTimeouts = recorder.EventWaitTimeoutCount,
             evidenceDirectoryName = Path.GetFileName(outputDirectory) }, JsonOptions));
         return OutcomeExitCode(outcome);
     }
@@ -2010,6 +2120,32 @@ internal static class Program
     private static bool SequenceAdvanced(ushort candidate, ushort baseline) =>
         unchecked((short)(ushort)(candidate - baseline)) > 0;
 
+    private static bool IsFreshStatusAt(TimedHidStatus? sample, HidStatus baseline, long observationQpc100ns,
+        long maximumAge100ns = 5_000_000)
+    {
+        if (sample is not { } timed || timed.Qpc100ns > observationQpc100ns ||
+            observationQpc100ns - timed.Qpc100ns > maximumAge100ns)
+            return false;
+        return SequenceAdvanced(timed.Status.StatusSequence, baseline.StatusSequence);
+    }
+
+    private static bool HasContinuousHidSamples(HidStatus baseline, IReadOnlyList<TimedHidStatus> samples,
+        long baselineQpc100ns, long endQpc100ns, long maximumInterval100ns = 5_000_000)
+    {
+        if (baselineQpc100ns < 0 || endQpc100ns < baselineQpc100ns) return false;
+        var previousQpc = baselineQpc100ns;
+        var previousSequence = baseline.StatusSequence;
+        foreach (var sample in samples)
+        {
+            if (sample.Qpc100ns < previousQpc || sample.Qpc100ns - previousQpc > maximumInterval100ns ||
+                !SequenceAdvanced(sample.Status.StatusSequence, previousSequence))
+                return false;
+            previousQpc = sample.Qpc100ns;
+            previousSequence = sample.Status.StatusSequence;
+        }
+        return endQpc100ns - previousQpc <= maximumInterval100ns;
+    }
+
     private static ushort NextSequence(ushort current)
     {
         var next = unchecked((ushort)(current + 1));
@@ -2061,6 +2197,123 @@ internal static class Program
             }
             await Task.Yield();
         }
+    }
+
+    private static (long Gaps, long Overlaps) MeasureCaptureDevicePositionContinuity(
+        IReadOnlyList<CaptureBlock> blocks)
+    {
+        long gaps = 0;
+        long overlaps = 0;
+        CaptureBlock? previousDataBlock = null;
+        foreach (var block in blocks)
+        {
+            // WASAPI/NAudio may deliver an empty callback with a zero device position.
+            // It has no sample interval and must not replace the preceding audio block.
+            if (block.Frames <= 0) continue;
+            if (previousDataBlock is { } previous)
+            {
+                var delta = block.DevicePosition - (previous.DevicePosition + previous.Frames);
+                if (delta > 0) gaps += delta;
+                else if (delta < 0) overlaps -= delta;
+            }
+            previousDataBlock = block;
+        }
+        return (gaps, overlaps);
+    }
+
+    private static GeneratedNoiseIntegrityResult CompareDeterministicGeneratedNoise(byte[] capturePcm,
+        int maximumLeadingFrames)
+    {
+        var captureFrames = capturePcm.Length / BlockAlign;
+        const int probeFrames = 256;
+        if (capturePcm.Length % BlockAlign != 0 || captureFrames < probeFrames)
+            return new GeneratedNoiseIntegrityResult("INSUFFICIENT_CAPTURE", -1, 0, 0, 0, 0, 0, null);
+
+        var lastSearchOffset = Math.Min(Math.Max(0, maximumLeadingFrames), captureFrames - probeFrames);
+        var capturedFrameOffset = -1;
+        for (var offset = 0; offset <= lastSearchOffset; offset++)
+        {
+            uint leftState = 0x1ACEB00C;
+            uint rightState = 0x91E10DA5;
+            var matches = true;
+            for (var frame = 0; frame < probeFrames; frame++)
+            {
+                var left = NextGeneratedSample(ref leftState);
+                var right = NextGeneratedSample(ref rightState);
+                var byteOffset = (offset + frame) * BlockAlign;
+                if (BinaryPrimitives.ReadInt16LittleEndian(capturePcm.AsSpan(byteOffset, sizeof(short))) != left ||
+                    BinaryPrimitives.ReadInt16LittleEndian(capturePcm.AsSpan(byteOffset + sizeof(short), sizeof(short))) != right)
+                {
+                    matches = false;
+                    break;
+                }
+            }
+            if (!matches) continue;
+            capturedFrameOffset = offset;
+            break;
+        }
+
+        if (capturedFrameOffset < 0)
+            return new GeneratedNoiseIntegrityResult("UNMATCHED", -1, 0, 0, 0, 0, 0, null);
+
+        uint expectedLeftState = 0x1ACEB00C;
+        uint expectedRightState = 0x91E10DA5;
+        long exactSamples = 0;
+        long mismatchSamples = 0;
+        long sumSquaredError = 0;
+        var maxAbsError = 0;
+        var comparedFrames = captureFrames - capturedFrameOffset;
+        for (var frame = 0; frame < comparedFrames; frame++)
+        {
+            var expectedLeft = NextGeneratedSample(ref expectedLeftState);
+            var expectedRight = NextGeneratedSample(ref expectedRightState);
+            var byteOffset = (capturedFrameOffset + frame) * BlockAlign;
+            var actualLeft = BinaryPrimitives.ReadInt16LittleEndian(capturePcm.AsSpan(byteOffset, sizeof(short)));
+            var actualRight = BinaryPrimitives.ReadInt16LittleEndian(capturePcm.AsSpan(byteOffset + sizeof(short), sizeof(short)));
+            Accumulate(expectedLeft, actualLeft, ref exactSamples, ref mismatchSamples, ref maxAbsError, ref sumSquaredError);
+            Accumulate(expectedRight, actualRight, ref exactSamples, ref mismatchSamples, ref maxAbsError, ref sumSquaredError);
+        }
+        var comparedSamples = checked(comparedFrames * Channels);
+        var rmsError = comparedSamples == 0 ? (double?)null : Math.Sqrt(sumSquaredError / (double)comparedSamples);
+        return new GeneratedNoiseIntegrityResult("ALIGNED", capturedFrameOffset, comparedFrames,
+            comparedSamples, exactSamples, mismatchSamples, maxAbsError, rmsError);
+    }
+
+    private static byte[] BuildDeterministicGeneratedNoise(int frames)
+    {
+        var pcm = new byte[checked(frames * BlockAlign)];
+        uint leftState = 0x1ACEB00C;
+        uint rightState = 0x91E10DA5;
+        for (var frame = 0; frame < frames; frame++)
+        {
+            BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(frame * BlockAlign, sizeof(short)),
+                NextGeneratedSample(ref leftState));
+            BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(frame * BlockAlign + sizeof(short), sizeof(short)),
+                NextGeneratedSample(ref rightState));
+        }
+        return pcm;
+    }
+
+    private static short NextGeneratedSample(ref uint state)
+    {
+        unchecked
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+        }
+        return (short)((short)(state >> 16) / 8);
+    }
+
+    private static void Accumulate(short expected, short actual, ref long exactSamples,
+        ref long mismatchSamples, ref int maxAbsError, ref long sumSquaredError)
+    {
+        if (expected == actual) exactSamples++;
+        else mismatchSamples++;
+        var error = (int)actual - expected;
+        var absoluteError = Math.Abs(error);
+        if (absoluteError > maxAbsError) maxAbsError = absoluteError;
+        sumSquaredError += (long)error * error;
     }
 
     private static StatusCounterTiming SplitStatusCounterDeltas(HidStatus baseline, TimedHidStatus[] samples,
@@ -2503,6 +2756,9 @@ internal static class Program
         long CapturedDevicePosition, long DeltaFramesFromNominal, double Correlation);
     private readonly record struct CaptureBlock(long FileFrameStart, long FileRawByteStart, long DevicePosition, int Frames,
         int RawBytes, int UnalignedBytes, long QpcPosition100ns, int FlagsNumeric, string Flags);
+    private readonly record struct GeneratedNoiseIntegrityResult(string AlignmentState, int CapturedFrameOffset,
+        long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
+        int MaxAbsErrorLsb, double? RmsErrorLsb);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
     private readonly record struct TimedHidStatus(long Qpc100ns, HidStatus Status);
     private readonly record struct CounterDeltas(ulong UnderflowFrames, ulong DroppedFrames, ulong InvalidBytes, ulong StaleFrames)
@@ -2613,7 +2869,15 @@ internal static class Program
             appliedSequence = AppliedSequence,
             statusSequence = StatusSequence,
             lifecycleGeneration = LifecycleGeneration,
-            mode = Mode == 1 ? "identity" : "generated",
+            mode = Mode switch
+            {
+                0 => "generated",
+                1 => "identity",
+                2 => "waveshaper",
+                3 => "delay",
+                4 => "synth",
+                _ => "unknown",
+            },
             route = Route,
             gainLevel = GainLevel,
             muted = Muted != 0,
