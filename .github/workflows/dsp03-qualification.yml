@@ -42,60 +42,7 @@ jobs:
           size evidence/native > evidence/size.txt
           objdump -d -C evidence/native > evidence/disassembly.txt
           grep -q '^SUMMARY,[0-9]*,0$' evidence/results.csv
-          grep -q '^END
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: dsp03-${{ matrix.name }}
-          path: evidence/
-  s3-build:
-    runs-on: ubuntu-latest
-    container: espressif/idf:v5.4.2
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Build pinned target and retain instruction evidence
-        shell: bash
-        run: |
-          set -euxo pipefail
-          mkdir -p evidence
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git rev-parse HEAD > evidence/source.txt
-          source "$IDF_PATH/export.sh"
-          git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf.txt
-          test "$(cat evidence/idf.txt)" = f5c3654a1c2d2a01f7f67def7a0dc48e691f63c0
-          git clone --depth 1 --branch v1.6.0 https://github.com/espressif/esp-dsp.git /tmp/esp-dsp
-          export ESP_DSP_PATH=/tmp/esp-dsp
-          git -C "$ESP_DSP_PATH" rev-parse HEAD | tee evidence/esp-dsp.txt
-          test "$(cat evidence/esp-dsp.txt)" = 3a8bade3e4f702770cc8e9ff22329c803acea51b
-          xtensa-esp-elf-g++ --version > evidence/compiler.txt
-          idf.py -C "$SPEC/firmware" set-target esp32s3
-          idf.py -C "$SPEC/firmware" build 2>&1 | tee evidence/build.log
-          idf.py -C "$SPEC/firmware" size | tee evidence/size.txt
-          cp "$SPEC/firmware/sdkconfig" evidence/
-          cp "$SPEC/firmware/build/s3_accel_benchmark."{elf,bin,map} evidence/
-          cp "$SPEC/firmware/build/bootloader/bootloader.bin" evidence/
-          cp "$SPEC/firmware/build/partition_table/partition-table.bin" evidence/
-          cp "$SPEC/firmware/build/flasher_args.json" evidence/
-          xtensa-esp-elf-objdump -d -C evidence/s3_accel_benchmark.elf > evidence/disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_dotprod_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-dot-disassembly.txt
-          grep -qi 'ee.ldf.128.ip' evidence/aes3-dot-disassembly.txt
-          grep -qi 'madd.s' evidence/aes3-dot-disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_fft2r_fc32_aes3_ evidence/s3_accel_benchmark.elf > evidence/aes3-fft-disassembly.txt
-          grep -qi 'ee.ldf.64.ip' evidence/aes3-fft-disassembly.txt
-          xtensa-esp-elf-objdump -d --disassemble=dsps_biquad_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-biquad-disassembly.txt
-          grep -qi 'madd.s' evidence/aes3-biquad-disassembly.txt
-          cp "$ESP_DSP_PATH/LICENSE" evidence/ESP-DSP-LICENSE
-          cp "$IDF_PATH/LICENSE" evidence/ESP-IDF-LICENSE
-          (cd evidence && sha256sum *.bin *.elf > SHA256SUMS)
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: dsp03-s3-build-only
-          path: evidence/
- evidence/results.csv
+          grep -q '^END$' evidence/results.csv
           python3 research/rag-convergence-001/trace_verify.py evidence/results.csv | tee evidence/trace-replay.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -126,7 +73,7 @@ jobs:
           test "$(cat evidence/esp-dsp.txt)" = 3a8bade3e4f702770cc8e9ff22329c803acea51b
           xtensa-esp-elf-g++ --version > evidence/compiler.txt
           idf.py -C "$SPEC/firmware" set-target esp32s3
-          idf.py -C "$SPEC/firmware" build
+          idf.py -C "$SPEC/firmware" build 2>&1 | tee evidence/build.log
           idf.py -C "$SPEC/firmware" size | tee evidence/size.txt
           cp "$SPEC/firmware/sdkconfig" evidence/
           cp "$SPEC/firmware/build/s3_accel_benchmark."{elf,bin,map} evidence/
