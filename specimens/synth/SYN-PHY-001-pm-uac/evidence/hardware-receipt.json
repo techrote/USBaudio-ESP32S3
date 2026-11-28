@@ -43,7 +43,13 @@
   },
   "recovery": {
     "bootButtonSequence": "Hold BOOT, tap RESET, release RESET, then release BOOT after reset. Reidentify the newly enumerated ESP32-S3 before flashing.",
-    "romUsbOtgDownloadPhysicallyVerified": false,
+    "romUsbOtgDownloadPhysicallyVerified": true,
+    "allocatedBoardReidentifiedAfterEnumerationChange": true,
+    "readOnlyFlashIdVerified": true,
+    "currentFirmwareReflashAndImageReadbackVerified": true,
+    "postRecoveryUacCaptureVerified": true,
+    "recoveryEvidence": "evidence/rom-recovery-2026-11-28.json",
+    "esptoolAutomaticResetReturnedPortDisappearanceErrorAfterVerifiedWrites": true,
     "restoreOriginalFlashFromPrivateBackupAvailable": true,
     "restoreOperationPhysicallyTested": false,
     "restoringFlashDoesNotRestoreEfuse": true

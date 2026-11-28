@@ -134,6 +134,21 @@
       "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-min3ms.receipt.json",
       "sizeBytes": 889,
       "sha256": "c02f4c01f4a9f7ec8e4940942be0362e8e205279c4fc2c8a6b953ae47bf0eb31"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28.wav",
+      "sizeBytes": 1920058,
+      "sha256": "0eb40d0ef28bae955b14c325620ad179410c2cf62c19d0912d57b79ce64c2f6a"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28.receipt.json",
+      "sizeBytes": 847,
+      "sha256": "c442aec63dbcc5e0f93abf3760f3143bfd4a9e2e70aa2d3205812fb7a470d7b7"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28-analysis.json",
+      "sizeBytes": 4629,
+      "sha256": "e072a8d6d0f2b13ed72753badc0d4c982eb8bd6f99c24a6dfd163498f0ae18b9"
     }
   ],
   "exclusiveMode": {
@@ -145,5 +160,20 @@
       10,
       3
     ]
+  },
+  "postRecoveryTrial": {
+    "status": "PASS for endpoint return and non-silent finite stereo capture; shared-mode continuity only",
+    "requestedSeconds": 5,
+    "hostElapsedSeconds": 5.0552852,
+    "capturedFrames": 240000,
+    "sampleRate": 48000,
+    "channels": 2,
+    "format": "32 bit IEEFloat: 48000Hz 2 channels",
+    "finiteSamples": true,
+    "nonSilent": true,
+    "zeroFrames": 0,
+    "adjacentDuplicateFrames": 0,
+    "fullScaleClippedSamples": 0,
+    "sampleExactComparison": "NOT-RUN"
   }
 }

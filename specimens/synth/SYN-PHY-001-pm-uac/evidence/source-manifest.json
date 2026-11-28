@@ -20,8 +20,8 @@
   "sourceFiles": [
     {
       "path": "specimens/synth/SYN-PHY-001-pm-uac/README.md",
-      "sizeBytes": 13082,
-      "sha256": "4fbf84992863db540e9ddd4770bbcc0a8500bcee6092d43de74aa3426af66a6b"
+      "sizeBytes": 13895,
+      "sha256": "cbfaee53b7f4eb39ecaf827aab0745f43fb3b5b9d54b18ce74e8644b8b18d9d6"
     },
     {
       "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/CMakeLists.txt",
@@ -97,12 +97,12 @@
   "artifactManifest": {
     "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1/artifact-manifest.json",
     "sizeBytes": 780,
-    "sha256": "9d5ef9e9f17f7491f171eb38988eb72702cc6741f6a11546442079015405b91a"
+    "sha256": "4056fc2d1ebc459fd94f6b790554d31b5e233bc96a61f289bdf1dd04a1732564"
   },
   "firmwareZip": {
     "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1.zip",
-    "sizeBytes": 144012,
-    "sha256": "b7340502c9b63c9578adbf5f0928ab2461ce5b2e68c79c3ba311d3ebdc81078c"
+    "sizeBytes": 139565,
+    "sha256": "befd0e43afceff984f726f8235814d5a5853348a7cb260e5144b64304eb438a8"
   },
   "appImage": {
     "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1/syn_phy_001_capture.bin",
