@@ -14,7 +14,8 @@ $firmwareDirectory = $PSScriptRoot
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
 $backupPath = [System.IO.Path]::GetFullPath($BackupDirectory)
 $repoPrefix = $repositoryRoot.TrimEnd('\') + '\'
-if ($backupPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+if ($backupPath.Equals($repositoryRoot, [StringComparison]::OrdinalIgnoreCase) -or
+    $backupPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) {
     throw "Backups must be outside the public repository. Supplied: $backupPath"
 }
 if (-not $AllowBootloaderAndPartitionWrite) {
