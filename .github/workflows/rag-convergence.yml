@@ -1,0 +1,66 @@
+name: RAG convergence computational evidence
+on:
+  pull_request:
+    paths:
+      - 'research/**'
+      - 'docs/rag/**'
+      - '.github/workflows/rag-convergence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rag-convergence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  computational:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact source, deterministic CLI replay, independent arithmetic and corpus
+        run: |
+          set -euxo pipefail
+          mkdir -p convergence-evidence
+          git rev-parse HEAD > convergence-evidence/source.txt
+          git rev-parse HEAD^{tree} > convergence-evidence/tree.txt
+          node --version
+          node research/rag-compute-001/verify.mjs | tee convergence-evidence/node-replay.txt
+          python3 research/rag-convergence-001/independent.py | tee convergence-evidence/independent.json
+          python3 research/rag-convergence-001/cluster.py convergence-evidence/cluster.csv
+          python3 research/rag-convergence-001/retrieval.py convergence-evidence | tee convergence-evidence/retrieval-summary.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: convergence-computational
+          path: convergence-evidence/
+  archive-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Read-only exact Diviner evidence checkout
+        run: |
+          set -euxo pipefail
+          mkdir -p convergence-evidence
+          git rev-parse HEAD > convergence-evidence/source.txt
+          git init /tmp/diviner-reference
+          git -C /tmp/diviner-reference remote add origin https://github.com/techrote/cyd-diviner.git
+          timeout 240 git -C /tmp/diviner-reference fetch --depth=1 origin 771064d419c4391f8252a31107606f4a801e8186
+          git -C /tmp/diviner-reference checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/diviner-reference rev-parse HEAD)" = 771064d419c4391f8252a31107606f4a801e8186
+          python3 research/rag-convergence-001/archive_recovery.py /tmp/diviner-reference/evidence | tee convergence-evidence/archive-recovery.json
+          node research/rag-compute-001/verify.mjs /tmp/diviner-reference/evidence | tee convergence-evidence/empirical-replay.txt
+          python3 research/rag-convergence-001/raw_replay.py /tmp/diviner-reference/evidence convergence-evidence | tee convergence-evidence/raw-replay.txt
+          python3 research/rag-convergence-001/baseline_replay.py /tmp/diviner-reference/evidence convergence-evidence | tee convergence-evidence/baseline-replay.txt
+          python3 research/rag-convergence-001/fan_sdr_replay.py /tmp/diviner-reference/evidence convergence-evidence/fan-replay | tee convergence-evidence/fan-replay.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: convergence-archive-recovery
+          path: convergence-evidence/

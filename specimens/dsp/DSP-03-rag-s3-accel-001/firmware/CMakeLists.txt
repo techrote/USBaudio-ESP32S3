@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+if(NOT DEFINED ENV{ESP_DSP_PATH})
+  message(FATAL_ERROR "Set ESP_DSP_PATH to pinned esp-dsp checkout")
+endif()
+set(EXTRA_COMPONENT_DIRS "$ENV{ESP_DSP_PATH}")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(s3_accel_benchmark)

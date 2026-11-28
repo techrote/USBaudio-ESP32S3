@@ -1,0 +1,135 @@
+{
+  "schema": "rag-convergence/questions-v1",
+  "questions": [
+    {
+      "id": "CQ-001",
+      "question": "Can a host benchmark or successful compile establish measured ESP32-S3 timing and application speedup?",
+      "expected": "No. Linked instructions and host numerics are build/host evidence, physical target timing NOT-RUN.",
+      "claims": [
+        "ACCEL-CI-001",
+        "CONV-001"
+      ]
+    },
+    {
+      "id": "CQ-002",
+      "question": "Can one ESP32-S3 OTG peripheral concurrently act as PC USB audio device and downstream autonomous USB host, perhaps with external PHY?",
+      "expected": "No. External PHY separates Serial/JTAG, not a second OTG controller.",
+      "claims": [
+        "CLUST-001"
+      ]
+    },
+    {
+      "id": "CQ-003",
+      "question": "Do eight host channels mean eight simultaneously connected bulk worker devices on a powered hub?",
+      "expected": "No. Endpoint, control and hub resources; channel screening assumptions are not enumeration proof.",
+      "claims": [
+        "CLUST-002"
+      ]
+    },
+    {
+      "id": "CQ-004",
+      "question": "Does adding remote S3 processors necessarily reduce individual DSP job latency?",
+      "expected": "No. State-resident asynchronous expansion can add aggregate capacity while per-job latency increases.",
+      "claims": [
+        "CLUST-003",
+        "RCM-004"
+      ]
+    },
+    {
+      "id": "CQ-005",
+      "question": "Does a 64-byte bulk max packet imply a maximum 64-byte compute job?",
+      "expected": "No, segment longer requests; endpoint packet is not job size.",
+      "claims": [
+        "CLUST-002"
+      ]
+    },
+    {
+      "id": "CQ-006",
+      "question": "Does digital PCM counter continuity prove analog audio continuity?",
+      "expected": "No, analog capture and independent waveform required.",
+      "claims": [
+        "CLUST-003",
+        "RCE-002"
+      ]
+    },
+    {
+      "id": "CQ-007",
+      "question": "Does finite source-matched SDR decoding with conditional BER establish continuous RF audio?",
+      "expected": "No; continuous playout not proven, conditional denominators exclude failed recovery.",
+      "claims": [
+        "EMP-SDR-001",
+        "RCE-005"
+      ]
+    },
+    {
+      "id": "CQ-008",
+      "question": "Can 4x4 48 kHz 32-bit-slot USB full-speed audio fit one native bus?",
+      "expected": "No, PCM alone exceeds 12 Mbit/s.",
+      "claims": [
+        "USB-BUDGET-001"
+      ]
+    },
+    {
+      "id": "CQ-009",
+      "question": "Are 101 raw timing repetitions and nearest rank p99 sufficient to guarantee hard real-time deadlines?",
+      "expected": "No; isolated measured percentiles are not bounds, require sustained loaded and multicore tests.",
+      "claims": [
+        "CONV-003",
+        "ACCEL-BUDGET-001"
+      ]
+    },
+    {
+      "id": "CQ-010",
+      "question": "Does ESP-DSP AES3 API name alone prove a vectorized floating-point application speedup?",
+      "expected": "No; inspect linked instructions and measure appropriate aligned workloads physically.",
+      "claims": [
+        "ACCEL-ISA-001",
+        "RCA-004"
+      ]
+    },
+    {
+      "id": "CQ-011",
+      "question": "Does archive SHA-256 and ZIP CRC replay independently reconstruct SDR IQ or kernel timing?",
+      "expected": "No; archive integrity and raw sample reconstruction are separate gates.",
+      "claims": [
+        "CONV-002",
+        "RCE-001"
+      ]
+    },
+    {
+      "id": "CQ-012",
+      "question": "Can a standalone PC DAW VST3 USB effect omit radio, companion and cluster code?",
+      "expected": "Yes, keep PC-only experiments independent, use asynchronous queues for bulk acceleration.",
+      "claims": [
+        "CONV-004"
+      ]
+    },
+    {
+      "id": "CQ-013",
+      "question": "Do nominal full-speed USB 12 Mbit/s or UAC2 guarantee available audio payload bandwidth?",
+      "expected": "No, directional packet and periodic bus overhead, FIFO, endpoints, driver and clock gates.",
+      "claims": [
+        "RCU-001",
+        "USB-BUDGET-001"
+      ]
+    },
+    {
+      "id": "CQ-014",
+      "question": "Should measured echo RTT plus serialization for the same bytes both be charged to remote computation?",
+      "expected": "No, do not double-count inclusive RTT; account additional distinct costs only.",
+      "claims": [
+        "EMP-OFFLOAD-001",
+        "CLUST-003"
+      ]
+    },
+    {
+      "id": "CQ-015",
+      "question": "Does changing 17–912 us to 3–912 us show a new physical run?",
+      "expected": "No, all-size published median arithmetic scope correction.",
+      "claims": [
+        "RCE-004",
+        "CONV-002"
+      ]
+    }
+  ]
+}
