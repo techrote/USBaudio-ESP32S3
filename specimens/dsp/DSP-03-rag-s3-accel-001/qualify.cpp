@@ -15,7 +15,7 @@
 using namespace s3lab;
 namespace {
 constexpr unsigned N=512,T=64,V=32,W=64,H=48;
-alignas(16) float a[2*N+T],b[N],out[N],alt[N],tab[table_n],ring[1024],ring2[1024];
+alignas(16) float a[2*N+T],b[N],h[T],out[N],alt[N],tab[table_n],ring[1024],ring2[1024];
 alignas(16) int16_t aq[N],bq[N],qt[table_n];
 alignas(16) Complex z[N],tw[N/2];
 alignas(16) Mode modes[V];
@@ -75,9 +75,9 @@ void lowpass_taps(){
     double sum=0;
     for(unsigned i=0;i<T;++i){
         double k=double(i)-(T-1)*0.5;
-        b[i]=float(std::sin(0.4*pi*k)/(pi*k)*(0.54-0.46*std::cos(2*pi*i/(T-1))));sum+=b[i];
+        h[i]=float(std::sin(0.4*pi*k)/(pi*k)*(0.54-0.46*std::cos(2*pi*i/(T-1))));sum+=h[i];
     }
-    for(unsigned i=0;i<T;++i)b[i]=float(b[i]/sum);
+    for(unsigned i=0;i<T;++i)h[i]=float(h[i]/sum);
 }
 void numerical(){
     Stats d,d4,q,osc,oq,pm,pm0;
@@ -114,6 +114,9 @@ void numerical(){
             carrier+=step;mod+=ms;
         }
         wrap_ok=wrap_ok&&phase==phaseq&&phase==start;
+#ifdef ESP_PLATFORM
+        if(j%(N*8)==0)vTaskDelay(1);
+#endif
     }
     gate("phase_wrap_and_block_state",wrap_ok);
     osc.report("osc_float_linear",6e-6);oq.report("osc_q15_linear",5e-5);pm.report("pm_table",2e-5);pm0.report("pm_direct_float",3e-6);
@@ -139,11 +142,11 @@ void numerical(){
         ma.add(modal_aos(x,modes,V),ref);ms2.add(modal_soa(x,mc,mr,my1,my2,mg,V),ref);
     }
     ma.report("modal_aos",2e-5);ms2.report("modal_soa",2e-5);
-    lowpass_taps();fir(a,b,out,N,T,dot);fir(a,b,alt,N,T,dot4);
-    Stats fs,fu,dec;for(unsigned i=0;i<N;++i){double r=oracle_dot(a+i,b,T);fs.add(out[i],r);fu.add(alt[i],r);}
+    lowpass_taps();fir(a,h,out,N,T,dot);fir(a,h,alt,N,T,dot4);
+    Stats fs,fu,dec;for(unsigned i=0;i<N;++i){double r=oracle_dot(a+i,h,T);fs.add(out[i],r);fu.add(alt[i],r);}
     fs.report("fir_scalar",2e-6);fu.report("fir_unroll",2e-6);
-    decimate2(a,b,out,N,T,dot4);for(unsigned i=0;i<N;++i)dec.add(out[i],oracle_dot(a+2*i,b,T));dec.report("fir_decimate2",2e-6);
-    double dc=0,stop=0;for(unsigned i=0;i<T;++i){dc+=b[i];stop+=b[i]*(i%2?-1:1);}
+    decimate2(a,h,out,N,T,dot4);for(unsigned i=0;i<N;++i)dec.add(out[i],oracle_dot(a+2*i,h,T));dec.report("fir_decimate2",2e-6);
+    double dc=0,stop=0;for(unsigned i=0;i<T;++i){dc+=h[i];stop+=h[i]*(i%2?-1:1);}
     gate("decimator_dc",std::fabs(dc-1)<=1e-6,std::fabs(dc-1),1e-6);
     gate("decimator_nyquist",std::fabs(stop)<=1e-6,std::fabs(stop),1e-6);
     for(unsigned n:{32u,64u,128u,256u,512u}){
@@ -215,7 +218,7 @@ template<class F> void bench(const char* id,unsigned n,unsigned units,F fn){
 void benchmark(){
     bench("observer_empty",0,0,[]{return 0.0f;});
     // Reinitialize to the exact deterministic input, independent of FIR tests.
-    rng=23063;init();
+    rng=23063;init();lowpass_taps();
     for(unsigned n:{32u,64u,128u,256u,512u}){
         bench("dot_f32",n,n,[&]{return dot(a,b,n);});
         bench("dot4_f32",n,n,[&]{return dot4(a,b,n);});
@@ -236,9 +239,9 @@ void benchmark(){
         bench("modal_aos_32",n,n*V,[&]{for(unsigned i=0;i<n;++i)out[i]=modal_aos(a[i],modes,V);return out[n-1];});
         reset_modes();
         bench("modal_soa_32",n,n*V,[&]{for(unsigned i=0;i<n;++i)out[i]=modal_soa(a[i],mc,mr,my1,my2,mg,V);return out[n-1];});
-        bench("fir64",n,n*T,[&]{fir(a,b,out,n,T,dot);return out[n-1];});
-        bench("fir64_unroll",n,n*T,[&]{fir(a,b,out,n,T,dot4);return out[n-1];});
-        bench("decimate2_fir64",n,n*T,[&]{decimate2(a,b,out,n,T,dot4);return out[n-1];});
+        bench("fir64",n,n*T,[&]{fir(a,h,out,n,T,dot);return out[n-1];});
+        bench("fir64_unroll",n,n*T,[&]{fir(a,h,out,n,T,dot4);return out[n-1];});
+        bench("decimate2_fir64",n,n*T,[&]{decimate2(a,h,out,n,T,dot4);return out[n-1];});
         twiddles(tw,n);
         bench("fft_including_input_copy",n,n,[&]{for(unsigned i=0;i<n;++i)z[i]={a[i],a[i+N]};fft(z,n,tw);return z[0].re;});
         std::fill_n(ring,1024,0);std::size_t pos=0;
