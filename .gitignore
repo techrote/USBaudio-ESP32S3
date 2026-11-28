@@ -1,0 +1,13 @@
+# ESP-IDF generated build products and local component manager downloads
+**/build/
+**/managed_components/
+**/sdkconfig
+**/sdkconfig.old
+
+# .NET local build products
+**/bin/
+**/obj/
+**/captures/
+
+# Local physical evidence is kept out of the source tree unless explicitly curated.
+private-backups/
