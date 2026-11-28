@@ -13,6 +13,7 @@ def main():
     out=P/a.out;out.mkdir(parents=True,exist_ok=True); cc=a.compiler; flags=a.flags.split(); inc=['-Isupport/tts-frontend','-Ispecimens/tts/TTS-01-microvox','-Ispecimens/tts/TTS-02-lpc-speak']
     common=['support/tts-frontend/tts_frontend.c']
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'tests/tts/test_frontend.c','-o',str(out/'test_frontend')]);run([str(out/'test_frontend')])
+    run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,'-Isupport/tts-uac-cdc','support/tts-uac-cdc/audio_queue.c','tests/tts/test_audio_queue.c','-o',str(out/'test_audio_queue')]);run([str(out/'test_audio_queue')])
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-01-microvox/microvox.c','specimens/tts/TTS-01-microvox/tests/test_microvox.c','-lm','-o',str(out/'test_microvox')]);run([str(out/'test_microvox')])
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-02-lpc-speak/lpc_speak.c','specimens/tts/TTS-02-lpc-speak/tests/test_lpc.c','-lm','-o',str(out/'test_lpc')]);run([str(out/'test_lpc')])
     cli=out/'render_tts';run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-01-microvox/microvox.c','specimens/tts/TTS-02-lpc-speak/lpc_speak.c','tools/tts/render_cli.c','-lm','-o',str(cli)])

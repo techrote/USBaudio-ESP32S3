@@ -20,7 +20,7 @@
 #define CMD_CAPACITY 4u
 #define CMD_BYTES 384u
 #define RESP_CAPACITY 4u
-#define RESP_BYTES 256u
+#define RESP_BYTES 384u
 
 typedef struct { char text[CMD_BYTES]; } command_t;
 typedef struct { char text[RESP_BYTES]; } response_t;
