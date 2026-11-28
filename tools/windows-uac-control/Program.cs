@@ -186,6 +186,9 @@ internal static class Program
 
     private static int SelfCheck()
     {
+        if (!ExclusiveEventWasapiCapture.HistogramRangeSelfCheck())
+            throw new InvalidOperationException("Exclusive WASAPI histograms did not cover packets beyond a 10 ms request.");
+
         var emptyPacketDisposition = ClassifyCapturePacket(0);
         var packetDisposition = ClassifyCapturePacket(48);
         var invalidPacketDisposition = ClassifyCapturePacket(-1);
@@ -643,6 +646,7 @@ internal static class Program
                 wrongDeviceSelectionRejected = !SelectionFlowMatches(DataFlow.Capture, DataFlow.Render),
                 startupSteadyStopBoundaryAndPostPlaybackCountersSeparated = true,
                 prePlaybackAndPlaybackStartCounterIntervalsSeparated = true,
+                exclusiveCaptureHistogramCoversLongPacketIntervals = true,
                 steadyStateCounterFaultDetected = HasSteadyStateUsbFault(counterTiming),
                 incompleteCounterAttributionDoesNotBecomeSteadyFault = !HasSteadyStateUsbFault(sparseTiming),
                 devicePositionAlignedCaptureComparisonVerified = true,
@@ -1749,7 +1753,8 @@ internal static class Program
     {
         private const uint BufferSizeNotAligned = 0x88890019;
         private const long ReferenceTimeUnitsPerSecond = 10_000_000;
-        private static readonly long[] HistogramUpperBoundsMicroseconds = [10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000];
+        private static readonly long[] HistogramUpperBoundsMicroseconds =
+            [10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000, 20_000, 40_000, 60_000, 80_000, 160_000, 320_000];
         private readonly string _deviceId;
         private readonly int _bufferMilliseconds;
         private readonly bool _rawMode;
@@ -1768,6 +1773,8 @@ internal static class Program
         private long _maxServiceMicroseconds;
         private long _maxPacketArrivalMicroseconds;
         private long _lastPacketQpc100ns;
+        private long _negotiatedBufferFrames;
+        private long _bufferSizeAlignmentRetries;
 
         public WaveFormat WaveFormat { get; }
         public long CaptureStartedQpc100ns => _started.Task.IsCompletedSuccessfully ? _started.Task.Result : 0;
@@ -1827,6 +1834,7 @@ internal static class Program
             {
                 // Windows requires a fresh IAudioClient after this alignment result. GetBufferSize
                 // supplies the next aligned frame count; retry with that exact duration and period.
+                Interlocked.Increment(ref _bufferSizeAlignmentRetries);
                 var alignedFrames = client.BufferSize;
                 client.Dispose();
                 client = device.CreateAudioClient();
@@ -1857,6 +1865,7 @@ internal static class Program
                 client = device.CreateAudioClient();
                 var duration = checked((long)_bufferMilliseconds * ReferenceTimeUnitsPerSecond / 1000);
                 client = InitializeExclusiveEventClient(device, client, duration);
+                Interlocked.Exchange(ref _negotiatedBufferFrames, client.BufferSize);
                 var silenceBuffer = new byte[checked(client.BufferSize * WaveFormat.BlockAlign)];
                 var frameEvent = _frameEvent ?? throw new InvalidOperationException("WASAPI event is unavailable.");
                 client.SetEventHandle(frameEvent.SafeWaitHandle.DangerousGetHandle());
@@ -1994,8 +2003,30 @@ internal static class Program
                 p50UpperBoundUs = PercentileUpperBound(histogram, count, 0.50),
                 p95UpperBoundUs = PercentileUpperBound(histogram, count, 0.95),
                 p99UpperBoundUs = PercentileUpperBound(histogram, count, 0.99),
-                over10msSamples = Interlocked.Read(ref histogram[^1]),
+                over10msSamples = CountOver10Milliseconds(histogram),
             };
+        }
+
+        private static long CountOver10Milliseconds(long[] histogram)
+        {
+            var tenMillisecondBucket = Array.IndexOf(HistogramUpperBoundsMicroseconds, 10_000);
+            if (tenMillisecondBucket < 0 || histogram.Length != HistogramUpperBoundsMicroseconds.Length + 1)
+                throw new InvalidOperationException("WASAPI histogram does not match its bucket definitions.");
+            long count = 0;
+            for (var i = tenMillisecondBucket + 1; i < histogram.Length; i++)
+                count += Interlocked.Read(ref histogram[i]);
+            return count;
+        }
+
+        internal static bool HistogramRangeSelfCheck()
+        {
+            var histogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
+            histogram[Array.IndexOf(HistogramUpperBoundsMicroseconds, 10_000)] = 2;
+            histogram[Array.IndexOf(HistogramUpperBoundsMicroseconds, 20_000)] = 3;
+            histogram[^1] = 5;
+            return PercentileUpperBound(histogram, 10, 0.50) == 20_000 &&
+                PercentileUpperBound(histogram, 10, 0.95) == -1 &&
+                CountOver10Milliseconds(histogram) == 8;
         }
 
         public object ServiceMetricsToObject() => new
@@ -2004,6 +2035,10 @@ internal static class Program
             captureComApartment = "MTA; client created, initialized, started, serviced and released on the capture thread",
             mmcssRequested = "Pro Audio",
             mmcssRegistered = Interlocked.Read(ref _mmcssRegistered) != 0,
+            requestedBufferMs = _bufferMilliseconds,
+            negotiatedBufferFrames = Interlocked.Read(ref _negotiatedBufferFrames),
+            negotiatedBufferMs = Interlocked.Read(ref _negotiatedBufferFrames) * 1000.0 / WaveFormat.SampleRate,
+            bufferSizeAlignmentRetries = Interlocked.Read(ref _bufferSizeAlignmentRetries),
             eventWaitTimeouts = EventWaitTimeoutCount,
             zeroFrameDrainEndCount = Interlocked.Read(ref _bufferEmptyCount),
             getBufferErrorCount = Interlocked.Read(ref _bufferErrorCount),
