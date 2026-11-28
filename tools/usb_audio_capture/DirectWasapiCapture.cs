@@ -1,14 +1,23 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text.Json;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
 internal static class DirectWasapiCapture
 {
-    private sealed record DevicePositionGap(long PacketNumber, long ExpectedPosition, long ActualPosition, long DifferenceFrames, long QpcPosition, int PacketFrames, string Flags);
+    private const int BufferSizeNotAligned = unchecked((int)0x88890019);
+    private const int BufferError = unchecked((int)0x88890018);
+    private const long ReferenceTimeUnitsPerSecond = 10_000_000;
+    private const long MaximumInMemoryCaptureBytes = 512L * 1024 * 1024;
+    private static readonly long[] HistogramUpperBoundsMicroseconds = [10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000];
 
-    public static int Run(string endpointId, string endpointName, WaveFormat format, int bufferMilliseconds, int seconds, string outputPath)
+    private sealed record DevicePositionGap(long PacketNumber, long ExpectedPosition, long ActualPosition,
+        long DifferenceFrames, long QpcPosition, int PacketFrames, string Flags);
+
+    public static int Run(string endpointId, string endpointName, WaveFormat format, int bufferMilliseconds,
+        int seconds, string outputPath, bool strictContinuity, bool sequenceOracle)
     {
         var exitCode = 4;
         Exception? threadFailure = null;
@@ -16,7 +25,8 @@ internal static class DirectWasapiCapture
         {
             try
             {
-                exitCode = RunSta(endpointId, endpointName, format, bufferMilliseconds, seconds, outputPath);
+                exitCode = RunMta(endpointId, endpointName, format, bufferMilliseconds, seconds,
+                    outputPath, strictContinuity, sequenceOracle);
             }
             catch (Exception exception)
             {
@@ -24,9 +34,10 @@ internal static class DirectWasapiCapture
             }
         })
         {
-            Name = "Direct WASAPI exclusive capture (STA)",
+            IsBackground = true,
+            Name = "Direct WASAPI exclusive capture (MTA)",
         };
-        thread.SetApartmentState(ApartmentState.STA);
+        thread.SetApartmentState(ApartmentState.MTA);
         thread.Start();
         thread.Join();
         if (threadFailure is null)
@@ -36,52 +47,93 @@ internal static class DirectWasapiCapture
         return 4;
     }
 
-    private static int RunSta(string endpointId, string endpointName, WaveFormat format, int bufferMilliseconds, int seconds, string outputPath)
+    private static int RunMta(string endpointId, string endpointName, WaveFormat format, int bufferMilliseconds,
+        int seconds, string outputPath, bool strictContinuity, bool sequenceOracle)
     {
         var fullOutputPath = Path.GetFullPath(outputPath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullOutputPath)!);
+
+        var captureCapacityLong = checked((long)(seconds + 2) * format.AverageBytesPerSecond);
+        if (captureCapacityLong > MaximumInMemoryCaptureBytes)
+        {
+            Console.Error.WriteLine(JsonSerializer.Serialize(new
+            {
+                outcome = "NOT-RUN",
+                strictContinuity,
+                reason = "Requested capture exceeds the bounded in-memory evidence capacity.",
+                requestedBytes = captureCapacityLong,
+                maximumBytes = MaximumInMemoryCaptureBytes,
+            }));
+            return 4;
+        }
+        var captureStorage = new byte[checked((int)captureCapacityLong)];
+        var serviceTimeHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
+        var packetArrivalHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
+        var devicePositionGapDetails = new List<DevicePositionGap>(100);
+
         long bytesWritten = 0;
         long packetCount = 0;
         long silentPacketCount = 0;
         long discontinuityPacketCount = 0;
         long timestampErrorPacketCount = 0;
-        long devicePositionGapCount = 0;
+        long devicePositionDiscontinuityCount = 0;
+        long devicePositionGapFrames = 0;
+        long devicePositionOverlapFrames = 0;
+        long zeroFrameDrainEndCount = 0;
+        long bufferErrorCount = 0;
         long eventTimeoutCount = 0;
+        long callbackDeadlineMissCount = 0;
+        long maxServiceMicroseconds = 0;
+        long maxPacketArrivalMicroseconds = 0;
         long? expectedDevicePosition = null;
         long? firstDevicePosition = null;
         long? lastDevicePositionEnd = null;
         long? firstQpcPosition = null;
         long? lastQpcPosition = null;
-        var devicePositionGapDetails = new List<DevicePositionGap>();
+        long? previousQpcPosition = null;
         int? bufferFrames = null;
         long? defaultPeriodTicks = null;
         long? minimumPeriodTicks = null;
         long? requestedPeriodTicks = null;
+        long? initializedPeriodTicks = null;
         string? errorType = null;
         string? error = null;
         int? errorHResult = null;
         var startedAt = DateTimeOffset.UtcNow;
         var stopwatch = Stopwatch.StartNew();
+        var mmcssTaskIndex = 0u;
+        var mmcssHandle = AvSetMmThreadCharacteristicsW("Pro Audio", ref mmcssTaskIndex);
+        var mmcssRegistered = mmcssHandle != IntPtr.Zero;
 
-        using var writer = new WaveFileWriter(fullOutputPath, format);
         using var enumerator = new MMDeviceEnumerator();
         using var endpoint = enumerator.GetDevice(endpointId);
-        using var client = endpoint.AudioClient;
+        AudioClient? client = null;
         EventWaitHandle? readyEvent = null;
         AudioCaptureClient? captureClient = null;
         var streamStarted = false;
         try
         {
+            client = endpoint.AudioClient;
             defaultPeriodTicks = client.DefaultDevicePeriod;
             minimumPeriodTicks = client.MinimumDevicePeriod;
             requestedPeriodTicks = checked(bufferMilliseconds * 10_000L);
-            client.Initialize(
-                AudioClientShareMode.Exclusive,
-                AudioClientStreamFlags.EventCallback,
-                requestedPeriodTicks.Value,
-                requestedPeriodTicks.Value,
-                format,
-                Guid.Empty);
+            initializedPeriodTicks = requestedPeriodTicks;
+            try
+            {
+                client.Initialize(AudioClientShareMode.Exclusive, AudioClientStreamFlags.EventCallback,
+                    requestedPeriodTicks.Value, requestedPeriodTicks.Value, format, Guid.Empty);
+            }
+            catch (COMException exception) when (exception.HResult == BufferSizeNotAligned)
+            {
+                var alignedFrames = client.BufferSize;
+                client.Dispose();
+                client = endpoint.AudioClient;
+                initializedPeriodTicks = checked((long)Math.Round(
+                    alignedFrames * (double)ReferenceTimeUnitsPerSecond / format.SampleRate,
+                    MidpointRounding.AwayFromZero));
+                client.Initialize(AudioClientShareMode.Exclusive, AudioClientStreamFlags.EventCallback,
+                    initializedPeriodTicks.Value, initializedPeriodTicks.Value, format, Guid.Empty);
+            }
 
             bufferFrames = client.BufferSize;
             readyEvent = new EventWaitHandle(false, EventResetMode.AutoReset);
@@ -91,30 +143,52 @@ internal static class DirectWasapiCapture
             streamStarted = true;
 
             var deadline = Stopwatch.GetTimestamp() + (long)(seconds * (double)Stopwatch.Frequency);
-            var waitMilliseconds = Math.Clamp(bufferMilliseconds * 3, 30, 500);
+            var waitMilliseconds = Math.Clamp(bufferMilliseconds * 3, 3, 500);
             while (Stopwatch.GetTimestamp() < deadline)
             {
                 if (!readyEvent.WaitOne(waitMilliseconds))
-                {
                     eventTimeoutCount++;
-                    continue;
-                }
 
-                var framesAvailable = captureClient.GetNextPacketSize();
-                while (framesAvailable > 0)
+                while (true)
                 {
-                    var data = captureClient.GetBuffer(out var frames, out var flags, out var devicePosition, out var qpcPosition);
+                    var serviceStart = Stopwatch.GetTimestamp();
+                    IntPtr data;
+                    int frames;
+                    AudioClientBufferFlags flags;
+                    long devicePosition;
+                    long qpcPosition;
+                    try
+                    {
+                        data = captureClient.GetBuffer(out frames, out flags, out devicePosition, out qpcPosition);
+                    }
+                    catch (COMException exception) when (exception.HResult == BufferError)
+                    {
+                        bufferErrorCount++;
+                        break;
+                    }
+
+                    if (frames == 0)
+                    {
+                        zeroFrameDrainEndCount++;
+                        break;
+                    }
+                    if (frames < 0)
+                        throw new InvalidDataException($"WASAPI returned invalid packet frame count {frames}.");
+
                     try
                     {
                         var byteCount = checked(frames * format.BlockAlign);
-                        var block = new byte[byteCount];
+                        if (byteCount > captureStorage.Length - bytesWritten)
+                            throw new InvalidDataException("Bounded capture evidence buffer filled before the capture stopped.");
+
                         if ((flags & AudioClientBufferFlags.Silent) != 0)
                         {
+                            Array.Clear(captureStorage, checked((int)bytesWritten), byteCount);
                             silentPacketCount++;
                         }
                         else if (byteCount > 0)
                         {
-                            Marshal.Copy(data, block, 0, byteCount);
+                            Marshal.Copy(data, captureStorage, checked((int)bytesWritten), byteCount);
                         }
 
                         if ((flags & AudioClientBufferFlags.DataDiscontinuity) != 0)
@@ -127,27 +201,34 @@ internal static class DirectWasapiCapture
                             firstDevicePosition ??= devicePosition;
                             if (expectedDevicePosition.HasValue && devicePosition != expectedDevicePosition.Value)
                             {
-                                devicePositionGapCount++;
+                                var differenceFrames = devicePosition - expectedDevicePosition.Value;
+                                devicePositionDiscontinuityCount++;
+                                if (differenceFrames > 0) devicePositionGapFrames += differenceFrames;
+                                else devicePositionOverlapFrames += -differenceFrames;
                                 if (devicePositionGapDetails.Count < 100)
                                 {
-                                    devicePositionGapDetails.Add(new DevicePositionGap(
-                                        packetCount + 1,
-                                        expectedDevicePosition.Value,
-                                        devicePosition,
-                                        devicePosition - expectedDevicePosition.Value,
-                                        qpcPosition,
-                                        frames,
-                                        flags.ToString()));
+                                    devicePositionGapDetails.Add(new DevicePositionGap(packetCount + 1,
+                                        expectedDevicePosition.Value, devicePosition, differenceFrames,
+                                        qpcPosition, frames, flags.ToString()));
                                 }
                             }
                             expectedDevicePosition = devicePosition + frames;
                             lastDevicePositionEnd = expectedDevicePosition;
                         }
 
-                        firstQpcPosition ??= qpcPosition;
-                        lastQpcPosition = qpcPosition;
-                        writer.Write(block, 0, block.Length);
-                        bytesWritten += block.Length;
+                        if (qpcPosition > 0)
+                        {
+                            firstQpcPosition ??= qpcPosition;
+                            if (previousQpcPosition is > 0 && qpcPosition >= previousQpcPosition.Value)
+                            {
+                                var intervalMicroseconds = (qpcPosition - previousQpcPosition.Value) / 10;
+                                RecordHistogram(packetArrivalHistogram, intervalMicroseconds);
+                                maxPacketArrivalMicroseconds = Math.Max(maxPacketArrivalMicroseconds, intervalMicroseconds);
+                            }
+                            previousQpcPosition = qpcPosition;
+                            lastQpcPosition = qpcPosition;
+                        }
+                        bytesWritten += byteCount;
                         packetCount++;
                     }
                     finally
@@ -155,7 +236,12 @@ internal static class DirectWasapiCapture
                         captureClient.ReleaseBuffer(frames);
                     }
 
-                    framesAvailable = captureClient.GetNextPacketSize();
+                    var serviceTicks = Stopwatch.GetTimestamp() - serviceStart;
+                    var serviceMicroseconds = Math.Max(0, (long)Math.Round(serviceTicks * 1_000_000.0 / Stopwatch.Frequency));
+                    RecordHistogram(serviceTimeHistogram, serviceMicroseconds);
+                    maxServiceMicroseconds = Math.Max(maxServiceMicroseconds, serviceMicroseconds);
+                    if (serviceTicks * (long)format.SampleRate > (long)frames * Stopwatch.Frequency)
+                        callbackDeadlineMissCount++;
                 }
             }
         }
@@ -169,19 +255,54 @@ internal static class DirectWasapiCapture
         {
             if (streamStarted)
             {
-                try { client.Stop(); }
+                try { client?.Stop(); }
                 catch (Exception exception) when (error is not null) { _ = exception; }
             }
             captureClient?.Dispose();
             readyEvent?.Dispose();
+            client?.Dispose();
+            if (mmcssHandle != IntPtr.Zero) AvRevertMmThreadCharacteristics(mmcssHandle);
         }
 
         stopwatch.Stop();
+        var capturedFrames = bytesWritten / Math.Max(1, format.BlockAlign);
+        var minimumRequiredFrames = seconds * (long)format.SampleRate * 95 / 100;
+        var enoughFrames = capturedFrames >= minimumRequiredFrames;
+        var hasPositionContinuity = devicePositionDiscontinuityCount == 0 && discontinuityPacketCount == 0 && timestampErrorPacketCount == 0;
+        var sequenceResult = sequenceOracle
+            ? ContinuityOracle.AnalyzePcm16Stereo(captureStorage.AsSpan(0, checked((int)bytesWritten)))
+            : (ContinuityOracleResult?)null;
+        var strictOutcome = error is not null
+            ? bytesWritten > 0 ? "FAIL" : "INCONCLUSIVE"
+            : !enoughFrames || !hasPositionContinuity ? "FAIL"
+            : !sequenceOracle ? "INCONCLUSIVE"
+            : sequenceResult!.Value.Outcome == "FAIL" ? "FAIL"
+            : sequenceResult.Value.Outcome != "PASS" ? "INCONCLUSIVE"
+            : eventTimeoutCount > 0 ? "INCONCLUSIVE"
+            : "PASS";
+        var recordingDisposition = error is null && bytesWritten > 0 ? "PASS" : "FAIL";
+
+        var rawPath = Path.ChangeExtension(fullOutputPath, ".raw");
+        var rawSha256 = Convert.ToHexString(SHA256.HashData(captureStorage.AsSpan(0, checked((int)bytesWritten)))).ToLowerInvariant();
+        using (var rawFile = new FileStream(rawPath, FileMode.Create, FileAccess.Write, FileShare.Read))
+            rawFile.Write(captureStorage, 0, checked((int)bytesWritten));
+        using (var writer = new WaveFileWriter(fullOutputPath, format))
+            writer.Write(captureStorage, 0, checked((int)bytesWritten));
+
         var receipt = new
         {
+            schema = "usb-audio-capture-direct-v2",
             tool = "UsbAudioCapture",
-            toolVersion = "1.1.0-direct-client",
-            apiPath = "NAudio AudioClient / IAudioClient direct calls on an STA thread",
+            toolVersion = "1.3.0-exclusive-sequence-oracle",
+            outcome = strictContinuity ? strictOutcome : "NOT-RUN",
+            recordingDisposition,
+            recordingMeaning = "A completed file with captured bytes; this does not establish continuity.",
+            strictContinuity,
+            continuityScope = sequenceOracle
+                ? "WASAPI device-position metadata plus the firmware's opt-in PCM16 frame-index/CRC sequence oracle."
+                : "WASAPI capture device-position metadata only. Strict PASS requires the frame-index/CRC sequence oracle to be enabled.",
+            sequenceOracle = sequenceResult?.ToObject(),
+            apiPath = "NAudio AudioClient / IAudioClient on one dedicated MTA thread",
             endpointName,
             mode = "Exclusive",
             requestedFormat = format.ToString(),
@@ -191,8 +312,11 @@ internal static class DirectWasapiCapture
             defaultDevicePeriodTicks = defaultPeriodTicks,
             minimumDevicePeriodTicks = minimumPeriodTicks,
             requestedPeriodTicks,
+            initializedPeriodTicks,
             bufferFrames,
-            comApartment = "STA",
+            comApartment = "MTA",
+            mmcssRequested = "Pro Audio",
+            mmcssRegistered,
             hostElapsedSeconds = stopwatch.Elapsed.TotalSeconds,
             startedUtc = startedAt,
             waveFormat = new
@@ -206,26 +330,90 @@ internal static class DirectWasapiCapture
             },
             packetCount,
             bytesWritten,
-            capturedFrames = bytesWritten / Math.Max(1, format.BlockAlign),
-            wavDurationSeconds = bytesWritten / (double)Math.Max(1, format.BlockAlign) / format.SampleRate,
+            capturedFrames,
+            minimumRequiredFrames,
+            enoughFrames,
+            wavDurationSeconds = capturedFrames / (double)format.SampleRate,
             silentPacketCount,
             discontinuityPacketCount,
             timestampErrorPacketCount,
-            devicePositionGapCount,
+            devicePositionDiscontinuityCount,
+            devicePositionGapFrames,
+            devicePositionOverlapFrames,
             devicePositionGapDetails,
             firstDevicePosition,
             lastDevicePositionEnd,
+            zeroFrameDrainEndCount,
+            bufferErrorCount,
             eventTimeoutCount,
+            hostServiceDeadlineMissCount = callbackDeadlineMissCount,
+            hostPacketServiceTime = new
+            {
+                maxObservedUs = maxServiceMicroseconds,
+                distribution = HistogramToObject(serviceTimeHistogram),
+            },
+            packetQpcInterarrival = new
+            {
+                maxObservedUs = maxPacketArrivalMicroseconds,
+                distribution = HistogramToObject(packetArrivalHistogram),
+            },
             firstQpcPosition,
             lastQpcPosition,
             errorType,
             errorHResult = errorHResult is null ? null : $"0x{errorHResult.Value:X8}",
             error,
             wavPath = Path.GetFileName(fullOutputPath),
+            rawPath = Path.GetFileName(rawPath),
+            rawSha256,
         };
         var receiptPath = Path.ChangeExtension(fullOutputPath, ".receipt.json");
         File.WriteAllText(receiptPath, JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine(JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true }));
-        return error is null && bytesWritten > 0 ? 0 : 4;
+
+        if (!strictContinuity)
+            return recordingDisposition == "PASS" ? 0 : 4;
+        return strictOutcome switch { "PASS" => 0, "FAIL" => 3, _ => 4 };
     }
+
+    private static void RecordHistogram(long[] histogram, long valueMicroseconds)
+    {
+        var bucket = 0;
+        while (bucket < HistogramUpperBoundsMicroseconds.Length && valueMicroseconds > HistogramUpperBoundsMicroseconds[bucket])
+            bucket++;
+        histogram[bucket]++;
+    }
+
+    private static long PercentileUpperBound(long[] histogram, long count, double percentile)
+    {
+        if (count == 0) return 0;
+        var target = (long)Math.Ceiling(count * percentile);
+        long seen = 0;
+        for (var i = 0; i < histogram.Length; i++)
+        {
+            seen += histogram[i];
+            if (seen >= target)
+                return i < HistogramUpperBoundsMicroseconds.Length ? HistogramUpperBoundsMicroseconds[i] : -1;
+        }
+        return -1;
+    }
+
+    private static object HistogramToObject(long[] histogram)
+    {
+        var count = histogram.Sum();
+        return new
+        {
+            samples = count,
+            p50UpperBoundUs = PercentileUpperBound(histogram, count, 0.50),
+            p95UpperBoundUs = PercentileUpperBound(histogram, count, 0.95),
+            p99UpperBoundUs = PercentileUpperBound(histogram, count, 0.99),
+            over10msSamples = histogram[^1],
+        };
+    }
+
+    [DllImport("avrt.dll", CharSet = CharSet.Unicode, EntryPoint = "AvSetMmThreadCharacteristicsW")]
+    private static extern IntPtr AvSetMmThreadCharacteristicsW(string taskName, ref uint taskIndex);
+
+    [DllImport("avrt.dll", EntryPoint = "AvRevertMmThreadCharacteristics")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AvRevertMmThreadCharacteristics(IntPtr mmcssHandle);
 }

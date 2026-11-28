@@ -3,6 +3,9 @@ idf_component_register(
     INCLUDE_DIRS "."
     REQUIRES usb_device_uac espressif__tinyusb esp_timer
 )
+if(CONFIG_SYN_R3_DIAGNOSTIC_SEQUENCE)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SYN_R3_DIAGNOSTIC_SEQUENCE=1)
+endif()
 idf_component_set_property(main WHOLE_ARCHIVE ON)
 
 set(UAC_COMPONENT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../managed_components/espressif__usb_device_uac")

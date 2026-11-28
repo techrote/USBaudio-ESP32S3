@@ -56,7 +56,27 @@ jobs:
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 set-target esp32s3
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 build 2>&1 | tee ci-evidence/syn-phy-r3-build.log
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 size | tee ci-evidence/syn-phy-r3-size.txt
-          sha256sum specimens/dsp/DSP-PHY-001/firmware/build/dsp_phy_001.bin specimens/synth/SYN-PHY-001-pm-uac/firmware/build/syn_phy_001_capture.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/syn_phy_001_fault_toaster.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.bin | tee ci-evidence/images.sha256
+          R3_FIRMWARE="$GITHUB_WORKSPACE/specimens/synth/SYN-PHY-001-pm-uac/firmware-r3"
+          export SDKCONFIG_DEFAULTS="$R3_FIRMWARE/sdkconfig.defaults;$R3_FIRMWARE/sdkconfig.diagnostic.defaults"
+          idf.py -C "$R3_FIRMWARE" -B "$R3_FIRMWARE/build-diagnostic" -D "SDKCONFIG=$R3_FIRMWARE/sdkconfig.diagnostic" set-target esp32s3
+          idf.py -C "$R3_FIRMWARE" -B "$R3_FIRMWARE/build-diagnostic" -D "SDKCONFIG=$R3_FIRMWARE/sdkconfig.diagnostic" reconfigure 2>&1 | tee ci-evidence/syn-phy-r3-diagnostic-reconfigure.log
+          grep -Fx 'CONFIG_SYN_R3_DIAGNOSTIC_SEQUENCE=y' "$R3_FIRMWARE/sdkconfig.diagnostic"
+          idf.py -C "$R3_FIRMWARE" -B "$R3_FIRMWARE/build-diagnostic" -D "SDKCONFIG=$R3_FIRMWARE/sdkconfig.diagnostic" build 2>&1 | tee ci-evidence/syn-phy-r3-diagnostic-build.log
+          idf.py -C "$R3_FIRMWARE" -B "$R3_FIRMWARE/build-diagnostic" -D "SDKCONFIG=$R3_FIRMWARE/sdkconfig.diagnostic" size | tee ci-evidence/syn-phy-r3-diagnostic-size.txt
+          sha256sum specimens/dsp/DSP-PHY-001/firmware/build/dsp_phy_001.bin specimens/synth/SYN-PHY-001-pm-uac/firmware/build/syn_phy_001_capture.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/syn_phy_001_fault_toaster.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.bin "$R3_FIRMWARE/build-diagnostic/syn_phy_001_arcing_toaster.bin" | tee ci-evidence/images.sha256
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          paths = [
+              pathlib.Path("specimens/dsp/DSP-PHY-001/firmware/build/dsp_phy_001.bin"),
+              pathlib.Path("specimens/synth/SYN-PHY-001-pm-uac/firmware/build/syn_phy_001_capture.bin"),
+              pathlib.Path("specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/syn_phy_001_fault_toaster.bin"),
+              pathlib.Path("specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.bin"),
+              pathlib.Path("specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build-diagnostic/syn_phy_001_arcing_toaster.bin"),
+          ]
+          artifacts = {str(path): {"bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in paths}
+          receipt = {"schema": "usb-dsp-embedded-build-identities-v1", "outcome": "PASS", "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "idfCommit": subprocess.check_output(["git", "-C", os.environ["IDF_PATH"], "rev-parse", "HEAD"], text=True).strip(), "artifacts": artifacts}
+          pathlib.Path("ci-evidence/images.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -73,6 +93,9 @@ jobs:
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.bin
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.elf
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.map
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build-diagnostic/**/*.bin
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build-diagnostic/**/*.elf
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build-diagnostic/**/*.map
 
   windows-capture-utility:
     runs-on: windows-2022
@@ -85,6 +108,27 @@ jobs:
       - name: Restore locked host packages and compile WASAPI utility
         shell: pwsh
         run: |
-          dotnet --info
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'ci-evidence'
+          New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          git rev-parse HEAD | Set-Content (Join-Path $evidence 'source.txt')
+          dotnet --version | Tee-Object -FilePath (Join-Path $evidence 'dotnet-version.txt')
           dotnet restore tools/usb_audio_capture/UsbAudioCapture.csproj --locked-mode
           dotnet build tools/usb_audio_capture/UsbAudioCapture.csproj --no-restore -c Release
+          $selfCheckOutput = dotnet run --project tools/usb_audio_capture/UsbAudioCapture.csproj --configuration Release --no-build -- --self-check
+          $selfCheckExitCode = $LASTEXITCODE
+          $selfCheckOutput | Set-Content (Join-Path $evidence 'self-check.json')
+          if ($selfCheckExitCode -ne 0) {
+            throw "Capture utility offline self-check exited $selfCheckExitCode."
+          }
+          $selfCheck = Get-Content (Join-Path $evidence 'self-check.json') -Raw | ConvertFrom-Json
+          if ($selfCheck.outcome -ne 'PASS' -or $selfCheck.hardwareAccessed -ne $false) {
+            throw 'The capture utility offline self-check did not pass without hardware access.'
+          }
+          $binary = Join-Path $env:GITHUB_WORKSPACE 'tools/usb_audio_capture/bin/Release/net8.0-windows/UsbAudioCapture.dll'
+          Get-FileHash -Algorithm SHA256 -LiteralPath $binary | Select-Object Algorithm, Hash, Path |
+            ConvertTo-Json -Depth 3 | Set-Content (Join-Path $evidence 'utility-hash.json')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: usb-dsp-physical-host-evidence
+          path: ci-evidence/

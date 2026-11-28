@@ -84,6 +84,22 @@ static uint32_t lfo_phase;
 static uint32_t lfo_step;
 static int64_t last_callback_end_us;
 
+#ifdef SYN_R3_DIAGNOSTIC_SEQUENCE
+static uint32_t diagnostic_frame_index;
+
+static uint8_t diagnostic_crc8(uint32_t sequence)
+{
+    uint8_t crc = 0xa7u;
+    for (unsigned byte_index = 0; byte_index < 3u; ++byte_index) {
+        crc ^= (uint8_t)(sequence >> (byte_index * 8u));
+        for (unsigned bit = 0; bit < 8u; ++bit) {
+            crc = (crc & 0x80u) != 0u ? (uint8_t)((crc << 1u) ^ 0x07u) : (uint8_t)(crc << 1u);
+        }
+    }
+    return crc;
+}
+#endif
+
 static volatile uint32_t callback_count;
 static volatile uint32_t callback_max_cycles;
 static volatile uint32_t callback_max_us;
@@ -223,6 +239,7 @@ static esp_err_t capture_source(uint8_t *buffer, size_t required, size_t *receiv
 
     const uint32_t start_cycles = esp_cpu_get_cycle_count();
     const int64_t start_us = esp_timer_get_time();
+#ifndef SYN_R3_DIAGNOSTIC_SEQUENCE
     if (last_callback_end_us == 0 || start_us - last_callback_end_us > 25000) {
         tick_phase = 0;
         step_index = 0;
@@ -233,8 +250,23 @@ static esp_err_t capture_source(uint8_t *buffer, size_t required, size_t *receiv
         noise_state = 0xa341316cu;
         set_chord(0);
     }
+#endif
 
     const size_t frames = required / 4u;
+#ifdef SYN_R3_DIAGNOSTIC_SEQUENCE
+    for (size_t frame = 0; frame < frames; ++frame) {
+        const uint32_t sequence = diagnostic_frame_index & 0x00ffffffu;
+        const uint32_t word = sequence | ((uint32_t)diagnostic_crc8(sequence) << 24u);
+        const int16_t left = (int16_t)(uint16_t)word;
+        const int16_t right = (int16_t)(uint16_t)(word >> 16u);
+        const size_t offset = frame * 4u;
+        buffer[offset] = (uint8_t)((uint16_t)left & 0xffu);
+        buffer[offset + 1u] = (uint8_t)(((uint16_t)left >> 8u) & 0xffu);
+        buffer[offset + 2u] = (uint8_t)((uint16_t)right & 0xffu);
+        buffer[offset + 3u] = (uint8_t)(((uint16_t)right >> 8u) & 0xffu);
+        diagnostic_frame_index = (diagnostic_frame_index + 1u) & 0x00ffffffu;
+    }
+#else
     for (size_t frame = 0; frame < frames; ++frame) {
         if (!step_initialized) {
             trigger_step(0u, 0u);
@@ -345,6 +377,7 @@ static esp_err_t capture_source(uint8_t *buffer, size_t required, size_t *receiv
             trigger_step(step_index / 16u, step_index & 15u);
         }
     }
+#endif
 
     const uint32_t elapsed_cycles = esp_cpu_get_cycle_count() - start_cycles;
     const uint32_t elapsed_us = (uint32_t)(esp_timer_get_time() - start_us);

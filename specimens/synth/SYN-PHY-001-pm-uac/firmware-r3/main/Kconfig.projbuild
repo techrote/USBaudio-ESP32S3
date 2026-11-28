@@ -1,0 +1,10 @@
+menu "Arcing Toaster R3 diagnostic profile"
+
+config SYN_R3_DIAGNOSTIC_SEQUENCE
+    bool "Generate frame-index continuity sequence"
+    default n
+    help
+        Replace the musical renderer with a deterministic PCM16 frame counter and CRC-8.
+        This full-range signal is for exclusive host capture only and must not be monitored.
+
+endmenu
