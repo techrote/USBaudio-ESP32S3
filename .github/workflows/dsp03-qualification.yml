@@ -1,0 +1,106 @@
+name: DSP-03 isolated qualification
+on:
+  pull_request:
+    paths:
+      - 'specimens/dsp/DSP-03-rag-s3-accel-001/**'
+      - '.github/workflows/dsp03-qualification.yml'
+  workflow_dispatch:
+concurrency:
+  group: dsp03-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  SPEC: specimens/dsp/DSP-03-rag-s3-accel-001
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {compiler: g++, flags: '-O0 -g', name: gcc-debug}
+          - {compiler: clang++, flags: '-O0 -g', name: clang-debug}
+          - {compiler: g++, flags: '-O2 -fno-tree-vectorize', name: gcc-scalar}
+          - {compiler: g++, flags: '-O3 -fopt-info-vec-optimized', name: gcc-o3}
+          - {compiler: clang++, flags: '-O3 -Rpass=loop-vectorize -Rpass=slp-vectorizer', name: clang-o3}
+          - {compiler: g++, flags: '-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer', name: sanitizers}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build and execute
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source.txt
+          ${{ matrix.compiler }} --version > evidence/compiler.txt
+          ${{ matrix.compiler }} -std=c++17 -Wall -Wextra -Wpedantic -ffp-contract=off ${{ matrix.flags }} "$SPEC/qualify.cpp" -o evidence/native 2> evidence/compiler-report.txt
+          evidence/native | tee evidence/results.csv
+          size evidence/native > evidence/size.txt
+          objdump -d -C evidence/native > evidence/disassembly.txt
+          grep -q '^SUMMARY,[0-9]*,0$' evidence/results.csv
+          grep -q '^END$' evidence/results.csv
+          python3 research/rag-convergence-001/trace_verify.py evidence/results.csv | tee evidence/trace-replay.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dsp03-${{ matrix.name }}
+          path: evidence/
+  s3-build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.4.2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build pinned target and retain instruction evidence
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > evidence/source.txt
+          source "$IDF_PATH/export.sh"
+          git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf.txt
+          test "$(cat evidence/idf.txt)" = f5c3654a1c2d2a01f7f67def7a0dc48e691f63c0
+          git clone --depth 1 --branch v1.6.0 https://github.com/espressif/esp-dsp.git /tmp/esp-dsp
+          export ESP_DSP_PATH=/tmp/esp-dsp
+          git -C "$ESP_DSP_PATH" rev-parse HEAD | tee evidence/esp-dsp.txt
+          test "$(cat evidence/esp-dsp.txt)" = 3a8bade3e4f702770cc8e9ff22329c803acea51b
+          xtensa-esp32s3-elf-g++ --version > evidence/compiler.txt
+          xtensa-esp32s3-elf-objdump --version | tee evidence/objdump-version.txt
+          idf.py -C "$SPEC/firmware" set-target esp32s3
+          idf.py -C "$SPEC/firmware" build 2>&1 | tee evidence/build.log
+          idf.py -C "$SPEC/firmware" size | tee evidence/size.txt
+          cp "$SPEC/firmware/sdkconfig" evidence/
+          cp "$SPEC/firmware/build/s3_accel_benchmark."{elf,bin,map} evidence/
+          cp "$SPEC/firmware/build/bootloader/bootloader.bin" evidence/
+          cp "$SPEC/firmware/build/partition_table/partition-table.bin" evidence/
+          cp "$SPEC/firmware/build/flasher_args.json" evidence/
+          xtensa-esp32s3-elf-objdump -d -C evidence/s3_accel_benchmark.elf > evidence/disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_dotprod_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-dot-disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_fft2r_fc32_aes3_ evidence/s3_accel_benchmark.elf > evidence/aes3-fft-disassembly.txt
+          xtensa-esp32s3-elf-objdump -d --disassemble=dsps_biquad_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-biquad-disassembly.txt
+          cp "$ESP_DSP_PATH/LICENSE" evidence/ESP-DSP-LICENSE
+          cp "$IDF_PATH/LICENSE" evidence/ESP-IDF-LICENSE
+          (cd evidence && sha256sum *.bin *.elf > SHA256SUMS)
+          # Inspect each named linked function, not an arbitrary instruction elsewhere in the ELF.
+          for f in evidence/aes3-{dot,fft,biquad}-disassembly.txt; do
+            echo "=== $f ==="
+            cat "$f"
+          done
+          grep -Eqi 'ee[.]ldf[.]128[.]ip' evidence/aes3-dot-disassembly.txt
+          grep -Eqi 'madd[.]s' evidence/aes3-dot-disassembly.txt
+          grep -Eqi 'ee[.]ldf[.]64[.]ip' evidence/aes3-fft-disassembly.txt
+          grep -Eqi 'ee[.]stf[.]64[.]ip' evidence/aes3-fft-disassembly.txt
+          grep -Eqi 'madd[.]s' evidence/aes3-biquad-disassembly.txt
+          echo 'PASS: linked S3 dot, FFT and biquad instruction gates'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dsp03-s3-build-only
+          path: evidence/

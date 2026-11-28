@@ -1,0 +1,2690 @@
+{
+  "schema": "rag-compute/empirical-v1",
+  "source": "techrote/cyd-diviner",
+  "revision": "771064d419c4391f8252a31107606f4a801e8186",
+  "archive_receipts": [
+    {
+      "name": "PHYSICAL-CAPTURES-PCM-S3.zip",
+      "size": 332632,
+      "sha256": "8b51ab1ac3944f62efb64dec120d08dcc5243af1af8751c6fef02507d0d12d32",
+      "members_crc_verified": 24
+    },
+    {
+      "name": "PHYSICAL-CAPTURES-PCM-CYD.zip",
+      "size": 573779,
+      "sha256": "aa1ed05719f9fb466cf93c21a46d18d1fe02007fb18fdeca11acd90173f588f9",
+      "members_crc_verified": 51
+    },
+    {
+      "name": "PHYSICAL-CAPTURES-COLOR.zip",
+      "size": 733095,
+      "sha256": "0e1eec6eea902cba428cf37f63e50a2a5f0d505d827cafaf7a5690731a593cee",
+      "members_crc_verified": 17
+    }
+  ],
+  "pcm": [
+    {
+      "cohort": "audio-s3-pair-01",
+      "status": "FAILED",
+      "attempts": 0,
+      "status_counts": {},
+      "measured": []
+    },
+    {
+      "cohort": "audio-s3-pair-02",
+      "status": "FAILED",
+      "attempts": 48,
+      "status_counts": {
+        "FAILED": 26,
+        "MEASURED": 22
+      },
+      "measured": [
+        {
+          "run": "a003_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 2009,
+          "coverage": 0.2232222222222222,
+          "concealed_fraction": 0.7767777777777778,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2108,
+          "rx_admitted_packets": 2009,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.021798334928519,
+              "perfect_observed_match": false,
+              "error_rms": 10978.634227803692
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.3667726424358313,
+              "perfect_observed_match": false,
+              "error_rms": 11838.548178331102
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a008_2",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1142,
+          "coverage": 0.5075555555555555,
+          "concealed_fraction": 0.49244444444444446,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1221,
+          "rx_admitted_packets": 1142,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.972935867682309,
+              "perfect_observed_match": false,
+              "error_rms": 9839.917096359208
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.3470018776259747,
+              "perfect_observed_match": false,
+              "error_rms": 10575.160907234593
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a009_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1134,
+          "coverage": 0.504,
+          "concealed_fraction": 0.496,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1211,
+          "rx_admitted_packets": 1134,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.9604042406489857,
+              "perfect_observed_match": false,
+              "error_rms": 9854.123950501496
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.372578216674887,
+              "perfect_observed_match": false,
+              "error_rms": 10544.067250048984
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a010_1",
+          "workload": "peer-to-cyd/pcm16/48000/2ch/16f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1518,
+          "coverage": 0.16866666666666666,
+          "concealed_fraction": 0.8313333333333334,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1655,
+          "rx_admitted_packets": 1518,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 2.031955332798204,
+              "perfect_observed_match": false,
+              "error_rms": 10965.779861836409
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 1.6613445950640127,
+              "perfect_observed_match": false,
+              "error_rms": 11443.78921529084
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a013_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 5259,
+          "coverage": 0.5843333333333334,
+          "concealed_fraction": 0.4156666666666667,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 5368,
+          "rx_admitted_packets": 5259,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 7.405076387388805,
+              "perfect_observed_match": false,
+              "error_rms": 5907.237247606861
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.87374938367512,
+              "perfect_observed_match": false,
+              "error_rms": 6279.854894688828
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a014_2",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4933,
+          "coverage": 0.5481111111111111,
+          "concealed_fraction": 0.4518888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 5094,
+          "rx_admitted_packets": 4933,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 6.1084020821076725,
+              "perfect_observed_match": false,
+              "error_rms": 6858.326061588895
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 5.708916318718997,
+              "perfect_observed_match": false,
+              "error_rms": 7181.104755062452
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a018_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 31,
+          "coverage": 0.006888888888888889,
+          "concealed_fraction": 0.9931111111111111,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4016,
+          "rx_admitted_packets": 31,
+          "future_packets": 3891,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 0.012858603093025887,
+              "perfect_observed_match": false,
+              "error_rms": 13835.514143066246
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": -0.007491444970344727,
+              "perfect_observed_match": false,
+              "error_rms": 13867.930301218148
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a019_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/6Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1999,
+          "coverage": 0.8884444444444445,
+          "concealed_fraction": 0.11155555555555556,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2076,
+          "rx_admitted_packets": 1999,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 9.279495464785553,
+              "perfect_observed_match": false,
+              "error_rms": 4760.619372461774
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 8.89631435689352,
+              "perfect_observed_match": false,
+              "error_rms": 4975.323911969339
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a021_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/6Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1977,
+          "coverage": 0.8786666666666667,
+          "concealed_fraction": 0.12133333333333333,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2033,
+          "rx_admitted_packets": 1977,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 8.816473937082986,
+              "perfect_observed_match": false,
+              "error_rms": 5021.281115393317
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 8.63514604734912,
+              "perfect_observed_match": false,
+              "error_rms": 5127.194298724693
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a023_2",
+          "workload": "peer-to-cyd/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4414,
+          "coverage": 0.49044444444444446,
+          "concealed_fraction": 0.5095555555555555,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4572,
+          "rx_admitted_packets": 4414,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 6.703831848532157,
+              "perfect_observed_match": false,
+              "error_rms": 6403.917042896372
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 6.321729960062955,
+              "perfect_observed_match": false,
+              "error_rms": 6691.917552687367
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a024_3",
+          "workload": "peer-to-cyd/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4196,
+          "coverage": 0.4662222222222222,
+          "concealed_fraction": 0.5337777777777778,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4369,
+          "rx_admitted_packets": 4196,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 6.111470131554475,
+              "perfect_observed_match": false,
+              "error_rms": 6855.889089756967
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 5.848124523478719,
+              "perfect_observed_match": false,
+              "error_rms": 7066.931040353451
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a028_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1470,
+          "coverage": 0.32666666666666666,
+          "concealed_fraction": 0.6733333333333333,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1607,
+          "rx_admitted_packets": 1470,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.394609039041135,
+              "perfect_observed_match": false,
+              "error_rms": 10517.385213733285
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.774753893602605,
+              "perfect_observed_match": false,
+              "error_rms": 11295.341956627028
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a029_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1457,
+          "coverage": 0.3237777777777778,
+          "concealed_fraction": 0.6762222222222222,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1596,
+          "rx_admitted_packets": 1457,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.3614921782175395,
+              "perfect_observed_match": false,
+              "error_rms": 10557.561595425075
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.7924849119358588,
+              "perfect_observed_match": false,
+              "error_rms": 11272.307628179136
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a030_3",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1508,
+          "coverage": 0.33511111111111114,
+          "concealed_fraction": 0.6648888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1631,
+          "rx_admitted_packets": 1508,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.4257101105372554,
+              "perfect_observed_match": false,
+              "error_rms": 10479.793551422874
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.918350020041312,
+              "perfect_observed_match": false,
+              "error_rms": 11110.141162858323
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a032_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1117,
+          "coverage": 0.49644444444444447,
+          "concealed_fraction": 0.5035555555555555,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1206,
+          "rx_admitted_packets": 1117,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.903657437196397,
+              "perfect_observed_match": false,
+              "error_rms": 9918.713842596702
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.203149302384973,
+              "perfect_observed_match": false,
+              "error_rms": 10751.761271874897
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a034_1",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1503,
+          "coverage": 0.167,
+          "concealed_fraction": 0.833,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1634,
+          "rx_admitted_packets": 1503,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 1.991494259379486,
+              "perfect_observed_match": false,
+              "error_rms": 11016.98040119679
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 1.6196952216236196,
+              "perfect_observed_match": false,
+              "error_rms": 11498.794658163271
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a037_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4733,
+          "coverage": 0.5258888888888889,
+          "concealed_fraction": 0.4741111111111111,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4886,
+          "rx_admitted_packets": 4733,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 5.675311738308659,
+              "perfect_observed_match": false,
+              "error_rms": 7208.960499624948
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 5.220475231647395,
+              "perfect_observed_match": false,
+              "error_rms": 7596.496051528553
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a038_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 8997,
+          "nonconcealed_blocks": 4874,
+          "coverage": 0.5415555555555556,
+          "concealed_fraction": 0.45826386573302214,
+          "source_rendered_fraction": 0.9996666666666667,
+          "tx_api_packets": 5022,
+          "rx_admitted_packets": 4874,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 71976,
+              "snr_db": 6.033504084967718,
+              "perfect_observed_match": false,
+              "error_rms": 6917.493943852625
+            },
+            {
+              "channel": 1,
+              "samples": 71976,
+              "snr_db": 5.575205636021617,
+              "perfect_observed_match": false,
+              "error_rms": 7293.396601493443
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a040_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 3733,
+          "coverage": 0.8295555555555556,
+          "concealed_fraction": 0.17044444444444445,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 3795,
+          "rx_admitted_packets": 3733,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 7.250646681259148,
+              "perfect_observed_match": false,
+              "error_rms": 6013.203460695657
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 7.033803228138602,
+              "perfect_observed_match": false,
+              "error_rms": 6165.196406704016
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a043_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/32f/6Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1980,
+          "coverage": 0.88,
+          "concealed_fraction": 0.12,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2035,
+          "rx_admitted_packets": 1980,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 8.98633082052095,
+              "perfect_observed_match": false,
+              "error_rms": 4924.041355397685
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 8.560757317129005,
+              "perfect_observed_match": false,
+              "error_rms": 5171.293798147993
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a046_1",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4300,
+          "coverage": 0.4777777777777778,
+          "concealed_fraction": 0.5222222222222223,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4450,
+          "rx_admitted_packets": 4300,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 6.377183706099427,
+              "perfect_observed_match": false,
+              "error_rms": 6649.333328376696
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 6.128719246902383,
+              "perfect_observed_match": false,
+              "error_rms": 6842.28433041097
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a047_2",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4179,
+          "coverage": 0.4643333333333333,
+          "concealed_fraction": 0.5356666666666666,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4346,
+          "rx_admitted_packets": 4179,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 6.179523736757463,
+              "perfect_observed_match": false,
+              "error_rms": 6802.383348597591
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 5.804657029099136,
+              "perfect_observed_match": false,
+              "error_rms": 7102.385289613976
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        }
+      ]
+    },
+    {
+      "cohort": "audio-s3-pair-deferred-01",
+      "status": "FAILED",
+      "attempts": 48,
+      "status_counts": {
+        "MEASURED": 25,
+        "FAILED": 23
+      },
+      "measured": [
+        {
+          "run": "a001_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1460,
+          "coverage": 0.1622222222222222,
+          "concealed_fraction": 0.8377777777777777,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1654,
+          "rx_admitted_packets": 1460,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.2457242782721825,
+              "perfect_observed_match": false,
+              "error_rms": 12004.719555669091
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 0.8691740496630607,
+              "perfect_observed_match": false,
+              "error_rms": 12536.559768853167
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a002_2",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1652,
+          "coverage": 0.18355555555555556,
+          "concealed_fraction": 0.8164444444444444,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1829,
+          "rx_admitted_packets": 1652,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.5250260633674801,
+              "perfect_observed_match": false,
+              "error_rms": 11624.838541022718
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.0592955618853872,
+              "perfect_observed_match": false,
+              "error_rms": 12265.134072626923
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a003_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1784,
+          "coverage": 0.19822222222222222,
+          "concealed_fraction": 0.8017777777777778,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1929,
+          "rx_admitted_packets": 1784,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.7648724274513383,
+              "perfect_observed_match": false,
+              "error_rms": 11308.229435698711
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.1490411826371685,
+              "perfect_observed_match": false,
+              "error_rms": 12139.05890620347
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a004_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1439,
+          "coverage": 0.31977777777777777,
+          "concealed_fraction": 0.6802222222222222,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1573,
+          "rx_admitted_packets": 1439,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.3994799040418444,
+              "perfect_observed_match": false,
+              "error_rms": 10511.488937779252
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.74802340100549,
+              "perfect_observed_match": false,
+              "error_rms": 11330.156481470638
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a006_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1456,
+          "coverage": 0.32355555555555554,
+          "concealed_fraction": 0.6764444444444444,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1589,
+          "rx_admitted_packets": 1456,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.378979472407128,
+              "perfect_observed_match": false,
+              "error_rms": 10536.327448200082
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.769869447056978,
+              "perfect_observed_match": false,
+              "error_rms": 11301.695595903224
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a007_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1138,
+          "coverage": 0.5057777777777778,
+          "concealed_fraction": 0.49422222222222223,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1197,
+          "rx_admitted_packets": 1138,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.9541151934658068,
+              "perfect_observed_match": false,
+              "error_rms": 9861.261445262438
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.468722384084356,
+              "perfect_observed_match": false,
+              "error_rms": 10427.998470998109
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a008_2",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1108,
+          "coverage": 0.49244444444444446,
+          "concealed_fraction": 0.5075555555555555,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1195,
+          "rx_admitted_packets": 1108,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.818843698915274,
+              "perfect_observed_match": false,
+              "error_rms": 10016.039944305168
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.233537941095349,
+              "perfect_observed_match": false,
+              "error_rms": 10714.210656607083
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a009_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/1Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1094,
+          "coverage": 0.4862222222222222,
+          "concealed_fraction": 0.5137777777777778,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1183,
+          "rx_admitted_packets": 1094,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.845796991336016,
+              "perfect_observed_match": false,
+              "error_rms": 9985.007219805573
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 2.2966875533169824,
+              "perfect_observed_match": false,
+              "error_rms": 10636.59688679451
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a011_2",
+          "workload": "peer-to-cyd/pcm16/48000/2ch/16f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1452,
+          "coverage": 0.16133333333333333,
+          "concealed_fraction": 0.8386666666666667,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1591,
+          "rx_admitted_packets": 1452,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 1.9336041023951775,
+              "perfect_observed_match": false,
+              "error_rms": 11090.652162844855
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 1.5661452799890805,
+              "perfect_observed_match": false,
+              "error_rms": 11569.90560311205
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a013_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4660,
+          "coverage": 0.5177777777777778,
+          "concealed_fraction": 0.4822222222222222,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4844,
+          "rx_admitted_packets": 4660,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 5.4075736012414675,
+              "perfect_observed_match": false,
+              "error_rms": 7434.633302524073
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 4.857424972983671,
+              "perfect_observed_match": false,
+              "error_rms": 7920.7413069360355
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a014_2",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4639,
+          "coverage": 0.5154444444444445,
+          "concealed_fraction": 0.4845555555555556,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4821,
+          "rx_admitted_packets": 4639,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 5.294948912819636,
+              "perfect_observed_match": false,
+              "error_rms": 7531.661398216789
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 4.933214613068372,
+              "perfect_observed_match": false,
+              "error_rms": 7851.928701175732
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a016_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 3668,
+          "coverage": 0.8151111111111111,
+          "concealed_fraction": 0.18488888888888888,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 3811,
+          "rx_admitted_packets": 3668,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 6.733055685607557,
+              "perfect_observed_match": false,
+              "error_rms": 6382.421008735635
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.592158587928302,
+              "perfect_observed_match": false,
+              "error_rms": 6486.7796953057195
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a019_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/6Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1949,
+          "coverage": 0.8662222222222222,
+          "concealed_fraction": 0.13377777777777777,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2009,
+          "rx_admitted_packets": 1949,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 8.420227758383675,
+              "perfect_observed_match": false,
+              "error_rms": 5255.654952003022
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 8.114833605971208,
+              "perfect_observed_match": false,
+              "error_rms": 5443.7152209872565
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a021_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/32f/6Mbps",
+          "source_blocks": 2250,
+          "rendered_blocks": 2250,
+          "nonconcealed_blocks": 1970,
+          "coverage": 0.8755555555555555,
+          "concealed_fraction": 0.12444444444444444,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2023,
+          "rx_admitted_packets": 1970,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 8.820366132555037,
+              "perfect_observed_match": false,
+              "error_rms": 5019.031555446672
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 8.401354481188786,
+              "perfect_observed_match": false,
+              "error_rms": 5267.073198613776
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a026_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1816,
+          "coverage": 0.20177777777777778,
+          "concealed_fraction": 0.7982222222222223,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1958,
+          "rx_admitted_packets": 1816,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.7963151143749374,
+              "perfect_observed_match": false,
+              "error_rms": 11267.367952579672
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.143707133683397,
+              "perfect_observed_match": false,
+              "error_rms": 12146.51585338821
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a027_3",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1837,
+          "coverage": 0.2041111111111111,
+          "concealed_fraction": 0.7958888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1957,
+          "rx_admitted_packets": 1837,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.7952175203200513,
+              "perfect_observed_match": false,
+              "error_rms": 11268.791845583857
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.1894386116116493,
+              "perfect_observed_match": false,
+              "error_rms": 12082.732130249971
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a029_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/1Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 1538,
+          "coverage": 0.3417777777777778,
+          "concealed_fraction": 0.6582222222222223,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1658,
+          "rx_admitted_packets": 1538,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.51666599866532,
+              "perfect_observed_match": false,
+              "error_rms": 10370.625055649303
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.9201328584724495,
+              "perfect_observed_match": false,
+              "error_rms": 11107.860964193205
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a034_1",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1486,
+          "coverage": 0.1651111111111111,
+          "concealed_fraction": 0.8348888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1627,
+          "rx_admitted_packets": 1486,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 2.0114084941463877,
+              "perfect_observed_match": false,
+              "error_rms": 10991.75058237553
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 1.605196588569421,
+              "perfect_observed_match": false,
+              "error_rms": 11518.004667956877
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a035_2",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1278,
+          "coverage": 0.142,
+          "concealed_fraction": 0.858,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1661,
+          "rx_admitted_packets": 1278,
+          "future_packets": 292,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 1.5750681559398918,
+              "perfect_observed_match": false,
+              "error_rms": 11558.03171989222
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 1.3253352294135765,
+              "perfect_observed_match": false,
+              "error_rms": 11895.160824928334
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a037_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/8f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 5029,
+          "coverage": 0.5587777777777778,
+          "concealed_fraction": 0.44122222222222224,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 5159,
+          "rx_admitted_packets": 5029,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 6.513298074791178,
+              "perfect_observed_match": false,
+              "error_rms": 6545.959727092905
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.0680993719469996,
+              "perfect_observed_match": false,
+              "error_rms": 6890.204461062821
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a040_1",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 3614,
+          "coverage": 0.8031111111111111,
+          "concealed_fraction": 0.1968888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 3801,
+          "rx_admitted_packets": 3614,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 6.524148410878681,
+              "perfect_observed_match": false,
+              "error_rms": 6537.787677707022
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.255918571300417,
+              "perfect_observed_match": false,
+              "error_rms": 6742.8135279327
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a041_2",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 3714,
+          "coverage": 0.8253333333333334,
+          "concealed_fraction": 0.17466666666666666,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 3869,
+          "rx_admitted_packets": 3714,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 7.215772037115938,
+              "perfect_observed_match": false,
+              "error_rms": 6037.3955587676855
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.848034078925773,
+              "perfect_observed_match": false,
+              "error_rms": 6298.474480611688
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a042_3",
+          "workload": "cyd-to-peer/pcm16/24000/2ch/16f/6Mbps",
+          "source_blocks": 4500,
+          "rendered_blocks": 4500,
+          "nonconcealed_blocks": 3616,
+          "coverage": 0.8035555555555556,
+          "concealed_fraction": 0.19644444444444445,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 3792,
+          "rx_admitted_packets": 3616,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 6.590816663532686,
+              "perfect_observed_match": false,
+              "error_rms": 6487.799196984205
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 6.300836225734753,
+              "perfect_observed_match": false,
+              "error_rms": 6708.034178444573
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a047_2",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4192,
+          "coverage": 0.4657777777777778,
+          "concealed_fraction": 0.5342222222222223,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4373,
+          "rx_admitted_packets": 4192,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 5.961391584739499,
+              "perfect_observed_match": false,
+              "error_rms": 6975.377410610721
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 5.6967768483299945,
+              "perfect_observed_match": false,
+              "error_rms": 7191.1481691570525
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        },
+        {
+          "run": "a048_3",
+          "workload": "cyd-to-peer/pcm16/48000/2ch/16f/6Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 4266,
+          "coverage": 0.474,
+          "concealed_fraction": 0.526,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 4448,
+          "rx_admitted_packets": 4266,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 144000,
+              "snr_db": 6.342704544255438,
+              "perfect_observed_match": false,
+              "error_rms": 6675.780714858375
+            },
+            {
+              "channel": 1,
+              "samples": 144000,
+              "snr_db": 5.979900096374642,
+              "perfect_observed_match": false,
+              "error_rms": 6960.526236580963
+            }
+          ],
+          "heap_largest_min_bytes": 229364
+        }
+      ]
+    },
+    {
+      "cohort": "audio-bidirectional-01",
+      "status": "FAILED",
+      "attempts": 48,
+      "status_counts": {
+        "FAILED": 48
+      },
+      "measured": []
+    },
+    {
+      "cohort": "audio-bidirectional-deferred-01",
+      "status": "FAILED",
+      "attempts": 48,
+      "status_counts": {
+        "MEASURED": 2,
+        "FAILED": 46
+      },
+      "measured": [
+        {
+          "run": "a001_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1976,
+          "coverage": 0.21955555555555556,
+          "concealed_fraction": 0.7804444444444445,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2076,
+          "rx_admitted_packets": 1976,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.0046410638916217,
+              "perfect_observed_match": false,
+              "error_rms": 11000.341798466865
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.2535379442764774,
+              "perfect_observed_match": false,
+              "error_rms": 11993.893296060778
+            }
+          ],
+          "heap_largest_min_bytes": 13300
+        },
+        {
+          "run": "a003_3",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 2025,
+          "coverage": 0.225,
+          "concealed_fraction": 0.775,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 2110,
+          "rx_admitted_packets": 2025,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 2.0380869227415372,
+              "perfect_observed_match": false,
+              "error_rms": 10958.0653645202
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.3312293430551052,
+              "perfect_observed_match": false,
+              "error_rms": 11887.091642359837
+            }
+          ],
+          "heap_largest_min_bytes": 13300
+        }
+      ]
+    },
+    {
+      "cohort": "audio-deferred-fresh-01",
+      "status": "CAPTURE COMPLETE",
+      "attempts": 1,
+      "status_counts": {
+        "MEASURED": 1
+      },
+      "measured": [
+        {
+          "run": "a001_1",
+          "workload": "peer-to-cyd/pcm16/24000/2ch/8f/1Mbps",
+          "source_blocks": 9000,
+          "rendered_blocks": 9000,
+          "nonconcealed_blocks": 1756,
+          "coverage": 0.19511111111111112,
+          "concealed_fraction": 0.8048888888888889,
+          "source_rendered_fraction": 1,
+          "tx_api_packets": 1896,
+          "rx_admitted_packets": 1756,
+          "future_packets": 0,
+          "quality": [
+            {
+              "channel": 0,
+              "samples": 72000,
+              "snr_db": 1.6445807796828933,
+              "perfect_observed_match": false,
+              "error_rms": 11465.927564544827
+            },
+            {
+              "channel": 1,
+              "samples": 72000,
+              "snr_db": 1.1263481806269806,
+              "perfect_observed_match": false,
+              "error_rms": 12170.815222001245
+            }
+          ],
+          "heap_largest_min_bytes": 13300
+        }
+      ]
+    },
+    {
+      "cohort": "audio-deferred-single-01",
+      "status": "FAILED",
+      "attempts": 1,
+      "status_counts": {
+        "FAILED": 1
+      },
+      "measured": []
+    },
+    {
+      "cohort": "audio-fresh-single-01",
+      "status": "FAILED",
+      "attempts": 1,
+      "status_counts": {
+        "FAILED": 1
+      },
+      "measured": []
+    }
+  ],
+  "color": [
+    {
+      "workload": "color/fullscreen/gate/off/layers1",
+      "repetitions": 3,
+      "frames": 225,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        225,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 225,
+      "fps": 25,
+      "frame_present_p99_upper_us": 65536
+    },
+    {
+      "workload": "color/fullscreen/gate/off/layers2",
+      "repetitions": 3,
+      "frames": 201,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        201,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 201,
+      "fps": 22.333333333333332,
+      "frame_present_p99_upper_us": 65536
+    },
+    {
+      "workload": "color/fullscreen/gate/rgb111/layers1",
+      "repetitions": 3,
+      "frames": 71,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 71,
+      "fps": 7.888888888888889,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/gate/rgb111/layers2",
+      "repetitions": 3,
+      "frames": 33,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 33,
+      "fps": 3.6666666666666665,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/gate/rgb444/layers1",
+      "repetitions": 3,
+      "frames": 63,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 63,
+      "fps": 7,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/gate/rgb444/layers2",
+      "repetitions": 3,
+      "frames": 27,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 27,
+      "fps": 3,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/gate/rgba5551/layers1",
+      "repetitions": 3,
+      "frames": 63,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 63,
+      "fps": 7,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/gate/rgba5551/layers2",
+      "repetitions": 3,
+      "frames": 27,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 27,
+      "fps": 3,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/plasma-kaleido/rgb111/layers2",
+      "repetitions": 3,
+      "frames": 33,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 33,
+      "fps": 3.6666666666666665,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/ashfire-rain/rgb111/layers2",
+      "repetitions": 3,
+      "frames": 33,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 33,
+      "fps": 3.6666666666666665,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/plasma-kaleido/rgb444/layers2",
+      "repetitions": 3,
+      "frames": 27,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 27,
+      "fps": 3,
+      "frame_present_p99_upper_us": null
+    },
+    {
+      "workload": "color/fullscreen/ashfire-rain/rgb444/layers2",
+      "repetitions": 3,
+      "frames": 27,
+      "elapsed_us": 9000000,
+      "heap_largest_min_bytes": 47092,
+      "frame_present_hist": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame_present_count": 27,
+      "fps": 3,
+      "frame_present_p99_upper_us": null
+    }
+  ],
+  "summary_recalculations": {
+    "kernel": {
+      "cells_internal": 22,
+      "cells_psram": 22,
+      "cyd_unique_observations": 16896,
+      "s3_observations": 33792,
+      "median_speedup_range": [
+        1.0407407407407407,
+        1.2328767123287672
+      ],
+      "median_savings_us": [
+        3,
+        912
+      ],
+      "psram_equal_medians": 21,
+      "all_fingerprints_match": true,
+      "rows": [
+        {
+          "kernel": "osc-f32",
+          "large": 0,
+          "cyd_median_us": 80,
+          "s3_median_us": 67,
+          "s3_p99_us": 67,
+          "savings_us": 13
+        },
+        {
+          "kernel": "osc-f32",
+          "large": 1,
+          "cyd_median_us": 318,
+          "s3_median_us": 265,
+          "s3_p99_us": 265,
+          "savings_us": 53
+        },
+        {
+          "kernel": "osc-q15",
+          "large": 0,
+          "cyd_median_us": 28,
+          "s3_median_us": 25,
+          "s3_p99_us": 25,
+          "savings_us": 3
+        },
+        {
+          "kernel": "osc-q15",
+          "large": 1,
+          "cyd_median_us": 109,
+          "s3_median_us": 97,
+          "s3_p99_us": 97,
+          "savings_us": 12
+        },
+        {
+          "kernel": "filter-f32",
+          "large": 0,
+          "cyd_median_us": 75,
+          "s3_median_us": 62,
+          "s3_p99_us": 62,
+          "savings_us": 13
+        },
+        {
+          "kernel": "filter-f32",
+          "large": 1,
+          "cyd_median_us": 297,
+          "s3_median_us": 248,
+          "s3_p99_us": 248,
+          "savings_us": 49
+        },
+        {
+          "kernel": "filter-q15",
+          "large": 0,
+          "cyd_median_us": 50,
+          "s3_median_us": 44,
+          "s3_p99_us": 44,
+          "savings_us": 6
+        },
+        {
+          "kernel": "filter-q15",
+          "large": 1,
+          "cyd_median_us": 192,
+          "s3_median_us": 169,
+          "s3_p99_us": 169,
+          "savings_us": 23
+        },
+        {
+          "kernel": "modal-f32",
+          "large": 0,
+          "cyd_median_us": 196,
+          "s3_median_us": 175,
+          "s3_p99_us": 175,
+          "savings_us": 21
+        },
+        {
+          "kernel": "modal-f32",
+          "large": 1,
+          "cyd_median_us": 1916,
+          "s3_median_us": 1741,
+          "s3_p99_us": 1741,
+          "savings_us": 175
+        },
+        {
+          "kernel": "modal-q15",
+          "large": 0,
+          "cyd_median_us": 304,
+          "s3_median_us": 275,
+          "s3_p99_us": 276,
+          "savings_us": 29
+        },
+        {
+          "kernel": "modal-q15",
+          "large": 1,
+          "cyd_median_us": 3713,
+          "s3_median_us": 3346,
+          "s3_p99_us": 3347,
+          "savings_us": 367
+        },
+        {
+          "kernel": "fft-f32",
+          "large": 0,
+          "cyd_median_us": 297,
+          "s3_median_us": 282,
+          "s3_p99_us": 282,
+          "savings_us": 15
+        },
+        {
+          "kernel": "fft-f32",
+          "large": 1,
+          "cyd_median_us": 1405,
+          "s3_median_us": 1350,
+          "s3_p99_us": 1350,
+          "savings_us": 55
+        },
+        {
+          "kernel": "cellular",
+          "large": 0,
+          "cyd_median_us": 1247,
+          "s3_median_us": 1026,
+          "s3_p99_us": 1028,
+          "savings_us": 221
+        },
+        {
+          "kernel": "cellular",
+          "large": 1,
+          "cyd_median_us": 4977,
+          "s3_median_us": 4065,
+          "s3_p99_us": 4067,
+          "savings_us": 912
+        },
+        {
+          "kernel": "particles",
+          "large": 0,
+          "cyd_median_us": 23,
+          "s3_median_us": 19,
+          "s3_p99_us": 19,
+          "savings_us": 4
+        },
+        {
+          "kernel": "particles",
+          "large": 1,
+          "cyd_median_us": 90,
+          "s3_median_us": 73,
+          "s3_p99_us": 74,
+          "savings_us": 17
+        },
+        {
+          "kernel": "feedback",
+          "large": 0,
+          "cyd_median_us": 1201,
+          "s3_median_us": 1069,
+          "s3_p99_us": 1083,
+          "savings_us": 132
+        },
+        {
+          "kernel": "feedback",
+          "large": 1,
+          "cyd_median_us": 4489,
+          "s3_median_us": 3974,
+          "s3_p99_us": 3974,
+          "savings_us": 515
+        },
+        {
+          "kernel": "stripe-rgb565",
+          "large": 0,
+          "cyd_median_us": 81,
+          "s3_median_us": 76,
+          "s3_p99_us": 76,
+          "savings_us": 5
+        },
+        {
+          "kernel": "stripe-rgb565",
+          "large": 1,
+          "cyd_median_us": 322,
+          "s3_median_us": 301,
+          "s3_p99_us": 301,
+          "savings_us": 21
+        }
+      ]
+    },
+    "wireless": {
+      "cells": 22,
+      "attempts": 66,
+      "measured": 64,
+      "min_rtt_us": 4980,
+      "max_rtt_us": 568765,
+      "rows": [
+        {
+          "topology": "direct_espnow",
+          "workload": "menu",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "direct_espnow",
+          "workload": "menu",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 3059.2,
+          "rtt_n": 1434,
+          "p99_upper_us": 65536,
+          "pcm48_stereo_fraction": 0.015933333333333334
+        },
+        {
+          "topology": "direct_espnow",
+          "workload": "menu",
+          "mode": "espnow_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 15660,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.0815625
+        },
+        {
+          "topology": "direct_espnow",
+          "workload": "full_gate_drone",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "direct_espnow",
+          "workload": "full_gate_drone",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 3052.8,
+          "rtt_n": 1432,
+          "p99_upper_us": 65536,
+          "pcm48_stereo_fraction": 0.0159
+        },
+        {
+          "topology": "direct_espnow",
+          "workload": "full_gate_drone",
+          "mode": "espnow_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 25860,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.1346875
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "menu",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "menu",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 5792,
+          "rtt_n": 2709,
+          "p99_upper_us": 131072,
+          "pcm48_stereo_fraction": 0.030166666666666668
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "menu",
+          "mode": "udp_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 151142.4,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.7872
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "menu",
+          "mode": "tcp_goodput",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 55603.2,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.28959999999999997
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "full_gate_drone",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "full_gate_drone",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 5734.4,
+          "rtt_n": 2685,
+          "p99_upper_us": 119563,
+          "pcm48_stereo_fraction": 0.029866666666666666
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "full_gate_drone",
+          "mode": "udp_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 138240,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.72
+        },
+        {
+          "topology": "direct_softap",
+          "workload": "full_gate_drone",
+          "mode": "tcp_goodput",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 79052.8,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.41173333333333334
+        },
+        {
+          "topology": "through_ap",
+          "workload": "menu",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "through_ap",
+          "workload": "menu",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 4448,
+          "rtt_n": 2044,
+          "p99_upper_us": 524288,
+          "pcm48_stereo_fraction": 0.023166666666666665
+        },
+        {
+          "topology": "through_ap",
+          "workload": "menu",
+          "mode": "udp_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 99635.2,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.5189333333333334
+        },
+        {
+          "topology": "through_ap",
+          "workload": "menu",
+          "mode": "tcp_goodput",
+          "attempted": 3,
+          "measured": 2,
+          "goodput_Bps": 35584,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.18533333333333332
+        },
+        {
+          "topology": "through_ap",
+          "workload": "full_gate_drone",
+          "mode": "idle",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": null,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": null
+        },
+        {
+          "topology": "through_ap",
+          "workload": "full_gate_drone",
+          "mode": "rtt",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 5241.6,
+          "rtt_n": 2377,
+          "p99_upper_us": 262144,
+          "pcm48_stereo_fraction": 0.0273
+        },
+        {
+          "topology": "through_ap",
+          "workload": "full_gate_drone",
+          "mode": "udp_paced",
+          "attempted": 3,
+          "measured": 3,
+          "goodput_Bps": 131993.6,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.6874666666666667
+        },
+        {
+          "topology": "through_ap",
+          "workload": "full_gate_drone",
+          "mode": "tcp_goodput",
+          "attempted": 3,
+          "measured": 2,
+          "goodput_Bps": 56627.2,
+          "rtt_n": 0,
+          "p99_upper_us": null,
+          "pcm48_stereo_fraction": 0.2949333333333333
+        }
+      ]
+    },
+    "spi": {
+      "n": 384,
+      "median_us": 32281,
+      "bytes": 153600,
+      "Bps": 4758216.9077785695
+    },
+    "sdr": {
+      "rows": 192,
+      "receiver_rows": {
+        "rx": 96,
+        "rx2": 96
+      },
+      "phase_rows": {
+        "smoke": 6,
+        "rate": 84,
+        "framed": 42,
+        "compat": 24,
+        "reference": 36
+      },
+      "fan_groups": [
+        {
+          "cohort": "prior",
+          "receiver": "rx",
+          "baud": 4416000,
+          "windows": 3,
+          "matching_headers": 3,
+          "bits": 3072,
+          "errors": 53,
+          "conditional_ber": 0.017252604166666668
+        },
+        {
+          "cohort": "prior",
+          "receiver": "rx",
+          "baud": 8832000,
+          "windows": 3,
+          "matching_headers": 0,
+          "bits": 0,
+          "errors": 0,
+          "conditional_ber": null
+        },
+        {
+          "cohort": "prior",
+          "receiver": "rx2",
+          "baud": 4416000,
+          "windows": 3,
+          "matching_headers": 3,
+          "bits": 2816,
+          "errors": 41,
+          "conditional_ber": 0.01455965909090909
+        },
+        {
+          "cohort": "prior",
+          "receiver": "rx2",
+          "baud": 8832000,
+          "windows": 3,
+          "matching_headers": 0,
+          "bits": 0,
+          "errors": 0,
+          "conditional_ber": null
+        },
+        {
+          "cohort": "fan",
+          "receiver": "rx",
+          "baud": 4416000,
+          "windows": 3,
+          "matching_headers": 3,
+          "bits": 2560,
+          "errors": 56,
+          "conditional_ber": 0.021875
+        },
+        {
+          "cohort": "fan",
+          "receiver": "rx",
+          "baud": 8832000,
+          "windows": 3,
+          "matching_headers": 0,
+          "bits": 0,
+          "errors": 0,
+          "conditional_ber": null
+        },
+        {
+          "cohort": "fan",
+          "receiver": "rx2",
+          "baud": 4416000,
+          "windows": 3,
+          "matching_headers": 3,
+          "bits": 2816,
+          "errors": 64,
+          "conditional_ber": 0.022727272727272728
+        },
+        {
+          "cohort": "fan",
+          "receiver": "rx2",
+          "baud": 8832000,
+          "windows": 3,
+          "matching_headers": 3,
+          "bits": 768,
+          "errors": 196,
+          "conditional_ber": 0.2552083333333333
+        }
+      ]
+    }
+  },
+  "summary_source_blobs": {
+    "S3-COMPARISON.csv": "f65ae165e70df0d092576ef01686ec50182b1a25",
+    "WIRELESS-OVERVIEW.csv": "d00d382f8f2b89e50baf1a476da31d42b0133e7f",
+    "FAN-FRAMED-REPEAT.csv": "552195e6fb9cbed1ff4a57e4e6d3d0c0cf1f604d",
+    "METAL-FAST-FINDINGS.csv": "1b4a21a7f4df736d0f7d855af96ae63584cdcd62",
+    "campaign-continuation/summary-spi.csv": "2652af2dc4e3ef167a71cda6a5dbaccef9f4a330"
+  }
+}
