@@ -3,7 +3,7 @@
   "candidate": "TRN-01",
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
-  "status": "DRAFT_HOLD",
+  "status": "Draft/HOLD; candidate image is verified on the privately identified Board A at COM22, but its UAC/HID interfaces did not re-enumerate after the latest reset. Prior selected-UAC-endpoint trials show exact exclusive transport, DSP, synth and controls; their silicon identity is not independently correlated. Shared-mode exact identity fails; lifecycle, DAW and on-wire capture remain open.",
   "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
   "profile": {
     "class": "UAC2",
@@ -20,100 +20,165 @@
   "gateMatrix": [
     {
       "gate": "Pinned firmware build",
-      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
+      "state": "PASS_LOCAL_AND_HOSTED_FOR_FIRMWARE_SOURCE_1D7596A; NO_FIRMWARE_SOURCE_CHANGE",
       "evidence": [
         "evidence/mic-1ms-build.json",
         "evidence/mic-1ms-descriptor-evidence.json",
         "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin"
       ],
-      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
+      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
+      "hostedFirmwareCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
+      "installedImageSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa"
     },
     {
       "gate": "Numerical identity and buffering tests",
-      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
+      "state": "PASS_LOCAL_AND_HOSTED_FOR_FIRMWARE_SOURCE_1D7596A",
       "evidence": "firmware/tests/audio_core_test.c; firmware/tests/test_capture_pacing_patch.py",
-      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
+      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
+      "hostedFirmwareCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
     },
     {
       "gate": "Descriptor validation",
-      "state": "PASS_LOCAL_COMPILED_ELF_CURRENT",
+      "state": "PASS_COMPILED_ELF_ONLY",
       "onWireCapture": "NOT_CAPTURED"
     },
     {
       "gate": "Windows utility build and offline tests",
-      "state": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD",
-      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
+      "state": "PASS_LOCAL_AFTER_HID_MODE_AND_CONTROL_REFERENCE_FIX; HOSTED_RERUN_PENDING",
+      "hostedCurrentCommit": "PENDING_PR_UPDATE",
+      "localBuild": "Release; 0 warnings; 0 errors; includes reference-qualified routing/gain/mute CLI",
+      "localSelfCheck": "PASS; accepts modes 0..4, rejects 5; 36 negative checks; control references pass",
+      "localBuildReceipt": "evidence/windows-utility-control-mode-build-receipt.json",
+      "localSelfCheckReceipt": "evidence/windows-utility-control-mode-self-check.json"
     },
     {
       "gate": "Physical Windows UAC enumeration",
-      "state": "PASS_INSTALLED_MIC1MS",
-      "evidence": "evidence/physical/windows-enumeration.json"
+      "state": "FAIL_LATEST_VERIFIED_BOARD_A_REFLASH_DID_NOT_REENUMERATE_UAC",
+      "evidence": "evidence/physical/windows-enumeration.json",
+      "candidateInstall": "evidence/hardware/board-a-install-dsp-candidate-20261128.json",
+      "customAudioDriver": "NOT_INSTALLED",
+      "historicalCandidateEndpointEvidence": "Prior selected UAC endpoint exposed render/capture/HID and passed trials; its chip identity was not independently bound to Board A.",
+      "latestEvidence": "evidence/physical/windows-post-com22-reflash-20261128.json",
+      "latestInstallReceipt": "evidence/hardware/board-a-reflash-com22-20261128.json"
     },
     {
       "gate": "Stereo playback",
-      "state": "PASS_EXCLUSIVE_180S"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED; CANDIDATE_EXCLUSIVE_180S",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "latestBoardAObservation": "COM22 candidate write/readback passed; after reset UAC/HID were absent. See evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Stereo capture",
-      "state": "PASS_EXCLUSIVE_180S"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED; CANDIDATE_EXCLUSIVE_180S",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "latestBoardAObservation": "COM22 candidate write/readback passed; after reset UAC/HID were absent. See evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Simultaneous duplex operation",
-      "state": "PASS_EXCLUSIVE_180S"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED; CANDIDATE_EXCLUSIVE_180S",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "latestBoardAObservation": "COM22 candidate write/readback passed; after reset UAC/HID were absent. See evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Exact identity qualification",
-      "state": "PASS_EXCLUSIVE_FAIL_SHARED",
-      "qualifiedExclusiveImageSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
-      "sharedMode": "FAIL_EXACT_PCM_IDENTITY"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED; CANDIDATE_EXCLUSIVE_FAIL_SHARED",
+      "qualifiedExclusiveImageSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "sharedMode": "FAIL_EXACT_PCM_IDENTITY; 416688 scalar mismatches; maximum 2 LSB; one discontinuity flag",
+      "exclusive12s": "PASS; 552000 frames; zero mismatches",
+      "exclusive180s": "PASS; 8616000 frames; zero mismatches",
+      "latestBoardAObservation": "COM22 candidate write/readback passed; after reset UAC/HID were absent. See evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Sustained streaming",
-      "state": "PASS_EXCLUSIVE_180S"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED; CANDIDATE_EXCLUSIVE_180S",
+      "comparedFrames": 8616000,
+      "mismatches": 0,
+      "steadyStateUnderflowFrames": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "discontinuityOrTimestampFlags": 0,
+      "latestBoardAObservation": "COM22 candidate write/readback passed; after reset UAC/HID were absent. See evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Stream lifecycle and recovery",
-      "state": "NOT_RUN"
+      "state": "PARTIAL; LATEST_BOARD_A_RESET_DID_NOT_REENUMERATE_UAC",
+      "observed": "Six control trial stream starts/stops and prior candidate reset/re-enumeration; latest verified Board A COM22 reflash reset left UAC/HID unavailable.",
+      "notRun": [
+        "USB cable disconnect/reconnect qualification",
+        "USB suspend/resume",
+        "root cause of latest Board A non-enumeration"
+      ]
     },
     {
       "gate": "Useful onboard DSP demonstration",
-      "state": "BUILT_NOT_PHYSICALLY_QUALIFIED"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT; BOARD_A_CHIP_CORRELATION_UNRESOLVED",
+      "evidence": [
+        "evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-qualified/result.json",
+        "evidence/physical/board-a-candidate-delay-exclusive-10ms-12s-pass/result.json"
+      ],
+      "latestBoardAObservation": "Latest verified Board A COM22 reset has no UAC/HID; see evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Internally generated instrument demonstration",
-      "state": "BUILT_NOT_PHYSICALLY_QUALIFIED"
+      "state": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT; BOARD_A_CHIP_CORRELATION_UNRESOLVED",
+      "evidence": "evidence/physical/board-a-candidate-synth-exclusive-40ms-5s-pass/result.json",
+      "latestBoardAObservation": "Latest verified Board A COM22 reset has no UAC/HID; see evidence/physical/windows-post-com22-reflash-20261128.json."
     },
     {
       "gate": "Wireless expansion",
       "state": "OPTIONAL_NOT_RUN"
+    },
+    {
+      "gate": "Physical gain/mute/channel-routing control acceptance",
+      "state": "PASS_HISTORICAL_SELECTED_UAC_CANDIDATE; BOARD_A_CORRELATION_UNRESOLVED",
+      "evidence": [
+        "evidence/physical/board-a-candidate-control-route-swap-exclusive-10ms-4s/result.json",
+        "evidence/physical/board-a-candidate-control-route-left-to-both-exclusive-10ms-4s/result.json",
+        "evidence/physical/board-a-candidate-control-route-right-to-both-exclusive-10ms-4s/result.json",
+        "evidence/physical/board-a-candidate-control-route-mono-sum-exclusive-10ms-4s/result.json",
+        "evidence/physical/board-a-candidate-control-gain-50-exclusive-10ms-4s/result.json",
+        "evidence/physical/board-a-candidate-control-mute-on-exclusive-10ms-4s/result.json"
+      ],
+      "summary": "Four route modes and 50 percent gain: 168000 frames each, zero mismatches; mute: 203040 frames exact silence. Fresh HID status matched all requests; zero steady-state counter deltas. The selected UAC endpoint was not uniquely linked to Board A silicon."
+    },
+    {
+      "gate": "Ordinary DAW endpoint routing",
+      "state": "NOT_RUN"
+    },
+    {
+      "gate": "Native ASIO",
+      "state": "NOT_CLAIMED"
     }
   ],
   "states": {
     "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
     "mic1msPhysicalFirmwareBuild": "PASS_LOCAL; INSTALLED_IMAGE_SOURCE_B8D6134",
-    "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907; NOT_INSTALLED",
+    "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_ON_PRIOR_PR_HEAD_157B907; IMAGE_WRITE_VERIFY_PASS_ON_PRIVATE_IDENTITY_MATCHED_COM22; RUNTIME_UAC_BOOT_NOT_CONFIRMED",
     "compiledDescriptorValidation": "PASS_LOCAL_CANDIDATE_ELF_261_BYTES",
-    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
+    "windowsUtilityBuild": "PASS_LOCAL; evidence/windows-utility-control-mode-build-receipt.json; HOSTED_RERUN_PENDING",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL; evidence/windows-utility-control-mode-self-check.json; HOSTED_RERUN_PENDING",
     "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
-    "boardAInstall": "PASS_READBACK; CURRENTLY_INSTALLED_IMAGE_SHA256_690116C2",
-    "windowsUacEnumeration": "PASS_ON_INSTALLED_MIC1MS",
-    "stereoPlayback": "PASS_EXACT_EXCLUSIVE_12S_AND_180S",
-    "stereoCapture": "PASS_EXACT_EXCLUSIVE_12S_AND_180S",
-    "simultaneousDuplex": "PASS_EXACT_EXCLUSIVE_12S_AND_180S",
-    "exactDigitalIdentity": "PASS_EXCLUSIVE_180S; FAIL_SHARED_MODE_EXACT_IDENTITY",
-    "sustainedOperation": "PASS_EXCLUSIVE_180S; 0_STEADY_UNDERFLOW; NO_CAPTURE_GAPS_FLAGS_OR_CORRELATION_DRIFT",
-    "sharedWasapi": "FAIL_EXACT_IDENTITY_412970_MISMATCHES_MAX2LSB_ONE_DISCONTINUITY_FLAG",
-    "generatorOnlyCapture": "PASS_DETERMINISTIC_NOISE_5S_EXCLUSIVE; EXACT_PCM_REFERENCE; ZERO_CAPTURE_GAPS_FLAGS_TIMEOUTS",
-    "channelUniqueStimulus": "IMPLEMENTED_NOT_PHYSICALLY_ACCEPTED",
-    "physicalGainMuteRouting": "NOT_RUN",
-    "lifecycleRecovery": "NOT_RUN",
-    "usefulOnboardDsp": "BUILT_NOT_PHYSICALLY_QUALIFIED",
-    "instrument": "BUILT_NOT_PHYSICALLY_QUALIFIED",
+    "boardAInstall": "PASS_ESPTOOL_VERIFY_ON_COM22; APPLICATION_SHA256_5B3C4CD5; latest receipt board-a-reflash-com22-20261128.json",
+    "windowsUacEnumeration": "FAIL_LATEST_BOARD_A_COM22_POSTRESET; HISTORICAL_SELECTED_UAC_ENDPOINT_ENUMERATED_BUT_SILICON_CORRELATION_UNRESOLVED",
+    "stereoPlayback": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_12S_AND_180S; BOARD_A_SILICON_CORRELATION_UNRESOLVED",
+    "stereoCapture": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_DUPLEX_AND_SYNTH_CAPTURE; BOARD_A_SILICON_CORRELATION_UNRESOLVED",
+    "simultaneousDuplex": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_180S; BOARD_A_SILICON_CORRELATION_UNRESOLVED",
+    "exactDigitalIdentity": "PASS_HISTORICAL_SELECTED_ENDPOINT_EXCLUSIVE_12S_AND_180S; FAIL_SHARED_EXACT_IDENTITY; BOARD_A_SILICON_CORRELATION_UNRESOLVED",
+    "sustainedOperation": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_180S; ZERO_STEADY_UNDERFLOW; BOARD_A_CORRELATION_UNRESOLVED",
+    "sharedWasapi": "FAIL_EXACT_IDENTITY_416688_OF_1104000_SCALARS_MAX2LSB_RMS0.677736_ONE_DATA_DISCONTINUITY_FLAG",
+    "generatorOnlyCapture": "PASS_HISTORICAL_PREDECESSOR_UAC_ENDPOINT; NO_CURRENT_BOARD_A_CORRELATION",
+    "channelUniqueStimulus": "PASS_ON_SELECTED_UAC_CANDIDATE; independent stereo source checked against route references; Board A correlation unresolved",
+    "physicalGainMuteRouting": "PASS_ON_SELECTED_UAC_CANDIDATE; 4 ROUTES + GAIN 50 + MUTE; 6 FRESH HID ACKS; ZERO STEADY DELTAS; BOARD_A_CHIP_CORRELATION_UNRESOLVED",
+    "lifecycleRecovery": "PARTIAL; SIX_STREAM_START_STOP_TRIALS; LATEST_BOARD_A_RESET_DID_NOT_REENUMERATE_UAC; DISCONNECT/RECONNECT_AND_SUSPEND/RESUME_NOT_RUN",
+    "usefulOnboardDsp": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_WAVESHAPER_AND_DELAY; BOARD_A_CORRELATION_UNRESOLVED",
+    "instrument": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_SYNTH_CAPTURE; BOARD_A_CORRELATION_UNRESOLVED",
     "dawRouting": "NOT_RUN",
     "nativeAsio": "NOT_CLAIMED",
     "wirelessExpansion": "OPTIONAL_NOT_RUN",
-    "internalGeneratedAudio": "PASS_5S_EXCLUSIVE_CAPTURE; 237637_EXACT_FRAMES_AFTER_443_STARTUP_FRAMES"
+    "internalGeneratedAudio": "PASS_HISTORICAL_SELECTED_ENDPOINT_SYNTH_CAPTURE_240000_HOST_FRAMES; BOARD_A_CORRELATION_UNRESOLVED",
+    "boardBStatus": "OTHER_S3_SELECTED_DURING_COM25_ROM_SESSION_RECEIVED_CANDIDATE_WRITE; CURRENT_COM23_SERIAL_FUNCTION_VISIBLE; APP_HASH_AND_BOOT_STATE_NOT_REVALIDATED",
+    "currentBoardAControls": "UNAVAILABLE; UAC/HID DID NOT ENUMERATE AFTER LATEST COM22 REFLASH; LAST FRESH CONTROL STATUS BEFORE RESET WAS IDENTITY/ROUTE0/GAIN100/UNMUTED",
+    "boardAReflash": "PASS_WRITE_VERIFY_ON_PRIVATE_ALLOWLIST_MATCHED_COM22; POST_RESET_UAC_ENUMERATION_FAIL"
   },
   "firmwareBuilds": {
     "baseline": {
@@ -152,17 +217,26 @@
       "applicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
       "buildStatus": "PASS_LOCAL",
       "hostedStatus": "PASS_CURRENT_HEAD_157B907",
-      "physicalStatus": "NOT_INSTALLED; DSP_AND_SYNTH_NOT_PHYSICALLY_QUALIFIED",
+      "physicalStatus": "IMAGE_WRITE_VERIFY_PASS_ON_PRIVATELY_IDENTIFIED_BOARD_A_COM22; UAC_RUNTIME_NOT_ENUMERATED_AFTER_LATEST_RESET; HISTORICAL_SELECTED_UAC_TRIALS_NOT_UNIQUELY_CHIP_CORRELATED",
       "elfSha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335",
-      "descriptorBytes": 261
+      "descriptorBytes": 261,
+      "installReceipt": "evidence/hardware/board-a-install-dsp-candidate-20261128.json",
+      "physicalTrials": [
+        "board-a-candidate-after-reset-identity-12s",
+        "board-a-candidate-identity-exclusive-10ms-180s",
+        "board-a-candidate-waveshaper-exclusive-10ms-12s-qualified",
+        "board-a-candidate-delay-exclusive-10ms-12s-pass",
+        "board-a-candidate-synth-exclusive-40ms-5s-pass",
+        "board-a-candidate-identity-shared-raw-40ms-12s"
+      ]
     }
   },
   "physicalEnumeration": {
     "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-OBSERVATION",
-    "renderEndpoint": "PRESENT",
-    "captureEndpoint": "PRESENT",
-    "diagnosticHid": "PRESENT_OPTIONAL",
-    "classDriver": "Windows exposed standard UAC audio endpoints; no vendor audio driver installed",
+    "renderEndpoint": "ABSENT_AFTER_LATEST_VERIFIED_COM22_REFLASH; HISTORICALLY_PRESENT_ON_SELECTED_UAC_DEVICE",
+    "captureEndpoint": "ABSENT_AFTER_LATEST_VERIFIED_COM22_REFLASH; HISTORICALLY_PRESENT_ON_SELECTED_UAC_DEVICE",
+    "diagnosticHid": "ABSENT_AFTER_LATEST_VERIFIED_COM22_REFLASH; HISTORICALLY_PRESENT_ON_SELECTED_UAC_DEVICE",
+    "classDriver": "Earlier selected UAC device bound to the standard Windows class driver without vendor audio driver; no UAC/HID endpoints present after latest verified COM22 reset.",
     "renderAndCaptureHidContainerAssociation": "MATCHED",
     "containerAssociationLimitation": "PnP ContainerId grouping; no independently captured USB parent chain",
     "exclusiveWasapiFormat": {
@@ -171,11 +245,17 @@
       "containerBits": 16,
       "encoding": "PCM"
     },
-    "sharedWasapi": "EXACT_IDENTITY_FAIL; 412970_SCALAR_MISMATCHES; ONE_CAPTURE_DISCONTINUITY_FLAG",
+    "sharedWasapi": "FAIL_STRICT_EXACT_IDENTITY; 416688/1104000 scalars differ; max 2 LSB; RMS 0.677736; one discontinuity-flag block; no position gaps/overlaps",
     "onWireDescriptorCapture": "NOT_CAPTURED",
     "customAudioDriver": "NOT_INSTALLED",
     "nativePortObservation": "UAC/HID enumerate while TinyUSB owns the native PHY; the previously observed USB Serial/JTAG interface is absent during UAC operation.",
-    "lastConfirmedImageSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390"
+    "lastConfirmedImageSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+    "exclusiveCandidateFormat": "PASS; stereo PCM16 48000 Hz playback and capture",
+    "hostProbeReceipt": "evidence/physical/windows-audio-probe-candidate-20261128.json",
+    "wasapiMixFormats": "Render and capture mix format reported stereo IEEE-float 48 kHz; Windows accepted exact PCM16 stereo 48 kHz shared/exclusive requests. Shared exact-format support does not imply bit-exact output.",
+    "latestObservedState": "FAIL_AFTER_VERIFIED_COM22_REFLASH; zero matching TRN-01 render/capture/HID; COM22 USB Serial/JTAG present",
+    "latestObservationReceipt": "evidence/physical/windows-post-com22-reflash-20261128.json",
+    "historicalEndpointIdentityLimit": "Prior UAC endpoints were grouped by PnP ContainerId; no unique USB serial or silicon identifier was available to tie those streams to the privately identified Board A chip. Latest Board A COM22 write passed verify but UAC did not enumerate."
   },
   "physicalTrials": [
     {
@@ -511,6 +591,622 @@
       "timestampErrorFlagBlocks": 0,
       "firmwareFrameCountDifference": -2496,
       "firmwareStatusSequenceContinuous": true
+    },
+    {
+      "trialId": "candidate-identity-exclusive-10ms-buffer-12s",
+      "record": "evidence/physical/board-a-candidate-after-reset-identity-12s/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "wasapiPositionGaps": 0,
+      "wasapiPositionOverlaps": 0,
+      "captureFlags": 0,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateDroppedFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "relativePcmDriftFramesPerSecond": 0,
+      "relativePcmDriftPpm": 0,
+      "hostRoundtripEstimateMs": 32.0761,
+      "estimateBoundary": "WASAPI/QPC host-side estimate, not USB/firmware/calibrated hardware latency",
+      "playbackPcmSha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a",
+      "captureSha256": "3800ef8aebb7d43520503a23cf1b236fc76a42a9f68641aeab86b17b8399325a",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-identity-exclusive-10ms-buffer-180s",
+      "record": "evidence/physical/board-a-candidate-identity-exclusive-10ms-180s/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 180,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "comparedFrames": 8616000,
+      "comparedSamples": 17232000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "wasapiPositionGaps": 0,
+      "wasapiPositionOverlaps": 0,
+      "captureDiscontinuityFlags": 0,
+      "captureTimestampErrorFlags": 0,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateDroppedFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "ringMaxFrames": 240,
+      "relativePcmDriftFramesPerSecond": 0,
+      "relativePcmDriftPpm": 0,
+      "correlationAnchors": 180,
+      "hostRoundtripEstimateMs": 32.0687,
+      "estimateBoundary": "WASAPI/QPC host-side estimate, not USB/firmware/calibrated hardware latency",
+      "playbackPcmSha256": "449fd1e607fae5a9b1d0a89b9a47e99d15ed03ee8dc2c96fd846a26020e24cf6",
+      "captureSha256": "7ec334baef36908f8b69025bde5043ebcf4e0a78da0f67db6442d2c4102974d4",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-waveshaper-exclusive-10ms-buffer-12s",
+      "record": "evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-qualified/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "waveshaper",
+      "outcome": "PASS",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "reference": "independent integer waveshaper reference",
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "wasapiPositionGaps": 0,
+      "wasapiPositionOverlaps": 0,
+      "captureFlags": 0,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "hostRoundtripEstimateMs": 32.0624,
+      "estimateBoundary": "WASAPI/QPC host-side estimate; not calibrated hardware latency",
+      "playbackPcmSha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a",
+      "captureSha256": "d1abfd1fae6e24697544b5e0cdf67fdcb2f4c581eb0b4fb21e68e0661df2166e",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-delay-exclusive-10ms-buffer-12s",
+      "record": "evidence/physical/board-a-candidate-delay-exclusive-10ms-12s-pass/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "delay",
+      "outcome": "PASS",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "reference": "independent integer delay reference",
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "wasapiPositionGaps": 0,
+      "wasapiPositionOverlaps": 0,
+      "captureFlags": 0,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "hostRoundtripEstimateMs": 32.074,
+      "estimateBoundary": "WASAPI/QPC host-side estimate; not calibrated hardware latency",
+      "playbackPcmSha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a",
+      "captureSha256": "a66586636a2d17d943c7d1c87fd3525f9a76836a46219e2c940fd3bf3232228a",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-synth-exclusive-capture-40ms-5s",
+      "record": "evidence/physical/board-a-candidate-synth-exclusive-40ms-5s-pass/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "six-note-synth",
+      "outcome": "PASS",
+      "requestedSeconds": 5,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "operation": "capture-only",
+      "capturedFrames": 240000,
+      "firmwareGeneratedFrames": 237456,
+      "firmwareCaptureFrames": 237456,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "discontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "eventWaitTimeouts": 0,
+      "statusAgeAtCaptureStopMs": 62.6265,
+      "signalRmsLsb": 9927.069081474485,
+      "signalPeakLsb": 14745,
+      "leftZeroCrossingFrequencyHz": 262.5,
+      "rightZeroCrossingFrequencyHz": 392.5,
+      "captureRawSha256": "459c24054fa971bcce9ecb551d69ecd34fe54e47192c47539a95a7a55e0d8162",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-identity-shared-raw-40ms-12s",
+      "record": "evidence/physical/board-a-candidate-identity-shared-raw-40ms-12s/result.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "FAIL",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Shared",
+      "format": "stereo PCM16 48000 Hz exact",
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 416688,
+      "maxAbsErrorLsb": 2,
+      "rmsErrorLsb": 0.6777360009299503,
+      "wasapiPositionGaps": 0,
+      "wasapiPositionOverlaps": 0,
+      "captureDiscontinuityFlags": 1,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateDroppedFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "hostRoundtripEstimateMs": 33.3645,
+      "estimateBoundary": "WASAPI/QPC host-side estimate; not calibrated hardware latency",
+      "playbackPcmSha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a",
+      "captureSha256": "0c70191b86f7380494db93fd708f3cc709ffd88fe22052612e9600ce760b1049",
+      "failureInterpretation": "Strict exactness failed; Windows shared-path processing is plausible but unisolated.",
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-route-swap-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-route-swap-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-route-swap-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-route-swap-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-route-swap-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "swap",
+      "gainLevel": 100,
+      "muted": false,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=swap; gain=100; muted=False",
+      "capturedFrames": 202560,
+      "comparedFrames": 168000,
+      "comparedSamples": 336000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 2016,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11136,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 13968,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 0
+      },
+      "hostRoundtripEstimateMs": 32.0805,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "f26063246e6ffb712c92cc72fc65ddbf9f9ad3dfd224d435f9b8287ad48ddf31",
+      "muteSilenceIntegrity": null,
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-route-left-to-both-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-route-left-to-both-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-route-left-to-both-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-route-left-to-both-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-route-left-to-both-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "left-to-both",
+      "gainLevel": 100,
+      "muted": false,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=left-to-both; gain=100; muted=False",
+      "capturedFrames": 203520,
+      "comparedFrames": 168000,
+      "comparedSamples": 336000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 1680,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11616,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 14112,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 0
+      },
+      "hostRoundtripEstimateMs": 32.0733,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "985320a7a1c809608906d379b9dc7df91fbc26541d487963bfc946cd013c19c0",
+      "muteSilenceIntegrity": null,
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-route-right-to-both-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-route-right-to-both-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-route-right-to-both-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-route-right-to-both-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-route-right-to-both-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "right-to-both",
+      "gainLevel": 100,
+      "muted": false,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=right-to-both; gain=100; muted=False",
+      "capturedFrames": 202560,
+      "comparedFrames": 168000,
+      "comparedSamples": 336000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 2064,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11232,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 14112,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 0
+      },
+      "hostRoundtripEstimateMs": 32.0648,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "3c797364ff193f3bfcba66c99feb4adabee4bb4f5ab1df1362d6f5503b3738b6",
+      "muteSilenceIntegrity": null,
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-route-mono-sum-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-route-mono-sum-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-route-mono-sum-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-route-mono-sum-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-route-mono-sum-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "mono-sum",
+      "gainLevel": 100,
+      "muted": false,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=mono-sum; gain=100; muted=False",
+      "capturedFrames": 203520,
+      "comparedFrames": 168000,
+      "comparedSamples": 336000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 1440,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 96
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11616,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 13872,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 96
+      },
+      "hostRoundtripEstimateMs": 32.0544,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "0191ff6b8306a5859e826e6252a8d2fc771425a1a9dca882cd1281d477e3a1b2",
+      "muteSilenceIntegrity": null,
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-gain-50-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-gain-50-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-gain-50-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-gain-50-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-gain-50-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "identity",
+      "gainLevel": 50,
+      "muted": false,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=identity; gain=50; muted=False",
+      "capturedFrames": 203040,
+      "comparedFrames": 168000,
+      "comparedSamples": 336000,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 1488,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 96
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11328,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 13632,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 96
+      },
+      "hostRoundtripEstimateMs": 32.0754,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "73bc3cabf7b51b19debbb2cd66b6b8280d3bf5217ea074f149c0056a2732a3cf",
+      "muteSilenceIntegrity": null,
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-control-mute-on-exclusive-10ms-4s",
+      "record": "evidence/physical/board-a-candidate-control-mute-on-exclusive-10ms-4s/result.json",
+      "playbackPcm": "evidence/physical/board-a-candidate-control-mute-on-exclusive-10ms-4s/playback-source.raw",
+      "capturePcm": "evidence/physical/board-a-candidate-control-mute-on-exclusive-10ms-4s/recording-capture.raw",
+      "captureWave": "evidence/physical/board-a-candidate-control-mute-on-exclusive-10ms-4s/recording-capture.wav",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "deviceMode": "identity",
+      "outcome": "PASS",
+      "requestedSeconds": 4,
+      "requestedWasapiBufferMs": 10,
+      "shareMode": "Exclusive",
+      "format": "stereo PCM16 48000 Hz exact",
+      "route": "identity",
+      "gainLevel": 100,
+      "muted": true,
+      "controlAcknowledgement": "PASS; fresh HID status; state matched request",
+      "processingReference": "bit-exact PCM identity; route=identity; gain=100; muted=True",
+      "capturedFrames": 203040,
+      "comparedFrames": 203040,
+      "comparedSamples": 406080,
+      "mismatchedSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "startupCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryCounterDeltas": {
+        "underflowFrames": 1824,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 144
+      },
+      "postPlaybackCounterDeltas": {
+        "underflowFrames": 11328,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "cumulativeFirmwareCountersAtStop": {
+        "loopbackUnderflowFrames": 13968,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 144
+      },
+      "hostRoundtripEstimateMs": null,
+      "estimateBoundary": "WASAPI/QPC host-side estimate only; not USB, firmware-only, or calibrated hardware latency.",
+      "playbackPcmSha256": "3c6f2621969339fa3097f518c82d3ecc6d14aea3296345443221d15d05dfe4cb",
+      "capturePcmSha256": "fbae5764ce88eb11c68205534ae5058f65e403e7fb8a626efdbc69a66f6441c0",
+      "muteSilenceIntegrity": {
+        "comparedFrames": 203040,
+        "comparedSamples": 406080,
+        "exactSamples": 406080,
+        "mismatchSamples": 0,
+        "maxAbsErrorLsb": 0,
+        "rmsErrorLsb": 0,
+        "unmatchedSourceFrames": 0,
+        "unmatchedCaptureFramesAfterAlignment": 0,
+        "captureFramesBeforeAlignment": 0,
+        "unalignedCaptureFrames": 0,
+        "alignedCaptureBlocks": 0,
+        "unalignedCaptureBlocks": 0,
+        "exactSampleFraction": 1
+      },
+      "boardIdentityCorrelation": "UNRESOLVED: selected UAC render/capture/HID interfaces shared a PnP ContainerId, but no unique USB serial/silicon identifier was observed in those trial receipts."
+    },
+    {
+      "trialId": "candidate-com22-reflash-postreset-enumeration",
+      "record": "evidence/physical/windows-post-com22-reflash-20261128.json",
+      "installReceipt": "evidence/hardware/board-a-reflash-com22-20261128.json",
+      "firmwareProfile": "mic-1ms-dsp-modes",
+      "firmwareBuildSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "firmwareApplicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "targetPort": "COM22",
+      "targetIdentity": "PASS; private Board A allowlist match",
+      "writeVerify": "PASS_ESPTOOL_VERIFY",
+      "outcome": "FAIL_UAC_NOT_ENUMERATED",
+      "matchingRenderEndpoints": 0,
+      "matchingCaptureEndpoints": 0,
+      "matchingDiagnosticHid": 0,
+      "serialJtagPresent": "COM22; USB JTAG/serial debug unit VID:PID 303A:1001",
+      "recordedUtc": "2026-11-28T11:27:43.7321256Z",
+      "interpretation": "The verified candidate image was written to the positively identified Board A, but Windows did not expose its UAC/HID interfaces after reset. The application runtime mode could not be read. Prior physical UAC trials remain candidate-endpoint evidence but are not uniquely correlated to Board A silicon."
     }
   ],
   "bufferTelemetry": {
@@ -545,6 +1241,36 @@
         "ringMinFrames": 0,
         "ringMaxFrames": 240,
         "counterAttribution": "HID cumulative status snapshots grouped by host-QPC intervals; not per-frame timestamps"
+      },
+      "candidate-identity-exclusive-10ms-buffer-180s": {
+        "steadyStateUnderflowFrames": 0,
+        "steadyStateDroppedFrames": 0,
+        "steadyStateStaleFrames": 0,
+        "ringMinFrames": 0,
+        "ringMaxFrames": 240,
+        "counterAttribution": "Continuously polled cumulative HID status grouped by host QPC; not per-frame timestamps."
+      },
+      "candidate-waveshaper-exclusive-10ms-buffer-12s": {
+        "steadyStateUnderflowFrames": 0,
+        "steadyStateDroppedFrames": 0,
+        "steadyStateStaleFrames": 0,
+        "ringMaxFrames": 240,
+        "counterAttribution": "Continuously polled cumulative HID status grouped by host QPC; not per-frame timestamps."
+      },
+      "candidate-delay-exclusive-10ms-buffer-12s": {
+        "steadyStateUnderflowFrames": 0,
+        "steadyStateDroppedFrames": 0,
+        "steadyStateStaleFrames": 0,
+        "ringMaxFrames": 240,
+        "counterAttribution": "Continuously polled cumulative HID status grouped by host QPC; not per-frame timestamps."
+      },
+      "candidate-identity-shared-raw-40ms-12s": {
+        "steadyStateUnderflowFrames": 0,
+        "steadyStateDroppedFrames": 0,
+        "steadyStateStaleFrames": 0,
+        "ringMinFrames": 0,
+        "ringMaxFrames": 240,
+        "counterAttribution": "Continuously polled cumulative HID status grouped by host QPC; not per-frame timestamps."
       }
     }
   },
@@ -560,7 +1286,16 @@
     "firmwareProcessingLatency": "NOT_MEASURED",
     "roundtripHardwareLatency": "NOT_CALIBRATED",
     "interpretation": "Exclusive 12 s and 180 s estimates were 61.922 ms and 61.5586 ms; shared mode estimate was 32.7053 ms. These are host-side estimates and do not isolate USB frame, host engine, firmware block or hardware latency.",
-    "clockDrift": "PCM correlation measured 0 frames/s relative sample-position drift at 12 and 180 one-second anchors on exclusive identity trials; USB SOF and endpoint oscillator drift are not isolated."
+    "clockDrift": "PCM correlation measured 0 frames/s relative sample-position drift at 12 and 180 one-second anchors on exclusive identity trials; USB SOF and endpoint oscillator drift are not isolated.",
+    "candidateHostSideEstimatesMs": [
+      32.0761,
+      32.0687,
+      32.0624,
+      32.074,
+      33.3645
+    ],
+    "candidateEstimateBoundary": "WASAPI/QPC host-side estimates only; not USB-frame, firmware-only, or calibrated hardware latency.",
+    "candidateClockDrift": "Identity PCM correlation estimated 0 frames/s (0 ppm) at 12 and 180 one-second anchors; this is relative host render/capture sample-position evidence, not independent endpoint oscillator or USB SOF drift."
   },
   "boards": [
     {
@@ -568,28 +1303,42 @@
       "chip": "ESP32-S3 QFN56 revision 0.2",
       "flash": "XMC 4 MiB",
       "psram": "2 MiB detected in pre-write inspection",
-      "currentFirmwareProfile": "mic-1ms",
-      "applicationSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
-      "installReadback": "PASS",
-      "originalPreWriteFlashBackup": "PRIVATE_4_MIB_SIZE_AND_SHA256_VERIFIED",
+      "currentFirmwareProfile": "mic-1ms-dsp-modes candidate image written and verified; runtime boot/UAC enumeration not confirmed",
+      "applicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "installReadback": "PASS_ESPTOOL_VERIFY",
+      "originalPreWriteFlashBackup": "PRIVATE_4_MIB_SIZE_AND_SHA256_VERIFIED; retained outside repository",
       "flashMacOrSerialPublished": false,
-      "currentSerialJtagCom": "ABSENT_WHILE_UAC_OWNS_PHY",
+      "currentSerialJtagCom": "COM22 present after verified flash/reset; Board A chip identity was privately allowlist matched",
       "eFusesWritten": false,
       "securityStatePreWrite": "secure boot disabled; flash encryption disabled; ROM download recovery enabled (read-only inspection)",
-      "installedFirmwareSourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
-      "latestInstallReceipt": "evidence/hardware/board-a-install-mic-1ms-20261128-084218.json",
-      "normalModeEnumerationAfterLatestInstall": "PASS; UAC endpoints and exclusive WASAPI verified",
-      "currentMode": "identity"
+      "installedFirmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+      "latestInstallReceipt": "evidence/hardware/board-a-reflash-com22-20261128.json",
+      "normalModeEnumerationAfterLatestInstall": "FAIL; COM22 USB Serial/JTAG present but no TRN-01 UAC render/capture/HID after reset",
+      "currentMode": "UNAVAILABLE_NO_HID_STATUS_AFTER_LATEST_REFLASH",
+      "newBackupForCandidateUpdate": false,
+      "newBackupReason": "Owner directed that no new backup was needed for this candidate update.",
+      "currentControls": {
+        "state": "UNKNOWN_AFTER_REFLASH; latest physical observation found no HID status interface"
+      },
+      "currentModeBasis": "After the latest verified COM22 reflash and hard reset, Windows enumerated COM22 USB Serial/JTAG but no candidate UAC or HID. The prior identity/unmuted HID status predates this reflash.",
+      "latestPostResetEnumeration": "FAIL_UAC_NOT_ENUMERATED; evidence/physical/windows-post-com22-reflash-20261128.json",
+      "runtimeBootConfirmed": false
     },
     {
-      "role": "Board B reserved control/recovery device",
-      "missionWrites": false,
-      "allocation": "RESERVED_UNTOUCHED",
-      "currentFlashContents": "NOT_REVALIDATED"
+      "role": "Other connected S3 (reserved Board B)",
+      "missionWrites": "Candidate image write occurred during earlier selected COM25 ROM session after owner direction to flash that selected device; that chip did not match private Board A allowlist.",
+      "allocation": "NOT_AUDIO_QUALIFIED; NO_FURTHER_WORK_PERFORMED",
+      "currentFlashContents": "NOT_REVALIDATED",
+      "currentWindowsFunction": "USB Serial Device COM23 visible in read-only PnP snapshot 2026-11-28",
+      "currentFirmwareProfile": "UNKNOWN_NOT_REVALIDATED",
+      "applicationWriteReadback": "NOT_REVALIDATED",
+      "eFusesWritten": false,
+      "otherChipBoardIdentity": "FAILED private Board A allowlist (selected chip is the other connected S3); MAC value withheld",
+      "unassignedPhysicalEvidence": "One 12 s exclusive identity run passed on an S3 whose physical board identity was unresolved. It is retained as unassigned evidence and does not qualify Board A or Board B."
     }
   ],
-  "physicalBlocker": "Candidate DSP firmware is built and descriptor-validated locally; Board A remains on the exact-tested predecessor image until candidate installation.",
-  "nextPhysicalAction": "Install the committed candidate on Board A, repeat identity, then qualify waveshaper, delay and synth. Board B remains untouched.",
+  "physicalBlocker": "No blocker to the demonstrated single-board exclusive UAC/audio/DSP/synth paths. Remaining physical gates: shared-mode exactness cause, gain/mute/routing, disconnect/reconnect, suspend/resume, DAW routing, on-wire descriptor capture, and calibrated hardware latency.",
+  "nextPhysicalAction": "Retain the candidate as the Board A baseline; next qualify lifecycle and controls, then try ordinary DAW endpoint routing. Do not infer ASIO or cross-platform compatibility.",
   "references": {
     "uacComponent": "https://components.espressif.com/components/espressif/usb_device_uac/versions/1.3.2",
     "espIdf": "https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html",
@@ -604,7 +1353,7 @@
     "baselineBuild": "PASS",
     "mic1msBuild": "PASS",
     "patchTest": "PASS_LOCAL",
-    "physicalStatus": "USB-IN-PACED MIC1MS: STRICT EXCLUSIVE 12S AND 180S IDENTITY PASS; SHARED-MODE EXACT IDENTITY FAILS; DSP CANDIDATE NOT INSTALLED"
+    "physicalStatus": "DSP candidate installed on Board A: exclusive identity 12s and 180s PASS; waveshaper/delay reference checks PASS; synth capture PASS; shared exact identity FAIL. USB IN callback path remains the USB-paced implementation."
   },
   "evaluatorCorrections": [
     {
@@ -621,6 +1370,49 @@
       "initialOutcome": "FAIL",
       "diagnosis": "Position metrics were corrected, but the utility compared the captured frames with a fresh HID sample taken 120 ms after capture stop, including post-stop firmware FIFO production.",
       "correction": "Counter comparison uses the latest continuously polled status sample at or before the capture stop timestamp; age must be <=500 ms."
+    },
+    {
+      "trial": "candidate-waveshaper-exclusive-10ms-12s-initial-evaluator-inconclusive",
+      "evidence": "evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-pass/result.json; corrected PASS: evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-qualified/result.json",
+      "initialOutcome": "INCONCLUSIVE",
+      "diagnosis": "The firmware uses valid DSP mode values 2 through 4, but the Windows HID status parser rejected every mode above 1. The device had applied waveshaper mode; the evaluator treated its valid fresh status as invalid and follow-up checks were reported NOT-RUN.",
+      "correction": "Accept firmware modes 0 through 4 and continue rejecting mode 5. Offline self-check now covers the full valid range and rejects 5. Local Release build and self-check pass; hosted rerun is pending this PR update.",
+      "independentEvidence": "Waveshaper and delay runs PASS against independent integer PCM references with zero mismatches; final fresh HID reports identify each requested mode."
+    }
+  ],
+  "unassignedRomSessionTrials": [
+    {
+      "record": "evidence/physical/board-selected-rom-image-hid-probe-0/result.json",
+      "outcome": "PASS_PCM_IDENTITY_ON_UNASSIGNED_CONNECTED_S3",
+      "startedUtc": "2026-11-28T10:15:39.6974431+00:00",
+      "deviceMode": "identity",
+      "shareMode": "Exclusive",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 40,
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "captureFlags": 0,
+      "playbackPcmSha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a",
+      "captureSha256": "d354411cbbd9566e07895204db3efb762eadf20c282b2c82e3dcc3ad8e362519",
+      "deviceIdentity": "UNRESOLVED; not promoted to Board A or Board B qualification"
+    },
+    {
+      "record": "evidence/physical/board-selected-rom-image-hid-probe-1/result.json",
+      "outcome": "NOT-RUN",
+      "reason": "selected audio endpoint and diagnostic HID resolved to different present PnP containers"
+    },
+    {
+      "record": "evidence/physical/board-selected-rom-image-waveshaper-12s/result.json",
+      "outcome": "NOT-RUN",
+      "reason": "HID command arming timed out before streaming"
+    },
+    {
+      "record": "evidence/physical/board-selected-rom-image-delay-12s/result.json",
+      "outcome": "NOT-RUN",
+      "reason": "HID command arming failed before streaming"
     }
   ]
 }

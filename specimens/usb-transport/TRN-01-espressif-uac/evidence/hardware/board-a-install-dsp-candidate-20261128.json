@@ -1,0 +1,41 @@
+{
+  "schema": "trn01-board-install-receipt-v1",
+  "evidenceClass": "PHYSICAL-FIRMWARE-INSTALL-VERIFY",
+  "boardRole": "Board A primary USB audio specimen",
+  "installedDate": "2026-11-28",
+  "installedUtc": "NOT_RECORDED",
+  "firmwareProfile": "mic-1ms-dsp-modes",
+  "captureIntervalMs": 1,
+  "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+  "target": "esp32s3",
+  "chip": "ESP32-S3 QFN56 revision v0.2; selected ROM chip matched private Board A allowlist",
+  "detectedFlash": "XMC 4 MiB (prior read-only Board A identification)",
+  "boardIdentity": "PASS; private allowlist match; identity withheld",
+  "securityPreflight": "Prior read-only state: secure boot and flash encryption disabled; USB/ROM recovery enabled",
+  "usbPhySelection": "USB_PHY_SEL=0 from prior read-only inspection; no eFuse writes",
+  "backup": "No new pre-update backup taken per owner instruction. Original private pre-write full-flash backup remains outside repository.",
+  "installMethod": "esptool.py 4.14.0; no-stub, no-reset before/after; three image writes verified with --verify. Exact shell command and install timestamp were not retained.",
+  "bootloader": {
+    "offset": "0x000000",
+    "sizeBytes": 20464,
+    "sha256": "28630edd934d72586fdb160d4b0317aa4bf298aa304b90931c79f9aa30e2547b",
+    "verify": "PASS"
+  },
+  "partitionTable": {
+    "offset": "0x008000",
+    "sizeBytes": 3072,
+    "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "verify": "PASS"
+  },
+  "application": {
+    "offset": "0x010000",
+    "sizeBytes": 244128,
+    "sha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+    "artifact": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin",
+    "verify": "PASS"
+  },
+  "installVerify": "PASS; esptool --verify succeeded for all three writes",
+  "postResetObservation": "PASS; Board A returned as Windows UAC render/capture plus optional HID functions; subsequent WASAPI trials retained separately.",
+  "eFusesWritten": false,
+  "originalFlashContentsPublic": false
+}

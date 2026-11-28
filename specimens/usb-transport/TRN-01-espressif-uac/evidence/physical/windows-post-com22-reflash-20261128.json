@@ -1,0 +1,18 @@
+{
+  "schema": "trn01-post-reflash-enumeration-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-ENUMERATION-OBSERVATION",
+  "observedUtc": "2026-11-28T11:27:43.7321256Z",
+  "targetPort": "COM22",
+  "boardIdentity": "PASS; read-only chip_id matched private Board A allowlist; identity withheld",
+  "firmwareImageSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+  "esptoolWriteVerify": "PASS",
+  "matchingUacRenderEndpointCount": 0,
+  "matchingUacCaptureEndpointCount": 0,
+  "matchingDiagnosticHidCount": 0,
+  "com22Present": true,
+  "com22HardwareIdPrefix": "VID_303A&PID_1001",
+  "com22Description": "USB JTAG/serial debug unit",
+  "outcome": "FAIL_UAC_NOT_ENUMERATED",
+  "interpretation": "After a verified COM22 reflash and reset, Windows did not expose the TRN-01 UAC render/capture endpoints or diagnostic HID; the ESP32-S3 USB Serial/JTAG interface was present. Runtime application state was not observable through HID.",
+  "otherDeviceIdentity": "NOT_INFERRED"
+}

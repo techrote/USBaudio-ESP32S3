@@ -1,0 +1,43 @@
+{
+  "schema": "trn01-board-install-receipt-v1",
+  "evidenceClass": "PHYSICAL-FIRMWARE-INSTALL-VERIFY",
+  "boardRole": "Board A primary USB audio specimen",
+  "targetPort": "COM22",
+  "installedDate": "2026-11-28",
+  "startedUtc": "2026-11-28T11:24:40.2968829Z",
+  "finishedUtc": "2026-11-28T11:25:03.9777499Z",
+  "firmwareProfile": "mic-1ms-dsp-modes",
+  "captureIntervalMs": 1,
+  "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+  "target": "esp32s3",
+  "chip": "ESP32-S3 QFN56 revision v0.2; COM22 read-only chip_id matched private Board A allowlist",
+  "detectedFlash": "XMC 4 MiB; read-only flash_id matched Manufacturer 46 / Device 4016 / 4MB",
+  "boardIdentity": "PASS; identity withheld",
+  "securityPreflight": "Previously read-only confirmed recoverable security state; no eFuse writes during this update",
+  "backup": "No new backup taken per owner instruction. Original Board A pre-write 4 MiB backup remains private outside the repository.",
+  "installMethod": "ESP-IDF pinned esptool.py 4.14.0, no-stub, --verify, before=no_reset, after=hard_reset; standard bootloader, partition table and application writes.",
+  "installCommand": "esptool.py --chip esp32s3 --port COM22 --baud 460800 --before no_reset --after hard_reset --no-stub write_flash --verify --flash_mode dio --flash_size 4MB --flash_freq 80m 0x0 <bootloader> 0x8000 <partition-table> 0x10000 <application>",
+  "bootloader": {
+    "offset": "0x000000",
+    "sizeBytes": 20464,
+    "sha256": "28630edd934d72586fdb160d4b0317aa4bf298aa304b90931c79f9aa30e2547b",
+    "verify": "PASS"
+  },
+  "partitionTable": {
+    "offset": "0x008000",
+    "sizeBytes": 3072,
+    "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "verify": "PASS"
+  },
+  "application": {
+    "offset": "0x010000",
+    "sizeBytes": 244128,
+    "sha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+    "artifact": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin",
+    "verify": "PASS"
+  },
+  "installVerify": "PASS; esptool --verify reported successful verification for all three writes",
+  "postResetObservation": "FAIL_UAC_NOT_ENUMERATED; see evidence/physical/windows-post-com22-reflash-20261128.json. No matching TRN-01 render/capture or HID endpoints were visible; COM22 USB Serial/JTAG reappeared.",
+  "eFusesWritten": false,
+  "originalFlashContentsPublic": false
+}

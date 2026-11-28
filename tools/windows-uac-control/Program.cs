@@ -191,6 +191,20 @@ internal static class Program
         var delayImpulseReference = ApplyDeviceProcessingReference(delayImpulse, "delay");
         if (delayImpulseReference[0] != 12000 || delayImpulseReference[5760 * Channels] != 4000)
             throw new InvalidOperationException("The delay reference did not produce its immediate dry and 120 ms echo taps.");
+        short[] controlInput = [1000, -2000, -32768, 32767];
+        var swapReference = ApplyDeviceOutputControlsReference(controlInput, 1, 100, false);
+        var leftReference = ApplyDeviceOutputControlsReference(controlInput, 2, 100, false);
+        var rightReference = ApplyDeviceOutputControlsReference(controlInput, 3, 100, false);
+        var monoReference = ApplyDeviceOutputControlsReference(controlInput, 4, 100, false);
+        var gainReference = ApplyDeviceOutputControlsReference(controlInput, 0, 50, false);
+        var muteReference = ApplyDeviceOutputControlsReference(controlInput, 0, 100, true);
+        if (!swapReference.AsSpan().SequenceEqual(new short[] { -2000, 1000, 32767, -32768 }) ||
+            !leftReference.AsSpan().SequenceEqual(new short[] { 1000, 1000, -32768, -32768 }) ||
+            !rightReference.AsSpan().SequenceEqual(new short[] { -2000, -2000, 32767, 32767 }) ||
+            !monoReference.AsSpan().SequenceEqual(new short[] { -500, -500, 0, 0 }) ||
+            !gainReference.AsSpan().SequenceEqual(new short[] { 56, -112, -1843, 1842 }) ||
+            muteReference.Any(sample => sample != 0))
+            throw new InvalidOperationException("Host route, gain, or mute reference failed representative stereo vectors.");
         foreach (var reference in new[] { waveshaperReference, delayReference })
         {
             var referenceBytes = ToPcmBytes(reference);
@@ -457,6 +471,16 @@ internal static class Program
         reportWithId[0] = HidStatusReportId;
         statusPayload.CopyTo(reportWithId, 1);
         var parsedStatusWithId = ParseHidStatusReport(reportWithId);
+        var allFirmwareModesAccepted = true;
+        for (byte mode = 0; mode <= 4; mode++)
+        {
+            var modePayload = (byte[])statusPayload.Clone();
+            modePayload[32] = mode;
+            allFirmwareModesAccepted &= ParseHidStatusReport(modePayload).Mode == mode;
+        }
+        var unsupportedMode = (byte[])statusPayload.Clone();
+        unsupportedMode[32] = 5;
+        var unsupportedModeRejected = ThrowsIOException(() => ParseHidStatusReport(unsupportedMode));
         var malformedStatusRejected = ThrowsIOException(() => ParseHidStatusReport(statusPayload[..^1]));
         var unsupportedStatusVersionRejected = ThrowsIOException(() =>
         {
@@ -468,6 +492,7 @@ internal static class Program
             parsedStatus.StaleFrames != 7 || parsedStatus.CommandSequence != 0x1234 ||
             parsedStatus.AppliedSequence != 0x2345 || parsedStatus.StatusSequence != 0x3456 ||
             parsedStatus.LifecycleGeneration != 0x4567 || parsedStatus.RingNowFrames != 0x5678 ||
+            !allFirmwareModesAccepted || !unsupportedModeRejected ||
             !malformedStatusRejected || !unsupportedStatusVersionRejected)
             throw new InvalidOperationException("HID status v2 offsets, optional report ID, or invalid-report rejection failed.");
 
@@ -477,12 +502,14 @@ internal static class Program
             hardwareAccessed = false,
             deterministicPattern = true,
                 processorReferences = new { waveshaper = true, delay = true, delayImpulseTapsAt0And120ms = true },
+            controlReferences = new { swap = true, leftToBoth = true, rightToBoth = true, monoSum = true, gain50 = true, mute = true },
             pcmProviderBytesMatchReference = true,
             correlationExpectedOffsetFrames = captureLeadFrames,
             correlationMeasuredOffsetFrames = alignment.CapturedFrameOffset,
             correlation = alignment.Correlation,
             digitalIdentityMismatchSamples = integrity.MismatchSamples,
             zeroClockDriftPpm = drift.EstimatedRelativeDriftPpm,
+            hidFirmwareModesAccepted = allFirmwareModesAccepted,
             negativeChecks = new
             {
                 corruptPcmRejected = corruptIntegrity.MismatchSamples > 0,
@@ -522,6 +549,7 @@ internal static class Program
                 hidStatusOffsetsAndOptionalReportIdVerified = true,
                 malformedHidStatusRejected = malformedStatusRejected,
                 unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
+                unsupportedFirmwareModeRejected = unsupportedModeRejected,
             },
         }, JsonOptions));
         return 0;
@@ -925,6 +953,23 @@ internal static class Program
         var seconds = ParseInt(Option(options, "seconds") ?? (stress ? "120" : "8"), 2, MaximumRunSeconds, "seconds");
         var renderTailGuardMs = ParseInt(Option(options, "render-tail-ms") ?? "100", 0, 2000, "render-tail-ms");
         var deviceModeName = (Option(options, "device-mode") ?? "identity").ToLowerInvariant();
+        var routeName = (Option(options, "route") ?? "identity").ToLowerInvariant();
+        var routeValue = routeName switch
+        {
+            "identity" => 0,
+            "swap" => 1,
+            "left-to-both" => 2,
+            "right-to-both" => 3,
+            "mono-sum" => 4,
+            _ => throw new ArgumentException("route must be identity, swap, left-to-both, right-to-both, or mono-sum"),
+        };
+        var gainLevel = ParseInt(Option(options, "gain") ?? "100", 0, 100, "gain");
+        var muted = (Option(options, "mute") ?? "off").ToLowerInvariant() switch
+        {
+            "off" or "false" or "0" => false,
+            "on" or "true" or "1" => true,
+            _ => throw new ArgumentException("mute must be on or off"),
+        };
         var deviceModeValue = deviceModeName switch
         {
             "identity" => (byte)1,
@@ -971,12 +1016,12 @@ internal static class Program
             armedStatus = ReadFreshStatus(hidStream, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
             armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 1, deviceModeValue, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
             if (!CommandStateMatches(armedStatus, 1, deviceModeValue)) throw new InvalidDataException("Fresh command acknowledgement did not report the requested processing mode.");
-            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 2, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // identity channel route
-            if (!CommandStateMatches(armedStatus, 2, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report identity channel routing.");
-            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 3, 100, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unity gain
-            if (!CommandStateMatches(armedStatus, 3, 100)) throw new InvalidDataException("Fresh command acknowledgement did not report unity gain.");
-            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 4, 0, TimeSpan.FromMilliseconds(HidAckTimeoutMs)); // unmuted
-            if (!CommandStateMatches(armedStatus, 4, 0)) throw new InvalidDataException("Fresh command acknowledgement did not report unmuted state.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 2, (byte)routeValue, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armedStatus, 2, (byte)routeValue)) throw new InvalidDataException("Fresh acknowledgement did not report the requested channel route.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 3, (byte)gainLevel, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armedStatus, 3, (byte)gainLevel)) throw new InvalidDataException("Fresh acknowledgement did not report the requested gain.");
+            armedStatus = SendAcknowledgedCommand(hidStream, armedStatus, 4, muted ? (byte)1 : (byte)0, TimeSpan.FromMilliseconds(HidAckTimeoutMs));
+            if (!CommandStateMatches(armedStatus, 4, muted ? (byte)1 : (byte)0)) throw new InvalidDataException("Fresh acknowledgement did not report the requested mute state.");
         }
         catch (Exception ex)
         {
@@ -986,7 +1031,8 @@ internal static class Program
         var waveFormat = new WaveFormat(SampleRate, BitsPerSample, Channels);
         var testFrames = checked((seconds + 2) * SampleRate);
         var pattern = BuildPattern(testFrames);
-        var expectedPattern = ApplyDeviceProcessingReference(pattern, deviceModeName);
+        var processedPattern = ApplyDeviceProcessingReference(pattern, deviceModeName);
+        var expectedPattern = ApplyDeviceOutputControlsReference(processedPattern, routeValue, gainLevel, muted);
         var source = new BufferedPatternProvider(waveFormat, pattern);
         var captureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
         var rawCaptureBytes = new MemoryStream(checked(seconds * SampleRate * BlockAlign));
@@ -1181,20 +1227,26 @@ internal static class Program
         await File.WriteAllBytesAsync(sourceRawPath, sourcePcm);
         WritePcm16Wave(sourcePath, sourcePcm, SampleRate, Channels);
 
-        var correlation = exactFormat ? FindCorrelation(expectedPattern, captureCopy) : new CorrelationResult(-1, 0);
-        var alignmentValid = correlation.CapturedFrameOffset >= 0 && Math.Abs(correlation.Correlation) >= MinimumAlignmentCorrelation;
-        var alignedCaptureOffset = alignmentValid ? correlation.CapturedFrameOffset : -1;
-        var clockDrift = alignmentValid
-            ? EstimateClockDrift(expectedPattern, captureCopy, alignedCaptureOffset, seconds, blocksCopy, correlation.Correlation)
-            : ClockDriftResult.Unavailable("Identity alignment was not available.");
-        var sequentialFileIntegrity = CompareAlignedSamples(expectedPattern, captureCopy, alignedCaptureOffset);
+        var correlation = muted ? new CorrelationResult(0, 0) :
+            exactFormat ? FindCorrelation(expectedPattern, captureCopy) : new CorrelationResult(-1, 0);
+        var alignmentValid = muted ? exactFormat :
+            correlation.CapturedFrameOffset >= 0 && Math.Abs(correlation.Correlation) >= MinimumAlignmentCorrelation;
+        var alignedCaptureOffset = muted ? 0 : alignmentValid ? correlation.CapturedFrameOffset : -1;
+        var clockDrift = muted
+            ? ClockDriftResult.Unavailable("Intentional mute has no signal for sample-correlation clock-drift estimation.")
+            : alignmentValid
+                ? EstimateClockDrift(expectedPattern, captureCopy, alignedCaptureOffset, seconds, blocksCopy, correlation.Correlation)
+                : ClockDriftResult.Unavailable("Identity alignment was not available.");
+        var sequentialFileIntegrity = muted
+            ? CompareAllCaptureFramesToSilence(captureCopy)
+            : CompareAlignedSamples(expectedPattern, captureCopy, alignedCaptureOffset);
         var activeSourceFrames = (long)seconds * SampleRate;
-        var integrity = alignmentValid
+        var integrity = muted ? sequentialFileIntegrity : alignmentValid
             ? CompareAlignedCaptureBlocks(expectedPattern, captureCopy, blocksCopy, clockDrift.Points, activeSourceFrames)
             : sequentialFileIntegrity;
-        var captureQpc = alignmentValid && exactFormat ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
+        var captureQpc = !muted && alignmentValid && exactFormat ? EstimateCaptureQpc(correlation.CapturedFrameOffset, blocksCopy) : null;
         var signalStartOutputFrame = (long)Math.Round(WarmupFrames * outputClientFormat.SampleRate / (double)SampleRate);
-        var renderQpc = alignmentValid ? EstimatePlaybackQpc(signalStartOutputFrame, timelineCopy) : null;
+        var renderQpc = !muted && alignmentValid ? EstimatePlaybackQpc(signalStartOutputFrame, timelineCopy) : null;
         var latencyEstimateMs = captureQpc.HasValue && renderQpc.HasValue
             ? (captureQpc.Value - renderQpc.Value) / 10_000.0
             : (double?)null;
@@ -1208,13 +1260,17 @@ internal static class Program
         var captureDiscontinuities = captureGaps > 0 || captureOverlaps > 0 || captureUnalignedBytes > 0 || discontinuityFlagBlocks > 0 || timestampErrorFlagBlocks > 0;
         var captureEventWaitTimeouts = exclusiveRecorder?.EventWaitTimeoutCount ?? 0;
         var captureOutcome = EvaluateCaptureOutcome(exactFormat, alignmentValid, integrity.ComparedFrames, minimumComparedFrames,
-            correlation.Correlation, integrity, recordingError is not null,
+            muted ? 1.0 : correlation.Correlation, integrity, recordingError is not null,
             captureDiscontinuities || badUsbCounters || integrity.UnalignedCaptureBlocks > 0);
         if (captureOutcome == "PASS" && (!counterTimingAvailable || !string.IsNullOrEmpty(statusPollingError)))
             captureOutcome = "INCONCLUSIVE";
         captureOutcome = ApplyEventWaitObservation(captureOutcome, captureEventWaitTimeouts);
         var overallOutcome = CombineOutcomes(captureOutcome, association.Overall, finalStatusFresh);
+        var controlStateMatches = deviceStatus.Mode == deviceModeValue && deviceStatus.Route == routeValue &&
+            deviceStatus.GainLevel == gainLevel && deviceStatus.Muted == (muted ? 1 : 0);
+        if (!controlStateMatches) overallOutcome = "FAIL";
         var reasons = new List<string>();
+        if (!controlStateMatches) reasons.Add("Final fresh HID status does not match the requested mode, route, gain, or mute state.");
         if (!exactFormat) reasons.Add("The negotiated render or capture format is not exactly stereo PCM16 at 48 kHz; exact identity comparison was not valid.");
         if (!alignmentValid) reasons.Add("No usable initial stereo PCM correlation was found.");
         if (integrity.ComparedFrames < minimumComparedFrames) reasons.Add($"Only {integrity.ComparedFrames} aligned frames were compared; at least {minimumComparedFrames} were required.");
@@ -1244,7 +1300,8 @@ internal static class Program
             operation = stress ? "sustained" : "roundtrip",
             requestedDurationSeconds = seconds,
             deviceMode = deviceModeName,
-            processingReference = referenceName,
+            deviceControls = new { route = routeName, gainLevel, muted },
+            processingReference = $"{referenceName}; route={routeName}; gain={gainLevel}; muted={muted}",
             renderTailGuardMs,
             playbackRunDurationMs = checked(seconds * 1000 + renderTailGuardMs),
             windowsShareMode = shareMode.ToString(),
@@ -1270,6 +1327,7 @@ internal static class Program
                 exactRequestedFormat = exactFormat ? "PASS" : "INCONCLUSIVE",
                 captureIntegrity = captureOutcome,
                 finalHidStatusFresh = finalStatusFresh,
+                controlStateMatches,
             },
             render = new { streamFormat = FormatInfo(outputClientFormat), exactRequestedFormat = IsExactPcm16Stereo48k(outputClientFormat) },
             capture = new
@@ -1306,15 +1364,18 @@ internal static class Program
             },
             alignment = new
             {
-                method = $"{ProbeFrames}-frame stereo PCM sample correlation; source starts at {WarmupFrames} frames ({WarmupFrames * 1000.0 / SampleRate:F2} ms) after playback stream position zero",
-                state = alignmentValid ? "ALIGNED" : "LOW_CORRELATION_OR_NOT_FOUND",
-                capturedFrameOffset = correlation.CapturedFrameOffset,
-                correlation = correlation.Correlation,
+                method = muted ? "Intentional mute: every captured PCM sample checked for zero while firmware playback/capture counters and stream continuity prove active duplex" :
+                    $"{ProbeFrames}-frame stereo PCM sample correlation; source starts at {WarmupFrames} frames ({WarmupFrames * 1000.0 / SampleRate:F2} ms) after playback stream position zero",
+                state = muted ? "MUTED_SILENCE_CHECK" : alignmentValid ? "ALIGNED" : "LOW_CORRELATION_OR_NOT_FOUND",
+                capturedFrameOffset = muted ? (long?)null : correlation.CapturedFrameOffset,
+                correlation = muted ? (double?)null : correlation.Correlation,
                 minimumAcceptedCorrelation = MinimumAlignmentCorrelation,
                 clockDrift = clockDrift.ToObject(),
                 expectedPcmSampleIntegrity = integrity,
-                digitalIdentitySampleIntegrity = deviceModeName == "identity" ? integrity : (SampleIntegrityResult?)null,
-                sequentialFileIdentityComparison = sequentialFileIntegrity,
+                digitalIdentitySampleIntegrity = deviceModeName == "identity" && routeValue == 0 && gainLevel == 100 && !muted
+                    ? integrity : (SampleIntegrityResult?)null,
+                sequentialFileIdentityComparison = muted ? (SampleIntegrityResult?)null : sequentialFileIntegrity,
+                muteSilenceIntegrity = muted ? integrity : (SampleIntegrityResult?)null,
                 exactFormatMatch = exactFormat,
                 estimatedSignalStartOutputFrame = signalStartOutputFrame,
                 renderedBytes = renderedBytes,
@@ -1385,6 +1446,9 @@ internal static class Program
             operation = stress ? "sustained" : "roundtrip",
             durationSeconds = seconds,
             deviceMode = deviceModeName,
+            route = routeName,
+            gainLevel,
+            muted,
             mode = shareMode.ToString(),
             requestedBufferMs = bufferMs,
             renderTailGuardMs,
@@ -1453,6 +1517,47 @@ internal static class Program
             }
         }
         return expected;
+    }
+
+    private static short[] ApplyDeviceOutputControlsReference(short[] source, int route, int gainLevel, bool muted)
+    {
+        var output = (short[])source.Clone();
+        if (muted)
+        {
+            Array.Clear(output);
+            return output;
+        }
+        var gainQ16 = gainLevel >= 100
+            ? 65_536u
+            : checked((uint)Math.Round(65_536.0 * Math.Pow(10.0, (-50.0 + gainLevel * 0.5) / 20.0), MidpointRounding.AwayFromZero));
+        for (var frame = 0; frame < output.Length / Channels; frame++)
+        {
+            var index = frame * Channels;
+            var left = output[index];
+            var right = output[index + 1];
+            switch (route)
+            {
+                case 1: (left, right) = (right, left); break;
+                case 2: right = left; break;
+                case 3: left = right; break;
+                case 4: left = right = (short)(((int)left + right) / 2); break;
+                case 0: break;
+                default: throw new ArgumentOutOfRangeException(nameof(route));
+            }
+            output[index] = GainSampleReference(left, gainQ16);
+            output[index + 1] = GainSampleReference(right, gainQ16);
+        }
+        return output;
+    }
+
+    private static short GainSampleReference(short sample, uint gainQ16)
+    {
+        if (gainQ16 == 65_536u) return sample;
+        var product = (long)sample * gainQ16;
+        var magnitude = Math.Abs(product);
+        var scaled = (magnitude + (1L << 15)) >> 16;
+        if (product < 0) scaled = -scaled;
+        return (short)Math.Clamp(scaled, short.MinValue, short.MaxValue);
     }
 
     private static short SoftClipReference(short sample)
@@ -1702,6 +1807,27 @@ internal static class Program
             captureEnergy += left * (double)left + right * (double)right;
         }
         return sourceEnergy == 0 || captureEnergy == 0 ? 0 : dot / Math.Sqrt(sourceEnergy * captureEnergy);
+    }
+
+    private static SampleIntegrityResult CompareAllCaptureFramesToSilence(byte[] capture)
+    {
+        var comparedSamples = capture.Length / sizeof(short);
+        var comparedFrames = comparedSamples / Channels;
+        var exactSamples = 0L;
+        long sumSquaredError = 0;
+        var maxAbsError = 0;
+        for (var offset = 0; offset + sizeof(short) <= capture.Length; offset += sizeof(short))
+        {
+            var sample = (short)(capture[offset] | (capture[offset + 1] << 8));
+            var error = Math.Abs((int)sample);
+            if (error == 0) exactSamples++;
+            sumSquaredError += (long)error * error;
+            if (error > maxAbsError) maxAbsError = error;
+        }
+        return new SampleIntegrityResult(comparedFrames, comparedSamples, exactSamples,
+            comparedSamples - exactSamples, maxAbsError,
+            comparedSamples == 0 ? null : Math.Sqrt(sumSquaredError / (double)comparedSamples),
+            0, 0, 0);
     }
 
     private static SampleIntegrityResult CompareAlignedSamples(short[] source, byte[] capture, long capturedFrameOffset)
@@ -2408,7 +2534,7 @@ internal static class Program
             BinaryPrimitives.ReadUInt16LittleEndian(bytes[42..44]),
             BinaryPrimitives.ReadUInt16LittleEndian(bytes[44..46]),
             BinaryPrimitives.ReadUInt16LittleEndian(bytes[46..48]));
-        if (status.Mode > 1 || status.Route > 4 || status.GainLevel > 100 || status.Muted > 1)
+        if (status.Mode > 4 || status.Route > 4 || status.GainLevel > 100 || status.Muted > 1)
             throw new IOException("HID status contains an out-of-range control state.");
         return status;
     }
@@ -2718,8 +2844,8 @@ internal static class Program
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5] [--buffer-ms 40] [--raw-capture true|false] [--outdir captures/generated]");
-        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--buffer-ms 40] [--seconds 8] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
-        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--buffer-ms 40] [--seconds 120] [--render-tail-ms 100]");
+        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 8] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
+        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 120] [--render-tail-ms 100]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
     }
 

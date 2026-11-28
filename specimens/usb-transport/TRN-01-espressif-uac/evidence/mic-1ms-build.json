@@ -1,7 +1,7 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "NOT_RUN_FOR_DSP_MODES",
+  "physicalQualification": "CANDIDATE_INSTALLED_ON_BOARD_A; EXCLUSIVE_IDENTITY_12S_AND_180S_PASS; WAVESHAPER_DELAY_AND_SYNTH_PASS; SHARED_EXACT_IDENTITY_FAILS; LIFECYCLE_CONTROL_DAW_AND_ON_WIRE_GATES_REMAIN",
   "buildStatus": "PASS",
   "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
   "target": "esp32s3",
@@ -66,5 +66,6 @@
     "pullRequestRunId": 46131811120,
     "workflowHead": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
     "firmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7"
-  }
+  },
+  "physicalInstallReceipt": "hardware/board-a-install-dsp-candidate-20261128.json"
 }

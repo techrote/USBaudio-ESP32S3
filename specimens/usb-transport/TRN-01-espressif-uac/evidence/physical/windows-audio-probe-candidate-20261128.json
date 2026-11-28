@@ -1,0 +1,81 @@
+{
+  "schema": "trn01-physical-wasapi-probe-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-AND-HID-OBSERVATION",
+  "observedDate": "2026-11-28",
+  "render": {
+    "name": "Speakers (3- Audio control)",
+    "mixFormat": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+    "exactPcm16Stereo48kShared": true,
+    "exactPcm16Stereo48kExclusive": true
+  },
+  "capture": {
+    "name": "Microphone (3- Audio control)",
+    "mixFormat": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+    "exactPcm16Stereo48kShared": true,
+    "exactPcm16Stereo48kExclusive": true
+  },
+  "selectedUacHidCount": 1,
+  "controlRestore": {
+    "outcome": "PASS",
+    "command": "mute",
+    "value": "off",
+    "acknowledgement": {
+      "sequence": 59,
+      "statusSequence": 25146,
+      "fresh": true,
+      "stateMatches": true
+    },
+    "status": {
+      "playbackFrames": 197136,
+      "captureFrames": 214080,
+      "generatedFrames": 0,
+      "loopbackUnderflowFrames": 17088,
+      "playbackDroppedFrames": 0,
+      "malformedBytes": 0,
+      "staleFrames": 144,
+      "ringMinFrames": 0,
+      "ringMaxFrames": 240,
+      "ringCurrentFrames": 0,
+      "commandSequence": 59,
+      "appliedSequence": 59,
+      "statusSequence": 25146,
+      "lifecycleGeneration": 137,
+      "mode": "identity",
+      "route": 0,
+      "gainLevel": 100,
+      "muted": false,
+      "usbMounted": true,
+      "usbSuspended": false,
+      "playbackActive": false,
+      "captureActive": false,
+      "version": 2
+    }
+  },
+  "finalFreshStatus": {
+    "playbackFrames": 197136,
+    "captureFrames": 214080,
+    "generatedFrames": 0,
+    "loopbackUnderflowFrames": 17088,
+    "playbackDroppedFrames": 0,
+    "malformedBytes": 0,
+    "staleFrames": 144,
+    "ringMinFrames": 0,
+    "ringMaxFrames": 240,
+    "ringCurrentFrames": 0,
+    "commandSequence": 59,
+    "appliedSequence": 59,
+    "statusSequence": 25149,
+    "lifecycleGeneration": 137,
+    "mode": "identity",
+    "route": 0,
+    "gainLevel": 100,
+    "muted": false,
+    "usbMounted": true,
+    "usbSuspended": false,
+    "playbackActive": false,
+    "captureActive": false,
+    "version": 2
+  },
+  "sharedModeBoundary": "WASAPI shared exact format support does not imply bit-exact output; the retained physical shared raw trial fails strict identity.",
+  "deviceIdentifiersPublished": false
+}
