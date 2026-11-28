@@ -1,10 +1,13 @@
 # ESP-IDF generated build products and local component manager downloads
 **/build/
 specimens/usb-transport/TRN-01-espressif-uac/firmware/build-mic-1ms/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-phy-diag/
 **/managed_components/
 **/sdkconfig
 **/sdkconfig.old
 specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.mic-1ms
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.phy-diag
+specimens/usb-transport/TRN-01-espressif-uac/firmware/log.trn01_uac.*.txt
 
 # .NET local build products
 **/bin/

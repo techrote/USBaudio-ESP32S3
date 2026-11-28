@@ -166,12 +166,12 @@ def main() -> int:
     parser.add_argument("--firmware-image", type=Path)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--source-commit")
-    parser.add_argument("--profile", choices=("baseline", "mic-1ms"), default="baseline")
+    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag"), default="baseline")
     parser.add_argument("--mic-interval-ms", type=int, choices=(1, 10))
     parser.add_argument("--sdkconfig", type=Path)
     args = parser.parse_args()
 
-    expected_interval_ms = 1 if args.profile == "mic-1ms" else 10
+    expected_interval_ms = 1 if args.profile in ("mic-1ms", "phy-diag") else 10
     mic_interval_ms = args.mic_interval_ms if args.mic_interval_ms is not None else expected_interval_ms
     if mic_interval_ms != expected_interval_ms:
         raise ValueError(f"Profile {args.profile} requires MIC_INTERVAL_MS={expected_interval_ms}, got {mic_interval_ms}")

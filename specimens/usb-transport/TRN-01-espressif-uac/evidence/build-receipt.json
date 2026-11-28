@@ -1,9 +1,9 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "NOT_RUN",
+  "physicalQualification": "NOT_PHYSICALLY_INSTALLED; mic-1ms profile with USB PHY result propagation was installed on COM22 and did not enumerate UAC/HID",
   "buildStatus": "PASS",
-  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+  "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
   "target": "esp32s3",
   "profile": "baseline",
   "micIntervalMs": 10,
@@ -19,13 +19,13 @@
   "sdkconfigSha256": "7284893c7122129c30141713cdba30573e26054bdbe514fec696ed4029da2484",
   "firmwareVersion": "1.0.0",
   "appPartitionBytes": 1048576,
-  "appPartitionFreeBytes": 806800,
+  "appPartitionFreeBytes": 804336,
   "artifacts": {
     "application": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
       "offset": "0x010000",
-      "sizeBytes": 241776,
-      "sha256": "4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1",
+      "sizeBytes": 244240,
+      "sha256": "a5d02a9c582300bbb6d12b94642e7b11e0ef026e593979a01364e181ba2817fb",
       "matchesCurrentBuild": true
     },
     "bootloader": {
@@ -46,8 +46,8 @@
   "elf": {
     "path": "firmware/build/trn01_uac.elf",
     "committed": false,
-    "sizeBytes": 4281016,
-    "sha256": "3bb5dd6440a1bdb1222ce0e135631db38aa8c6f4a5639208c24988aa88a53bbb"
+    "sizeBytes": 4290516,
+    "sha256": "7e59824644fae27e886850223ba20cf953bf59ce232bf83ea3f07a1782d7e623"
   },
   "descriptorEvidence": "descriptor-evidence.json",
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
@@ -55,8 +55,17 @@
   "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
     "status": "PASS",
-    "pushRunId": 46124724336,
-    "pullRequestRunId": 46124727560,
-    "workflowHead": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2"
-  }
+    "pushRunId": 46142851639,
+    "pullRequestRunId": 46142857776,
+    "workflowHead": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "firmwareSourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "windowsUtilityAndNativeRegressionIncluded": true
+  },
+  "componentPatches": [
+    "lifecycle callbacks",
+    "bus lifecycle state",
+    "bounded-buffer safety",
+    "USB-IN capture pacing",
+    "USB PHY initialization error propagation"
+  ]
 }

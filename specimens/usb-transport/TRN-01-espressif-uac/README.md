@@ -1,42 +1,42 @@
-# TRN-01 — Espressif UAC2 stereo duplex
+# TRN-01 — ESP32-S3 UAC2 stereo duplex
 
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
-**Candidate:** TRN-01, pinned Espressif USB Audio Class component
-**Disposition:** Draft/HOLD. The candidate image was reflashed and verified on privately identified Board A at COM22, but Windows did not expose UAC/HID after reset. Earlier trials on the selected candidate UAC endpoint passed exclusive identity, waveshaper, delay, synth, four routing settings, 50% gain and mute; those endpoint observations were not bound to a unique silicon identity. Shared-mode strict exact identity failed. Disconnect/reconnect, suspend/resume and DAW routing remain open.
+**Candidate PR:** [#23 — Draft/HOLD](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
+**Disposition:** Board A enumerates as a native USB Audio 2.0 device and has passed exact exclusive duplex, DSP, synth and control tests. PR #23 remains Draft/HOLD while shared-mode exactness, reconnect/suspend, DAW routing and other open gates are resolved.
 
-TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo PCM16 playback and capture. The baseline routes host playback through an internal digital frame ring or returns deterministic generated PCM. It requires no ADC, DAC, external codec, custom audio driver, serial PCM path or network connection. The optional vendor HID interface is used for diagnostics and experimental controls; ordinary audio streaming does not depend on the utility.
+TRN-01 is an ESP32-S3 USB full-speed UAC2 specimen for 48 kHz stereo PCM16 playback and capture. It routes host audio through an internal digital frame ring, offers deterministic generated PCM, and includes a waveshaper, bounded delay, stereo synth and optional HID controls. It needs no ADC, DAC, external codec, serial PCM path or proprietary audio driver. HID is for diagnostics and controls; ordinary USB audio operates without the utility.
 
-## Current qualification
+## Current firmware and physical result
 
-See [QUALIFICATION.md](QUALIFICATION.md) for trial-by-trial results and limitations, and [qualification.json](evidence/qualification.json) for the machine-readable gate matrix. Raw deterministic source and captured PCM, compressed WASAPI block metadata and structured receipts are retained under [evidence/physical](evidence/physical).
+The current Board A image is the reproducible `phy-diag` profile from source commit `2a6e82d650f3a192ec5a9a671f494b4a12b23b9a`. It is the mic-1ms DSP candidate with USB PHY error propagation and a secondary USB Serial/JTAG console. Its app SHA-256 is `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`; the installed bootloader and partition table hashes are in [the build receipt](evidence/phy-diag-build.json) and [COM22 install receipt](evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json).
 
-The candidate image SHA-256 is `5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa`, built from source `1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7`. Earlier Windows observations exposed candidate playback and recording endpoints at exact PCM16 stereo/48 kHz, with no vendor audio driver. Exclusive WASAPI exact comparison covered 552,000 active frames (11.5 s) and 8,616,000 active frames (179.5 s); both had zero sample mismatches, zero capture-position gaps/overlaps, zero capture flags, zero steady-state underflow and zero measured relative PCM-position drift at the recorded one-second anchors. Candidate host-side QPC estimates were 32.0761 ms and 32.0687 ms; these are not calibrated USB or hardware roundtrip latency. The endpoint PnP container did not expose a unique silicon identifier, so these trials are not now uniquely correlated to Board A.
+Windows enumerated Board A as USB Audio 2.0 plus the optional TRN-01 HID interface after a physical RESET without BOOT. Render, capture and HID shared the selected PnP container, and Windows opened stereo PCM16/48 kHz in exclusive WASAPI. The app's compiled configuration descriptor is 261 bytes; a separate USB wire capture was not made. A second, unassigned UAC device is also present in Windows and was excluded from Board A trials.
 
-A shared-mode candidate trial recorded 416,688 mismatching scalar samples (maximum 2 LSB, RMS 0.677736 LSB) and one WASAPI discontinuity flag. The mismatch source has not been isolated; shared mode is not bit-exact qualified.
+At a requested 10 ms exclusive WASAPI buffer, the 180-second identity run compared 8,616,000 frames (179.5 seconds) with zero mismatches, capture-position gaps or overlaps, capture timeouts, or steady-state underflow/stale frames. Short runs at 20 ms and 10 ms also passed; buffers below 10 ms were not tested. The 10 ms trial's host-side QPC roundtrip estimate was 31.3558 ms. This estimate includes Windows, driver and endpoint buffering and is not USB-frame or firmware-only latency. A separate 40 ms trial passed for 180 seconds as well.
 
-A separate 5-second exclusive capture-only test selected Board A's standard UAC microphone endpoint and optional HID control interface. The deterministic stereo noise source produced 240,000 frames; 239,509 frames after a 491-frame startup interval matched the firmware PRNG reference bit-for-bit (479,018 scalar samples, zero mismatches). No capture position discontinuity, flags or event timeouts occurred. The tool restored identity mode with a fresh acknowledgement. The six-note synth is physically qualified for this capture-only demonstration; controllability, DAW routing and long-duration instrument behavior remain untested.
+Board A waveshaper and 120 ms delay each matched independent host references across 552,000 frames. The synth capture contained 237,600 generated frames, with measured channel tones of 262.5 Hz and 392.5 Hz. Swap, left-to-both, right-to-both, mono-sum, 50% gain and mute passed fresh HID acknowledgement and exact reference checks. Shared-mode tests opened the same endpoints and format but did not pass strict identity: raw capture repeated a stable small error (maximum 2 LSB) and one Windows discontinuity flag; the default shared capture path could not establish an initial correlation. The device has been restored to identity route, 100% gain and unmuted state.
 
-The deterministic soft clipper (waveshaper), bounded feedback delay, six-note stereo synth and physical routing/gain/mute matrix were demonstrated on the selected candidate UAC endpoint, as recorded in [QUALIFICATION.md](QUALIFICATION.md); those captures lack a unique chip identity. The latest Board A reflash and failed post-reset enumeration are recorded in [board-a-reflash-com22-20261128.json](evidence/hardware/board-a-reflash-com22-20261128.json) and [windows-post-com22-reflash-20261128.json](evidence/physical/windows-post-com22-reflash-20261128.json). Candidate source commit and app hash are in [mic-1ms-build.json](evidence/mic-1ms-build.json). Compiled descriptor evidence is 261 bytes; no independent USB wire capture exists. The Windows evaluator Release build/offline checks and both pinned firmware profiles passed the latest PR and push workflows on head `272dc66` ([PR](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387), [push](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808)).
+See [QUALIFICATION.md](QUALIFICATION.md) for the current gate matrix, limitations and historical trials. Machine-readable state is in [qualification.json](evidence/qualification.json); raw PCM/WAV captures, block metadata and results are under [evidence/physical](evidence/physical). The current Windows/PnP and stream evidence is summarized in [the physical reset receipt](evidence/physical/windows-com22-uac-physical-reset-20261128.json).
 
-## Profile and build
+## eFuse and reset findings
 
-- UAC2, native ESP32-S3 USB full-speed, fixed 48,000 Hz stereo PCM16.
-- Playback OUT endpoint `0x01`; capture IN endpoint `0x82`; explicit playback feedback IN endpoint `0x81`; optional HID diagnostics endpoint `0x83`.
-- Espressif `usb_device_uac` 1.3.2 with Espressif TinyUSB 0.19.0~3, as locked in `firmware/dependencies.lock`.
-- ESP-IDF v5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`.
+Board A's read-only `USB_PHY_SEL` value is `0`. Its UAC2 device still enumerates after firmware routes the shared internal PHY to USB-OTG at runtime, so that eFuse is not required to enable UAC. Windows also shows a distinct UAC device whose physical board and eFuse state are unassigned; it may be the previously observed device, but no attribution is claimed.
 
-Build the default profile or the USB-IN-paced 1 ms profile from Windows using the pinned ESP-IDF installation:
+The earlier “no UAC” observation followed a USB Serial/JTAG monitor reset that left COM22 in ROM DOWNLOAD mode. A physical RESET without BOOT launched the application and the UAC device took over the PHY, so COM22 disappeared as a Serial/JTAG port. To enter recovery/flash mode, hold BOOT, tap RESET, then release BOOT. No eFuse was written. The current COM23 device reads `USB_PHY_SEL=0`; its current application hash was not revalidated. An earlier owner-authorized COM25 session wrote a candidate image to a different S3 that failed the private Board A identity match, so it is not attributed to Board A or used as Board A evidence.
+
+## Build
+
+Pinned dependencies are ESP-IDF v5.5.6 (`880a203ae603d08a94d06aa01e0d6761958e5e9e`), Espressif `usb_device_uac` 1.3.2 and TinyUSB `0.19.0~3`; see [dependencies.lock](firmware/dependencies.lock). On Windows with the pinned ESP-IDF install:
 
 ```powershell
 cd specimens/usb-transport/TRN-01-espressif-uac/firmware
-cmd /d /c build.cmd
+cmd /d /c build.cmd baseline
 cmd /d /c build.cmd mic-1ms
+cmd /d /c build.cmd phy-diag
 ```
 
-The DSP candidate in the checked artifact is the 1 ms profile. Exact bootloader, partition and application artifact hashes are listed in the current build receipt. Cross-host byte-for-byte reproducibility is not claimed.
+The `phy-diag` profile is also in hosted firmware-build CI. Exact app, bootloader, partition-table and descriptor hashes are retained in the build/install receipts. Hosted builds and unit tests remain distinct from the physical Board A measurements above.
 
-## Board status and limitations
+## Remaining gates
 
-Board A was privately identified at COM22; its latest bootloader, partition-table and application writes passed esptool verification. Windows then showed COM22 USB Serial/JTAG but no TRN-01 UAC/HID after reset, so Board A's runtime mode is unknown. No new backup was taken for this reflash per owner direction; the original private Board A flash backup remains outside the repository. During an earlier COM25 ROM session, a candidate write occurred on a different S3 that did not match the private Board A allowlist. The other currently connected S3 is visible on COM23; read-only inspection reports `USB_PHY_SEL=0`, while its app hash and runtime profile remain unvalidated. The selected UAC endpoint from earlier tests is not correlated to either current chip. Standard ROM download recovery is retained; no eFuses were written.
-
-Disconnect/reconnect and suspend/resume, shared-mode exact behavior, DAW routing, hardware-calibrated latency, USB wire capture, alternate rates/formats and wireless expansion remain unqualified. UAC enumeration alone does not imply ASIO support.
+Board A playback-only operation, cable disconnect/reconnect, USB suspend/resume, shared-mode exactness, sub-10 ms buffer stability, on-wire descriptor capture and ordinary DAW routing remain NOT-RUN or unresolved. Shared-mode raw-capture results repeat the same mismatch count and one discontinuity flag; the specific Windows/driver/endpoint processing cause is not isolated. Native ASIO is not claimed. Wireless expansion is optional and not started.

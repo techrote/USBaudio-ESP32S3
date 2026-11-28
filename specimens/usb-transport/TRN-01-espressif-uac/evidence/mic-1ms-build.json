@@ -1,9 +1,9 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "LATEST_BOARD_A_COM22_REFLASH_VERIFY_PASS_BUT_UAC_NOT_ENUMERATED; EARLIER_SELECTED_UAC_ENDPOINT_IDENTITY_EFFECT_SYNTH_CONTROL_TRIALS_PASS_WITHOUT_UNIQUE_BOARD_SILICON_CORRELATION; SHARED_EXACT_IDENTITY_FAILS",
+  "physicalQualification": "LATEST_COM22 PHY-ERROR-PROPAGATION CANDIDATE REFLASH VERIFIED; POST-RESET UAC/HID ENUMERATION FAIL",
   "buildStatus": "PASS",
-  "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+  "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
   "target": "esp32s3",
   "profile": "mic-1ms",
   "micIntervalMs": 1,
@@ -19,7 +19,7 @@
   "sdkconfigSha256": "97a2edbfddcc8cfc7a3c8ef3e3b91f2922401e007198059b09f0e3d670201eca",
   "firmwareVersion": "1.0.0",
   "appPartitionBytes": 1048576,
-  "appPartitionFreeBytes": 804448,
+  "appPartitionFreeBytes": 804352,
   "audioModes": [
     "generated deterministic noise",
     "bit-exact identity",
@@ -31,8 +31,8 @@
     "application": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin",
       "offset": "0x010000",
-      "sizeBytes": 244128,
-      "sha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
+      "sizeBytes": 244224,
+      "sha256": "845bf4faf6741187bb2235bbf1d97393551e1dfec182adaf5af75cc10f1d2a66",
       "matchesCurrentBuild": true
     },
     "bootloader": {
@@ -53,8 +53,8 @@
   "elf": {
     "path": "firmware/build-mic-1ms/trn01_uac.elf",
     "committed": false,
-    "sizeBytes": 4290348,
-    "sha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335"
+    "sizeBytes": 4290540,
+    "sha256": "efc9f2485b553d2a38e1772dc3f5da5380eda56366850b33e047f89095005944"
   },
   "descriptorEvidence": "mic-1ms-descriptor-evidence.json",
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
@@ -62,12 +62,19 @@
   "reproducibility": "This receipt identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
     "status": "PASS",
-    "pushRunId": 46140457808,
-    "pullRequestRunId": 46140464387,
-    "workflowHead": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
-    "firmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+    "pushRunId": 46142851639,
+    "pullRequestRunId": 46142857776,
+    "workflowHead": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "firmwareSourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
     "windowsUtilityAndNativeRegressionIncluded": true
   },
-  "physicalInstallReceipt": "hardware/board-a-reflash-com22-20261128.json",
-  "earlierCandidateInstallReceipt": "hardware/board-a-install-dsp-candidate-20261128.json"
+  "physicalInstallReceipt": "hardware/board-a-usb-phy-result-reflash-com22-20261128.json",
+  "earlierCandidateInstallReceipt": "hardware/board-a-install-dsp-candidate-20261128.json",
+  "componentPatches": [
+    "lifecycle callbacks",
+    "bus lifecycle state",
+    "bounded-buffer safety",
+    "USB-IN capture pacing",
+    "USB PHY initialization error propagation"
+  ]
 }

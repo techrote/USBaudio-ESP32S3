@@ -1,0 +1,4 @@
+# Keep UART as the primary console and mirror nonblocking logs to native USB Serial/JTAG.
+# UAC may take the shared internal PHY at startup, so this profile only diagnoses early boot.
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=n

@@ -1,0 +1,322 @@
+{
+  "schema": "trn01-physical-windows-uac-observation-v2",
+  "evidenceClass": "PHYSICAL-WINDOWS-UAC-ENUMERATION-AND-AUDIO",
+  "boardRole": "Board A primary USB audio specimen",
+  "targetPortBeforeUacClaim": "COM22",
+  "boardAssociation": "Windows USB serial identity for the enumerated VID 0x303A/PID 0x8001 device was privately matched to the ESP32-S3 queried on COM22 during the verified install; raw identifier withheld.",
+  "firmwareSourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+  "installedApplicationSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9",
+  "resetFinding": "The earlier reset command returned the USB Serial/JTAG ROM to DOWNLOAD mode rather than starting the application. After a physical RESET without BOOT, the UAC image started and took the shared PHY. This supersedes the prior interpretation that the verified image itself had failed to enumerate.",
+  "enumeration": {
+    "outcome": "PASS",
+    "classDriver": "Windows USB Audio 2.0 class driver; no vendor audio driver installed",
+    "vid": "0x303A",
+    "pid": "0x8001",
+    "compiledConfigurationDescriptorBytes": 261,
+    "compiledDescriptorEvidence": "evidence/phy-diag-descriptor-evidence.json",
+    "renderEndpoint": "Speakers (2- Audio control)",
+    "captureEndpoint": "Microphone (2- Audio control)",
+    "diagnosticHid": "TRN-01 controls; present and in the same Windows PnP ContainerId as the selected render and capture endpoints",
+    "additionalUnassignedUacDevice": "A second USB Audio 2.0 device was also present in Windows. It did not match the selected Board A render/capture/HID container and was excluded from all Board A trials.",
+    "onWireDescriptorCapture": "NOT-CAPTURED; this record is Windows PnP/WASAPI evidence, not a USBPcap descriptor trace"
+  },
+  "formatQualification": {
+    "selectedFormat": "stereo PCM16, 48000 Hz, block align 4",
+    "windowsMixFormat": "stereo IEEE float32, 48000 Hz",
+    "wasapiSharedExactPcm16Stereo48k": true,
+    "wasapiExclusiveExactPcm16Stereo48k": true,
+    "interpretation": "The shared mix format is Windows Audio Engine format. Exact IsFormatSupported results in shared and exclusive modes do not imply that shared mode bypasses Windows mixing or conversion."
+  },
+  "roundtripTrials": [
+    {
+      "result": "PASS",
+      "durationSeconds": 4,
+      "mode": "exclusive",
+      "bufferRequestMs": 40,
+      "comparedFrames": 168000,
+      "mismatchSamples": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "steadyStateUnderflowFrames": 0,
+      "hostSideLatencyEstimateMs": 61.9308,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-40ms-4s-capture-2/result.json"
+    },
+    {
+      "result": "PASS",
+      "durationSeconds": 180,
+      "mode": "exclusive",
+      "bufferRequestMs": 40,
+      "comparedFrames": 8616000,
+      "comparedSeconds": 179.5,
+      "mismatchSamples": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "steadyStateUnderflowFrames": 0,
+      "steadyStateStaleFrames": 0,
+      "exclusiveCaptureEventWaitTimeouts": 0,
+      "playbackStopBoundaryUnderflowFrames": 1632,
+      "postPlaybackUnderflowFrames": 11424,
+      "hostSideLatencyEstimateMs": 62.1569,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-40ms-180s/result.json"
+    },
+    {
+      "result": "PASS",
+      "durationSeconds": 4,
+      "mode": "exclusive",
+      "bufferRequestMs": 20,
+      "comparedFrames": 168000,
+      "comparedSeconds": 3.5,
+      "mismatchSamples": 0,
+      "maxErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "captureDiscontinuityFlagBlocks": 0,
+      "captureTimestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryUnderflowFrames": 1296,
+      "postPlaybackUnderflowFrames": 11712,
+      "exclusiveCaptureEventWaitTimeouts": 0,
+      "hostSideLatencyEstimateMs": 42.1574,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-20ms-4s/result.json"
+    },
+    {
+      "result": "PASS",
+      "durationSeconds": 4,
+      "mode": "exclusive",
+      "bufferRequestMs": 10,
+      "comparedFrames": 168000,
+      "comparedSeconds": 3.5,
+      "mismatchSamples": 0,
+      "maxErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "captureDiscontinuityFlagBlocks": 0,
+      "captureTimestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryUnderflowFrames": 1776,
+      "postPlaybackUnderflowFrames": 11472,
+      "exclusiveCaptureEventWaitTimeouts": 0,
+      "hostSideLatencyEstimateMs": 31.393,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-4s/result.json"
+    },
+    {
+      "result": "PASS",
+      "durationSeconds": 12,
+      "mode": "exclusive",
+      "bufferRequestMs": 10,
+      "comparedFrames": 552000,
+      "comparedSeconds": 11.5,
+      "mismatchSamples": 0,
+      "maxErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "captureDiscontinuityFlagBlocks": 0,
+      "captureTimestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryUnderflowFrames": 1776,
+      "postPlaybackUnderflowFrames": 11376,
+      "exclusiveCaptureEventWaitTimeouts": 0,
+      "hostSideLatencyEstimateMs": 31.3462,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-12s/result.json"
+    },
+    {
+      "result": "PASS",
+      "durationSeconds": 180,
+      "mode": "exclusive",
+      "bufferRequestMs": 10,
+      "comparedFrames": 8616000,
+      "comparedSeconds": 179.5,
+      "mismatchSamples": 0,
+      "maxErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "captureDiscontinuityFlagBlocks": 0,
+      "captureTimestampErrorFlagBlocks": 0,
+      "steadyStateCounterDeltas": {
+        "underflowFrames": 0,
+        "droppedFrames": 0,
+        "invalidBytes": 0,
+        "staleFrames": 0
+      },
+      "playbackStopBoundaryUnderflowFrames": 1344,
+      "postPlaybackUnderflowFrames": 11616,
+      "exclusiveCaptureEventWaitTimeouts": 0,
+      "hostSideLatencyEstimateMs": 31.3558,
+      "latencySemantics": "Host-side WASAPI/QPC estimate; includes Windows, driver and endpoint buffering, not USB frame time or firmware-only latency.",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-180s/result.json"
+    }
+  ],
+  "dspAndInstrumentTrials": {
+    "waveshaper": {
+      "result": "PASS",
+      "comparedFrames": 552000,
+      "mismatchSamples": 0,
+      "evidence": "evidence/physical/board-a-com22-diag-waveshaper-exclusive-40ms-12s/result.json"
+    },
+    "stereoDelay": {
+      "result": "PASS",
+      "comparedFrames": 552000,
+      "mismatchSamples": 0,
+      "evidence": "evidence/physical/board-a-com22-diag-delay-exclusive-40ms-12s/result.json"
+    },
+    "synthesizer": {
+      "result": "PASS",
+      "format": "stereo PCM16 48000 Hz",
+      "capturedFrames": 240000,
+      "generatedFrames": 237600,
+      "leftChannelEstimatedToneHz": 262.5,
+      "rightChannelEstimatedToneHz": 392.5,
+      "positionGaps": 0,
+      "positionOverlaps": 0,
+      "discontinuityBlocks": 0,
+      "eventWaitTimeouts": 0,
+      "evidence": "evidence/physical/board-a-com22-diag-synth-capture-exclusive-40ms-5s/result.json"
+    }
+  },
+  "controlTrials": {
+    "routeSwap": "PASS; 168000 compared frames, zero mismatches",
+    "routeLeftToBoth": "PASS; 168000 compared frames, zero mismatches",
+    "routeRightToBoth": "PASS; 168000 compared frames, zero mismatches",
+    "routeMonoSum": "PASS; 168000 compared frames, zero mismatches",
+    "gain50Percent": "PASS; 168000 compared frames, zero mismatches",
+    "mute": "PASS; exact-silence reference, evaluator outcome PASS",
+    "freshHidAcknowledgements": "PASS for all six control requests",
+    "evidence": [
+      "evidence/physical/board-a-com22-diag-control-route-swap-exclusive-40ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-control-route-left-to-both-exclusive-40ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-control-route-right-to-both-exclusive-40ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-control-route-mono-sum-exclusive-40ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-control-gain-50-exclusive-40ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-control-mute-on-exclusive-40ms-4s/result.json"
+    ],
+    "restoredState": {
+      "mode": "identity",
+      "route": "identity",
+      "gainPercent": 100,
+      "mute": false,
+      "usbMounted": true,
+      "usbSuspended": false,
+      "freshStatusSequenceAcknowledgement": "PASS",
+      "evidence": "evidence/physical/board-a-com22-diag-identity-restore-exclusive-40ms-4s/result.json"
+    }
+  },
+  "usbPhySelection": "USB_PHY_SEL=0 from read-only inspection. Board A UAC enumeration demonstrates runtime routing without a fuse-selected default route.",
+  "rawPnpInstanceIdsPublished": false,
+  "status": "Draft/HOLD; Board A UAC, stereo duplex, DSP, synthesis and controls demonstrated. Exclusive identity passed 180 s at a 10 ms WASAPI buffer request. Shared-mode identity did not pass strict exactness; shared raw capture repeatably differed by at most 2 LSB and had one Windows discontinuity flag. Cable reconnect, suspend/resume, on-wire descriptor capture and DAW routing remain open.",
+  "bufferSweep": {
+    "lowestTestedRequestedBufferMs": 10,
+    "qualification": "PASS for 10 ms requested exclusive WASAPI buffer over 180 seconds (179.5 seconds compared); no smaller request was tested.",
+    "trials": [
+      "evidence/physical/board-a-com22-diag-identity-exclusive-20ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-4s/result.json",
+      "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-12s/result.json",
+      "evidence/physical/board-a-com22-diag-identity-exclusive-10ms-180s/result.json"
+    ],
+    "hostSideLatencyEstimatesMs": {
+      "20ms_4s": 42.1574,
+      "10ms_4s": 31.393,
+      "10ms_12s": 31.3462,
+      "10ms_180s": 31.3558
+    },
+    "latencyBoundary": "Host-side WASAPI/QPC estimate only; includes host, driver and endpoint buffering. Requested buffer duration is not measured roundtrip latency."
+  },
+  "sharedModeTrials": [
+    {
+      "result": "FAIL",
+      "capturePath": "default",
+      "durationSeconds": 12,
+      "mode": "shared",
+      "bufferRequestMs": 40,
+      "deviceAssociation": "PASS",
+      "exactFormat": true,
+      "capturedFrames": 586080,
+      "comparedFrames": 0,
+      "mismatchSamples": 0,
+      "maxErrorLsb": 0,
+      "rmsErrorLsb": null,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 1,
+      "timestampErrorFlagBlocks": 0,
+      "hostSideLatencyEstimateMs": null,
+      "reasons": [
+        "No usable initial stereo PCM correlation was found.",
+        "Only 0 aligned frames were compared; at least 552000 were required.",
+        "Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data."
+      ],
+      "evidence": "evidence/physical/board-a-com22-diag-identity-shared-40ms-12s/result.json"
+    },
+    {
+      "result": "FAIL",
+      "capturePath": "raw",
+      "durationSeconds": 12,
+      "mode": "shared",
+      "bufferRequestMs": 40,
+      "deviceAssociation": "PASS",
+      "exactFormat": true,
+      "capturedFrames": 586080,
+      "comparedFrames": 552000,
+      "mismatchSamples": 412970,
+      "maxErrorLsb": 2,
+      "rmsErrorLsb": 0.6788690776855881,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 1,
+      "timestampErrorFlagBlocks": 0,
+      "hostSideLatencyEstimateMs": 32.6931,
+      "reasons": [
+        "The identity PCM reference had 412970 mismatched scalar samples.",
+        "Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data."
+      ],
+      "evidence": "evidence/physical/board-a-com22-diag-identity-shared-raw-40ms-12s/result.json"
+    },
+    {
+      "result": "FAIL",
+      "capturePath": "raw",
+      "durationSeconds": 12,
+      "mode": "shared",
+      "bufferRequestMs": 40,
+      "deviceAssociation": "PASS",
+      "exactFormat": true,
+      "capturedFrames": 585600,
+      "comparedFrames": 552000,
+      "mismatchSamples": 412970,
+      "maxErrorLsb": 2,
+      "rmsErrorLsb": 0.6788690776855881,
+      "capturePositionGaps": 0,
+      "capturePositionOverlaps": 0,
+      "dataDiscontinuityFlagBlocks": 1,
+      "timestampErrorFlagBlocks": 0,
+      "hostSideLatencyEstimateMs": 32.6999,
+      "reasons": [
+        "The identity PCM reference had 412970 mismatched scalar samples.",
+        "Capture packet metadata reports a discontinuity, device-position gap/overlap, timestamp error, or non-frame-aligned data."
+      ],
+      "evidence": "evidence/physical/board-a-com22-diag-identity-shared-raw-40ms-12s-repeat/result.json"
+    }
+  ]
+}

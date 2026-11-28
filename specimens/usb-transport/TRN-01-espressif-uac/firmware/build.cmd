@@ -12,8 +12,13 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_SDKCONFIG=%~dp0sdkconfig.mic-1ms"
   set "TRN01_BUILD_DIR=build-mic-1ms"
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+) else if /I "%TRN01_PROFILE%"=="phy-diag" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.mic-1ms.defaults;%~dp0sdkconfig.phy-diag.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.phy-diag"
+  set "TRN01_BUILD_DIR=build-phy-diag"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
 ) else (
-  echo Usage: build.cmd [baseline^|mic-1ms] 1>&2
+  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag] 1>&2
   exit /b 2
 )
 if not defined IDF_PATH set "IDF_PATH=C:\Espressif\frameworks\esp-idf-v5.5.6"

@@ -1,0 +1,39 @@
+{
+  "schema": "trn01-board-install-receipt-v1",
+  "evidenceClass": "PHYSICAL-FIRMWARE-INSTALL",
+  "boardRole": "Board A primary USB audio specimen",
+  "targetPort": "COM22",
+  "boardIdentity": "COM22 chip privately allowlist-matched to Board A; write-time query reported ESP32-S3 QFN56 revision 0.2 with XMC 4 MiB; raw identifier withheld",
+  "firmwareSourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+  "profile": "phy-diag: mic-1ms DSP candidate, USB PHY initialization error propagation, UART primary console with USB Serial/JTAG secondary console",
+  "build": {
+    "espIdf": "5.5.6",
+    "esptool": "4.14.0",
+    "applicationElfSha256": "0e1ca9af6e53509ef0ba0685ce8a534f4a8fb3837c3aa048c89e22c8aef6be44",
+    "applicationElfSizeBytes": 4290540
+  },
+  "artifacts": {
+    "bootloader": {
+      "offset": "0x000000",
+      "sizeBytes": 20464,
+      "sha256": "952fddf0de8f33527957a691991e588ad2d47b815624e8a5787ca0c90d2df3c1"
+    },
+    "partitionTable": {
+      "offset": "0x008000",
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "application": {
+      "offset": "0x010000",
+      "sizeBytes": 247200,
+      "sha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9"
+    }
+  },
+  "installCommand": "python -m esptool --chip esp32s3 --port COM22 --baud 460800 --before usb_reset --after no_reset write_flash --flash_mode dio --flash_size 4MB --flash_freq 80m 0x0 <bootloader> 0x8000 <partition-table> 0x10000 <application>",
+  "installVerify": "PASS; esptool reported the data hash verified for bootloader, partition table and application; device left in ROM download mode",
+  "postFlashBoot": "The USB Serial/JTAG monitor reset shortcut reported ESP-ROM boot mode DOWNLOAD and left the device waiting for download. A physical RESET press without BOOT then launched the application; USB Serial/JTAG disappeared as the app claimed the PHY and Windows enumerated the UAC composite device.",
+  "backupTakenForThisUpdate": false,
+  "backupReason": "Owner directed that no new firmware backup was needed for this update; the original private Board A prewrite backup remains outside the repository",
+  "eFusesWritten": false,
+  "usbPhySelection": "USB_PHY_SEL=0 from read-only Board A inspection; application successfully routed the internal PHY to USB-OTG at runtime"
+}

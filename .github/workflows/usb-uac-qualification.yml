@@ -42,6 +42,11 @@ jobs:
             sdkconfig: sdkconfig.mic-1ms
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults
             mic_interval_ms: 1
+          - profile: phy-diag
+            build_dir: build-phy-diag
+            sdkconfig: sdkconfig.phy-diag
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.phy-diag.defaults
+            mic_interval_ms: 1
     env:
       PROFILE: ${{ matrix.profile }}
       BUILD_DIR_NAME: ${{ matrix.build_dir }}
