@@ -1,5 +1,14 @@
+set(TRN01_INSTRUMENT_SOURCES)
+if(CONFIG_TRN01_RENDER_SYN_R1)
+    list(APPEND TRN01_INSTRUMENT_SOURCES "trn01_instrument_r1.c")
+elseif(CONFIG_TRN01_RENDER_SYN_R2)
+    list(APPEND TRN01_INSTRUMENT_SOURCES "trn01_instrument_r2.c")
+elseif(CONFIG_TRN01_RENDER_SYN_R3)
+    list(APPEND TRN01_INSTRUMENT_SOURCES "trn01_instrument_r3.c")
+endif()
+
 idf_component_register(
-    SRCS "main.c" "usb_descriptors.c" "trn01_audio_core.c" "trn01_dsp.c"
+    SRCS "main.c" "usb_descriptors.c" "trn01_audio_core.c" "trn01_dsp.c" ${TRN01_INSTRUMENT_SOURCES}
     INCLUDE_DIRS "."
     REQUIRES usb_device_uac espressif__tinyusb esp_timer
 )

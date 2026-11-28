@@ -1883,11 +1883,11 @@ internal static class Program
             mmcssRequested = "Pro Audio",
             mmcssRegistered = Interlocked.Read(ref _mmcssRegistered) != 0,
             eventWaitTimeouts = EventWaitTimeoutCount,
-            getBufferEmptyCount = Interlocked.Read(ref _bufferEmptyCount),
+            zeroFrameDrainEndCount = Interlocked.Read(ref _bufferEmptyCount),
             getBufferErrorCount = Interlocked.Read(ref _bufferErrorCount),
             packetsServiced = Interlocked.Read(ref _packetCount),
-            callbackDeadlineMisses = Interlocked.Read(ref _deadlineMissCount),
-            callbackServiceTime = new
+            hostServiceDeadlineMisses = Interlocked.Read(ref _deadlineMissCount),
+            hostPacketServiceTime = new
             {
                 maxObservedUs = Interlocked.Read(ref _maxServiceMicroseconds),
                 distribution = HistogramToObject(_serviceTimeHistogram),

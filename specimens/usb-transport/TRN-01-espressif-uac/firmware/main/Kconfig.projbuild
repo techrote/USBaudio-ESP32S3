@@ -1,0 +1,23 @@
+menu "TRN-01 audio renderer"
+
+choice TRN01_RENDER_PROFILE
+    prompt "Capture renderer profile"
+    default TRN01_RENDER_BUILTIN
+    help
+        Select one renderer for the standard TRN-01 USB audio transport.
+
+config TRN01_RENDER_BUILTIN
+    bool "TRN-01 built-in deterministic generator and synthesizer"
+
+config TRN01_RENDER_SYN_R1
+    bool "SYN-PHY-001 R1 eight-voice phase modulation"
+
+config TRN01_RENDER_SYN_R2
+    bool "SYN-PHY-001 R2 Fault Toaster"
+
+config TRN01_RENDER_SYN_R3
+    bool "SYN-PHY-001 R3 Arcing Toaster in the Bath"
+
+endchoice
+
+endmenu

@@ -2,6 +2,7 @@
 setlocal
 set "TRN01_PROFILE=%~1"
 if not defined TRN01_PROFILE set "TRN01_PROFILE=baseline"
+set "TRN01_EXPECTED_RENDER="
 if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults"
   set "TRN01_SDKCONFIG=%~dp0sdkconfig"
@@ -17,8 +18,26 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_SDKCONFIG=%~dp0sdkconfig.phy-diag"
   set "TRN01_BUILD_DIR=build-phy-diag"
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+) else if /I "%TRN01_PROFILE%"=="syn-r1" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.syn-r1.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.syn-r1"
+  set "TRN01_BUILD_DIR=build-syn-r1"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
+  set "TRN01_EXPECTED_RENDER=CONFIG_TRN01_RENDER_SYN_R1=y"
+) else if /I "%TRN01_PROFILE%"=="syn-r2" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.syn-r2.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.syn-r2"
+  set "TRN01_BUILD_DIR=build-syn-r2"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
+  set "TRN01_EXPECTED_RENDER=CONFIG_TRN01_RENDER_SYN_R2=y"
+) else if /I "%TRN01_PROFILE%"=="syn-r3" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.syn-r3.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.syn-r3"
+  set "TRN01_BUILD_DIR=build-syn-r3"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
+  set "TRN01_EXPECTED_RENDER=CONFIG_TRN01_RENDER_SYN_R3=y"
 ) else (
-  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag] 1>&2
+  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag^|syn-r1^|syn-r2^|syn-r3] 1>&2
   exit /b 2
 )
 if not defined IDF_PATH set "IDF_PATH=C:\Espressif\frameworks\esp-idf-v5.5.6"
@@ -48,6 +67,14 @@ if errorlevel 1 (
   echo Expected CONFIG_UAC_MIC_INTERVAL_MS=%TRN01_EXPECTED_MIC_INTERVAL_MS% in "%TRN01_SDKCONFIG%" after reconfigure. Refusing to build the wrong profile. 1>&2
   popd
   exit /b 1
+)
+if defined TRN01_EXPECTED_RENDER (
+  findstr /X /C:"%TRN01_EXPECTED_RENDER%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected renderer setting "%TRN01_EXPECTED_RENDER%" in "%TRN01_SDKCONFIG%". Refusing to build the wrong instrument. 1>&2
+    popd
+    exit /b 1
+  )
 )
 python "%~dp0patches\apply_uac_lifecycle_patch.py" "%~dp0managed_components\espressif__usb_device_uac"
 if errorlevel 1 (

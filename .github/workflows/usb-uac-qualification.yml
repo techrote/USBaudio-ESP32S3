@@ -47,6 +47,21 @@ jobs:
             sdkconfig: sdkconfig.phy-diag
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.phy-diag.defaults
             mic_interval_ms: 1
+          - profile: syn-r1
+            build_dir: build-syn-r1
+            sdkconfig: sdkconfig.syn-r1
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r1.defaults
+            mic_interval_ms: 10
+          - profile: syn-r2
+            build_dir: build-syn-r2
+            sdkconfig: sdkconfig.syn-r2
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r2.defaults
+            mic_interval_ms: 10
+          - profile: syn-r3
+            build_dir: build-syn-r3
+            sdkconfig: sdkconfig.syn-r3
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r3.defaults
+            mic_interval_ms: 10
     env:
       PROFILE: ${{ matrix.profile }}
       BUILD_DIR_NAME: ${{ matrix.build_dir }}
@@ -81,6 +96,11 @@ jobs:
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" set-target esp32s3
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" reconfigure 2>&1 | tee evidence/reconfigure.log
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
+          case "$PROFILE" in
+            syn-r1) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R1=y' "$SDKCONFIG_PATH" ;;
+            syn-r2) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R2=y' "$SDKCONFIG_PATH" ;;
+            syn-r3) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R3=y' "$SDKCONFIG_PATH" ;;
+          esac
           python "$FIRMWARE_PATH/patches/apply_uac_lifecycle_patch.py" \
             "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/lifecycle-patch.log
@@ -187,6 +207,7 @@ jobs:
             --output-junit "$GITHUB_WORKSPACE/evidence/ctest-junit.xml" \
             2>&1 | tee evidence/ctest.log
           cp build/trn01-audio-core/trn01_audio_core_test evidence/
+          cp build/trn01-audio-core/trn01_instrument_render_test evidence/
           python - <<'PY'
           import json
           from pathlib import Path
@@ -196,7 +217,7 @@ jobs:
               "evidenceClass": "HOSTED-SOFTWARE-TEST",
               "physicalQualification": "NOT_RUN",
               "testStatus": "PASS",
-              "test": "audio_core",
+              "tests": ["audio_core", "instrument_renderers"],
               "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
               "machineReadableResults": "ctest-junit.xml",
           }

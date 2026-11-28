@@ -10,6 +10,7 @@
 #include "usb_device_uac.h"
 #include "trn01_audio_core.h"
 #include "trn01_dsp.h"
+#include "trn01_instrument.h"
 
 #define TRN01_SAMPLE_RATE       CONFIG_UAC_SAMPLE_RATE
 #define TRN01_RING_CAPACITY_FRAMES 1024u
@@ -82,7 +83,11 @@ static uint32_t s_invalid_bytes;
 static uint32_t s_stale_frames;
 static uint16_t s_ring_min_frames = UINT16_MAX;
 static uint16_t s_ring_max_frames;
+#if CONFIG_TRN01_RENDER_SYN_R1 || CONFIG_TRN01_RENDER_SYN_R2 || CONFIG_TRN01_RENDER_SYN_R3
+static uint8_t s_mode = MODE_SYNTH;
+#else
 static uint8_t s_mode = MODE_GENERATED;
+#endif
 static uint8_t s_route = ROUTE_IDENTITY;
 static uint8_t s_gain_level = 100;  // 0 dB in the Espressif component's -50..0 dB range
 static uint32_t s_gain_q16 = TRN01_GAIN_UNITY_Q16;
@@ -99,6 +104,42 @@ static uint32_t s_generator_epoch = UINT32_MAX;
 static trn01_synth_state_t s_synth;
 static uint32_t s_synth_epoch = UINT32_MAX;
 static uint32_t s_delay_epoch = UINT32_MAX;
+
+static void reset_selected_synth(void)
+{
+#if CONFIG_TRN01_RENDER_SYN_R1
+    trn01_r1_reset();
+#elif CONFIG_TRN01_RENDER_SYN_R2
+    trn01_r2_reset();
+#elif CONFIG_TRN01_RENDER_SYN_R3
+    trn01_r3_reset();
+#else
+    trn01_synth_reset(&s_synth);
+#endif
+}
+
+static esp_err_t render_selected_synth(uint8_t *buffer, size_t bytes)
+{
+#if CONFIG_TRN01_RENDER_SYN_R1
+    size_t rendered = 0;
+    const esp_err_t result = trn01_r1_render(buffer, bytes, &rendered, NULL);
+#elif CONFIG_TRN01_RENDER_SYN_R2
+    size_t rendered = 0;
+    const esp_err_t result = trn01_r2_render(buffer, bytes, &rendered, NULL);
+#elif CONFIG_TRN01_RENDER_SYN_R3
+    size_t rendered = 0;
+    const esp_err_t result = trn01_r3_render(buffer, bytes, &rendered, NULL);
+#else
+    trn01_synth_render(&s_synth, buffer, (uint32_t)(bytes / TRN01_FRAME_BYTES));
+    return ESP_OK;
+#endif
+#if CONFIG_TRN01_RENDER_SYN_R1 || CONFIG_TRN01_RENDER_SYN_R2 || CONFIG_TRN01_RENDER_SYN_R3
+    if (result != ESP_OK) {
+        return result;
+    }
+    return rendered == bytes ? ESP_OK : ESP_ERR_INVALID_SIZE;
+#endif
+}
 
 static uint16_t next_command_sequence(uint16_t sequence)
 {
@@ -195,10 +236,15 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
         }
     } else if (mode == MODE_SYNTH) {
         if (s_synth_epoch != epoch) {
-            trn01_synth_reset(&s_synth);
+            reset_selected_synth();
             s_synth_epoch = epoch;
         }
-        trn01_synth_render(&s_synth, buf, frames);
+        const esp_err_t render_result = render_selected_synth(buf, aligned_len);
+        if (render_result != ESP_OK) {
+            memset(buf, 0, len);
+            *bytes_read = len;
+            return render_result;
+        }
     } else {
         uint32_t stale = 0;
         const uint32_t received = trn01_frame_ring_read(&s_loopback, buf, frames,

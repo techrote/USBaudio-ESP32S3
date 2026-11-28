@@ -11,6 +11,12 @@ candidate: TRN-01
 
 # USB-UAC-001 — TRN-01 initial stereo specimen
 
+## USB-UAC-TRN01-INSTRUMENT-PORTS-001 — HOST-REPRODUCED / TARGET BUILD PENDING / PHYSICAL NOT-RUN
+
+PR #23 now exposes the PR #28 SYN-PHY-001 R1, R2 and R3 PCM renderers as compile-time profiles on the common TRN-01 USB transport. The ports preserve each score, phase state, waveform mix, amplitude shaping and stereo balance. TRN-01 lifecycle-generation changes explicitly reset renderer state; callback inactivity is not used as a lifecycle signal. The common transport retains UAC2 full-duplex descriptors, frame accounting, HID controls, and post-render route/gain/mute. A synth profile generates capture audio while leaving the advertised playback endpoint available; host playback is intentionally ignored in synth mode. The built-in TRN-01 profile remains the default.
+
+Local native GCC checks passed for all three renderers: 960-frame output was repeatable after reset, one 20 ms render matched two 10 ms callback renders exactly, partial stereo frames were rejected, and peaks were 1,697 (R1), 7,496 (R2) and 27,524 (R3) PCM16 counts. The same checks passed with AddressSanitizer and UndefinedBehaviorSanitizer; existing audio-core tests also passed locally. These host checks do not establish ESP32-S3 target timing or physical USB continuity. Pinned target builds and descriptor validation are pending hosted CI; the profiles are **not flashed or physically qualified**. Source hashes, build instructions and integration boundary are in [the port record](../../specimens/usb-transport/TRN-01-espressif-uac/INSTRUMENT-PORTS.md).
+
 ## USB-UAC-TRN01-CANDIDATE-004 — BOARD A PHYSICAL-REPRODUCED / DRAFT-HOLD
 
 **Claim:** Board A was privately identified on COM22 and flashed with the `phy-diag` mic-1ms DSP image, application SHA-256 `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`, from firmware source commit `2a6e82d650f3a192ec5a9a671f494b4a12b23b9a`. A USB Serial/JTAG monitor reset left the target in ROM DOWNLOAD mode; a physical RESET without BOOT started the application. Windows then enumerated a native USB Audio 2.0 render endpoint, capture endpoint and optional HID interface. The selected interfaces share a PnP container privately matched to Board A's USB identity. No vendor audio driver was installed. A second active UAC device was present under a different, unassigned identity and was excluded from all Board A trials.

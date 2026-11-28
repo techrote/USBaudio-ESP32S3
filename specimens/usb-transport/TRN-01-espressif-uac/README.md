@@ -33,7 +33,18 @@ cd specimens/usb-transport/TRN-01-espressif-uac/firmware
 cmd /d /c build.cmd baseline
 cmd /d /c build.cmd mic-1ms
 cmd /d /c build.cmd phy-diag
+cmd /d /c build.cmd syn-r1
+cmd /d /c build.cmd syn-r2
+cmd /d /c build.cmd syn-r3
 ```
+
+## SYN-PHY-001 renderer profiles
+
+The TRN-01 project now has compile-time `syn-r1`, `syn-r2` and `syn-r3` renderer profiles. Each uses the same TRN-01 USB descriptors, UAC callbacks, frame accounting, HID controls and lifecycle generations as the baseline; only the PCM render function changes. R1 preserves the eight-voice phase-modulation score, R2 preserves Fault Toaster, and R3 preserves Arcing Toaster in the Bath. A lifecycle generation change resets the selected renderer explicitly, so a callback timing gap is not used as the stream lifecycle signal. Route, gain and mute are still applied by the common transport after rendering. The default build remains the built-in TRN-01 profile.
+
+Hosted IDF CI builds each renderer as a separate profile and checks the active Kconfig choice before accepting the build. The native renderer regression test compares one 20 ms render against two 10 ms callback renders, checks bit-exact reset repeatability, rejects partial stereo frames, and verifies non-silent output remains below full scale. These are build/host results only. The three profiles have **not** been installed or physically qualified; the current Board A firmware is unchanged.
+
+See [renderer port provenance and interface details](INSTRUMENT-PORTS.md).
 
 Hosted push run [46147133067](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067) and PR run [46147145817](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817) passed baseline, mic-1ms and phy-diag builds, descriptor validation, native tests, and the Windows utility checks. The hosted phy-diag app hash differs from the locally built image installed on Board A. Normalized SDKCONFIG values and parsed descriptor content match; the hosted image was not flashed, and cross-host byte identity is not established. See [the local/hosted build comparison](evidence/phy-diag-build-comparison.json) and the build/install receipts for exact hashes.
 
