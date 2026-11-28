@@ -2,13 +2,13 @@
 
 **Record date:** 2026-11-28
 
-**Disposition:** Draft/HOLD â€” Board A's installed USB-IN-paced `mic-1ms` image now passes strict 12 s exact identity and a 180 s sustained exclusive full-duplex test. The 10 ms baseline remains a recorded failure. A newer candidate adds two DSP effects and a synth; it builds and passes local numerical tests but is not yet installed or physically qualified.
+**Disposition:** Draft/HOLD — Board A's installed USB-IN-paced `mic-1ms` image now passes strict 12 s exact identity and a 180 s sustained exclusive full-duplex test. The 10 ms baseline remains a recorded failure. A newer candidate adds two DSP effects and a synth; it builds and passes local numerical tests but is not yet installed or physically qualified.
 
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
 
-This record distinguishes compiled evidence, Windows observations, local software tests and physical audio measurements. Board A currently runs application `690116c2â€¦e390`, built from source `b8d61347â€¦362a2`; it enumerates as Windows playback and recording endpoints without a vendor audio driver and passes exact identity for 11.5 seconds and 179.5 seconds after the 500 ms pre-roll. Current source commit `019579câ€¦0b5b` builds candidate application `5b3c4cd5â€¦f9efa`, which adds a soft clipper, bounded delay and deterministic stereo synth. That image has not yet been installed.
+This record distinguishes compiled evidence, Windows observations, local software tests and physical audio measurements. Board A currently runs application `690116c2…e390`, built from source `b8d61347…362a2`; it enumerates as Windows playback and recording endpoints without a vendor audio driver and passes exact identity for 11.5 seconds and 179.5 seconds after the 500 ms pre-roll. Current source snapshot `1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7` builds candidate application `5b3c4cd5…f9efa`, which adds a soft clipper, bounded delay and deterministic stereo synth. That image has not yet been installed.
 
 ## Target and exact dependencies
 
@@ -78,7 +78,7 @@ Trials used conservative deterministic stereo PCM, exclusive-mode PCM16/48 kHz i
 | [mic-1ms, 8 s, exclusive event](evidence/physical/mic-1ms-exclusive-event-40ms-8s-fail/qualification-record.json) | **FAIL** | 2,112 mismatched scalar samples at the active-signal tail; the earlier interval matched exactly. |
 | [mic-1ms, 12 s, exclusive event](evidence/physical/mic-1ms-exclusive-event-40ms-12s-fail/qualification-record.json) | **FAIL** | 304,806 mismatched scalar samples after the capture-source callback rate temporarily fell to about 24,000 frames/s and the playback ring filled. |
 | [mic-1ms, 12 s, repeat](evidence/physical/mic-1ms-exclusive-event-40ms-12s-repeat-fail/qualification-record.json) | **FAIL** | 876,635 mismatched scalar samples; the callback-rate reduction recurred at a different time. |
-| [USB-IN-paced baseline, 12 s, exclusive event](evidence/physical/usb-paced-baseline-exclusive-event-40ms-12s-fail/qualification-record.json) | **FAIL** | 1,014,646 of 1,104,000 PCM16 scalars mismatched; maximum error 13,079 LSB, RMS 5,128.67 LSB, and zero WASAPI device-position gaps/overlaps. HID intervals attributed 960 underflow frames to steady state; total underflow was 14,880 including startup/stop/post-playback. Ring watermarks were 0â€“576 frames. |
+| [USB-IN-paced baseline, 12 s, exclusive event](evidence/physical/usb-paced-baseline-exclusive-event-40ms-12s-fail/qualification-record.json) | **FAIL** | 1,014,646 of 1,104,000 PCM16 scalars mismatched; maximum error 13,079 LSB, RMS 5,128.67 LSB, and zero WASAPI device-position gaps/overlaps. HID intervals attributed 960 underflow frames to steady state; total underflow was 14,880 including startup/stop/post-playback. Ring watermarks were 0–576 frames. |
 | [Installed mic-1ms, 12 s, exclusive event, 100 ms render guard](evidence/physical/mic-1ms-exclusive-event-40ms-render-tail-100ms-12s-pass/qualification-record.json) | **PASS** | All 552,000 active stereo frames (1,104,000 scalar samples) matched exactly; max/RMS error 0, no capture-position gaps/overlaps or capture flags, and 0 steady-state underflow. Relative correlation drift was 0 ppm across 12 one-second points. |
 | [Installed mic-1ms, 180 s, exclusive event, 100 ms render guard](evidence/physical/mic-1ms-exclusive-event-40ms-render-tail-100ms-180s-pass/qualification-record.json) | **PASS** | All 8,616,000 active stereo frames (17,232,000 scalar samples; 179.5 s after pre-roll) matched exactly. Zero capture-position gaps/overlaps, event timeouts, capture flags, steady underflow, stale or dropped frames; relative correlation drift was 0 ppm across 180 one-second points. |
 | [Installed mic-1ms, 12 s, shared raw capture](evidence/physical/mic-1ms-shared-raw-40ms-12s-fail/qualification-record.json) | **FAIL exact identity** | Both directions streamed at PCM16 stereo/48 kHz, but 412,970 scalar samples differed by at most 2 LSB (RMS 0.679 LSB); one capture block had the WASAPI discontinuity flag. No position gap was reported and steady-state firmware underflow was 0. This does not pass strict bit identity in shared mode; Windows shared-path processing is a plausible but unisolated cause. |
@@ -100,7 +100,7 @@ The three earlier `mic-1ms` trials used the periodic-task firmware and failed. T
 
 | Gate | State | Evidence / remaining work |
 | --- | --- | --- |
-| Pinned firmware build | PASS local; hosted candidate run pending | Source `019579câ€¦0b5b`, ESP-IDF 5.5.6/commit `880a203â€¦5e9e`, application SHA `5b3c4cd5â€¦f9efa`. Previous hosted run [46125577345](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46125577345) covered the earlier source commit. |
+| Pinned firmware build | PASS local; hosted candidate run pending | Source `1d7596a…860f7`, ESP-IDF 5.5.6/commit `880a203…5e9e`, application SHA `5b3c4cd5…f9efa`. Previous hosted run [46125577345](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46125577345) covered the earlier source commit. |
 | Numerical identity, DSP and buffering tests | PASS local; hosted candidate run pending | Direct GCC native C test pass, including exhaustive PCM16 unity, randomized/concurrent ring, lifecycle, soft clip transfer reference, delay taps and synth determinism/frequency; Windows utility offline tests pass. |
 | Descriptor validation | PASS compiled candidate ELF | 261-byte descriptor extracted from the new ELF; no on-wire capture. |
 | Windows utility build and offline tests | PASS local; hosted candidate run pending | .NET Release build: 0 warnings, 0 errors. Offline negatives cover frame loss/insertion, wrong selection, stale/unapplied control and incomplete active tail; new processor reference checks pass. |
@@ -108,7 +108,7 @@ The three earlier `mic-1ms` trials used the periodic-task firmware and failed. T
 | Stereo playback | PASS, exact exclusive full-duplex trials | Deterministic signal transported in 12 s and 180 s strict trials. |
 | Stereo capture | PASS, exact exclusive full-duplex trials | Capture matched host PCM; generator-only capture remains NOT-RUN. |
 | Simultaneous duplex | PASS, 12 s and 180 s exclusive | Both directions ran concurrently with complete exact comparison. |
-| Exact digital identity | PASS on installed mic-1ms SHA `690116c2â€¦e390` | 552,000/8,616,000 active frames matched exactly in the guarded 12 s and 180 s runs. Shared-mode exact identity separately FAILS with low-level errors/one capture flag. |
+| Exact digital identity | PASS on installed mic-1ms SHA `690116c2…e390` | 552,000/8,616,000 active frames matched exactly in the guarded 12 s and 180 s runs. Shared-mode exact identity separately FAILS with low-level errors/one capture flag. |
 | Sustained streaming | PASS, 180 s exclusive | 8,616,000 active frames exact, zero steady underflow, no capture gaps/flags, no relative drift at 180 one-second anchors. |
 | Stream stop/restart, suspend/resume and reconnect recovery | NOT-RUN | Exercise on the USB-IN-paced build. |
 | Useful onboard DSP effect | BUILT_NOT_PHYSICALLY_QUALIFIED | Waveshaper and delay modes have numerical references and candidate firmware; physical output comparison remains. |

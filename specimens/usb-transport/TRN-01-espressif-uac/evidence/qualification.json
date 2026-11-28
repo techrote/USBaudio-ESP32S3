@@ -4,7 +4,7 @@
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
   "status": "DRAFT_HOLD",
-  "sourceCommit": "019579c07d26a7093e5f17f036f63746a69a0b5b",
+  "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
   "profile": {
     "class": "UAC2",
     "speed": "full-speed",
@@ -148,11 +148,13 @@
       "descriptorEvidence": "evidence/mic-1ms-descriptor-evidence.json",
       "artifact": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin",
       "profile": "mic-1ms",
-      "sourceCommit": "019579c07d26a7093e5f17f036f63746a69a0b5b",
+      "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
       "applicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
       "buildStatus": "PASS_LOCAL",
       "hostedStatus": "PENDING",
-      "physicalStatus": "NOT_INSTALLED; DSP_AND_SYNTH_NOT_PHYSICALLY_QUALIFIED"
+      "physicalStatus": "NOT_INSTALLED; DSP_AND_SYNTH_NOT_PHYSICALLY_QUALIFIED",
+      "elfSha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335",
+      "descriptorBytes": 261
     }
   },
   "physicalEnumeration": {

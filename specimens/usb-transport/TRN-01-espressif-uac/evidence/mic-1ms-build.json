@@ -3,7 +3,7 @@
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
   "physicalQualification": "NOT_RUN_FOR_DSP_MODES",
   "buildStatus": "PASS",
-  "sourceCommit": "019579c07d26a7093e5f17f036f63746a69a0b5b",
+  "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
   "target": "esp32s3",
   "profile": "mic-1ms",
   "micIntervalMs": 1,
@@ -61,6 +61,6 @@
   "onWireCapture": null,
   "reproducibility": "This receipt identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
-    "status": "PENDING_FOR_SOURCE_COMMIT_019579C"
+    "status": "PENDING_FOR_SOURCE_COMMIT_1D7596A"
   }
 }
