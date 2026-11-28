@@ -2,7 +2,7 @@
 
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 **Candidate:** TRN-01, pinned Espressif USB Audio Class component
-**Source:** `3de5fe25a659600b5a03d55c1e3f8aafc32a3b52`
+**Source:** `ad7c26e7a21f8096bbcadaf35429a76238a30ce4`
 **Disposition:** Draft/HOLD. Firmware builds and the compiled descriptors validate. Board A has not yet been programmed with this candidate; physical UAC operation is NOT-RUN.
 
 TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo PCM16 playback and capture. It routes host playback through an internal digital frame ring or returns deterministic generated PCM. The baseline needs no ADC, DAC, external codec, custom driver, serial PCM path or network connection. Vendor HID is an optional control/diagnostic interface; ordinary UAC streaming does not depend on running the host utility.

@@ -4,7 +4,7 @@
 **Disposition:** Draft/HOLD — pinned build PASS; physical USB audio NOT-RUN
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
-**Firmware source commit:** `3de5fe25a659600b5a03d55c1e3f8aafc32a3b52`
+**Firmware source commit:** `ad7c26e7a21f8096bbcadaf35429a76238a30ce4`
 
 This record separates build evidence, host software checks and physical USB evidence. The current evidence proves that the pinned target firmware builds and that the compiled descriptor bytes match the intended fixed profile. It does not yet prove that the device boots, enumerates as UAC, streams or meets integrity/latency targets.
 
@@ -49,7 +49,7 @@ The two PCM directions use 2 channels, 16-bit samples in 2-byte subslots at 48 k
 
 The Windows utility uses .NET SDK `10.0.402`, NAudio `3.3.0` and HidSharp `2.6.4`, pinned by its package lock. `dotnet restore --locked-mode` passed; the Release build passed with 0 warnings and 0 errors. `self-check` passed without hardware access, including deterministic PCM generation, exact sample alignment/correlation and negative rejection of incorrect samples, channel swaps, silence, truncation, incomplete frames, inserted/dropped/duplicated samples, wrong endpoint selection and stale/unapplied/unavailable HID acknowledgements.
 
-The self-check is HOST-QUALIFIED software evidence only. A local attempt to run the native C core test could not compile because this Windows host does not provide `pthread.h`. Hosted run [46110178915](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915) exposed three qualification defects: the native ring test expected frames 4–11 instead of the admitted 5–12; the descriptor step lacked a locked `pyelftools` dependency; and the Windows workflow checked `selfCheck` although the utility emits `outcome`. The expected sequence and workflow were corrected, and `pyelftools` 0.33 is now hash-pinned. The corrected hosted retry is pending. The board evaluator has not yet opened a target WASAPI or HID endpoint.
+The self-check is HOST-QUALIFIED software evidence only. A local attempt to run the native C core test could not compile because this Windows host does not provide `pthread.h`. Hosted run [46110178915](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915) exposed three qualification defects, all corrected: the ring test expected frames 4–11 instead of the admitted 5–12; descriptor extraction lacked a locked `pyelftools` dependency; and the Windows workflow checked `selfCheck` although the utility emits `outcome`. On retry [46110759991](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110759991), native CTest and the Windows utility passed, and the target firmware compiled. Descriptor extraction then failed because its new shell step used system Python without `pip`. The workflow now reactivates the pinned ESP-IDF environment in that step (source commit `ad7c26e7a21f8096bbcadaf35429a76238a30ce4`); the next hosted retry is pending. The board evaluator has not yet opened a target WASAPI or HID endpoint.
 
 ## Board preflight and install procedure
 
@@ -71,10 +71,10 @@ To restore the pre-write full-flash image if needed, use the pinned ESP-IDF espt
 
 | Gate | State | Current evidence / next action |
 | --- | --- | --- |
-| Pinned firmware build | PASS | Clean build and byte-identical repeated app image; see build receipt. |
-| Numerical identity and buffering tests | CI RETRY PENDING | First hosted run caught a wrong expected wraparound sequence; corrected, but no passing CTest receipt yet. |
-| Descriptor validation | PASS locally; hosted retry pending | ELF extraction passed locally; on-wire capture remains NOT-RUN. |
-| Windows utility build and offline tests | PASS locally; hosted retry pending | Locked Release build and offline positive/negative self-check pass locally; first hosted job failed on its JSON field check. |
+| Pinned firmware build | PASS local and hosted target compile | Hosted build completed; descriptor evidence step is pending a corrected Python environment retry. |
+| Numerical identity and buffering tests | PASS hosted CTest | Exhaustive identity, gain/routing, frame alignment, ring edge/wraparound, randomized, concurrent and lifecycle cases passed on run 46110759991. |
+| Descriptor validation | PASS locally; hosted retry pending | ELF extraction passed locally; hosted extraction still pending; on-wire capture remains NOT-RUN. |
+| Windows utility build and offline tests | PASS local and hosted | Locked Release build and offline positive/negative self-check passed; no hardware was accessed by these checks. |
 | Physical Windows UAC enumeration | NOT-RUN | Install Board A; inspect host class binding/endpoints and capture descriptors. |
 | Stereo playback | NOT-RUN | Use an explicit Windows render endpoint and known deterministic signal. |
 | Stereo capture | NOT-RUN | Capture internally generated deterministic PCM. |

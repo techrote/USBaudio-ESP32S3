@@ -1,7 +1,7 @@
 {
   "schema": "trn01-usb-descriptor-evidence-v1",
   "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
-  "sourceCommit": "3de5fe25a659600b5a03d55c1e3f8aafc32a3b52",
+  "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
   "elf": {
     "path": "firmware/build/trn01_uac.elf",
     "sizeBytes": 4280580,

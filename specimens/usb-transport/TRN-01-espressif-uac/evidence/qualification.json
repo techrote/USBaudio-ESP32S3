@@ -4,7 +4,7 @@
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
   "status": "DRAFT_HOLD",
-  "sourceCommit": "3de5fe25a659600b5a03d55c1e3f8aafc32a3b52",
+  "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
   "profile": {
     "class": "UAC2",
     "speed": "full-speed",
@@ -36,12 +36,12 @@
   },
   "states": {
     "source": "IMPLEMENTED",
-    "pinnedFirmwareBuild": "PASS",
+    "pinnedFirmwareBuild": "PASS_LOCAL_AND_HOSTED_TARGET_COMPILE",
     "appImageBitReproducibility": "PASS",
-    "numericalIdentityAndBufferTests": "RETRY_PENDING_AFTER_FIRST_HOSTED_ASSERTION_FAILURE",
-    "descriptorValidation": "PASS_BUILD_ELF_ONLY",
-    "windowsUtilityBuild": "PASS",
-    "windowsUtilityOfflineSelfCheck": "PASS",
+    "numericalIdentityAndBufferTests": "PASS_HOSTED_CTEST_RUN_46110759991",
+    "descriptorValidation": "PASS_LOCAL_ELF_ONLY_HOSTED_RETRY_PENDING",
+    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED",
     "boardAInstall": "AUTHORIZED_NOT_RUN",
     "windowsUacEnumeration": "NOT_RUN",
     "stereoPlayback": "NOT_RUN",
@@ -86,7 +86,7 @@
   "firmwareBuild": {
     "command": "cmd /d /c build.cmd",
     "result": "PASS",
-    "sourceCommit": "3de5fe25a659600b5a03d55c1e3f8aafc32a3b52",
+    "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
     "firmwareVersion": "1.0.0",
     "espIdf": "5.5.6",
     "espIdfSourceCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
@@ -99,7 +99,7 @@
       "sha256": "373c713ea2d148a34cf37f163881e60c9d893ea488ef10a45adaef073d1ea2c9"
     },
     "cleanRebuildAppSha256Match": true,
-    "bitReproducibilityScope": "Two full builds at source a3b718687f3079a06f56c3a5c8a7dfac58f16169 matched; source 3de5fe25a659600b5a03d55c1e3f8aafc32a3b52 adds only test/CI changes and build.cmd produced identical image hashes. Same host/toolchain only.",
+    "bitReproducibilityScope": "Two full builds at source a3b718687f3079a06f56c3a5c8a7dfac58f16169 matched; later commits through ad7c26e7a21f8096bbcadaf35429a76238a30ce4 changed only regression-test expectations and CI workflow, and build.cmd produced identical firmware image hashes. Same host/toolchain only.",
     "elf": {
       "path": "firmware/build/trn01_uac.elf (generated; not committed)",
       "sizeBytes": 4280788,
@@ -139,7 +139,7 @@
   "nativeCoreTests": {
     "source": "firmware/tests/audio_core_test.c",
     "localExecution": "NOT_RUN; Windows host lacks pthread.h",
-    "hostedCi": "RETRY_PENDING_AFTER_EXPECTED_FRAME_SEQUENCE_CORRECTION",
+    "hostedCi": "PASS_RUN_46110759991",
     "coverage": [
       "exhaustive all-65536 PCM16 values in bit-exact identity",
       "gain rounding and saturation",
@@ -194,11 +194,30 @@
         "Pinned firmware build succeeded but descriptor extraction lacked pyelftools; SHA-256 locked pyelftools 0.33 added",
         "Windows build and self-check passed but workflow validated selfCheck instead of emitted outcome field; workflow corrected"
       ],
-      "retry": "PENDING",
+      "retry": "PARTIAL: native CTest and Windows utility passed; hosted descriptor extraction failed and was corrected in commit ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
       "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110178915",
       "conclusion": "FAIL",
       "runId": "46110178915",
       "correctionCommit": "3de5fe25a659600b5a03d55c1e3f8aafc32a3b52"
+    },
+    {
+      "runIds": [
+        "46110759991",
+        "46110754396"
+      ],
+      "findings": [
+        "Native CTest passed",
+        "Windows utility build and offline self-check passed",
+        "ESP32-S3 firmware target build passed",
+        "Descriptor step called system /usr/bin/python in a fresh job step where pip was unavailable; it now reactivates pinned IDF environment before installing hash-locked pyelftools"
+      ],
+      "urls": [
+        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110759991",
+        "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110754396"
+      ],
+      "retry": "PENDING",
+      "correctionCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
+      "conclusion": "FAIL"
     }
   ]
 }
