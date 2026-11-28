@@ -31,7 +31,7 @@ The [descriptor evidence](evidence/descriptor-evidence.json) is extracted from t
 | `0x82` IN | Device capture to host | 196 bytes per USB frame |
 | `0x83` IN | Optional HID diagnostics | 64 bytes per USB frame |
 
-Stereo PCM16 payload is 192 bytes per millisecond in each direction; 196 bytes leaves room for one extra stereo frame. Windows exposed render and capture endpoints, and exclusive WASAPI accepted the exact PCM16 stereo/48 kHz format. The render, capture and HID interfaces had the same Windows PnP `ContainerId`. That is endpoint grouping evidence, not proof from an independently captured USB parent chain. No USBPcap/USBView trace is available, and no USB capture driver was installed.
+Stereo PCM16 payload is 192 bytes per millisecond in each direction; 196 bytes leaves room for one extra stereo frame. Windows exposed render and capture endpoints, and exclusive WASAPI accepted the exact PCM16 stereo/48 kHz format. The render, capture and HID interfaces had the same Windows PnP `ContainerId`. That is endpoint grouping evidence, not proof from an independently captured USB parent chain. The redacted [Windows enumeration receipt](evidence/physical/windows-enumeration.json) records this boundary. No USBPcap/USBView trace is available, and no USB capture driver was installed.
 
 The observed audio endpoints belong to the ESP32-S3 native USB connection. The device also had a separate USB-UART/Serial-JTAG path before UAC startup; those paths are not interchangeable. During UAC operation, Board A's previously observed Serial/JTAG COM port disappeared. Espressif documents that USB-OTG and USB Serial/JTAG share the internal S3 PHY and that TinyUSB selects the PHY at runtime. No `USB_PHY_SEL` or other eFuse was changed. References: [Espressif USB PHY overview](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_phy.html), [USB-OTG download guide](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_otg.html), and [ESP-IDF USB-OTG console limitations](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-otg-console.html).
 
@@ -51,7 +51,18 @@ $romPort = 'COMxx'  # substitute the port observed after Board A enters ROM down
 .\flash.ps1 -Port $romPort -Profile mic-1ms -BoardIdentityFile $identity -BackupDirectory $backup
 ```
 
-To recover original Board A contents, enter ROM download mode on Board A, use the same private identity allowlist and pinned esptool, restore the privately retained 4 MiB pre-write image at offset `0x0`, then read all 4 MiB back and verify it against the private backup receipt. The backup path and hash remain private. Do not choose a port by number alone. No operation in this mission disables ROM recovery, enables secure boot/encryption, or writes eFuses.
+To recover original Board A contents, enter ROM download mode on Board A, then use the same private identity allowlist and the guarded restore helper. It validates the private pre-write image and receipt, rechecks chip/flash/security state read-only, saves the current 4 MiB state privately, restores the original full image at offset `0x0`, and verifies a full 4 MiB readback hash.
+
+```powershell
+$original = Join-Path $private 'Board-A-COM22-prewrite-fullflash.bin'
+$originalReceipt = Join-Path $private 'Board-A-prewrite-receipt.json'
+$recovery = Join-Path $private 'recovery'
+.\restore-board-a.ps1 -Port $romPort -BoardIdentityFile $identity `
+    -BackupImage $original -BackupReceiptFile $originalReceipt `
+    -RecoveryBackupDirectory $recovery
+```
+
+The backup path and hash remain private. Do not choose a port by number alone. No operation in this mission disables ROM recovery, enables secure boot/encryption, or writes eFuses.
 
 ## Windows evaluator and physical trials
 
@@ -61,9 +72,9 @@ Trials used conservative deterministic stereo PCM, exclusive-mode PCM16/48 kHz i
 
 | Trial | Current disposition | Result |
 | --- | --- | --- |
-| Exclusive event, 8 s, evaluator v2 short trial | **FAIL** | 529,951 mismatched scalar samples, maximum absolute difference 13,095 LSB, zero WASAPI device-position gaps/overlaps. The old evaluator attributed 48 underflow frames to steady state, but its armed baseline preceded WASAPI setup; the PCM mismatch is valid, the exact counter phase is not relied on. |
-| Exclusive event, 8 s, repeat 2 | **INCONCLUSIVE** | 715,274 compared samples matched exactly, but only 357,637 of 360,000 required active frames (7.4508 of 7.5 s) were compared. The remaining 2,363 source frames (49.2 ms) were unverified, so the prior evaluator's PASS is not a qualification PASS. |
-| Exclusive event, 180 s, earlier evaluator | **FAIL** | Strict sample comparison found 23,113 mismatched scalar samples and two unaligned capture blocks; only 8,609,797 active frames were compared where 8,611,200 were required. WASAPI position gaps and overlaps were zero. The prior counter phase attribution has the same baseline limitation. |
+| [Exclusive event, 8 s, evaluator v2 short trial](evidence/physical/exclusive-event-40ms-8s-fail/qualification-record.json) | **FAIL** | 529,951 mismatched scalar samples, maximum absolute difference 13,095 LSB, zero WASAPI device-position gaps/overlaps. The old evaluator attributed 48 underflow frames to steady state, but its armed baseline preceded WASAPI setup; the PCM mismatch is valid, the exact counter phase is not relied on. |
+| [Exclusive event, 8 s, repeat 2](evidence/physical/exclusive-event-40ms-8s-partial-exact/qualification-record.json) | **INCONCLUSIVE** | 715,274 compared samples matched exactly, but only 357,637 of 360,000 required active frames (7.4508 of 7.5 s) were compared. The remaining 2,363 source frames (49.2 ms) were unverified, so the prior evaluator's PASS is not a qualification PASS. |
+| [Exclusive event, 180 s, earlier evaluator](evidence/physical/exclusive-event-40ms-180s-fail/qualification-record.json) | **FAIL** | Strict sample comparison found 23,113 mismatched scalar samples and two unaligned capture blocks; only 8,609,797 active frames were compared where 8,611,200 were required. WASAPI position gaps and overlaps were zero. The prior counter phase attribution has the same baseline limitation. |
 
 Each trial's raw source/capture PCM, callback-position metadata and redacted structured result are retained under [evidence/physical](evidence/physical). The private original result files, endpoint identifiers and machine paths are not published. The 180-second exact comparison's reported host-side estimate was 71.15 ms. The short trial estimates were 69.47 ms and 69.02 ms. These estimates combine Windows audio-clock position, host polling and capture packet QPC timestamps; they are not calibrated hardware measurements and do not isolate USB frame, firmware block, host engine or endpoint buffering latency.
 
@@ -79,9 +90,9 @@ Build it with `cmd /d /c build.cmd mic-1ms`. Its separate app, bootloader, parti
 
 | Gate | State | Evidence / remaining work |
 | --- | --- | --- |
-| Pinned baseline firmware build | PASS local | Windows ESP-IDF 5.5.6 build completed; source/profile-matched receipts are being refreshed for this revision. Hosted workflow must pass on the published revision. |
+| Pinned baseline firmware build | PASS local | Baseline and mic-1ms profiles rebuilt from source `20fe2887e3a87601e1b0f9dba4f8c5ceeed71976`; profile receipts identify exact artifacts and Kconfig. Hosted workflow must pass on the published revision. |
 | Numerical identity and buffering tests | PASS in prior hosted run; current hosted rerun pending | Native tests include exhaustive PCM16 identity, frame-aligned ring behavior, randomized chunks, concurrency, saturation and lifecycle checks. Local WSL lacked CMake; the workflow runs CTest on Ubuntu. |
-| Descriptor validation | PASS for compiled baseline; refresh pending | ELF extraction is not on-wire evidence. |
+| Descriptor validation | PASS for compiled baseline and mic-1ms | ELF extraction is not on-wire evidence. |
 | Windows utility build and offline tests | PASS local | Release build: 0 warnings, 0 errors. Offline negative suite PASS, including frame loss/insertion, wrong selection, stale/unapplied control, sparse timing, incomplete active tail and event-timeout semantics. Hosted rerun pending. |
 | Physical Windows UAC enumeration | PASS | Windows render/capture endpoints were observed and opened through WASAPI at exact PCM16 stereo/48 kHz; matching PnP container grouping with optional HID. No wire capture. |
 | Stereo playback | PASS, short exclusive stream | Host stream opened and played deterministic signal; longer continuity not accepted. |
