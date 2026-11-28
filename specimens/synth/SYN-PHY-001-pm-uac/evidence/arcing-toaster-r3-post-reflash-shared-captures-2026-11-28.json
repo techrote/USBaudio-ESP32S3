@@ -1,0 +1,91 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "endpoint": {
+    "vidPid": "303A:8051",
+    "windowsCaptureName": "Microphone (Audio control)"
+  },
+  "mode": "WASAPI shared",
+  "eventSync": true,
+  "bufferMilliseconds": 100,
+  "trials": [
+    {
+      "wav": "arcing-toaster-r3-post-reflash-shared-16s.wav",
+      "wavSha256": "07b8b9a2613c006d702627265498cc3cd50f1a00af9b68f47f8154ab839f2241",
+      "wavBytes": 6147898,
+      "receipt": "arcing-toaster-r3-post-reflash-shared-16s.receipt.json",
+      "analysis": "arcing-toaster-r3-post-reflash-shared-16s-analysis.json",
+      "requestedFormat": "mix",
+      "actualFormat": "32 bit IEEFloat: 48000Hz 2 channels",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 32,
+      "requestedSeconds": 16,
+      "hostElapsedSeconds": 16.0623811,
+      "wavDurationSeconds": 16.01,
+      "capturedFrames": 768480,
+      "callbackCount": 1601,
+      "errorType": null,
+      "errorHResult": null,
+      "peakByChannel": [
+        1.124119520187378,
+        1.122398018836975
+      ],
+      "rmsByChannel": [
+        0.393911895439421,
+        0.39412687086132425
+      ],
+      "samplesAbsAtLeast0_999": 17,
+      "finiteSampleFraction": 1.0,
+      "qualification": {
+        "formatParsed": true,
+        "finiteSamples": true,
+        "nonSilent": true,
+        "noFullScaleClipping": false,
+        "stereo": true
+      },
+      "windowsMixProcessingIsolated": false
+    },
+    {
+      "wav": "arcing-toaster-r3-post-reflash-shared-pcm16-16s.wav",
+      "wavSha256": "7be5272d98f4afc22768f5ad0e7e881eb3bb36e876d6218ac9811e8bcd1bd0de",
+      "wavBytes": 3073966,
+      "receipt": "arcing-toaster-r3-post-reflash-shared-pcm16-16s.receipt.json",
+      "analysis": "arcing-toaster-r3-post-reflash-shared-pcm16-16s-analysis.json",
+      "requestedFormat": "pcm16-extensible",
+      "actualFormat": "16 bit PCM: 48000Hz 2 channels",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 16,
+      "requestedSeconds": 16,
+      "hostElapsedSeconds": 16.0578065,
+      "wavDurationSeconds": 16.01,
+      "capturedFrames": 768480,
+      "callbackCount": 1601,
+      "errorType": null,
+      "errorHResult": null,
+      "peakByChannel": [
+        1.0,
+        1.0
+      ],
+      "rmsByChannel": [
+        0.3939106889114378,
+        0.3941255816616946
+      ],
+      "samplesAbsAtLeast0_999": 17,
+      "finiteSampleFraction": 1.0,
+      "qualification": {
+        "formatParsed": true,
+        "finiteSamples": true,
+        "nonSilent": true,
+        "noFullScaleClipping": false,
+        "stereo": true
+      },
+      "windowsMixProcessingIsolated": false
+    }
+  ],
+  "interpretation": "Both shared-mode captures completed without recorder errors and were finite, non-silent, stereo. The mix-format float capture peaked above unity; the PCM16 shared capture reached full scale in 17 samples. Windows shared-path scaling or processing was not isolated; direct-exclusive PCM16 trials peaked at 0.839966.",
+  "continuityDisposition": "INCONCLUSIVE; shared receipt does not provide device-side discontinuity counters.",
+  "subjectiveListeningPerformed": false
+}

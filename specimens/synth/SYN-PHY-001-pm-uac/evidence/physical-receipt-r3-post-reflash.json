@@ -1,0 +1,69 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "observedAtDate": "2026-11-28",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "board": {
+    "chip": "ESP32-S3",
+    "revision": "v0.2",
+    "flash": "4 MiB XMC",
+    "psram": "2 MiB AP_3v3",
+    "usbModeInRom": "USB-OTG",
+    "usbPhySelReadOnly": 1,
+    "identityBasis": "The ROM device matched the mission board USB_PHY_SEL receipt and hardware configuration; COM interface parent and container matched the 303A:0009 USB composite device.",
+    "uniqueHardwareIdentifiersOmitted": true
+  },
+  "romEnumeration": {
+    "vidPid": "303A:0009",
+    "portAtFlash": "COM25",
+    "status": "verified immediately before app-only flash"
+  },
+  "preFlashReadOnlyChecks": {
+    "partitionTable": {
+      "address": "0x8000",
+      "bytesRead": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "matchesR3Artifact": true
+    },
+    "application": {
+      "address": "0x10000",
+      "bytesRead": 231376,
+      "sha256": "d0f1c577166726f70c6708ea1430fde516a94bad12f48d9f3290f3ab00d985d1",
+      "matchesR3Artifact": false,
+      "note": "The complete requested byte count was returned. pySerial reported a port-configuration error after the read; the completed readback file was hashed before removal."
+    }
+  },
+  "flash": {
+    "tool": "esptool.py v4.14.0",
+    "scope": "application only",
+    "address": "0x10000",
+    "bytesWritten": 231376,
+    "flashMode": "DIO",
+    "flashFrequency": "80 MHz",
+    "flashSizeConfiguration": "4 MB",
+    "bootloaderWritten": false,
+    "partitionTableWritten": false,
+    "efusesWritten": false,
+    "verifyMessage": "Hash of data verified.",
+    "commandExitCode": 1,
+    "exitCodeContext": "Verification completed; esptool then reported a pySerial port-configuration error while closing the USB-OTG ROM connection. The device remained in the bootloader until the separate deliberate reset."
+  },
+  "resetAndEnumeration": {
+    "method": "esptool watchdog hard reset after app verification",
+    "resetCommandReported": true,
+    "pySerialErrorAfterUsbDetach": true,
+    "postResetVidPid": "303A:8051",
+    "windowsCaptureEndpoint": "Microphone (Audio control)",
+    "postResetPnpStatus": "USB composite and MEDIA capture interface present with OK status",
+    "postResetRecorderList": "48 kHz, 2-channel, extensible 32-bit Windows mix format"
+  },
+  "currentState": {
+    "firmware": "SYN-PHY-001 r3 Arcing Toaster in the Bath",
+    "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+    "usbVidPid": "303A:8051",
+    "captureEndpoint": "Microphone (Audio control)",
+    "flashScope": "Only application at 0x10000 was changed; original bootloader and matching partition table were preserved."
+  },
+  "originalFullFlashBackup": "Existing private backup retained outside Git; no new backup created.",
+  "securityState": "No eFuse, secure-boot, flash-encryption or recovery-fuse writes were performed during this reflash."
+}

@@ -1,0 +1,63 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.1.0-direct-client",
+  "apiPath": "NAudio AudioClient / IAudioClient direct calls on an STA thread",
+  "endpointName": "Microphone (Audio control)",
+  "mode": "Exclusive",
+  "requestedFormat": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+  "requestedSeconds": 300,
+  "eventSync": true,
+  "bufferMilliseconds": 10,
+  "defaultDevicePeriodTicks": 100000,
+  "minimumDevicePeriodTicks": 30000,
+  "requestedPeriodTicks": 100000,
+  "bufferFrames": 480,
+  "comApartment": "STA",
+  "hostElapsedSeconds": 300.0393237,
+  "startedUtc": "2026-11-28T11:52:07.3155051+00:00",
+  "waveFormat": {
+    "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+    "encoding": "Extensible",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "packetCount": 30001,
+  "bytesWritten": 57601920,
+  "capturedFrames": 14400480,
+  "wavDurationSeconds": 300.01,
+  "silentPacketCount": 0,
+  "discontinuityPacketCount": 0,
+  "timestampErrorPacketCount": 0,
+  "devicePositionGapCount": 2,
+  "devicePositionGapDetails": [
+    {
+      "PacketNumber": 16717,
+      "ExpectedPosition": 8024160,
+      "ActualPosition": 8024640,
+      "DifferenceFrames": 480,
+      "QpcPosition": 4018164722455,
+      "PacketFrames": 480,
+      "Flags": "None"
+    },
+    {
+      "PacketNumber": 16718,
+      "ExpectedPosition": 8025120,
+      "ActualPosition": 8025600,
+      "DifferenceFrames": 480,
+      "QpcPosition": 4018164915227,
+      "PacketFrames": 480,
+      "Flags": "None"
+    }
+  ],
+  "firstDevicePosition": 480,
+  "lastDevicePositionEnd": 14401920,
+  "eventTimeoutCount": 0,
+  "firstQpcPosition": 4016493191768,
+  "lastQpcPosition": 4019493113020,
+  "errorType": null,
+  "errorHResult": null,
+  "error": null,
+  "wavPath": "arcing-toaster-r3-post-reflash-exclusive-5min.wav"
+}

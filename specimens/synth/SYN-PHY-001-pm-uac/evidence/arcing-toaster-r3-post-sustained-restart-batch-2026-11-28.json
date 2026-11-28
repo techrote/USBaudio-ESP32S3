@@ -1,0 +1,122 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "endpoint": {
+    "vidPid": "303A:8051",
+    "windowsCaptureName": "Microphone (Audio control)"
+  },
+  "capture": {
+    "api": "NAudio AudioClient direct IAudioClient calls on an STA thread",
+    "mode": "WASAPI exclusive",
+    "format": "WAVEFORMATEXTENSIBLE PCM16, 48 kHz, stereo",
+    "eventSync": true,
+    "bufferAndPeriodMs": 10,
+    "secondsPerTrial": 2,
+    "independentProcessPerTrial": true,
+    "delayBetweenTrialsMs": 250,
+    "sequence": "After two 5-minute exclusive runs"
+  },
+  "trialCount": 3,
+  "passedCount": 3,
+  "failedCount": 0,
+  "trials": [
+    {
+      "trial": 1,
+      "startedUtc": "2026-11-28T12:08:41.9487184+00:00",
+      "wav": "arcing-toaster-r3-post-sustained-restart-01.wav",
+      "wavSha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "wavBytes": 384080,
+      "receipt": "arcing-toaster-r3-post-sustained-restart-01.receipt.json",
+      "analysis": "arcing-toaster-r3-post-sustained-restart-01-analysis.json",
+      "capturedFrames": 96000,
+      "packetCount": 200,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "eventTimeoutCount": 0,
+      "peakByChannel": [
+        0.8399658203125,
+        0.8399658203125
+      ],
+      "rmsByChannel": [
+        0.4453686678456842,
+        0.4450867413552988
+      ],
+      "clippedSampleCountAtAbsGe0_999": 0,
+      "qualification": {
+        "formatParsed": true,
+        "finiteSamples": true,
+        "nonSilent": true,
+        "noFullScaleClipping": true,
+        "stereo": true
+      }
+    },
+    {
+      "trial": 2,
+      "startedUtc": "2026-11-28T12:08:44.4475158+00:00",
+      "wav": "arcing-toaster-r3-post-sustained-restart-02.wav",
+      "wavSha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "wavBytes": 384080,
+      "receipt": "arcing-toaster-r3-post-sustained-restart-02.receipt.json",
+      "analysis": "arcing-toaster-r3-post-sustained-restart-02-analysis.json",
+      "capturedFrames": 96000,
+      "packetCount": 200,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "eventTimeoutCount": 0,
+      "peakByChannel": [
+        0.8399658203125,
+        0.8399658203125
+      ],
+      "rmsByChannel": [
+        0.4453686678456842,
+        0.4450867413552988
+      ],
+      "clippedSampleCountAtAbsGe0_999": 0,
+      "qualification": {
+        "formatParsed": true,
+        "finiteSamples": true,
+        "nonSilent": true,
+        "noFullScaleClipping": true,
+        "stereo": true
+      }
+    },
+    {
+      "trial": 3,
+      "startedUtc": "2026-11-28T12:08:46.9206074+00:00",
+      "wav": "arcing-toaster-r3-post-sustained-restart-03.wav",
+      "wavSha256": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+      "wavBytes": 384080,
+      "receipt": "arcing-toaster-r3-post-sustained-restart-03.receipt.json",
+      "analysis": "arcing-toaster-r3-post-sustained-restart-03-analysis.json",
+      "capturedFrames": 96000,
+      "packetCount": 200,
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 0,
+      "eventTimeoutCount": 0,
+      "peakByChannel": [
+        0.8399658203125,
+        0.8399658203125
+      ],
+      "rmsByChannel": [
+        0.4453686678456842,
+        0.4450867413552988
+      ],
+      "clippedSampleCountAtAbsGe0_999": 0,
+      "qualification": {
+        "formatParsed": true,
+        "finiteSamples": true,
+        "nonSilent": true,
+        "noFullScaleClipping": true,
+        "stereo": true
+      }
+    }
+  ],
+  "subjectiveListeningPerformed": false
+}

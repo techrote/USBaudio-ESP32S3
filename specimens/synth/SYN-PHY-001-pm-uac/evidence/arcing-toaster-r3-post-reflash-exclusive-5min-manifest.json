@@ -1,0 +1,83 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "endpoint": {
+    "vidPid": "303A:8051",
+    "windowsCaptureName": "Microphone (Audio control)"
+  },
+  "capture": {
+    "api": "NAudio AudioClient / IAudioClient direct calls on an STA thread",
+    "mode": "Exclusive",
+    "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bufferAndPeriodMs": 10,
+    "requestedSeconds": 300,
+    "hostElapsedSeconds": 300.0393237,
+    "wavDurationSeconds": 300.01,
+    "packetCount": 30001,
+    "capturedFrames": 14400480
+  },
+  "counters": {
+    "silentPacketCount": 0,
+    "discontinuityPacketCount": 0,
+    "timestampErrorPacketCount": 0,
+    "devicePositionGapCount": 2,
+    "devicePositionGapDetails": [
+      {
+        "PacketNumber": 16717,
+        "ExpectedPosition": 8024160,
+        "ActualPosition": 8024640,
+        "DifferenceFrames": 480,
+        "QpcPosition": 4018164722455,
+        "PacketFrames": 480,
+        "Flags": "None"
+      },
+      {
+        "PacketNumber": 16718,
+        "ExpectedPosition": 8025120,
+        "ActualPosition": 8025600,
+        "DifferenceFrames": 480,
+        "QpcPosition": 4018164915227,
+        "PacketFrames": 480,
+        "Flags": "None"
+      }
+    ],
+    "eventTimeoutCount": 0,
+    "errorType": null,
+    "errorHResult": null
+  },
+  "analysis": {
+    "wavSha256": "e0013e00c055c402c1ca9997cb415789a848e25d2367bf0b8153513fe3d396b9",
+    "wavBytes": 57602000,
+    "finiteSampleFraction": 1.0,
+    "peakByChannel": [
+      0.8399658203125,
+      0.8399658203125
+    ],
+    "rmsByChannel": [
+      0.4480502441147655,
+      0.44844270018651416
+    ],
+    "clippedSampleCountAtAbsGe0_999": 0,
+    "qualification": {
+      "formatParsed": true,
+      "finiteSamples": true,
+      "nonSilent": true,
+      "noFullScaleClipping": true,
+      "stereo": true
+    }
+  },
+  "archive": {
+    "path": "arcing-toaster-r3-post-reflash-exclusive-5min.zip",
+    "sha256": "ee4c39b3ca0dae32be8fc032aad003cf9a9764b3c6f91874141d250fd5da1152",
+    "member": "arcing-toaster-r3-post-reflash-exclusive-5min.wav",
+    "memberBytes": 57602000,
+    "memberSha256": "e0013e00c055c402c1ca9997cb415789a848e25d2367bf0b8153513fe3d396b9",
+    "roundTripVerified": true
+  },
+  "disposition": "FAIL_EVIDENCE_SCOPED",
+  "dispositionReason": "Capture completed with zero WASAPI flags and no event timeouts, but two device-position jumps of 480 frames each were recorded.",
+  "subjectiveListeningPerformed": false
+}

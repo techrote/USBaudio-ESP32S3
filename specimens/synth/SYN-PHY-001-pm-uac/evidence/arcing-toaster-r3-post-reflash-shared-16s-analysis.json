@@ -1,0 +1,201 @@
+{
+  "tool": "analyze_capture.py",
+  "toolVersion": "1.1.0",
+  "numpyVersion": "2.5.5",
+  "file": "arcing-toaster-r3-post-reflash-shared-16s.wav",
+  "sha256": "07b8b9a2613c006d702627265498cc3cd50f1a00af9b68f47f8154ab839f2241",
+  "formatCode": 3,
+  "waveFormatTag": 3,
+  "subformatGuid": null,
+  "channels": 2,
+  "sampleRate": 48000,
+  "byteRate": 384000,
+  "blockAlign": 8,
+  "bitsPerSample": 32,
+  "validBitsPerSample": 32,
+  "channelMask": null,
+  "frameCount": 768480,
+  "durationSeconds": 16.01,
+  "expectedSeconds": 16.0,
+  "durationErrorMs": 10.0,
+  "finiteSampleFraction": 1.0,
+  "peakByChannel": [
+    1.124119520187378,
+    1.122398018836975
+  ],
+  "rmsByChannel": [
+    0.393911895439421,
+    0.39412687086132425
+  ],
+  "clippedSampleCountAtAbsGe0_999": 17,
+  "allZeroFrameCount": 0,
+  "zeroRunCount": 0,
+  "longestZeroRuns": [],
+  "duplicateAdjacentFrameCount": 0,
+  "duplicateRunCount": 0,
+  "longestDuplicateRuns": [],
+  "stereoCorrelation": 0.9953758443169934,
+  "window10msRms": {
+    "count": 1601,
+    "min": 5.807382326058576e-07,
+    "median": 0.26528868393026606,
+    "max": 0.7821716883479174
+  },
+  "firstFourOneSecondPhraseSpectra": [
+    {
+      "phraseIndex": 0,
+      "topPeaks": [
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -0.69
+        },
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": -3.06
+        },
+        {
+          "frequencyHz": 55.38,
+          "relativeMagnitudeDb": -3.11
+        },
+        {
+          "frequencyHz": 87.69,
+          "relativeMagnitudeDb": -3.34
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -4.64
+        },
+        {
+          "frequencyHz": 93.85,
+          "relativeMagnitudeDb": -5.57
+        },
+        {
+          "frequencyHz": 35.38,
+          "relativeMagnitudeDb": -6.01
+        }
+      ]
+    },
+    {
+      "phraseIndex": 1,
+      "topPeaks": [
+        {
+          "frequencyHz": 41.54,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 69.23,
+          "relativeMagnitudeDb": -1.67
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -2.3
+        },
+        {
+          "frequencyHz": 63.08,
+          "relativeMagnitudeDb": -2.72
+        },
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": -3.44
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -4.0
+        },
+        {
+          "frequencyHz": 75.38,
+          "relativeMagnitudeDb": -4.11
+        },
+        {
+          "frequencyHz": 61.54,
+          "relativeMagnitudeDb": -4.34
+        }
+      ]
+    },
+    {
+      "phraseIndex": 2,
+      "topPeaks": [
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 47.69,
+          "relativeMagnitudeDb": -1.14
+        },
+        {
+          "frequencyHz": 41.54,
+          "relativeMagnitudeDb": -1.73
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -2.23
+        },
+        {
+          "frequencyHz": 36.92,
+          "relativeMagnitudeDb": -2.27
+        },
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": -2.43
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -2.73
+        },
+        {
+          "frequencyHz": 40.0,
+          "relativeMagnitudeDb": -3.08
+        }
+      ]
+    },
+    {
+      "phraseIndex": 3,
+      "topPeaks": [
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 47.69,
+          "relativeMagnitudeDb": -0.52
+        },
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": -1.55
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -1.62
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -1.76
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -1.76
+        },
+        {
+          "frequencyHz": 55.38,
+          "relativeMagnitudeDb": -3.24
+        },
+        {
+          "frequencyHz": 78.46,
+          "relativeMagnitudeDb": -3.38
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "formatParsed": true,
+    "finiteSamples": true,
+    "nonSilent": true,
+    "noFullScaleClipping": false,
+    "stereo": true
+  }
+}
