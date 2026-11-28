@@ -9,7 +9,6 @@
 typedef struct { uint32_t epoch; int16_t pcm[TTS_AUDIO_PACKET_SAMPLES]; } tts_audio_packet_t;
 typedef struct { _Atomic uint32_t head,tail; tts_audio_packet_t packet[TTS_AUDIO_QUEUE_PACKETS]; } tts_audio_queue_t;
 void tts_audio_queue_init(tts_audio_queue_t *q);
-void tts_audio_queue_reset(tts_audio_queue_t *q);
 uint32_t tts_audio_queue_count(const tts_audio_queue_t *q);
 bool tts_audio_queue_push(tts_audio_queue_t *q,const tts_audio_packet_t *p);
 bool tts_audio_queue_pop(tts_audio_queue_t *q,uint32_t epoch,int16_t pcm[TTS_AUDIO_PACKET_SAMPLES]);

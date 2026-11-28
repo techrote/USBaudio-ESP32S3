@@ -79,7 +79,7 @@ static float noise_sample(lpc_speak_t *s) {
     uint32_t x=s->noise;
     x^=x<<13; x^=x>>17; x^=x<<5;
     s->noise=x?x:1u;
-    return (float)(int32_t)(s->noise>>8)/8388608.0f;
+    return (float)((int32_t)(s->noise&0x00ffffffu)-8388608)/8388608.0f;
 }
 
 static void begin_unit(lpc_speak_t *s) {
