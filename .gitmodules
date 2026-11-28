@@ -1,0 +1,3 @@
+[submodule "integrations/trn01-transport"]
+	path = integrations/trn01-transport
+	url = https://github.com/techrote/USBaudio-ESP32S3.git

@@ -8,6 +8,9 @@ on:
       - 'specimens/dsp/DSP-PHY-001/**'
       - 'specimens/synth/SYN-PHY-001-pm-uac/**'
       - 'tools/usb_audio_capture/**'
+      - 'tools/integration/**'
+      - 'integrations/**'
+      - '.gitmodules'
       - '.github/workflows/usb-dsp-physical.yml'
       - '.gitattributes'
   workflow_dispatch:
@@ -132,3 +135,34 @@ jobs:
         with:
           name: usb-dsp-physical-host-evidence
           path: ci-evidence/
+
+  trn01-consumer-builds:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          submodules: true
+          persist-credentials: false
+      - name: Build R1/R2/R3 consumers from the pinned PR #23 transport
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/integrations/trn01-transport"
+          mkdir -p ci-evidence
+          git rev-parse HEAD | tee ci-evidence/trn01-consumer-parent-source.txt
+          git -C integrations/trn01-transport rev-parse HEAD | tee ci-evidence/trn01-consumer-transport-source.txt
+          test "$(cat integrations/trn01-transport.commit)" = "$(cat ci-evidence/trn01-consumer-transport-source.txt)"
+          source "$IDF_PATH/export.sh"
+          test "$(git -C "$IDF_PATH" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          export TRN01_EVIDENCE_DIR="$GITHUB_WORKSPACE/ci-evidence/trn01-consumer"
+          bash tools/integration/build-trn01-profiles.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr28-trn01-consumer-profiles
+          path: ci-evidence/trn01-consumer/
+          if-no-files-found: warn

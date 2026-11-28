@@ -2,7 +2,7 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+**Status: Draft/HOLD candidates.** SYN-PHY-001 R1/R2/R3 are implemented capture-only UAC instruments with retained physical recordings; R3's three earlier sustained exclusive captures reported device-position gaps and remain continuity failures pending attribution. A new five-minute capture with the corrected exclusive recorder recorded no position gaps, but strict sample continuity was NOT-RUN because it used musical output. PR #23 now contains build-qualified R1/R2/R3 renderer profiles on TRN-01; PR #28 consumes that separate candidate through a pinned optional submodule. See the catalogue and evidence-scoped qualification records.
 
 ## Development mandate
 
@@ -13,6 +13,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
+- [TRN-01 consumption record](integrations/TRN-01-CONSUMPTION.md): exact PR #23 transport pin and reproducible instrument-profile consumer builds.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
