@@ -64,6 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
+          source "$IDF_PATH/export.sh"
           python -m pip install --require-hashes -r "$SPECIMEN/evidence/requirements.lock.txt"
           mkdir -p evidence/firmware
           temp_root="$(mktemp -d)"
