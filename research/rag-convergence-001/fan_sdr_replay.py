@@ -95,8 +95,15 @@ with zipfile.ZipFile(rawpath) as z,zipfile.ZipFile(dp) as d:
             assert baud>0 and rate==run["settings"]["rate_hz"]
             proc=subprocess.run([str(core),"--demod-i8",str(work/"iq.i8"),str(rate),str(baud),str(work/"decoded.pcm"),str(work/"frames.jsonl"),str(meta["stream_id"])],capture_output=True,text=True,timeout=60)
             (work/"decoder-stdout.txt").write_text(proc.stdout);(work/"decoder-stderr.txt").write_text(proc.stderr)
-            assert proc.returncode==0,(receiver,rid,proc.stderr)
             frames=[json.loads(l) for l in (work/"frames.jsonl").read_text().splitlines() if l.strip()]
+            receipt_core=json.loads(proc.stdout)
+            assert receipt_core["schema"]=="greenfield_sdr_demod/1" and receipt_core["evidence_class"]=="HOST_DEMODULATION"
+            assert receipt_core["input_iq_samples"]==hdr["sample_count"] and receipt_core["sample_rate_hz"]==rate and receipt_core["requested_symbol_rate"]==baud
+            assert receipt_core["stream_id"]==meta["stream_id"] and receipt_core["frames_decoded"]==len(frames)
+            assert receipt_core["pcm_bytes"]==(work/"decoded.pcm").stat().st_size
+            # Pinned core defines 3 for zero frames or a configuration change;
+            # only the zero-frame case is expected in this paced cohort.
+            assert proc.returncode==0 or (proc.returncode==3 and not frames and receipt_core["config_changes"]==0),(receiver,rid,proc.returncode,proc.stdout,proc.stderr)
             fields=("source_rate_hz","channels","oversample","payload_bits","stream_id")
             matching=[f for f in frames if f.get("header_crc_valid") is True and all(f.get(k)==meta[k] for k in fields)]
             seen=set(); n=errors=0
@@ -110,7 +117,7 @@ with zipfile.ZipFile(rawpath) as z,zipfile.ZipFile(dp) as d:
             assert bool(matching)==(pub["matching_headers"]=="True"),(receiver,rid,len(matching))
             assert len(seen)==int(pub["unique_known_frames"])
             assert n==int(pub["conditional_payload_bits"] or 0) and errors==int(pub["conditional_payload_errors"] or 0),(receiver,rid,n,errors)
-            results.append(dict(receiver=receiver,run_id=rid,requested_baud=baud,nominal_rate_hz=rate,raw_sha256=sha(data),conversion_sha256=sha(iq),matching_headers=len(matching),unique_known_frames=len(seen),conditional_bits=n,conditional_errors=errors,conditional_BER=errors/n if n else None,**stats))
+            results.append(dict(receiver=receiver,run_id=rid,requested_baud=baud,nominal_rate_hz=rate,raw_sha256=sha(data),conversion_sha256=sha(iq),decoder_exit=proc.returncode,matching_headers=len(matching),unique_known_frames=len(seen),conditional_bits=n,conditional_errors=errors,conditional_BER=errors/n if n else None,**stats))
 assert len(results)==12==len(published)
 summary=dict(evidence_class="HOST-REPRODUCED",scope="Fan cohort only: independent signed-field conversion and known-sequence payload XOR; same pinned upstream demodulator rebuilt, not independent algorithm. No new physical measurement, calibrated clock, RF loss, continuous audio or thermal causality.",raw_member_sha256_checks=count,cohort_snapshots=len(results),core_sha256=sha(core.read_bytes()),core_source_revision="771064d419c4391f8252a31107606f4a801e8186",results=results)
 (O/"fan-sdr-replay.json").write_text(json.dumps(summary,indent=2)+"\n")
