@@ -236,12 +236,16 @@ internal static class Program
         }
 
         var provider = new BufferedPatternProvider(new WaveFormat(SampleRate, BitsPerSample, Channels), pattern);
+        provider.StartDiagnostics(QpcNow100ns(), 40);
         var firstChunk = new byte[ProbeFrames * BlockAlign];
         if (provider.Read(firstChunk.AsSpan()) != firstChunk.Length)
             throw new InvalidOperationException("Pattern provider returned a short first chunk.");
         var expectedChunk = ToPcmBytes(pattern[..(ProbeFrames * Channels)]);
         if (!firstChunk.AsSpan().SequenceEqual(expectedChunk))
             throw new InvalidOperationException("Pattern provider PCM bytes do not match the reference samples.");
+        if (provider.DiagnosticReadCalls != 1 || provider.DiagnosticFramesReturned != ProbeFrames ||
+            provider.DiagnosticShortReadCalls != 0)
+            throw new InvalidOperationException("Playback provider diagnostics did not account for its deterministic first PCM read.");
 
         var patternFrames = pattern.Length / Channels - WarmupFrames;
         var captureSamples = new short[(captureLeadFrames + patternFrames) * Channels];
@@ -508,8 +512,21 @@ internal static class Program
             throw new InvalidOperationException("WASAPI event-wait timeouts were not distinguished from demonstrated packet or PCM failure.");
 
         var generatedCaptureGate = new GeneratedCaptureVerdictInput(true, true, 479_520, 479_520,
-            false, true, false, false, true, true, true, true, 0, 0);
+            false, true, false, false, true, true, true, true, true, 0, 0);
         var generatedCaptureGatePass = EvaluateGeneratedCaptureOutcome(generatedCaptureGate) == "PASS";
+        var generatedCaptureGateAllowsBoundaryOnlyCounters = !HasSteadyStateUsbFault(phaseTiming) &&
+            EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+            {
+                FirmwareCountersClean = !HasSteadyStateUsbFault(phaseTiming),
+            }) == "PASS";
+        var generatedCaptureGateRejectsSteadyCounterFault = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            FirmwareCountersClean = false,
+        }) == "FAIL";
+        var generatedCaptureGateMakesIncompleteCounterTimingInconclusive = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            FirmwareCounterTimingAvailable = false,
+        }) == "INCONCLUSIVE";
         var generatedCaptureGateRejects95Percent = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
         {
             CapturedFrames = 456_000,
@@ -534,7 +551,9 @@ internal static class Program
         {
             EventWaitTimedOut = true,
         }) == "INCONCLUSIVE";
-        if (!generatedCaptureGatePass || !generatedCaptureGateRejects95Percent ||
+        if (!generatedCaptureGatePass || !generatedCaptureGateAllowsBoundaryOnlyCounters ||
+            !generatedCaptureGateRejectsSteadyCounterFault || !generatedCaptureGateMakesIncompleteCounterTimingInconclusive ||
+            !generatedCaptureGateRejects95Percent ||
             !generatedCaptureGateRejectsSilentAndPacketFaults || !generatedCaptureGateRejectsDeadlineMisses ||
             !generatedCaptureGateRejectsBufferErrors || !generatedCaptureGateRequiresExactReference ||
             !generatedCaptureGateTreatsWaitTimeoutAsInconclusive)
@@ -579,6 +598,8 @@ internal static class Program
                 processorReferences = new { waveshaper = true, delay = true, delayImpulseTapsAt0And120ms = true },
             controlReferences = new { swap = true, leftToBoth = true, rightToBoth = true, monoSum = true, gain50 = true, mute = true },
             pcmProviderBytesMatchReference = true,
+                playbackProviderReadInstrumentation = provider.DiagnosticReadCalls == 1 &&
+                    provider.DiagnosticFramesReturned == ProbeFrames && provider.DiagnosticShortReadCalls == 0,
             correlationExpectedOffsetFrames = captureLeadFrames,
             correlationMeasuredOffsetFrames = alignment.CapturedFrameOffset,
             correlation = alignment.Correlation,
@@ -636,6 +657,8 @@ internal static class Program
                 unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
                 unsupportedFirmwareModeRejected = unsupportedModeRejected,
                 generatedCaptureStrictDurationAndFaultGates = generatedCaptureGatePass &&
+                    generatedCaptureGateAllowsBoundaryOnlyCounters && generatedCaptureGateRejectsSteadyCounterFault &&
+                    generatedCaptureGateMakesIncompleteCounterTimingInconclusive &&
                     generatedCaptureGateRejects95Percent && generatedCaptureGateRejectsSilentAndPacketFaults &&
                     generatedCaptureGateRejectsDeadlineMisses && generatedCaptureGateRejectsBufferErrors &&
                     generatedCaptureGateRequiresExactReference && generatedCaptureGateTreatsWaitTimeoutAsInconclusive,
@@ -873,6 +896,12 @@ internal static class Program
             HasContinuousHidSamples(armed, counterSamples, armedStatusQpc, captureStopQpc) &&
             statusPollingError is null;
         var final = hasFreshCounterSample ? counterSample.Status : armed;
+        const double captureStartupBoundarySeconds = 0.1;
+        var statusCounterTiming = SplitStatusCounterDeltas(armed, statusSamples, armedStatusQpc,
+            captureStartedQpc, captureStopQpc, captureStartupBoundarySeconds);
+        var counterTimingAvailable = statusCounterTiming.State == "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" &&
+            statusPollingError is null;
+        var steadyStateCounterFault = HasSteadyStateUsbFault(statusCounterTiming);
 
         var pcm = captureBytes.ToArray();
         var rawPcm = rawCaptureBytes.ToArray();
@@ -904,10 +933,26 @@ internal static class Program
         var hostServiceDeadlineMisses = recorder.HostServiceDeadlineMissCount;
         var outcome = EvaluateGeneratedCaptureOutcome(new GeneratedCaptureVerdictInput(
             exactFormat, association, capturedFrames, minimumRequiredFrames, recordingError is not null, finalFresh,
-            recorder.EventWaitTimeoutCount != 0, packetFault, signalPresent,
-            final.UnderflowFrames == armed.UnderflowFrames && final.DroppedFrames == armed.DroppedFrames &&
-            final.InvalidBytes == armed.InvalidBytes && final.StaleFrames == armed.StaleFrames,
+            recorder.EventWaitTimeoutCount != 0, packetFault, signalPresent, counterTimingAvailable,
+            !steadyStateCounterFault,
             firmwareFrameCountMatchesCapture, deterministicNoisePass, hostServiceDeadlineMisses, getBufferErrorCount));
+        var qualificationReasons = new List<string>();
+        if (!exactFormat) qualificationReasons.Add("The capture format was not stereo PCM16 at 48 kHz.");
+        if (association == false) qualificationReasons.Add("The selected capture endpoint and diagnostic HID interface belong to different PnP containers.");
+        else if (association is null) qualificationReasons.Add("The capture endpoint and diagnostic HID interface could not be associated.");
+        if (!enoughFrames) qualificationReasons.Add($"The capture contained {capturedFrames} frames; {minimumRequiredFrames} were required.");
+        if (recordingError is not null) qualificationReasons.Add("WASAPI recording stopped with an error.");
+        if (!finalFresh) qualificationReasons.Add("Fresh, continuous HID status was unavailable through the capture stop boundary.");
+        if (recorder.EventWaitTimeoutCount > 0) qualificationReasons.Add("One or more WASAPI event waits timed out.");
+        if (packetFault) qualificationReasons.Add("Capture packet metadata contains a position, alignment, discontinuity, timestamp, or silent-packet fault.");
+        if (!signalPresent) qualificationReasons.Add("Captured PCM did not meet the non-silent signal thresholds.");
+        if (!counterTimingAvailable) qualificationReasons.Add("Firmware counter increments could not be attributed to startup, steady-state, and stop phases." +
+            (statusCounterTiming.Issues.Length == 0 ? string.Empty : " " + string.Join(" ", statusCounterTiming.Issues)));
+        if (steadyStateCounterFault) qualificationReasons.Add("Firmware reports a nonzero steady-state underflow, drop, malformed-byte, or stale-frame count.");
+        if (!firmwareFrameCountMatchesCapture) qualificationReasons.Add("Firmware and host capture frame counts differ beyond the configured buffer tolerance.");
+        if (!deterministicNoisePass) qualificationReasons.Add("Captured deterministic noise does not match its PCM reference.");
+        if (hostServiceDeadlineMisses > 0) qualificationReasons.Add("The host capture service missed one or more deadlines.");
+        if (getBufferErrorCount > 0) qualificationReasons.Add("WASAPI GetBuffer reported one or more buffer errors.");
         object? frequency = signalName == "synth" ? new
         {
             leftHz = EstimateSineFrequency(pcm, captureFormat, 0.25, 0.20, 0),
@@ -925,7 +970,7 @@ internal static class Program
         await File.WriteAllTextAsync(blocksPath, JsonSerializer.Serialize(metadata, JsonOptions));
         var result = new
         {
-            schema = "trn01-generated-capture-v1", outcome, signal = signalName,
+            schema = "trn01-generated-capture-v1", outcome, qualificationReasons, signal = signalName,
             firmwareMode = modeValue, requestedDurationSeconds = seconds, requestedBufferMs = bufferMs,
             captureStartedQpc100ns = captureStartedQpc, rawCaptureModeRequested = rawCapture,
             deviceAssociation = new { method = "PnP ContainerId comparison for selected capture endpoint and diagnostic HID interface.",
@@ -953,6 +998,9 @@ internal static class Program
             signalAnalysis = new { rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
                 nonzeroSamples = rmsPeak.NonzeroSamples, zeroCrossingFrequencyHz = frequency },
             firmware = new { armed = armed.ToObject(), final = final.ToObject(), finalStatusFresh = finalFresh,
+                counterTimingAvailable,
+                steadyStateCountersClean = !steadyStateCounterFault,
+                counterTiming = statusCounterTiming.ToCaptureObject(captureStartedQpc, captureStopQpc),
                 generatedFrames = generatedFrameDelta,
                 captureFrames = captureFrameDelta,
                 counterFrameTolerance,
@@ -974,11 +1022,12 @@ internal static class Program
                 captureBlocks = "capture-blocks.json", pcmSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pcm)).ToLowerInvariant() }
         };
         await File.WriteAllTextAsync(resultPath, JsonSerializer.Serialize(result, JsonOptions));
-        Console.WriteLine(JsonSerializer.Serialize(new { outcome, signal = signalName, format = FormatInfo(captureFormat),
+        Console.WriteLine(JsonSerializer.Serialize(new { outcome, qualificationReasons, signal = signalName, format = FormatInfo(captureFormat),
             capturedFrames, rmsLsb = rmsPeak.RmsLsb, peakLsb = rmsPeak.PeakLsb,
             zeroCrossingFrequencyHz = frequency, generatedFrames = generatedFrameDelta,
             captureFrames = captureFrameDelta, firmwareFrameCountMatchesCapture,
             finalStatusAgeMsAtCaptureStop = finalStatusAgeMs,
+            counterTimingAvailable, steadyStateCountersClean = !steadyStateCounterFault,
             positionGaps, positionOverlaps, discontinuityBlocks, eventWaitTimeouts = recorder.EventWaitTimeoutCount,
             evidenceDirectoryName = Path.GetFileName(outputDirectory) }, JsonOptions));
         return OutcomeExitCode(outcome);
@@ -1234,6 +1283,7 @@ internal static class Program
         if (exclusiveRecorder is not null) exclusiveRecorder.StartRecording();
         var captureStartObservedQpc = exclusiveRecorder?.CaptureStartedQpc100ns ?? QpcNow100ns();
         var playCallQpc = QpcNow100ns();
+        source.StartDiagnostics(playCallQpc, bufferMs);
         player.Play();
         timer.Start();
         var positionTask = Task.Run(async () =>
@@ -1420,7 +1470,12 @@ internal static class Program
                 finalHidStatusFresh = finalStatusFresh,
                 controlStateMatches,
             },
-            render = new { streamFormat = FormatInfo(outputClientFormat), exactRequestedFormat = IsExactPcm16Stereo48k(outputClientFormat) },
+            render = new
+            {
+                streamFormat = FormatInfo(outputClientFormat),
+                exactRequestedFormat = IsExactPcm16Stereo48k(outputClientFormat),
+                providerReadDiagnostics = source.DiagnosticsToObject(playCallQpc),
+            },
             capture = new
             {
                 streamFormat = FormatInfo(captureClientFormat),
@@ -2908,7 +2963,7 @@ internal static class Program
             !input.SignalPresent || !input.FirmwareCountersClean || !input.FirmwareFrameCountMatches ||
             !input.DeterministicReferencePass || input.HostServiceDeadlineMisses != 0 || input.GetBufferErrors != 0)
             return "FAIL";
-        return input.EventWaitTimedOut ? "INCONCLUSIVE" : "PASS";
+        return input.EventWaitTimedOut || !input.FirmwareCounterTimingAvailable ? "INCONCLUSIVE" : "PASS";
     }
 
     private static bool HasSteadyStateUsbFault(StatusCounterTiming timing) =>
@@ -3087,10 +3142,57 @@ internal static class Program
 
     private sealed class BufferedPatternProvider(WaveFormat waveFormat, short[] samples) : IWaveProvider
     {
+        private const int ReadGapCapacity = 128;
+        private static readonly double[] IntervalBucketUpperBoundsMs = [1, 2, 5, 10, 20, 30, 40, 50, 75, 100, 150, 250];
+        private readonly long[] _intervalHistogram = new long[IntervalBucketUpperBoundsMs.Length + 1];
+        private readonly PlaybackReadGap[] _longReadGaps = new PlaybackReadGap[ReadGapCapacity];
         private int _samplePosition;
+        private int _tracking;
+        private int _requestedBufferMs;
+        private long _playbackStartQpc100ns;
+        private long _longGapThresholdTicks;
+        private long _lastReadStartTicks;
+        private long _readCalls;
+        private long _framesRequested;
+        private long _framesReturned;
+        private long _shortReadCalls;
+        private long _interarrivalSamples;
+        private long _maxInterarrivalTicks;
+        private long _maxInterarrivalEndQpc100ns;
+        private long _maxServiceTicks;
+        private long _longReadGapCount;
+        private int _storedReadGapCount;
+        private int _samplePositionAtTrackingStart;
+
         public WaveFormat WaveFormat { get; } = waveFormat;
+        public long DiagnosticReadCalls => Interlocked.Read(ref _readCalls);
+        public long DiagnosticFramesReturned => Interlocked.Read(ref _framesReturned);
+        public long DiagnosticShortReadCalls => Interlocked.Read(ref _shortReadCalls);
+
+        public void StartDiagnostics(long playbackStartQpc100ns, int requestedBufferMs)
+        {
+            _requestedBufferMs = requestedBufferMs;
+            _playbackStartQpc100ns = playbackStartQpc100ns;
+            _longGapThresholdTicks = (long)Math.Ceiling(Stopwatch.Frequency * requestedBufferMs * 1.5 / 1_000.0);
+            _samplePositionAtTrackingStart = _samplePosition;
+            _lastReadStartTicks = 0;
+            _readCalls = 0;
+            _framesRequested = 0;
+            _framesReturned = 0;
+            _shortReadCalls = 0;
+            _interarrivalSamples = 0;
+            _maxInterarrivalTicks = 0;
+            _maxInterarrivalEndQpc100ns = 0;
+            _maxServiceTicks = 0;
+            _longReadGapCount = 0;
+            _storedReadGapCount = 0;
+            Array.Clear(_intervalHistogram);
+            Volatile.Write(ref _tracking, 1);
+        }
+
         public int Read(Span<byte> buffer)
         {
+            var started = Stopwatch.GetTimestamp();
             var availableBytes = (samples.Length - _samplePosition) * sizeof(short);
             var bytesToCopy = Math.Min(buffer.Length, availableBytes);
             bytesToCopy -= bytesToCopy % BlockAlign;
@@ -3098,10 +3200,13 @@ internal static class Program
             for (var i = 0; i < sampleCount; i++)
                 BinaryPrimitives.WriteInt16LittleEndian(buffer.Slice(i * 2, 2), samples[_samplePosition + i]);
             _samplePosition += sampleCount;
+            RecordRead(started, buffer.Length, bytesToCopy);
             return bytesToCopy;
         }
+
         public int Read(byte[] buffer, int offset, int count)
         {
+            var started = Stopwatch.GetTimestamp();
             var availableBytes = (samples.Length - _samplePosition) * sizeof(short);
             var bytesToCopy = Math.Min(count, availableBytes);
             bytesToCopy -= bytesToCopy % BlockAlign;
@@ -3109,7 +3214,109 @@ internal static class Program
             for (var i = 0; i < sampleCount; i++)
                 BinaryPrimitives.WriteInt16LittleEndian(buffer.AsSpan(offset + i * 2, 2), samples[_samplePosition + i]);
             _samplePosition += sampleCount;
+            RecordRead(started, count, bytesToCopy);
             return bytesToCopy;
+        }
+
+        public object DiagnosticsToObject(long playbackStartQpc100ns)
+        {
+            var histogram = _intervalHistogram.Select((count, index) => new
+            {
+                upperBoundMs = index < IntervalBucketUpperBoundsMs.Length ? IntervalBucketUpperBoundsMs[index] : (double?)null,
+                count,
+            }).ToArray();
+            return new
+            {
+                enabled = Volatile.Read(ref _tracking) != 0,
+                requestedBufferMs = _requestedBufferMs,
+                longReadGapThresholdMs = _requestedBufferMs * 1.5,
+                sourceFramePositionAtTrackingStart = _samplePositionAtTrackingStart / Channels,
+                readCalls = DiagnosticReadCalls,
+                framesRequested = Interlocked.Read(ref _framesRequested),
+                framesReturned = DiagnosticFramesReturned,
+                shortReadCalls = DiagnosticShortReadCalls,
+                interarrival = new
+                {
+                    samples = Interlocked.Read(ref _interarrivalSamples),
+                    maxObservedMs = TicksToMilliseconds(Interlocked.Read(ref _maxInterarrivalTicks)),
+                    maxObservedEndElapsedAfterPlaybackStartMs = _maxInterarrivalEndQpc100ns == 0
+                        ? (double?)null : (_maxInterarrivalEndQpc100ns - playbackStartQpc100ns) / 10_000.0,
+                    p50UpperBoundMs = PercentileUpperBoundMs(0.50),
+                    p95UpperBoundMs = PercentileUpperBoundMs(0.95),
+                    p99UpperBoundMs = PercentileUpperBoundMs(0.99),
+                    histogram,
+                    intervalsAboveThreshold = Interlocked.Read(ref _longReadGapCount),
+                    retainedIntervalLimit = ReadGapCapacity,
+                    retainedIntervals = _longReadGaps.Take(Math.Min(_storedReadGapCount, ReadGapCapacity)).ToArray(),
+                },
+                serviceTime = new { maxObservedUs = TicksToMilliseconds(Interlocked.Read(ref _maxServiceTicks)) * 1_000.0 },
+                semantics = "IWaveProvider.Read call timing measured on the WASAPI render provider thread. Long intervals indicate delayed requests to the host PCM source, not confirmed USB OUT endpoint scheduling or on-wire packet arrival.",
+            };
+        }
+
+        private void RecordRead(long startedTicks, int requestedBytes, int returnedBytes)
+        {
+            if (Volatile.Read(ref _tracking) == 0) return;
+            var endedTicks = Stopwatch.GetTimestamp();
+            Interlocked.Increment(ref _readCalls);
+            Interlocked.Add(ref _framesRequested, Math.Max(0, requestedBytes / BlockAlign));
+            Interlocked.Add(ref _framesReturned, Math.Max(0, returnedBytes / BlockAlign));
+            if (returnedBytes < requestedBytes) Interlocked.Increment(ref _shortReadCalls);
+            UpdateMaximum(ref _maxServiceTicks, endedTicks - startedTicks);
+
+            var previousTicks = Interlocked.Exchange(ref _lastReadStartTicks, startedTicks);
+            if (previousTicks == 0) return;
+            var intervalTicks = startedTicks - previousTicks;
+            if (intervalTicks <= 0) return;
+            Interlocked.Increment(ref _interarrivalSamples);
+            var intervalMs = TicksToMilliseconds(intervalTicks);
+            var bucket = Array.FindIndex(IntervalBucketUpperBoundsMs, upper => intervalMs <= upper);
+            Interlocked.Increment(ref _intervalHistogram[bucket < 0 ? IntervalBucketUpperBoundsMs.Length : bucket]);
+            if (intervalTicks > Interlocked.Read(ref _maxInterarrivalTicks))
+            {
+                Interlocked.Exchange(ref _maxInterarrivalTicks, intervalTicks);
+                Interlocked.Exchange(ref _maxInterarrivalEndQpc100ns, StopwatchTicksTo100ns(startedTicks));
+            }
+            if (intervalTicks <= _longGapThresholdTicks) return;
+            var gapNumber = Interlocked.Increment(ref _longReadGapCount) - 1;
+            if (gapNumber < ReadGapCapacity)
+            {
+                _longReadGaps[gapNumber] = new PlaybackReadGap(
+                    (StopwatchTicksTo100ns(startedTicks) - _playbackStartQpc100ns) / 10_000.0,
+                    intervalMs,
+                    requestedBytes / BlockAlign,
+                    returnedBytes / BlockAlign);
+                Interlocked.Exchange(ref _storedReadGapCount, (int)gapNumber + 1);
+            }
+        }
+
+        private double? PercentileUpperBoundMs(double percentile)
+        {
+            var samples = Interlocked.Read(ref _interarrivalSamples);
+            if (samples == 0) return null;
+            var target = (long)Math.Ceiling(samples * percentile);
+            long cumulative = 0;
+            for (var i = 0; i < _intervalHistogram.Length; i++)
+            {
+                cumulative += Interlocked.Read(ref _intervalHistogram[i]);
+                if (cumulative >= target)
+                    return i < IntervalBucketUpperBoundsMs.Length ? IntervalBucketUpperBoundsMs[i] : null;
+            }
+            return null;
+        }
+
+        private static double TicksToMilliseconds(long ticks) => ticks * 1_000.0 / Stopwatch.Frequency;
+        private static long StopwatchTicksTo100ns(long ticks) => (long)(ticks * 10_000_000.0 / Stopwatch.Frequency);
+
+        private static void UpdateMaximum(ref long target, long value)
+        {
+            var current = Interlocked.Read(ref target);
+            while (value > current)
+            {
+                var prior = Interlocked.CompareExchange(ref target, value, current);
+                if (prior == current) return;
+                current = prior;
+            }
         }
     }
 
@@ -3124,9 +3331,12 @@ internal static class Program
     private readonly record struct GeneratedNoiseIntegrityResult(string AlignmentState, int CapturedFrameOffset,
         long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
         int MaxAbsErrorLsb, double? RmsErrorLsb);
+    private readonly record struct PlaybackReadGap(double ElapsedAfterPlaybackStartMs, double IntervalMs,
+        int RequestedFrames, int ReturnedFrames);
     private readonly record struct GeneratedCaptureVerdictInput(bool ExactFormat, bool? Association,
         long CapturedFrames, long MinimumRequiredFrames, bool RecordingError, bool FinalStatusFresh,
-        bool EventWaitTimedOut, bool PacketFault, bool SignalPresent, bool FirmwareCountersClean,
+        bool EventWaitTimedOut, bool PacketFault, bool SignalPresent, bool FirmwareCounterTimingAvailable,
+        bool FirmwareCountersClean,
         bool FirmwareFrameCountMatches, bool DeterministicReferencePass, long HostServiceDeadlineMisses,
         long GetBufferErrors);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
@@ -3173,6 +3383,24 @@ internal static class Program
             postPlayback = PostPlayback.ToObject(),
             issues = Issues,
             semantics = Semantics,
+        };
+
+        public object ToCaptureObject(long captureStartQpc100ns, long captureStopQpc100ns) => new
+        {
+            state = State,
+            statusSamples = Samples,
+            startupBoundarySeconds = StartupBoundarySeconds,
+            captureStartQpc100ns,
+            captureStopQpc100ns,
+            preCapture = PrePlayback.ToObject(),
+            captureStartBoundary = PlaybackStartBoundary.ToObject(),
+            startup = Startup.ToObject(),
+            startupBoundary = StartupBoundary.ToObject(),
+            steadyState = SteadyState.ToObject(),
+            captureStopBoundary = PlaybackStopBoundary.ToObject(),
+            postCapture = PostPlayback.ToObject(),
+            issues = Issues,
+            semantics = "Cumulative firmware counters are attributed using HID report host-receive QPC times. Capture startup excludes the declared startup boundary, steady-state counts span that boundary through the requested capture stop, and stop/post-capture counts are reported separately. HID reports are periodic snapshots rather than per-sample firmware timestamps.",
         };
     }
     private readonly record struct SampleIntegrityResult(long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
