@@ -166,7 +166,7 @@ def main() -> int:
     parser.add_argument("--firmware-image", type=Path)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--source-commit")
-    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag"), default="baseline")
+    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag", "syn-r1", "syn-r2", "syn-r3"), default="baseline")
     parser.add_argument("--mic-interval-ms", type=int, choices=(1, 10))
     parser.add_argument("--sdkconfig", type=Path)
     args = parser.parse_args()
