@@ -1,0 +1,104 @@
+{
+  "class": "DERIVED_HOST_ANALYTIC",
+  "oscillator_table_float64_interp": {
+    "count": 48000,
+    "max_abs": 0.000004703188001387026,
+    "rmse": 0.0000024303483341084427,
+    "signal_to_error_db": 109.27632951124113
+  },
+  "oscillator_q15_model": {
+    "count": 48000,
+    "max_abs": 0.00003051757796057597,
+    "rmse": 0.000011333182735762357,
+    "signal_to_error_db": 95.90266216600705
+  },
+  "biquad_48k_response": [
+    {
+      "hz": 0,
+      "db": -0.0000014390627844090297,
+      "phase_deg": 0
+    },
+    {
+      "hz": 1000,
+      "db": -0.007186584535978621,
+      "phase_deg": -16.561365583479432
+    },
+    {
+      "hz": 2400,
+      "db": -0.23853438472140429,
+      "phase_deg": -42.12069133720343
+    },
+    {
+      "hz": 4800,
+      "db": -3.0103000721866384,
+      "phase_deg": -89.99999294426848
+    },
+    {
+      "hz": 9600,
+      "db": -14.149733012389788,
+      "phase_deg": -141.67117991532106
+    },
+    {
+      "hz": 12000,
+      "db": -19.57709485483509,
+      "phase_deg": -152.80847715673653
+    },
+    {
+      "hz": 20000,
+      "db": -42.4071031059042,
+      "phase_deg": -172.9277593240224
+    }
+  ],
+  "fir64_decimator_response": [
+    {
+      "cycles_per_input_sample": 0,
+      "db": 1.928654933106574e-15
+    },
+    {
+      "cycles_per_input_sample": 0.1,
+      "db": -0.008624485129994279
+    },
+    {
+      "cycles_per_input_sample": 0.15,
+      "db": -0.004873708228887168
+    },
+    {
+      "cycles_per_input_sample": 0.2,
+      "db": -6.0320962230457384
+    },
+    {
+      "cycles_per_input_sample": 0.225,
+      "db": -44.40934277241936
+    },
+    {
+      "cycles_per_input_sample": 0.25,
+      "db": -70.0031455537067
+    },
+    {
+      "cycles_per_input_sample": 0.3,
+      "db": -82.44594208580841
+    },
+    {
+      "cycles_per_input_sample": 0.4,
+      "db": -63.591464427953824
+    },
+    {
+      "cycles_per_input_sample": 0.5,
+      "db": -296.62634156495153
+    }
+  ],
+  "rational_tanh_grid": {
+    "count": 12001,
+    "max_abs": 0.0235202678825307,
+    "rmse": 0.01079243148648977,
+    "signal_to_error_db": 38.545884570903894
+  },
+  "nonlinear_harmonic_model": {
+    "input_hz": 7000,
+    "amplitude": 2,
+    "harmonics": 63,
+    "above_nyquist_fraction": 0.001250623180779357,
+    "fundamental_relative_thd_db": -15.293179822820623
+  },
+  "limitations": "Design calculations using Python double arithmetic; float table entries rounded to f32. No C++ execution, target measurements, alias waveform or physical audio claim."
+}
