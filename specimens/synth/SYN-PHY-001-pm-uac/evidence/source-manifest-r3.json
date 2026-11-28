@@ -1,0 +1,69 @@
+{
+  "variant": "r3-arcing-toaster-in-the-bath",
+  "build": {
+    "target": "esp32s3",
+    "imageInfo": "specimens/synth/SYN-PHY-001-pm-uac/evidence/image-info-uac-r3.log",
+    "appBinary": "syn_phy_001_arcing_toaster.bin",
+    "appSizeBytes": 231376,
+    "appSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+    "compiler": "Xtensa GCC 14.2.0",
+    "optimization": "O3",
+    "cleanBuildLog": "specimens/synth/SYN-PHY-001-pm-uac/evidence/build-uac-idf556-r3.log",
+    "idf": "ESP-IDF v5.5.6"
+  },
+  "sources": [
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/.gitignore",
+      "sizeBytes": 37,
+      "sha256": "cdb1e66029be450c2ecd9a26d3bd44d24948af54c010c57a9089fcc2fb67b115"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/CMakeLists.txt",
+      "sizeBytes": 124,
+      "sha256": "a7c73bb1f780058a8986cf772bb2d3c8cf09be2f0bae2955ec9e7d3a82848f88"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/dependencies.lock",
+      "sizeBytes": 1630,
+      "sha256": "2f142aabf337024d3e672dfbdab1ff324d0d61f2ca3609ba8d5de856554aa8be"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/main/app_main.c",
+      "sizeBytes": 13199,
+      "sha256": "33dafe2d81b37d2a119643f374e910e4c9d40b012c8502391260b9664f12348f"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/main/CMakeLists.txt",
+      "sizeBytes": 1112,
+      "sha256": "ac87815a149efaf5351f75eb48a793ff1dbf9d724f1cb76cd0664a3d57531406"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/main/idf_component.yml",
+      "sizeBytes": 98,
+      "sha256": "18868e2b0bf219d11fc6112d05d2453c2a888d9b9a706d7537e898bd21dc7410"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/main/tusb_config.h",
+      "sizeBytes": 1749,
+      "sha256": "80e12876a7c52afef0708ddf3f7dd3dfb76270a959ff6e300ec13fc89dd63154"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/main/usb_descriptors.c",
+      "sizeBytes": 4808,
+      "sha256": "0a9035df73816f67f09943813f89669a9205918a84f7ad0c819753dcfd470a3e"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/sdkconfig.defaults",
+      "sizeBytes": 639,
+      "sha256": "4c0f60799e080bb651e607f184c885c1bc38416ad65d15ec82df7d6e91cf2a84"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/sdkconfig.reference",
+      "sizeBytes": 79047,
+      "sha256": "82c8ec8fbe7bb3e2fdfd179cbf7df247777b707e4ed3c3eea4974d9fe7f27a35"
+    }
+  ],
+  "sourceTreeDirtyAtBuild": false,
+  "specimen": "SYN-PHY-001",
+  "sourceHead": "91ff1c26709075ac2213d45e1216772858384b47"
+}

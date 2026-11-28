@@ -1,0 +1,10 @@
+{
+  "losslessFlacSha256": "6b78c9051b7bbc5434e44bccd1be490fbc1c2d182b12e11eeaa52d15236f0635",
+  "rawPcmSha256": "2ec27ec775d973b099bafe6c25edea23965787a518ecc025ef356b4cd4a376b9",
+  "rawPcmBytes": 57605760,
+  "decodedPcmBytes": 57605760,
+  "rawWavSha256": "82b782010398d0b0fd8a176efb6afc5eae31dee4695256c94ca1bf6d1f560242",
+  "decodedPcmSha256": "2ec27ec775d973b099bafe6c25edea23965787a518ecc025ef356b4cd4a376b9",
+  "method": "ffmpeg 9.0.2 FLAC decode to stereo PCM16 WAV; compare RIFF data chunk bytes",
+  "bitExact": true
+}
