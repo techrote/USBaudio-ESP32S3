@@ -1,7 +1,7 @@
 {
   "schema": "trn01-local-build-receipt-v1",
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
-  "physicalQualification": "CANDIDATE_INSTALLED_ON_BOARD_A; EXCLUSIVE_IDENTITY_12S_AND_180S_PASS; WAVESHAPER_DELAY_AND_SYNTH_PASS; SHARED_EXACT_IDENTITY_FAILS; LIFECYCLE_CONTROL_DAW_AND_ON_WIRE_GATES_REMAIN",
+  "physicalQualification": "LATEST_BOARD_A_COM22_REFLASH_VERIFY_PASS_BUT_UAC_NOT_ENUMERATED; EARLIER_SELECTED_UAC_ENDPOINT_IDENTITY_EFFECT_SYNTH_CONTROL_TRIALS_PASS_WITHOUT_UNIQUE_BOARD_SILICON_CORRELATION; SHARED_EXACT_IDENTITY_FAILS",
   "buildStatus": "PASS",
   "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
   "target": "esp32s3",
@@ -62,10 +62,12 @@
   "reproducibility": "This receipt identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
     "status": "PASS",
-    "pushRunId": 46131806746,
-    "pullRequestRunId": 46131811120,
-    "workflowHead": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
-    "firmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7"
+    "pushRunId": 46140457808,
+    "pullRequestRunId": 46140464387,
+    "workflowHead": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+    "firmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
+    "windowsUtilityAndNativeRegressionIncluded": true
   },
-  "physicalInstallReceipt": "hardware/board-a-install-dsp-candidate-20261128.json"
+  "physicalInstallReceipt": "hardware/board-a-reflash-com22-20261128.json",
+  "earlierCandidateInstallReceipt": "hardware/board-a-install-dsp-candidate-20261128.json"
 }

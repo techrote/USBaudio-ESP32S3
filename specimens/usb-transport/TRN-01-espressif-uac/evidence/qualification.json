@@ -26,16 +26,16 @@
         "evidence/mic-1ms-descriptor-evidence.json",
         "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-dsp-modes.bin"
       ],
-      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
-      "hostedFirmwareCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
+      "hostedCurrentCommit": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+      "hostedFirmwareCommit": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
       "installedImageSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa"
     },
     {
       "gate": "Numerical identity and buffering tests",
       "state": "PASS_LOCAL_AND_HOSTED_FOR_FIRMWARE_SOURCE_1D7596A",
       "evidence": "firmware/tests/audio_core_test.c; firmware/tests/test_capture_pacing_patch.py",
-      "hostedCurrentCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082",
-      "hostedFirmwareCommit": "157b907f3d5fc0ccc39853625c1d889b9c75c082"
+      "hostedCurrentCommit": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+      "hostedFirmwareCommit": "272dc66316af9f6f2dc0c1b87462091bdeb14471"
     },
     {
       "gate": "Descriptor validation",
@@ -44,12 +44,16 @@
     },
     {
       "gate": "Windows utility build and offline tests",
-      "state": "PASS_LOCAL_AFTER_HID_MODE_AND_CONTROL_REFERENCE_FIX; HOSTED_RERUN_PENDING",
-      "hostedCurrentCommit": "PENDING_PR_UPDATE",
-      "localBuild": "Release; 0 warnings; 0 errors; includes reference-qualified routing/gain/mute CLI",
-      "localSelfCheck": "PASS; accepts modes 0..4, rejects 5; 36 negative checks; control references pass",
+      "state": "PASS_LOCAL_AND_HOSTED_ON_HEAD_272DC66",
+      "hostedCurrentCommit": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+      "localBuild": "Release; 0 warnings; 0 errors; route/gain/mute CLI included",
+      "localSelfCheck": "PASS; 36 negative checks; mode 0..4 parser and route/gain/mute references",
       "localBuildReceipt": "evidence/windows-utility-control-mode-build-receipt.json",
-      "localSelfCheckReceipt": "evidence/windows-utility-control-mode-self-check.json"
+      "localSelfCheckReceipt": "evidence/windows-utility-control-mode-self-check.json",
+      "hostedRuns": {
+        "pullRequest": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387",
+        "push": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808"
+      }
     },
     {
       "gate": "Physical Windows UAC enumeration",
@@ -151,13 +155,13 @@
     }
   ],
   "states": {
-    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
+    "baselineFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_272DC66",
     "mic1msPhysicalFirmwareBuild": "PASS_LOCAL; INSTALLED_IMAGE_SOURCE_B8D6134",
-    "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_ON_PRIOR_PR_HEAD_157B907; IMAGE_WRITE_VERIFY_PASS_ON_PRIVATE_IDENTITY_MATCHED_COM22; RUNTIME_UAC_BOOT_NOT_CONFIRMED",
+    "dspModesFirmwareBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_272DC66; IMAGE_WRITE_VERIFY_PASS_ON_PRIVATE_IDENTITY_MATCHED_COM22; RUNTIME_UAC_BOOT_NOT_CONFIRMED",
     "compiledDescriptorValidation": "PASS_LOCAL_CANDIDATE_ELF_261_BYTES",
-    "windowsUtilityBuild": "PASS_LOCAL; evidence/windows-utility-control-mode-build-receipt.json; HOSTED_RERUN_PENDING",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL; evidence/windows-utility-control-mode-self-check.json; HOSTED_RERUN_PENDING",
-    "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_157B907",
+    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_272DC66; PR_AND_PUSH_RUNS_46140464387_46140457808",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_272DC66; 36_NEGATIVE_CHECKS",
+    "nativeCoreTests": "PASS_LOCAL_AND_HOSTED_CURRENT_HEAD_272DC66",
     "boardAInstall": "PASS_ESPTOOL_VERIFY_ON_COM22; APPLICATION_SHA256_5B3C4CD5; latest receipt board-a-reflash-com22-20261128.json",
     "windowsUacEnumeration": "FAIL_LATEST_BOARD_A_COM22_POSTRESET; HISTORICAL_SELECTED_UAC_ENDPOINT_ENUMERATED_BUT_SILICON_CORRELATION_UNRESOLVED",
     "stereoPlayback": "PASS_HISTORICAL_SELECTED_UAC_ENDPOINT_12S_AND_180S; BOARD_A_SILICON_CORRELATION_UNRESOLVED",
@@ -216,7 +220,7 @@
       "sourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
       "applicationSha256": "5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa",
       "buildStatus": "PASS_LOCAL",
-      "hostedStatus": "PASS_CURRENT_HEAD_157B907",
+      "hostedStatus": "PASS_CURRENT_HEAD_272DC66",
       "physicalStatus": "IMAGE_WRITE_VERIFY_PASS_ON_PRIVATELY_IDENTIFIED_BOARD_A_COM22; UAC_RUNTIME_NOT_ENUMERATED_AFTER_LATEST_RESET; HISTORICAL_SELECTED_UAC_TRIALS_NOT_UNIQUELY_CHIP_CORRELATED",
       "elfSha256": "b7bb894a0fc9412b58235a30e6911c50df6f703a83b0a5dcf44b25c919d79335",
       "descriptorBytes": 261,
@@ -228,7 +232,9 @@
         "board-a-candidate-delay-exclusive-10ms-12s-pass",
         "board-a-candidate-synth-exclusive-40ms-5s-pass",
         "board-a-candidate-identity-shared-raw-40ms-12s"
-      ]
+      ],
+      "hostedRunPullRequest": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387",
+      "hostedRunPush": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808"
     }
   },
   "physicalEnumeration": {
@@ -1376,7 +1382,7 @@
       "evidence": "evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-pass/result.json; corrected PASS: evidence/physical/board-a-candidate-waveshaper-exclusive-10ms-12s-qualified/result.json",
       "initialOutcome": "INCONCLUSIVE",
       "diagnosis": "The firmware uses valid DSP mode values 2 through 4, but the Windows HID status parser rejected every mode above 1. The device had applied waveshaper mode; the evaluator treated its valid fresh status as invalid and follow-up checks were reported NOT-RUN.",
-      "correction": "Accept firmware modes 0 through 4 and continue rejecting mode 5. Offline self-check now covers the full valid range and rejects 5. Local Release build and self-check pass; hosted rerun is pending this PR update.",
+      "correction": "Accept firmware modes 0 through 4 and continue rejecting mode 5. Offline self-check covers the full valid range and rejects 5. Local Release build/self-check pass, and the PR and push workflows passed on head 272dc66316af9f6f2dc0c1b87462091bdeb14471.",
       "independentEvidence": "Waveshaper and delay runs PASS against independent integer PCM references with zero mismatches; final fresh HID reports identify each requested mode."
     }
   ],

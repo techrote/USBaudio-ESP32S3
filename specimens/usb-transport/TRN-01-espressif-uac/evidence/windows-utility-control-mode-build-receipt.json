@@ -34,5 +34,10 @@
     "negativeChecksPassed": 36,
     "hardwareAccessed": false
   },
-  "hostedRerun": "PENDING_PR_UPDATE"
+  "hostedRerun": {
+    "status": "PASS",
+    "head": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+    "pullRequestRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387",
+    "pushRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808"
+  }
 }
