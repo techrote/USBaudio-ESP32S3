@@ -131,7 +131,7 @@ static tts_parse_result_t emit_word(tts_plan_t *p, const char *w, size_t n) {
             case 'x': out[outn++]=TTS_K; out[outn++]=TTS_S; break;
             case 'y': out[outn++]=(i==0)?TTS_Y:TTS_IY; break;
             case 'z': out[outn++]=TTS_Z; break;
-            case ''': break;
+            case '\'': break;
             default: return TTS_PARSE_BAD_CHARACTER;
             }
         }
@@ -161,7 +161,7 @@ tts_parse_result_t tts_plan_text(tts_plan_t *plan, const char *text) {
     char word[64]; size_t wn=0;
     for (size_t i=0;i<=len;++i) {
         unsigned char uc=(i<len)?(unsigned char)text[i]:0;
-        bool letter=(uc && (isalpha(uc)||uc=='''));
+        bool letter=(uc && (isalpha(uc)||uc=='\''));
         if (letter) {
             if (wn+1>=sizeof(word)) return TTS_PARSE_TOO_LONG;
             word[wn++]=(char)uc;
@@ -172,8 +172,7 @@ tts_parse_result_t tts_plan_text(tts_plan_t *plan, const char *text) {
             if (r!=TTS_PARSE_OK) return r;
             if (uc && (isalnum(uc)||isspace(uc))) { r=pause_ms(plan,28); if(r!=TTS_PARSE_OK)return r; }
         }
-        if (uc>0 && uc<32 && uc!='
-'&&uc!=''&&uc!='	') return TTS_PARSE_BAD_CHARACTER;
+        if (uc>0 && uc<32 && uc!='\n'&&uc!='\r'&&uc!='\t') return TTS_PARSE_BAD_CHARACTER;
         if (isdigit(uc)) {
             const char *dw=digit_word((char)uc);
             tts_parse_result_t r=emit_word(plan,dw,strlen(dw));
