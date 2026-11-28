@@ -13,7 +13,7 @@ ctest --test-dir build-host --output-on-failure
 python spectral_oracle.py > spectral-results.json
 python budget.py --sample-rate 48000 --block 64 --reserve 0.5
 ```
-The benchmark excludes allocation/table setup; reset state for labelled cases is included, FFT includes input copy, vendor FFT includes bit reversal. Stateful blocks repeat the stimulus with persistent state where labelled. 8 warmups, 101 repetitions; nearest-rank p50/p95/p99/max. Raw per-observation arrays are not exported in v0.1, so distributions cannot be independently reconstructed from summaries. Observer empty case is measured, never blindly subtracted. No fast-math; contraction disabled in local C++ (vendor assembly can fuse operations). Host clocks and machine code do not establish Xtensa behavior.
+The benchmark excludes allocation/table setup; reset state for labelled cases is included, FFT includes input copy, vendor FFT includes bit reversal. Stateful blocks repeat the stimulus with persistent state where labelled. 8 warmups, 101 repetitions; nearest-rank p50/p95/p99/max. The original v0.1 summary-only export is superseded on the convergence branch: RAW rows preserve all 101 paired observations per workload before sorting, with cycles or NA. Independently replay with research/rag-convergence-001/trace_verify.py from repository root. Physical capture provenance remains separate. Observer empty case is measured, never blindly subtracted. No fast-math; contraction disabled in local C++ (vendor assembly can fuse operations). Host clocks and machine code do not establish Xtensa behavior.
 
 Pinned target: ESP-IDF v5.4.2 commit f5c3654a1c2d2a01f7f67def7a0dc48e691f63c0; recommended Xtensa toolchain esp-14.2.0_20241119; ESP-DSP v1.6.0 commit 3a8bade3e4f702770cc8e9ff22329c803acea51b. Both upstream projects Apache-2.0; no vendor source vendored. Record actual compiler and installed tools, SDK config and source SHA. CI workflow builds only and retains ELF/map/size/disassembly/hash receipts.
 
@@ -25,7 +25,7 @@ export ESP_DSP_PATH="$PWD/esp-dsp"
 idf.py -C firmware set-target esp32s3
 idf.py -C firmware build
 idf.py -C firmware size
-xtensa-esp-elf-objdump -d -C firmware/build/s3_accel_benchmark.elf > target-disassembly.txt
+xtensa-esp32s3-elf-objdump -d -C firmware/build/s3_accel_benchmark.elf > target-disassembly.txt
 ```
 The default configuration is internal RAM, CPU0 at configured 240 MHz. For an identified compatible quad PSRAM board only, use a fresh separate build directory and config, e.g. from firmware directory set SDKCONFIG_DEFAULTS to "sdkconfig.defaults;sdkconfig.psram-quad.defaults" using CMake -D, with IDF_TARGET=esp32s3; verify resulting sdkconfig before use. Do not select the quad profile for octal or no-PSRAM boards. The PSRAM mode is optional, 40 MHz, not a proxy for the previously reported Diviner configuration.
 

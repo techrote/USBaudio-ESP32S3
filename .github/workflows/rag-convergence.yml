@@ -57,6 +57,7 @@ jobs:
           python3 research/rag-convergence-001/archive_recovery.py /tmp/diviner-reference/evidence | tee convergence-evidence/archive-recovery.json
           node research/rag-compute-001/verify.mjs /tmp/diviner-reference/evidence | tee convergence-evidence/empirical-replay.txt
           python3 research/rag-convergence-001/raw_replay.py /tmp/diviner-reference/evidence convergence-evidence | tee convergence-evidence/raw-replay.txt
+          python3 research/rag-convergence-001/baseline_replay.py /tmp/diviner-reference/evidence convergence-evidence | tee convergence-evidence/baseline-replay.txt
           python3 research/rag-convergence-001/fan_sdr_replay.py /tmp/diviner-reference/evidence convergence-evidence/fan-replay | tee convergence-evidence/fan-replay.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
