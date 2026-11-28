@@ -8,7 +8,7 @@
 
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
 
-This record separates compiled evidence, Windows observations, local software tests and physical measurements. Board A now runs application `5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa`, built from source `1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7`, and Windows exposes standard render and capture endpoints without a vendor audio driver. The image passed exclusive identity and two DSP effect references plus synth capture. Its install/verify receipt is [board-a-install-dsp-candidate-20261128.json](evidence/hardware/board-a-install-dsp-candidate-20261128.json).
+This record separates compiled evidence, Windows observations, local software tests and physical measurements. Board A currently has the verified application `5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa`, built from source `1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7`, but after the latest reset Windows exposed no TRN-01 render, capture or HID interface. Earlier UAC endpoint tests did pass identity, DSP, synth and control references, but those endpoint captures are not uniquely correlated to Board A silicon. The install/verify receipt is [board-a-install-dsp-candidate-20261128.json](evidence/hardware/board-a-install-dsp-candidate-20261128.json); the current failure is recorded separately below.
 
 ## Target and exact dependencies
 
@@ -17,6 +17,8 @@ This record separates compiled evidence, Windows observations, local software te
 - Espressif `usb_device_uac` `1.3.2`, TinyUSB `0.19.0~3`, `cmake_utilities` `1.4.1`; see [dependencies.lock](firmware/dependencies.lock).
 - Xtensa compiler `14.2.0_20260121`, Python `3.12.10`, esptool `4.14.0`.
 - Windows tool: .NET SDK `10.0.402`, NAudio `3.3.0`, HidSharp `2.6.4`, locked in `packages.lock.json`.
+
+Source review found that `usb_device_uac` 1.3.2 ignored the return value from `usb_new_phy()`. The new version-checked `apply_uac_usb_phy_result_patch.py` propagates PHY acquisition failure before TinyUSB initialization instead of silently continuing. Its patch regression tests and the pinned mic-1ms target build pass locally. This correction improves failure reporting; it does not yet identify the physical cause of COM22's missing UAC enumeration, and it has not yet been reflashed to Board A.
 
 The original USB-IN-paced baseline app SHA-256 is `4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1`; its predecessor `mic-1ms` image SHA-256 is `690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390`, both from source `b8d61347f5cad935a3361f78d8d52ae3d4c362a2`. The DSP candidate was built from source `1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7` with ESP-IDF 5.5.6 and retains the 261-byte descriptor shape. Its application SHA-256 is `5b3c4cd53b8e7d9d973b84c65eade46d49a401b3bdaf17a4e62316862f7f9efa`; artifact and build/descriptor receipts are linked above. Firmware profiles, native regression tests and Windows utility build/self-check all passed on PR head `272dc66316af9f6f2dc0c1b87462091bdeb14471` in the [PR workflow](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387) and [push workflow](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808). Cross-host binary identity is not claimed.
 

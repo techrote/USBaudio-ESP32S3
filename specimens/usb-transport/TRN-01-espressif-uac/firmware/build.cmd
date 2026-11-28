@@ -64,6 +64,11 @@ if errorlevel 1 (
   popd
   exit /b 1
 )
+python "%~dp0patches\apply_uac_usb_phy_result_patch.py" "%~dp0managed_components\espressif__usb_device_uac"
+if errorlevel 1 (
+  popd
+  exit /b 1
+)
 idf.py -B "%TRN01_BUILD_DIR%" build
 set "BUILD_EXIT=%errorlevel%"
 popd

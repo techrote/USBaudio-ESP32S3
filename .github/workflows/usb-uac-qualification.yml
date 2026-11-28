@@ -88,6 +88,9 @@ jobs:
           python "$FIRMWARE_PATH/patches/apply_uac_capture_pacing_patch.py" \
             "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/capture-pacing-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_usb_phy_result_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/usb-phy-result-patch.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" build 2>&1 | tee evidence/build.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size 2>&1 | tee evidence/size.txt
 
@@ -172,6 +175,7 @@ jobs:
           mkdir -p evidence
           git rev-parse HEAD | tee evidence/source-commit.txt
           python "$FIRMWARE/tests/test_capture_pacing_patch.py" 2>&1 | tee evidence/capture-pacing-patch-test.log
+          python "$FIRMWARE/tests/test_usb_phy_result_patch.py" 2>&1 | tee evidence/usb-phy-result-patch-test.log
           cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
           ctest --test-dir build/trn01-audio-core --output-on-failure \
