@@ -25,7 +25,7 @@ internal static class Program
     private const int ClockProbeSearchRadiusFrames = 128;
     private const int InitialCorrelationSearchSeconds = 10;
     private const double MinimumAlignmentCorrelation = 0.7;
-    private const int MaximumRunSeconds = 300;
+    private const int MaximumRunSeconds = 1_800;
     private const int HidStatusPayloadLength = 48;
     private const byte HidStatusReportId = 2;
     private const byte HidCommandReportId = 1;
@@ -2997,9 +2997,9 @@ internal static class Program
         Console.WriteLine("  trn01-uac self-check");
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
-        Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5] [--buffer-ms 40] [--raw-capture true|false] [--outdir captures/generated]");
-        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 8] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
-        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 120] [--render-tail-ms 100]");
+        Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5 (max 1800)] [--buffer-ms 40] [--raw-capture true|false] [--outdir captures/generated]");
+        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 8 (max 1800)] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
+        Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 120 (max 1800)] [--render-tail-ms 100]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
     }
 
