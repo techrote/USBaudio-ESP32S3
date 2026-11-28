@@ -1,0 +1,78 @@
+{
+  "schema": "r3-corrected-recorder-physical-evidence-v1",
+  "result": "RECORDING_PASS_SOURCE_CONTINUITY_INCONCLUSIVE",
+  "date": "2026-11-28",
+  "specimen": "SYN-PHY-001 R3 capture-only musical firmware",
+  "endpointSelection": "Windows Microphone (Audio control), VID_303A:PID_8051",
+  "deviceFirmwareIdentity": "NOT_REREAD",
+  "host": {
+    "os": "Windows 11",
+    "utility": "UsbAudioCapture 1.3.0-exclusive-sequence-oracle",
+    "api": "NAudio AudioClient / IAudioClient, dedicated MTA thread",
+    "mode": "WASAPI exclusive, event-driven",
+    "format": "PCM16 stereo 48000 Hz",
+    "requestedBufferMs": 10,
+    "initializedPeriodTicks": 100000,
+    "mmcss": "Pro Audio registered"
+  },
+  "capture": {
+    "requestedSeconds": 1800,
+    "hostElapsedSeconds": 1800.0442772,
+    "wavDurationSeconds": 1800.14,
+    "packetCount": 180014,
+    "capturedFrames": 86406720,
+    "rawBytes": 345626880,
+    "rawSha256": "ef9159e7dbc6d0867f17c7ee8b3fcdc0a353e9543b5f41a5ff983614373b489c",
+    "wavSha256": "63a6575780e3b80283792211b0dea3417e0605930d28248f8f85d837a797e176",
+    "losslessFlac": {
+      "asset": "r3-corrected-recorder-exclusive-30min.flac",
+      "bytes": 202530573,
+      "sha256": "7343656e4ecc23f35015442795631cfad53259dfb73a9dc5b250585946dccbf5",
+      "decodedRawMatchesCapturedRaw": true
+    },
+    "release": "https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f"
+  },
+  "continuity": {
+    "recordingDisposition": "PASS",
+    "strictOutcome": "INCONCLUSIVE",
+    "sequenceOracle": "NOT_ENABLED; musical R3 signal",
+    "devicePositionGapFrames": 0,
+    "devicePositionOverlapFrames": 0,
+    "discontinuityPackets": 0,
+    "timestampErrorPackets": 0,
+    "bufferErrors": 0,
+    "eventTimeouts": 0,
+    "hostServiceDeadlineMisses": 0,
+    "zeroFrameDrainCount": 180014,
+    "qpcInterarrivalOver10msCount": 70623,
+    "qpcInterarrivalMaximumUs": 11737,
+    "qpcMeaning": "Host event timing only; not evidence of missing USB samples"
+  },
+  "waveformAnalysis": {
+    "analysisSha256": "679ecd352fa77e17ca0a1ad8b72868c7fb79692d13588d431e943457f6118e57",
+    "analysisAsset": "r3-corrected-recorder-exclusive-30min.analysis.json",
+    "formatParsed": true,
+    "finiteSamples": true,
+    "stereo": true,
+    "nonSilent": true,
+    "noFullScaleClipping": true,
+    "peak": [0.8399658203125, 0.8399658203125],
+    "rms": [0.44800506096054543, 0.4483905270978186],
+    "zeroRunInterpretation": "Unclassified musical content; not used as a dropout oracle"
+  },
+  "limitations": [
+    "No frame-index/CRC sequence was captured, so source-sample continuity is not qualified.",
+    "Zero WASAPI position gaps describe host metadata only and do not resolve historical R3 position-gap reports.",
+    "The current installed firmware image hash was not reread."
+  ],
+  "sourceEvidence": {
+    "recorderReceipt": {
+      "asset": "r3-corrected-recorder-exclusive-30min.receipt.json",
+      "sha256": "c0b1533176ddcde967bf649426011e74585c4e64dd7eaf0cc9afba2ffad82383"
+    },
+    "analysis": {
+      "asset": "r3-corrected-recorder-exclusive-30min.analysis.json",
+      "sha256": "679ecd352fa77e17ca0a1ad8b72868c7fb79692d13588d431e943457f6118e57"
+    }
+  }
+}

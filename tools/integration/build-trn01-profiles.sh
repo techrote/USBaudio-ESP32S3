@@ -16,6 +16,7 @@ xtensa_version="$(xtensa-esp-elf-g++ --version | head -n 1)"
 
 specimen="$transport/specimens/usb-transport/TRN-01-espressif-uac"
 firmware="$specimen/firmware"
+hosted_receipt="$specimen/evidence/syn-ports-hosted-builds-20261128.json"
 out="${TRN01_EVIDENCE_DIR:-$repo_root/integration-evidence/trn01-consumer}"
 mkdir -p "$out"
 python -m pip install --require-hashes -r "$specimen/evidence/requirements.lock.txt"
@@ -78,13 +79,39 @@ for profile in syn-r1 syn-r2 syn-r3; do
     cp "$build/partition_table/partition-table.bin" "$profile_out/partition-table-$profile.bin"
     cp "$sdkconfig" "$profile_out/sdkconfig"
     (cd "$profile_out" && sha256sum *.bin > SHA256SUMS)
+    python - "$hosted_receipt" "$profile" "$profile_out" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+
+receipt_path = pathlib.Path(sys.argv[1])
+profile = sys.argv[2]
+folder = pathlib.Path(sys.argv[3])
+receipt = json.loads(receipt_path.read_text())
+reproducibility = receipt.get("reproducibilityComparison", {})
+if reproducibility.get("outcome") != "PASS" or not reproducibility.get("byteIdentical"):
+    raise SystemExit("TRN-01 hosted receipt has no passing reproducibility comparison")
+expected = receipt["profiles"][profile]
+checks = (
+    (f"trn01_uac-{profile}.bin", expected["app"]),
+    (f"bootloader-{profile}.bin", expected["bootloader"]),
+    (f"partition-table-{profile}.bin", expected["partitionTable"]),
+)
+for filename, image in checks:
+    path = folder / filename
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != image["sha256"] or path.stat().st_size != image["sizeBytes"]:
+        raise SystemExit(f"{profile}: {filename} does not match the pinned PR #23 hosted artifact")
+print(f"{profile}: app, bootloader and partition table match the pinned PR #23 hosted receipt")
+PY
 done
 
 cmake -S "$firmware/tests" -B "$out/native-tests" -DCMAKE_BUILD_TYPE=Debug
 cmake --build "$out/native-tests" --parallel
 ctest --test-dir "$out/native-tests" --output-on-failure
 
-python - "$repo_root" "$transport_head" "$idf_commit" "$idf_version" "$xtensa_version" "$out" <<'PY'
+python - "$repo_root" "$transport_head" "$idf_commit" "$idf_version" "$xtensa_version" "$out" "$hosted_receipt" <<'PY'
 import hashlib
 import json
 import pathlib
@@ -94,6 +121,7 @@ import sys
 root = pathlib.Path(sys.argv[1])
 transport_commit, idf_commit, idf_version, xtensa_version = sys.argv[2:6]
 out = pathlib.Path(sys.argv[6])
+hosted_receipt = json.loads(pathlib.Path(sys.argv[7]).read_text())
 profiles = {}
 for profile in ("syn-r1", "syn-r2", "syn-r3"):
     folder = out / profile
@@ -114,6 +142,8 @@ receipt = {
     "physicalQualification": "NOT_RUN",
     "pr28SourceCommit": subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip(),
     "transportSourceCommit": transport_commit,
+    "expectedHostedArtifactSourceCommit": hosted_receipt["sourceCommit"],
+    "hostedArtifactIdentity": "PASS",
     "idfVersion": idf_version,
     "idfCommit": idf_commit,
     "xtensaCompiler": xtensa_version,

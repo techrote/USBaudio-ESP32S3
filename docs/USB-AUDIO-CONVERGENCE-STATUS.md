@@ -1,44 +1,44 @@
 # USB audio transport convergence status
 
-**Disposition:** Draft/HOLD for owner review. No merge or firmware writes were performed in this convergence update. Historical measurements remain identified by their original image, recorder and comparison interval.
+**Disposition:** Draft/HOLD for owner review. No automatic merge. Firmware writes are not part of this repository update. Historical results remain tied to their original image, host tool and comparison interval.
 
 ## Acceptance gates
 
 | Gate | Result | Evidence and scope |
 | --- | --- | --- |
-| Pinned target firmware builds | **PASS; byte reproducibility pending** | PR #23 baseline, mic-1ms, phy-diag and syn-r1/r2/r3 passed pinned ESP-IDF 5.5.6 builds. PR #28 standalone DSP/R1/R2/R3 and R3 diagnostic builds passed on 0b75c20. The PR #28 consumer build from e68b6fa passed in [CI run 46156380542](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46156380542). An artifact comparison exposed nonidentical build metadata; PR #23 commit fd96a02 enables full ESP-IDF reproducible mode and its hosted confirmation is pending. |
-| Numerical identity, frame buffers and native regressions | **PASS** | PR #23 native audio-core and renderer tests pass, including exhaustive PCM16 identity, frame-aligned ring behavior and lifecycle recovery. The host continuity oracle passes negative injections for loss, duplication, reorder, corruption, reset, channel swap and truncation. |
-| Descriptor validation | **PASS compiled / NOT-RUN on wire** | PR #23 hosted ELF extraction passes all six profiles. Instrument profiles share a 261-byte configuration descriptor and the same 18-byte device descriptor. No independent USB bus descriptor capture was made. |
-| Windows evaluator build and offline checks | **PASS** | PR #23 locked .NET utility and PR #28 capture utility builds/self-checks pass on their recorded hosted runs. The corrected PR #28 exclusive path uses one MTA-owned WASAPI client and does not call `GetNextPacketSize` in exclusive mode. |
-| Physical Windows UAC enumeration | **PASS** | Board A enumerated as UAC2 playback/capture plus optional HID on the in-box class driver. The R3 capture endpoint also enumerated as a capture-only UAC device. No vendor audio driver was installed. |
-| Stereo playback, capture and full duplex | **PASS on Board A** | The PR #23 exclusive duplex identity trial compared 8,616,000 frames over 180 seconds at a requested 10 ms WASAPI buffer, with zero PCM mismatches. Capture-only synthesis also produced measurable stereo audio. |
-| Exact digital identity | **PASS exclusive / FAIL strict shared** | Exclusive Board A identity was bit-exact for 180 seconds. Shared raw identity repeatedly differed by up to 2 PCM16 LSB and reported a Windows discontinuity flag; the cause is not isolated. |
-| Sustained streaming | **PARTIAL** | Board A's 180-second duplex trial passed. Three historical five-minute exclusive R3 trials reported device-position gaps of 480+480, 2,880 and 480 frames. The corrected recorder's five-minute musical R3 capture reported no WASAPI position gaps, but strict source-sample continuity was NOT-RUN. A corrected-recorder 30-minute capture is in progress and will be classified after its receipt is checked. |
-| Stream lifecycle and recovery | **PARTIAL** | PR #23 mode changes, start/stop and explicit lifecycle-generation resets are tested; physical playback-only, suspend/resume and cable recovery remain open. PR #28 R3 had 14 short exclusive restart trials including a post-reconnect trial. |
-| Useful onboard DSP | **PASS** | Board A waveshaper and 120 ms stereo delay each matched an independent host integer reference for 552,000 frames. PR #28 DSP-03 has 83/83 numerical checks and 16,362 isolated physical timing observations; those timings were not measured under USB streaming. |
-| Integrated instrument profiles | **BUILD PASS / PHYSICAL NOT-RUN** | R1, R2 and R3 renderer profiles build on the common TRN-01 transport with lifecycle-generation resets. The three profiles have not been flashed or physically qualified. Standalone SYN-PHY-001 physical results do not qualify these integrated profiles. |
-| DAW routing and native ASIO | **NOT-RUN / NOT-CLAIMED** | Ordinary DAW endpoint routing was not tested. UAC enumeration does not imply native ASIO support. |
+| Pinned firmware builds and artifact identity | **PASS hosted / PHYSICAL INTEGRATED PROFILES NOT-RUN** | PR #23's six profiles pass ESP-IDF 5.5.6 CI. Two independent hosted runs produced byte-identical R1/R2/R3 app, bootloader and partition images. PR #28 consumer run [46158159605](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46158159605) built all three renderers and its nine image hashes and sizes matched the PR #23 hosted artifacts. The updated consumer script now enforces this match; its new CI run is pending. |
+| Numerical identity, frame buffers and native regressions | **PASS** | PR #23 native audio-core/renderer tests include exhaustive PCM16 identity, frame-aligned ring behavior and lifecycle recovery. Its continuity oracle rejects loss, duplication, reorder, corruption, reset, channel swap and truncation. |
+| Descriptor validation | **PASS compiled / NOT-RUN on wire** | Hosted ELF extraction validates all six PR #23 profiles and the three TRN-01 renderers. The common UAC configuration descriptor is 261 bytes. No independent USB bus capture was made. |
+| Windows evaluator build and offline checks | **PASS** | PR #23 locked utility checks and PR #28 corrected recorder builds/offline tests pass hosted CI. The direct exclusive path uses an MTA-owned event-driven WASAPI client and does not call `GetNextPacketSize` in exclusive mode. |
+| Physical Windows UAC enumeration | **PASS historically / CURRENT BOARD MAPPING UNRESOLVED** | Prior Windows evidence showed Board A's UAC2 playback/capture plus optional HID and a separate capture-only UAC endpoint on the in-box class driver. The current PnP inventory shows `303A:8051` capture-only and COM23 Serial/JTAG, with `303A:8001` absent. No current PCB-to-endpoint mapping is claimed. |
+| Stereo playback, capture and duplex | **PASS on historical Board A** | Exclusive duplex identity compared 8,616,000 frames over 180 seconds at a requested 10 ms WASAPI buffer with zero PCM mismatches. Capture-only R3 synthesis also returned measurable stereo audio. |
+| Exact digital identity | **PASS exclusive / FAIL strict shared** | The historical exclusive identity run was bit-exact for 180 seconds. Shared raw identity differed by up to 2 PCM16 LSB and reported a Windows discontinuity flag; its cause is unresolved. |
+| Sustained capture/streaming | **PARTIAL** | A corrected-recorder 30-minute exclusive capture on the capture-only R3 endpoint completed 86,406,720 stereo frames. It recorded zero WASAPI discontinuity/timestamp flags, device-position gaps/overlaps, buffer errors, event timeouts or host service deadline misses. This is a **recording PASS**; source-sample continuity is **INCONCLUSIVE** because the musical stream had no frame-index/CRC oracle. Historical R3 host-position gaps remain open. Three clean five-minute duplex trials and an oracle-backed 30-minute run remain outstanding. |
+| Stream lifecycle and recovery | **PARTIAL** | Transport lifecycle generations and start/stop/mode changes are covered by native tests. PR #28 reported 14 short R3 restart trials. Physical playback-only, suspend/resume and mapped-board reconnect qualification remain open. |
+| Useful onboard DSP | **PASS historical specimens** | PR #23 waveshaper and 120 ms stereo delay each matched an independent host integer reference for 552,000 frames. PR #28 DSP-03 has 83/83 numerical checks and 16,362 isolated timing observations; these timing runs were not under USB streaming. |
+| Integrated instrument profiles | **BUILD PASS / PHYSICAL NOT-RUN** | R1, R2 and R3 renderers build on TRN-01 with explicit lifecycle resets. The integrated images have not been physically installed or qualified. |
+| DAW routing and native ASIO | **NOT-RUN / NOT-CLAIMED** | Ordinary DAW endpoint routing has not been tested. UAC enumeration does not imply native ASIO support. |
 | Wireless expansion | **OPTIONAL / NOT-RUN** | Not required for standalone transport or instrument acceptance. |
 
-## Hardware state
+## Current Windows and board state
 
-- **Board A:** Windows currently shows the prior `303A:8001` UAC2 playback/capture function and HID. The last previously verified application was the `phy-diag` profile, SHA-256 `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`; this image hash was not reread during this convergence update.
-- **Board B:** Windows currently shows the `303A:8051` capture-only UAC function used by the corrected-recorder trial. The previously recorded R3 application SHA-256 is `58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c`; it was not reread during this capture.
-- No firmware was written and no eFuse was modified in this convergence update. Private backup material remains outside Git.
+- The latest PnP snapshot contains native USB Serial/JTAG COM23 and the `303A:8051` capture-only UAC function. The composite `303A:8001` function is absent. This state is consistent with one board in ROM/serial mode and one running capture-only firmware, but the physical cable mapping is unresolved.
+- No flash or eFuse write was made during this convergence update. The 30-minute capture used the running capture-only endpoint; its exact installed firmware hash was not reread.
+- Do not infer Board A or Board B from COM number alone. Re-establish the PCB mapping before any further flash or board-specific qualification.
 
-## Population handover and review order
+## Reproducibility and population handover
 
-PR #23 is the authoritative transport candidate. PR #28 now carries optional submodule pin `fd96a02313cadba6991a31aa4a82c80654575693`; consumer CI is rebuilding R1/R2/R3 and will compare exact image hashes to PR #23's reproducible artifacts. FX specimens can start from TRN-01's stereo playback/capture path and add bounded processing with independent references; instrument specimens can select a renderer profile or remain standalone. Neither lane is required to adopt a repository-wide runtime.
+PR #23 is the authoritative transport candidate. PR #28 now pins `5046658cf3d3b2f9a48370bbd60978a2b0b38530`; the consumer script compares all R1/R2/R3 app, bootloader and partition images to the hosted PR #23 manifest. PR #23 runs `46157323047` and `46157329011` are byte-identical for all nine images. The PR #28 consumer run `46158159605` manually matched all nine image digests and sizes against the first run. That comparison exposed a 48-byte bootloader size error in the PR #23 receipt; PR #23 corrected it in `5046658`. CI for the newly automated cross-lineage enforcement is pending this update.
 
-The first consumer build passed, but its app and bootloader hashes differed from separate PR #23 hosted artifacts even though the R1 sdkconfig, descriptors and partition image matched. Detailed R1 binary comparison found embedded ELF/build identity bytes and a bootloader timestamp. PR #23 now turns on `CONFIG_APP_REPRODUCIBLE_BUILD=y`. Its push and PR builds at `fd96a02` produced byte-identical R1/R2/R3 app, bootloader and partition images; the consumer rebuild against that pin is pending.
-
-Review PR #23 first. Once its owner-approved merge strategy determines a stable source revision, move PR #28's submodule pin to that revision and rerun consumer CI; keep both candidates Draft/HOLD until their evidence and remaining physical gates are reviewed. The integration contract and exact build procedure are in [TRN-01 consumption](../integrations/TRN-01-CONSUMPTION.md).
+FX specimens can use TRN-01 stereo playback/capture with bounded processing and independent references; synth specimens can select an integrated renderer or remain standalone. The transport is an optional dependency, not a repository-wide runtime requirement. Review PR #23 first, then review PR #28's explicit pin and consumer checks. Keep both in Draft/HOLD until the remaining physical continuity and lifecycle gates are reviewed.
 
 ## Evidence links
 
-- [PR #23 physical qualification](../integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md)
-- [PR #23 renderer hashes and hosted artifacts](../integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/evidence/syn-ports-hosted-builds-20261128.json)
-- [PR #28 corrected R3 recorder receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/r3-corrected-recorder-exclusive-5min-20261128.json)
-- [Lossless five-minute R3 capture archive](https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f)
-- [PR #28 hosted diagnostic firmware build](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46155420369)
-- [PR #28 TRN-01 consumer build receipt](../integrations/trn01-consumer-build-20261128.json)
+- [PR #23 physical qualification record](../integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md)
+- [PR #23 renderer hashes and hosted artifact receipt](../integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/evidence/syn-ports-hosted-builds-20261128.json)
+- [PR #28 five-minute corrected R3 recorder receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/r3-corrected-recorder-exclusive-5min-20261128.json)
+- [PR #28 thirty-minute corrected R3 recorder receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/r3-corrected-recorder-exclusive-30min-20261128.json)
+- [Thirty-minute lossless R3 capture and direct machine evidence](https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f)
+- [PR #28 diagnostic firmware hosted build](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46155420369)
+- [PR #28 TRN-01 consumer build receipt](../integrations/trn01-consumer-build-reproducible-20261128.json)
+- [TRN-01 consumption instructions](../integrations/TRN-01-CONSUMPTION.md)
