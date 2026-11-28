@@ -2,13 +2,47 @@
 
 **Record date:** 2026-11-28
 
-**Disposition:** Draft/HOLD — Board A is privately identified on COM22. Its current `phy-diag` image enumerates as UAC2 plus HID after a physical RESET without BOOT. Exact exclusive duplex passed for 180 s at a requested 10 ms WASAPI buffer; waveshaper, delay, synth and routing/gain/mute controls passed on the Board A-matched PnP container. Shared-mode identity did not pass strict exactness. Playback-only, cable reconnect, suspend/resume, DAW routing, on-wire descriptor capture and sub-10 ms buffer search remain open.
+**Disposition:** Draft/HOLD — both allocated ESP32-S3 boards now run distinct class-compliant UAC2/HID firmware. Board A currently runs `phy-diag`; Board B runs the integrated TRN-01 R3 instrument. Short exact-duplex trials and useful onboard DSP/instrument demonstrations pass. Sustained identity reliability is **not qualified**: separate 30-minute runs recorded actual source loss, including a later 40 ms run with one 480-frame firmware loopback underflow, followed by an exact 40 ms repeat. The conflicting evidence remains open. Shared-mode strict identity also fails. See the latest continuation campaign below; older entries are retained as dated history.
 
-The Windows evaluator's exclusive-capture implementation was corrected after those physical runs to use a single MTA-owned WASAPI client and `GetBuffer`/`ReleaseBuffer` servicing. The corrected utility builds and passes its offline self-check; physical captures have **not yet been repeated with this host implementation**. Historical physical results below retain their original evaluator and criteria.
+The Windows evaluator's exclusive-capture path now uses a single MTA-owned WASAPI client and `GetBuffer`/`ReleaseBuffer` servicing. Its latest build records the requested and negotiated capture period and has histogram coverage beyond 10 ms. Physical requalification has been performed with this corrected host path; captures retain their exact firmware counters and host position evidence. The 30-minute failures and later clean repeat are all preserved.
 
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
+
+## Latest continuation campaign — 2026-11-28
+
+Windows endpoint and HID functions were associated at test time by matching their PnP container. Board A was the `Speakers/Microphone (2- Audio control)` unit running `phy-diag`, application SHA-256 `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`. Board B was `Speakers/Microphone (4- Audio control)` running the integrated R3 image, application SHA-256 `fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d`. Both enumerated as stereo PCM16/48 kHz UAC2 plus HID; no device identifiers are retained in this record.
+
+The Windows utility update is source commit `a8dfea976249e2715db743077bb1c3dbeaf0f7db`. Local Release build completed with zero warnings or errors, its offline self-check passed, and hosted utility/native/firmware CI passed all five jobs in [run 46191180969](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46191180969); [RAG run 46191180976](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46191180976) also passed. The utility reports negotiated exclusive capture buffer frames/ms, alignment retries, and packet interval percentiles through 320 ms; `over10msSamples` now sums every interval bucket strictly above 10 ms. This is host servicing evidence, not USB bus timing.
+
+### Exploratory exclusive-buffer sweep — Board A
+
+Each passing run requested 8 seconds and compared 360,000 active stereo frames (7.5 seconds after the 500 ms pre-roll). All exact identity comparisons passed with zero mismatches, capture-position gaps/overlaps, event timeouts, or steady underflow/stale frames. Windows negotiated the requested frame count exactly. The latency figures are host-side QPC estimates, not calibrated hardware roundtrip latency.
+
+| Requested / negotiated buffer | Result | Compared frames | Host-side estimate |
+| ---: | --- | ---: | ---: |
+| 2 ms | **NOT-RUN** | — | — |
+| 3 ms / 144 frames | **PASS, 8 s exploratory** | 360,000 | 25.0374 ms |
+| 4 ms / 192 frames | **PASS, 8 s exploratory** | 360,000 | 26.0680 ms |
+| 5 ms / 240 frames | **PASS, 8 s exploratory** | 360,000 | 27.0619 ms |
+| 8 ms / 384 frames | **PASS, 8 s exploratory** | 360,000 | 30.0322 ms |
+| 10 ms / 480 frames | **PASS, 8 s exploratory** | 360,000 | 32.0935 ms |
+| 20 ms / 960 frames | **PASS, 8 s exploratory** | 360,000 | 42.9971 ms |
+
+At 2 ms, exclusive WASAPI initialization returned `AUDCLNT_E_INVALID_DEVICE_PERIOD` (`0x88890020`) before audio started. The 3 ms result is the lowest accepted period in this short sweep, **not** a qualified minimum stable setting. Full per-run metrics and sample hashes are in [the structured receipt](evidence/physical/exclusive-buffer-sweep-20261128.json); raw PCM and callback metadata are in [the downloadable evidence bundle](https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/trn01-exclusive-buffer-sweep-20261128.zip), SHA-256 `f2a65a1483a387f0a13b477a4ae2fb83cd4fcdd3041a9808506796b79fa213a0`.
+
+### Sustained continuity and workload results
+
+- Three independent 5-minute exclusive identity trials at 10 ms passed: 14,376,000 exact compared frames each, with no mismatches or capture-position gaps/overlaps.
+- A 30-minute identity trial at 10 ms **failed**: 86,374,560 compared frames versus 86,376,000 required; 72,098,190 scalar mismatches and three 480-frame source gaps. Two later gaps coincide with 144 and 96 firmware underflow frames; the first has no matching underflow increment.
+- A 30-minute identity trial at 40 ms **failed** after one 480-frame steady loopback underflow at about 102.85 s. Capture positions remained continuous, but subsequent PCM was shifted/corrupted and exact comparison failed.
+- A later instrumented 30-minute identity repeat at 40 ms **passed**: 86,376,000 exact frames, zero mismatches, capture gaps/overlaps, event timeouts, and steady underflow/stale frames. Render provider telemetry showed 45,005 reads, no short reads, maximum inter-read 55.403 ms, and none above 60 ms. Host-side latency estimate was 62.8401 ms.
+- Because the 30-minute 40 ms outcomes conflict, 40 ms is not a fully qualified reliability profile. The earlier 30-minute 10 ms failure also prevents an unconditional sustained-streaming PASS.
+- Board A's waveshaper and 120 ms delay each passed 5-minute full-duplex tests against independent host references: 14,376,000 compared frames, zero mismatches.
+- Board B's integrated R3 synth passed a 5-minute capture continuity trial with 14,426,880 captured frames, no host position gaps/overlaps, continuous fresh HID status and zero steady-state firmware counter faults. It demonstrates audible generated stereo audio, but no independent exact PCM reference exists for the musical sequence. A separate 30-minute Board B deterministic-noise capture **failed** with one 5,760-frame position gap following a 160 ms host capture-service interval; firmware reported no corresponding underflow/drop/stale fault. This implicates a host capture-service stall but does not establish the sole root cause.
+
+The open sustained failure remains under investigation. It must not be concealed by the clean repeat or by the 8-second sweep. Playback render-provider timing is now present in receipts, but the missing-frame runs still need matched render/USB/device callback telemetry at the discontinuity before the origin can be isolated.
 
 This record separates compiled evidence, Windows observations, local software tests and physical measurements. Board A currently runs application SHA-256 `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`, profile `phy-diag`, built from source `2a6e82d650f3a192ec5a9a671f494b4a12b23b9a`. Its COM22 chip identity matches the current UAC composite USB identity; selected render, capture and HID endpoints share a PnP container. The install receipt is [board-a-phy-diag-reflash-com22-20261128.json](evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json); current Windows evidence is [windows-com22-uac-physical-reset-20261128.json](evidence/physical/windows-com22-uac-physical-reset-20261128.json).
 
@@ -177,16 +211,17 @@ The three earlier `mic-1ms` trials used the periodic-task firmware and failed. T
 | Pinned firmware build | PASS local and hosted | Hosted baseline, mic-1ms and phy-diag passed on `260f884`; the installed local `phy-diag` application SHA is `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9` (see exact receipt for the full value and artifact comparison). Hosted app/bootloader bytes differ; descriptor and normalized config values match. |
 | Numerical identity and buffering tests | PASS local and hosted on source `2a6e82d` | Exhaustive PCM16 identity, frame-aligned ring, randomized/concurrent buffering, lifecycle, DSP reference, synth and USB PHY patch regression. |
 | Descriptor validation | PASS compiled ELF; on-wire capture NOT-RUN | 261-byte descriptor evidence; no USBPcap/USBView trace. |
-| Windows utility build and offline tests | PASS local and hosted on `2a6e82d` | Release build: 0 warnings/errors. Self-check accepts modes 0–4, rejects 5, verifies route/gain/mute references, and passes 36 negative checks. |
-| Physical Windows UAC enumeration | PASS on Board A | Windows USB Audio 2.0 class driver enumerated stereo render/capture and HID on the COM22-matched device. No vendor audio driver. |
-| Stereo playback | PASS on Board A | Exact exclusive full-duplex identity for 180 s demonstrates host playback reached the device. Playback-only lifecycle trial remains NOT-RUN. |
-| Stereo capture | PASS on Board A | Exact exclusive duplex and separate synth capture at PCM16 stereo/48 kHz. |
-| Simultaneous duplex | PASS on Board A | Exact comparison over 8,616,000 active frames (179.5 s). |
-| Exact digital identity | PASS exclusive / FAIL shared exactness on Board A | Exclusive 4 s, 12 s and 180 s at requested 10 ms: zero mismatches. Shared raw capture repeated 412,970 scalar mismatches at max 2 LSB and one discontinuity flag; default shared capture could not correlate. Cause is unresolved. |
-| Sustained streaming | PASS on Board A at 10 ms requested WASAPI buffer | 8,616,000 compared frames; zero mismatches, steady underflow/stale/drop/invalid-byte deltas, position gaps/overlaps, or event timeouts. Stop/post-playback counter increments are recorded separately. No buffer below 10 ms was tested. |
+| Windows utility build and offline tests | PASS local; hosted run pending at this edit | Commit `a8dfea976249e2715db743077bb1c3dbeaf0f7db`, Release build 0 warnings/errors, offline self-check PASS. Capture histograms now cover packet intervals through 320 ms and record negotiated buffer frames/ms. See [TRN-01 run 46191180969](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46191180969). |
+| Physical Windows UAC enumeration | PASS on Boards A and B | Both independently associated PnP containers enumerated stereo render/capture and HID with the in-box USB Audio 2.0 class driver; no vendor audio driver. |
+| Stereo playback | PASS in duplex on Board A | Exact full-duplex identity runs prove playback reaches the device. Playback-only lifecycle trial remains NOT-RUN. |
+| Stereo capture | PASS on Boards A and B | Board A exact duplex identity; Board B R3 synthesis and deterministic-noise capture. Long Board B noise capture has a host capture-position gap. |
+| Simultaneous duplex | PASS in short and several sustained trials; long-run reliability unresolved | Three 5-minute identity trials at 10 ms and one 30-minute identity repeat at 40 ms were exact; separate 30-minute runs at 10 ms and 40 ms failed. |
+| Exact digital identity | PASS in named trials / FAIL to establish sustained reliability; FAIL shared-mode strict exactness | Exclusive short tests and 5-minute ×3 at 10 ms passed. A separate 30-minute 10 ms run lost three source spans; a 30-minute 40 ms run had one firmware loopback underflow. A later instrumented 40 ms run passed exactly. Shared raw capture repeated 412,970 scalar mismatches at max 2 LSB and one discontinuity flag; default shared capture could not correlate. |
+| Sustained streaming | FAIL / unresolved | Contrary 30-minute results remain. See the continuation campaign above and the linked structured receipts; do not claim the clean repeat resolves the recorded underflow. |
+| Latency / minimum stable buffer | Exploratory only | Short identity sweep accepted 3–20 ms exactly; 2 ms initialization failed with `0x88890020`. The 3 ms lowest accepted short run is not a stable-minimum qualification. |
 | Stream stop/restart and lifecycle recovery | PARTIAL | Stream starts/stops, control mode changes and physical reset startup pass. Cable disconnect/reconnect and suspend/resume NOT-RUN. |
-| Useful onboard DSP effect | PASS on Board A | Waveshaper and delay each matched independent integer references for 552,000 frames with zero mismatches. |
-| Internally generated instrument | PASS on Board A | Stereo synth capture generated 237,600 frames; left/right measured tones 262.5/392.5 Hz; no position discontinuity. |
+| Useful onboard DSP effect | PASS on Board A | Waveshaper and delay each matched independent integer references for 14,376,000 frames in 5-minute full-duplex trials, with zero mismatches. |
+| Internally generated instrument | PASS audio generation; exact R3 source oracle INCONCLUSIVE | Board A synth capture; Board B integrated R3 5-minute capture was continuous with fresh status and zero steady-state faults. A musical PCM reference was not available. |
 | Gain/mute/channel-routing acceptance | PASS on Board A | Swap, left/right-to-both, mono-sum and 50% gain each matched 168,000 frames exactly; mute matched exact silence; fresh HID acknowledgements passed. |
 | DAW endpoint routing | NOT-RUN | No DAW trial. |
 | Native ASIO | NOT-CLAIMED | UAC enumeration does not imply ASIO support. |
@@ -194,4 +229,4 @@ The three earlier `mic-1ms` trials used the periodic-task firmware and failed. T
 
 The integrated R1/R2/R3 profile images have now been rebuilt with ESP-IDF reproducible-build mode. Separate push and PR workflow runs at firmware source `fd96a02313cadba6991a31aa4a82c80654575693` produced byte-identical app, bootloader and partition images for each profile. This verifies hosted-to-hosted image identity for these profiles; it does not change the historical installed Board A hash, qualify the integrated instruments physically, or establish local-versus-hosted byte identity for the earlier `phy-diag` build.
 
-Board A's COM22 identity was privately allowlist-matched. The current `phy-diag` app, bootloader and partition table were written and hash-verified on COM22 with no new backup per owner instruction; the original private prewrite image remains preserved outside the repository. The application is now running as UAC2/HID, so its Serial/JTAG COM port is absent while it owns the PHY. A physical RESET without BOOT starts the app; the USB Serial/JTAG monitor reset instead returns the ROM to DOWNLOAD mode. The current COM23 device is the non-Board-A S3; its current application hash/profile was not revalidated. An earlier owner-authorized COM25 session wrote a candidate to a non-Board-A chip, but its COM25-to-current-COM23 physical correlation is not established; that write is not used as Board A evidence. A separate UAC device is present but unassigned. Keep PR #23 Draft/HOLD; do not merge automatically.
+Current device roles were established from the Windows audio endpoint and HID PnP ContainerId association, not COM numbers or arbitrary HID list order. Board A is `phy-diag` (app SHA-256 `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9`); Board B is integrated `syn-r3` (app SHA-256 `fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d`). Both boards currently enumerate UAC2/HID and remain usable over their existing USB cables. COM22/COM23 references above are historical. No eFuse was written during this continuation and no hardware identifiers are published. Keep PR #23 Draft/HOLD; do not merge automatically.
