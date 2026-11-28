@@ -149,6 +149,71 @@
       "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28-analysis.json",
       "sizeBytes": 4629,
       "sha256": "e072a8d6d0f2b13ed72753badc0d4c982eb8bd6f99c24a6dfd163498f0ae18b9"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s.wav",
+      "sizeBytes": 3073966,
+      "sha256": "7d6c1bf045209f59c642601e2af45e9e5168ad9c03a9146995c13c84b9884589"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s.receipt.json",
+      "sizeBytes": 842,
+      "sha256": "80ee7101f0cd0eb3dd7754400f955a80adf036d371c642d6bd66ca1173d927a3"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s-analysis.json",
+      "sizeBytes": 7180,
+      "sha256": "511606b250553528a2670d01ff9d4637cd32f832e04b261c4d4247793f56a3bf"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min.receipt.json",
+      "sizeBytes": 853,
+      "sha256": "86d988aad3187a21ce3d35f53ec2d133d79e35409abeee217c2da95f54d80091"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min-analysis.json",
+      "sizeBytes": 7216,
+      "sha256": "c9111872f0db293f2ef9f83d8dc908c0ee43d17b21081014ee1001143de63d4f"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min-lossless-verification.json",
+      "sizeBytes": 666,
+      "sha256": "87ea3a783f408feb785c17a02fb584eeb6dff33a2d62b35be83c2c7a5840efcc"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-five-minute.flac",
+      "sizeBytes": 11060350,
+      "sha256": "31a604d34f15129f1c13ddb63f7a6dba6372e9e606d0884b73baac10ae5fbda3"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-1.wav",
+      "sizeBytes": 385966,
+      "sha256": "5b20a3fe60567f60e7dc9d89ae1b5466052b12f9f28535bd9ba081c0e73a3497"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-1.receipt.json",
+      "sizeBytes": 834,
+      "sha256": "ef3d487f146edb72caeeab8a1f59872bb70893e637a1e7cb93b1364a5d9c5039"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-2.wav",
+      "sizeBytes": 384046,
+      "sha256": "48551736cabacbd856a5063b29d8e1dd5f4d2d654c6b72d7d1f6109db70f6a4d"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-2.receipt.json",
+      "sizeBytes": 831,
+      "sha256": "2c4a9796210addac03bea19402c701daeda0a8ebe54d1713a5f51f788972f8ff"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-3.wav",
+      "sizeBytes": 385966,
+      "sha256": "7d70acd465c17ac98c20a9f1ef25a336c7f68b7d0242ece4edb563b82beeb03c"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-3.receipt.json",
+      "sizeBytes": 834,
+      "sha256": "6e2ad63338572c32bb65bd321a8995858a65d82d1f83181a036aea763487b918"
     }
   ],
   "exclusiveMode": {
@@ -175,5 +240,30 @@
     "adjacentDuplicateFrames": 0,
     "fullScaleClippedSamples": 0,
     "sampleExactComparison": "NOT-RUN"
+  },
+  "r2SharedMode": {
+    "status": "PASS_CAPTURE_COMPLETED; CONTINUITY_INCONCLUSIVE",
+    "shortCaptureRequestedSeconds": 16,
+    "shortCaptureHostElapsedSeconds": 16.0599978,
+    "shortCaptureFrames": 768480,
+    "restartTrialsRequestedSeconds": [
+      2,
+      2,
+      2
+    ],
+    "restartTrialCallbacks": [
+      201,
+      200,
+      201
+    ],
+    "sustainedRequestedSeconds": 300,
+    "sustainedHostElapsedSeconds": 300.0698408,
+    "sustainedCapturedFrames": 14401440,
+    "sustainedWavDurationSeconds": 300.03,
+    "wasapiDataEvents": 30003,
+    "physicalPcmWavSha256": "8c942e321329a4d24a21f2d47866d2b3fb5b186a300c790ccdc1740d5d91db19",
+    "losslessFlacSha256": "31a604d34f15129f1c13ddb63f7a6dba6372e9e606d0884b73baac10ae5fbda3",
+    "losslessPcmRoundTrip": true,
+    "continuity": "INCONCLUSIVE; WAV metrics show no extended zero or repeated-frame runs but are not device dropout counters."
   }
 }

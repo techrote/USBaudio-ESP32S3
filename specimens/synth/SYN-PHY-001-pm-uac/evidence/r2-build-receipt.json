@@ -1,0 +1,33 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r2-fault-toaster",
+  "buildStatus": "PASS",
+  "physicalFlashStatus": "PASS_READBACK_VERIFIED",
+  "windowsUacEnumerationStatus": "PASS_SHARED_ENDPOINT; CAPTURE_ONLY_PROFILE",
+  "physicalAudioCaptureStatus": "PASS_SHORT_AND_SUSTAINED_CAPTURE; CONTINUITY_INCONCLUSIVE",
+  "build": {
+    "sdk": "ESP-IDF v5.5.6",
+    "target": "ESP32-S3",
+    "compiler": "Xtensa GCC 14.2.0",
+    "optimization": "O3",
+    "flashBinaryBytes": 230112,
+    "appPartitionBytes": 1048576,
+    "appPartitionFreeBytes": 818464,
+    "appPartitionFreePercent": 78
+  },
+  "application": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r2-fault-toaster/syn_phy_001_fault_toaster.bin",
+    "sha256": "85eb6ead42e1caff531d643304d06cc92afa41e46e91961d9deb9fd2b8760b75"
+  },
+  "artifactManifest": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r2-fault-toaster/artifact-manifest.json",
+  "sourceManifest": "specimens/synth/SYN-PHY-001-pm-uac/evidence/source-manifest-r2.json",
+  "limitations": [
+    "The shared WASAPI receipt has no device-side discontinuity counter; short zero/repeated-frame runs remain unclassified, so dropout-free continuity is INCONCLUSIVE.",
+    "Exclusive WASAPI mode, USB MIDI, and subjective listening evaluation are NOT-RUN."
+  ],
+  "sustainedHostSeconds": 300.0698408,
+  "sustainedCapturedFrames": 14401440,
+  "sustainedRawWavSha256": "8c942e321329a4d24a21f2d47866d2b3fb5b186a300c790ccdc1740d5d91db19",
+  "sustainedLosslessPcmRoundTrip": true,
+  "artifactZipSha256": "cfb9ca87e667e0e8688c0272189bb874abcba3b8407037e2d13bb8ba3e9ad282"
+}

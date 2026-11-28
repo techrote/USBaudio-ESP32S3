@@ -1,6 +1,6 @@
 # SYN-PHY-001 — phase-modulation capture instrument
 
-**Disposition:** physically built, flashed, enumerated and recorded from the allocated ESP32-S3. **Shared WASAPI endpoint and five-minute capture completion: PASS. Dropout-free continuity: INCONCLUSIVE.** **Exclusive capture: FAILED to initialize in the tested WASAPI utility; endpoint mode remains unqualified.** Draft/HOLD pending independent review.
+**Disposition:** r1 and r2 are independently buildable capture-only instruments, and both have been physically run on the allocated ESP32-S3. R1 shared WASAPI capture completed for five minutes; r2 flash read-back, enumeration, four captures, and five-minute shared capture completed. Dropout-free continuity remains **INCONCLUSIVE** for both because device-side counters are unavailable. R1 exclusive capture **FAILED** in the tested WASAPI utility; r2 exclusive mode is **NOT-RUN**. Draft/HOLD pending independent review.
 
 This independent capture-only instrument occupies the synthesis/physical lane. It does not depend on TRN-01, edit PR #23, or replace the FX and synth population branches.
 
@@ -9,6 +9,20 @@ This independent capture-only instrument occupies the synthesis/physical lane. I
 The 48 kHz engine renders eight simultaneous phase-modulation voices in a repeating four-chord score. The sections use different modulation ratios and depths; a 2,048-point sine table with linear interpolation, short 50 ms phrase attack/release ramps and per-voice stereo panning shape the output. The sum is bounded to ±0.55 before PCM16 conversion. The physical five-minute recording peaked at 0.228 L and 0.235 R (normalized), with 0.0584/0.0582 RMS and no full-scale clipping.
 
 The autonomous score is deterministic after each stream starts. There is no note/control interface, preset selector, USB MIDI, host playback, or FX stage. Four repeating timbral sections are not user-selectable presets. No subjective listening assessment or independent sample-exact reference comparison was performed.
+
+## R2 sound experiment — Fault Toaster
+
+R2 is a separate, independently buildable sound revision. It retains the same capture-only stereo 48 kHz PCM16 USB profile and replaces the sustained chord pad with a short-note sequence over Cm(add9), Abmaj7, Fm9 and G7(b9). A quiet sub-bass drone supports the harmony; semitone error chirps resolve into each chord, with small metallic partials and brief quantized glitch bursts for the appliance-fault character. Output is bounded before PCM16 conversion. The sequence loops every eight seconds and starts when a normal Windows recording stream opens.
+
+- Source: [firmware-r2](firmware-r2/); exact source hashes and effective configuration: [r2 source manifest](evidence/source-manifest-r2.json).
+- Build: ESP-IDF 5.5.6, Xtensa GCC 14.2.0, O3; application binary **230,112 bytes**, with 78% of the 1 MiB app partition free.
+- Flash bundle: [r2 ZIP](artifacts/syn-phy-001-uac-r2-fault-toaster.zip), [image and flash files](artifacts/syn-phy-001-uac-r2-fault-toaster/), [artifact manifest](artifacts/syn-phy-001-uac-r2-fault-toaster/artifact-manifest.json). Application SHA-256: `85eb6ead42e1caff531d643304d06cc92afa41e46e91961d9deb9fd2b8760b75`.
+- Build receipt: [r2 build and gate status](evidence/r2-build-receipt.json).
+- Physical qualification: r2 flash read-back and Windows UAC enumeration **PASS**. The USB product string is “SYN-PHY-001 Fault Toaster r2”; Windows exposes the ordinary **Microphone (Audio control)** capture endpoint. One 16.01-second sample and three repeated two-second start/stop captures returned valid stereo PCM16 WAVs without recorder errors. Analysis of the 16-second sample found finite, non-silent, unclipped audio.
+- Five-minute shared trial: **PASS for capture completion**, not a guaranteed dropout-free stream. The host recorded 300.07 s and 14,401,440 stereo PCM16 frames; peak was 0.3414/0.3459, RMS 0.05393/0.05377, with zero full-scale clipped samples. Analysis found 2,809 all-zero frames (longest run 0.229 ms) and 181,791 adjacent repeated frames (longest run 0.229 ms). These short runs are not classified as USB dropouts; the WASAPI receipt has no device-side discontinuity counter, so continuity is **INCONCLUSIVE**.
+- Audition: [16-second physical WAV](evidence/fault-toaster-r2-shared-16s.wav), [16-second analysis](evidence/fault-toaster-r2-shared-16s-analysis.json), and [five-minute lossless FLAC](evidence/fault-toaster-r2-shared-five-minute.flac). The FLAC decodes bit-exactly to the raw PCM retained outside Git; see [round-trip verification](evidence/fault-toaster-r2-shared-5min-lossless-verification.json), [capture manifest](evidence/capture-manifest.json), and [sanitized physical receipt](evidence/physical-receipt-r2.json).
+
+Build r2 from the repository root using the same ESP-IDF PowerShell environment shown below, substituting `firmware-r2` for `firmware` in the `idf.py` commands. `sdkconfig.reference` preserves the exact generated configuration used for the packaged image.
 
 ## USB profile and implementation
 
@@ -92,9 +106,11 @@ To audition with an ordinary Windows recording app or DAW, select the **Micropho
 
 ## Recovery and current board state
 
-The current board firmware is SYN-PHY-001 r1, app image SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`. While UAC is active, the old Serial/JTAG COM port is absent and the device enumerates as USB audio. The private 4 MiB original flash backup is outside Git and hash-verified, with its private receipt stored beside the image. Image restoration has not been physically tested.
+The current board firmware is SYN-PHY-001 r2 Fault Toaster, app image SHA-256 `85eb6ead42e1caff531d643304d06cc92afa41e46e91961d9deb9fd2b8760b75`. While UAC is active, the old Serial/JTAG COM port is absent and the device enumerates as USB audio. The private 4 MiB original flash backup is outside Git and hash-verified, with its private receipt stored beside the image. Image restoration has not been physically tested.
 
 ROM recovery was physically verified on 2026-11-28 after the one-way `USB_PHY_SEL` selection. The owner confirmed the board that changed from UAC to boot mode was the allocated specimen. BOOT/RESET produced the ESP32-S3 USB-OTG ROM downloader, and read-only flash identification confirmed the expected 4 MiB XMC flash. The board was reidentified after enumeration changed; the Windows port number was transient and must not be assumed. The bundled SYN-PHY-001 bootloader, partition table and application were then written with esptool's no-stub path and each image passed read-back hash verification. esptool's final watchdog-reset request returned a serial-port error as the device disappeared while returning to UAC; Windows then showed the recording endpoint again at the prior physical USB location. A fresh 5-second shared-mode capture and analysis verified active stereo audio after recovery. See the [sanitized recovery receipt](evidence/rom-recovery-2026-11-28.json). The private original flash-image restore remains untested. Restoring that image does not restore the eFuse value. Secure boot, flash encryption, USB disable and ROM recovery fuses remain unchanged.
+
+After the owner again confirmed the ROM-mode device was the allocated board, read-only identification returned ESP32-S3 revision 0.2, 4 MiB XMC flash and 2 MiB PSRAM. On the same date the r2 bootloader, partition table and application were written with esptool 4.14.0 no-stub mode; all three read-back hashes passed. As in the r1 recovery, the final watchdog-reset request returned a pySerial error when USB detached. Windows then enumerated the same specimen as UAC2 at VID:PID 303A:8051, and the **Fault Toaster r2** product string and shared capture endpoint were present. The [r2 physical receipt](evidence/physical-receipt-r2.json) and four physical captures document the result. No eFuse or security settings were changed during this reflash.
 
 After physically confirming the newly enumerated ROM port, the original full-flash image can be written back from the configured ESP-IDF Python environment. Substitute the reidentified port and the path from the private backup receipt:
 
