@@ -1,0 +1,125 @@
+{
+  "schema": "usb-audio-board-role-assignment-v1",
+  "date": "2026-11-28",
+  "authority": "Owner explicitly directed one allocated S3 to A firmware and the other to B firmware; roles assigned by fresh installation. Earlier cable-order labels are superseded.",
+  "boards": {
+    "A": {
+      "romPortAtInstall": "COM22",
+      "profile": "TRN-01 phy-diag duplex",
+      "appSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9",
+      "bootloaderSha256": "952fddf0de8f33527957a691991e588ad2d47b815624e8a5787ca0c90d2df3c1",
+      "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "firmwareSourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+      "windowsPlayback": "Speakers (2- Audio control)",
+      "windowsCapture": "Microphone (2- Audio control)",
+      "flashVerification": "PASS: bootloader, partition table and app; installed bootloader readback SHA matches pinned input",
+      "freshTest": {
+        "outcome": "PASS",
+        "requestedSeconds": 12,
+        "comparedFrames": 552000,
+        "mismatchSamples": 0,
+        "positionGaps": 0,
+        "positionOverlaps": 0,
+        "hostEstimatedRoundtripMs": 32.0328,
+        "latencyScope": "Host estimate including Windows buffering; not calibrated hardware latency",
+        "boundaryCounters": "Playback-stop underflow 1440, post-playback underflow 4704; steady underflow and stale frames zero"
+      }
+    },
+    "B": {
+      "romPortAtInstall": "COM23",
+      "profile": "TRN-01 integrated SYN R3",
+      "appSha256": "fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d",
+      "bootloaderSha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9",
+      "partitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "firmwareSourceCommit": "fd96a02313cadba6991a31aa4a82c80654575693",
+      "transportPin": "5046658cf3d3b2f9a48370bbd60978a2b0b38530",
+      "windowsPlayback": "Speakers (4- Audio control)",
+      "windowsCapture": "Microphone (4- Audio control)",
+      "flashVerification": "PASS: esptool hash verification for all three images",
+      "freshTest": {
+        "requestedSeconds": 12,
+        "capturedFrames": 576960,
+        "recordingDisposition": "PASS",
+        "strictContinuity": "INCONCLUSIVE: musical output; no sequence oracle",
+        "positionGapFrames": 0,
+        "positionOverlapFrames": 0,
+        "dataDiscontinuities": 0,
+        "timestampErrors": 0,
+        "silentPackets": 0,
+        "bufferErrors": 0,
+        "eventTimeouts": 0,
+        "hostServiceDeadlineMisses": 0,
+        "waveform": {
+          "frames": 576960,
+          "peak": [
+            0.8399658203125,
+            0.8399658203125
+          ],
+          "rms": [
+            0.44873757984643753,
+            0.448874621956412
+          ],
+          "fullScaleSamples": 0,
+          "nonSilent": true
+        }
+      }
+    }
+  },
+  "hardware": {
+    "both": "ESP32-S3 rev 0.2, 4 MiB XMC flash, 2 MiB embedded PSRAM",
+    "USB_PHY_SEL": "Both read raw 0; selector cannot distinguish these chips",
+    "security": "Secure Boot and Flash Encryption disabled at install",
+    "identity": "Private chip identity matched to each native USB serial; audio endpoints and HID associated by PnP container",
+    "efuseWrites": false,
+    "newFlashBackups": false,
+    "backupPolicy": "Owner waived new backups of development firmware; existing private backups preserved",
+    "reset": "A needed watchdog reset after USB hard reset left downloader active; USB disconnect caused a serial-close error after successful bootloader read. Both subsequently enumerated UAC/HID."
+  },
+  "recovery": "Hold BOOT, tap RESET, release BOOT; expected current ROM ports A COM22 / B COM23. Reidentify port after reconnect; numbers can change. No further eFuse changes.",
+  "archive": {
+    "asset": "board-ab-role-install-20261128.zip",
+    "bytes": 4877123,
+    "sha256": "c6ef1ebe7af04ac4a3df96af9ba5cd97b99fb1326ebd27599168a6eaf47b41fa",
+    "release": "https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f"
+  },
+  "archiveContents": {
+    "board-a-installed-bootloader.bin": {
+      "bytes": 20464,
+      "sha256": "952fddf0de8f33527957a691991e588ad2d47b815624e8a5787ca0c90d2df3c1"
+    },
+    "board-a-identity/result.json": {
+      "bytes": 123455,
+      "sha256": "8c71809cd965d9a4cb9c3a851d04dd8339e78903fd6224c5dcbd0a4644e1fe85"
+    },
+    "board-a-identity/capture-blocks.json": {
+      "bytes": 345093,
+      "sha256": "5135981a5bbb4dbb7813ca49aba5e15912862773b1ae2d67a09f8b8b63525a68"
+    },
+    "board-a-identity/playback-source.raw": {
+      "bytes": 2688000,
+      "sha256": "669db9af2535051bf56d09701e502f34b10aba1d9bb01bf9cf0a12a812ec161a"
+    },
+    "board-a-identity/recording-capture.raw": {
+      "bytes": 2346240,
+      "sha256": "9948f93f1c555929cc8f2c45b7cbcd801ae0fd19766c6d75a7828437394aa801"
+    },
+    "board-b-integrated-r3.wav": {
+      "bytes": 2307886,
+      "sha256": "0504e4d24f0d38f8cd5168bc70da6cf3cf34c8162dccf89bb2451b488dbea2bc"
+    },
+    "board-b-integrated-r3.receipt.json": {
+      "bytes": 3250,
+      "sha256": "a3780d726be6334eda4fd1edbfaf5227cf4ed131ef0317d0c0a58873cf883985"
+    },
+    "board-b-analysis.json": {
+      "bytes": 203,
+      "sha256": "02db5de061985dedb01ea6b93f699eb8f41204aa54abb00f5b3f0e1db0252170"
+    }
+  },
+  "remainingGates": [
+    "Sequence/CRC physical test NOT-RUN",
+    "Integrated R1/R2 physical tests NOT-RUN",
+    "Sustained integrated R3 continuity and lifecycle tests NOT-RUN",
+    "Historical efused 303A:8051 device is not one of these two selector-zero boards and is not reidentified by this assignment"
+  ]
+}

@@ -1,31 +1,39 @@
 # USB audio transport convergence status
 
-**Disposition:** Draft/HOLD for owner review. No automatic merge. Firmware writes are not part of this repository update. Historical results remain tied to their original image, host tool and comparison interval.
+**Disposition:** Draft/HOLD for owner review. No automatic merge. The owner-directed A/B firmware installation below establishes current roles; historical results remain tied to their original image, host tool and comparison interval.
 
 ## Acceptance gates
 
 | Gate | Result | Evidence and scope |
 | --- | --- | --- |
-| Pinned firmware builds and artifact identity | **PASS hosted / PHYSICAL INTEGRATED PROFILES NOT-RUN** | PR #23's six profiles pass ESP-IDF 5.5.6 CI. Two independent hosted runs produced byte-identical R1/R2/R3 app, bootloader and partition images. PR #28 final-head consumer run [46161285152](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152), using corrected PR #23 pin `5046658`, built all three renderers and the script verified all nine image hashes and lengths. |
+| Pinned firmware builds and artifact identity | **PASS hosted / R3 SHORT PHYSICAL CAPTURE PASS** | PR #23's six profiles pass ESP-IDF 5.5.6 CI. Two independent hosted runs produced byte-identical R1/R2/R3 app, bootloader and partition images. PR #28 final-head consumer run [46161285152](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152), using corrected PR #23 pin `5046658`, built all three renderers and the script verified all nine image hashes and lengths. |
 | Numerical identity, frame buffers and native regressions | **PASS** | PR #23 native audio-core/renderer tests include exhaustive PCM16 identity, frame-aligned ring behavior and lifecycle recovery. Its continuity oracle rejects loss, duplication, reorder, corruption, reset, channel swap and truncation. |
 | Descriptor validation | **PASS compiled / NOT-RUN on wire** | Hosted ELF extraction validates all six PR #23 profiles and the three TRN-01 renderers. The common UAC configuration descriptor is 261 bytes. No independent USB bus capture was made. |
 | Windows evaluator build and offline checks | **PASS hosted** | The direct exclusive path uses an MTA-owned event-driven WASAPI client and does not call `GetNextPacketSize` in exclusive mode. The strict-verdict correction at source commit `78e3ddfa5d05ebee067998e40ebed9604c47ea04` passed build and offline qualification checks in [USB DSP CI run 46167203247](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46167203247). The RAG/computational checks passed in [run 46167203219](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46167203219). |
-| Physical Windows UAC enumeration | **PASS historically / CURRENT BOARD MAPPING UNRESOLVED** | Prior Windows evidence showed Board A's UAC2 playback/capture plus optional HID and a separate capture-only UAC endpoint on the in-box class driver. The latest PnP snapshot shows the `303A:8001` composite playback/capture device and a separate `303A:1001` Serial/JTAG device on COM23; `303A:8051` is absent. No current PCB-to-endpoint mapping is claimed. |
+| Physical Windows UAC enumeration | **PASS; CURRENT ROLES ASSIGNED BY INSTALL** | A was flashed on COM22 with the pinned duplex phy-diag image, B on COM23 with integrated TRN-01 R3. Both enumerate `303A:8001` audio/HID, privately matched by chip serial and PnP container. A is Windows audio device 2, B device 4. Both read USB_PHY_SEL=0. |
 | Stereo playback, capture and duplex | **PASS on historical Board A** | Exclusive duplex identity compared 8,616,000 frames over 180 seconds at a requested 10 ms WASAPI buffer with zero PCM mismatches. Capture-only R3 synthesis also returned measurable stereo audio. |
 | Exact digital identity | **PASS exclusive / FAIL strict shared** | The historical exclusive identity run was bit-exact for 180 seconds. Shared raw identity differed by up to 2 PCM16 LSB and reported a Windows discontinuity flag; its cause is unresolved. |
 | Sustained capture/streaming | **PARTIAL** | A corrected-recorder 30-minute exclusive capture on the capture-only R3 endpoint completed 86,406,720 stereo frames. It recorded zero WASAPI discontinuity/timestamp flags, device-position gaps/overlaps, buffer errors, event timeouts or host service deadline misses. This is a **recording PASS**; source-sample continuity is **INCONCLUSIVE** because the musical stream had no frame-index/CRC oracle. Historical R3 host-position gaps remain open. Three clean five-minute duplex trials and an oracle-backed 30-minute run remain outstanding. |
 | Stream lifecycle and recovery | **PARTIAL** | Transport lifecycle generations and start/stop/mode changes are covered by native tests. PR #28 reported 14 short R3 restart trials. Physical playback-only, suspend/resume and mapped-board reconnect qualification remain open. |
 | Useful onboard DSP | **PASS historical specimens** | PR #23 waveshaper and 120 ms stereo delay each matched an independent host integer reference for 552,000 frames. PR #28 DSP-03 has 83/83 numerical checks and 16,362 isolated timing observations; these timing runs were not under USB streaming. |
-| Integrated instrument profiles | **BUILD PASS / PHYSICAL NOT-RUN** | R1, R2 and R3 renderers build on TRN-01 with explicit lifecycle resets. The integrated images have not been physically installed or qualified. |
+| Integrated instrument profiles | **BUILD PASS / R3 SHORT PHYSICAL CAPTURE PASS** | Integrated R3 was installed on B with all three image hashes verified. A 12-second exclusive capture returned 576,960 frames, non-silent stereo, peak 0.83997, no clipping or host continuity counters. Source continuity remains INCONCLUSIVE; R1/R2 physical tests and sustained R3 qualification remain NOT-RUN. |
 | DAW routing and native ASIO | **NOT-RUN / NOT-CLAIMED** | Ordinary DAW endpoint routing has not been tested. UAC enumeration does not imply native ASIO support. |
 | Wireless expansion | **OPTIONAL / NOT-RUN** | Not required for standalone transport or instrument acceptance. |
 
 ## Current Windows and board state
 
-- The latest PnP snapshot contains the `303A:8001` composite playback/capture device and a separate `303A:1001` USB Serial/JTAG device on COM23; the capture-only `303A:8051` endpoint is absent. In an earlier unplug observation, only COM23 disappeared while `303A:8051` remained, so that action did not identify either audio board.
-- Read-only esptool probes on CH340 ports COM21 and COM24 both identified ESP8266 chips rather than ESP32-S3. Do not use those ports for this mission's S3 firmware.
-- No flash or eFuse write was made during this convergence update. The 30-minute capture used `303A:8051` at the time of capture; its exact installed firmware hash was not reread.
-- Do not infer Board A or Board B from COM number alone. The current physical board mapping remains unresolved, and the diagnostic sequence image remains unflashed.
+The owner directed a fresh A/B firmware assignment after both attached S3s were positively identified. Earlier cable-order labels are superseded. The read-only selector is **0 on both chips** and cannot identify a role. No eFuses were written and no new flash backup was taken, per owner direction.
+
+| Role | ROM port at install | Installed firmware | Current Windows audio name |
+| --- | --- | --- | --- |
+| A | COM22 | PR #23 TRN-01 phy-diag, app SHA `75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9` | Speakers / Microphone **(2- Audio control)** |
+| B | COM23 | Integrated TRN-01 R3, app SHA `fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d` | Speakers / Microphone **(4- Audio control)** |
+
+Both are S3 rev 0.2, 4 MiB XMC flash, 2 MiB PSRAM. Both now enumerate audio/HID; ROM COM ports disappear during audio operation. To recover, hold BOOT, tap RESET, then release BOOT; COM numbers may change. CH340 COM21/COM24 are unrelated ESP8266 devices. The historical selector-one capture-only `303A:8051` device has not been identified in this assignment.
+
+A's fresh exclusive 12-second duplex trial compared 552,000 frames with zero mismatches, no position gaps/overlaps and zero steady firmware underflow/stale frames. Its host latency estimate was 32.0328 ms. Playback stop-boundary underflows are retained in the receipt. B's integrated R3 completed a fresh exclusive 12-second stereo recording with zero host position/flag/buffer/deadline counters. These short checks do not close sustained continuity gates.
+
+Exact image hashes, install verification, capture statistics and the hash-addressed downloadable evidence bundle are in the [new role/install receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/board-ab-role-install-20261128.json). The prior [inventory receipt](../specimens/synth/SYN-PHY-001-pm-uac/evidence/physical/current-windows-device-inventory-20261128.json) remains historical evidence. The standalone sequence diagnostic remains unflashed.
 
 ## Reproducibility and population handover
 
