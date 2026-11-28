@@ -1,0 +1,82 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r3 Arcing Toaster in the Bath",
+  "firmwareApplicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+  "board": {
+    "chip": "ESP32-S3",
+    "usbVidPid": "303A:8051",
+    "windowsCaptureName": "Microphone (Audio control)",
+    "uniqueHardwareIdentifiers": "Omitted"
+  },
+  "capture": {
+    "trigger": "Owner reported reconnecting and booting the board before the fresh restart qualification.",
+    "startedUtc": "2026-11-28T12:39:49.5070707+00:00",
+    "api": "NAudio AudioClient / IAudioClient direct calls on an STA thread",
+    "mode": "Exclusive",
+    "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bufferAndPeriodMs": 10,
+    "requestedSeconds": 300,
+    "hostElapsedSeconds": 300.0452914,
+    "wavDurationSeconds": 300.02,
+    "packetCount": 30002,
+    "capturedFrames": 14400960,
+    "payloadBytes": 57603840,
+    "counters": {
+      "silentPacketCount": 0,
+      "discontinuityPacketCount": 0,
+      "timestampErrorPacketCount": 0,
+      "devicePositionGapCount": 1,
+      "devicePositionGapDetails": [
+        {
+          "packetNumber": 9453,
+          "expectedPosition": 4537440,
+          "actualPosition": 4537920,
+          "differenceFrames": 480,
+          "qpcPosition": 4046060284295,
+          "packetFrames": 480,
+          "flags": "None"
+        }
+      ],
+      "eventTimeoutCount": 0,
+      "errorType": null,
+      "errorHResult": null
+    }
+  },
+  "analysis": {
+    "file": "arcing-toaster-r3-reconnect-5min-exclusive-2026-11-28-analysis.json",
+    "wavSha256": "64b49d9bceeb479c307c4c45f04c2d2f562f0cdbeb110b8c3cff864c638ded38",
+    "wavBytes": 57603920,
+    "finiteSampleFraction": 1.0,
+    "peakByChannel": [0.8399658203125, 0.8399658203125],
+    "rmsByChannel": [0.448037187274691, 0.44842906640208846],
+    "clippedSampleCountAtAbsGe0_999": 0,
+    "allZeroFrameCount": 1037248,
+    "longestZeroRunMs": 65.312,
+    "duplicateAdjacentFrameCount": 9704168,
+    "stereoCorrelation": 0.9898441655944717,
+    "qualification": {
+      "formatParsed": true,
+      "finiteSamples": true,
+      "nonSilent": true,
+      "noFullScaleClipping": true,
+      "stereo": true
+    }
+  },
+  "archive": {
+    "path": "arcing-toaster-r3-reconnect-5min-exclusive-2026-11-28.zip",
+    "sha256": "25549318315b1e087e438d8904aa4faeeaa96a76d11413cc9ad418d76fe8acb2",
+    "member": "arcing-toaster-r3-reconnect-5min-exclusive-2026-11-28.wav",
+    "memberBytes": 57603920,
+    "memberSha256": "64b49d9bceeb479c307c4c45f04c2d2f562f0cdbeb110b8c3cff864c638ded38",
+    "roundTripVerified": true
+  },
+  "receipt": {
+    "file": "arcing-toaster-r3-reconnect-5min-exclusive-2026-11-28.receipt.json",
+    "sha256": "7604645af96b5ecbf21e8d7022e3565a832288d4a89c3f65d3062aa70a8d105e"
+  },
+  "disposition": "FAIL_EVIDENCE_SCOPED",
+  "dispositionReason": "Capture completed without WASAPI flags or event timeouts, but the device-position counter jumped by one 480-frame packet. This is the third five-minute run with a device-position gap; whether these jumps represent lost device samples or host clock/accounting behavior remains unresolved.",
+  "subjectiveListeningPerformed": false
+}
