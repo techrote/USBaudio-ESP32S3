@@ -3,7 +3,7 @@
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
   "physicalQualification": "NOT_RUN",
   "buildStatus": "PASS",
-  "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
+  "sourceCommit": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2",
   "target": "esp32s3",
   "profile": "mic-1ms",
   "micIntervalMs": 1,
@@ -53,5 +53,10 @@
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
   "onWireCapture": null,
   "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
-  "hostedBuild": null
+  "hostedBuild": {
+    "status": "PASS",
+    "pushRunId": 46121887712,
+    "pullRequestRunId": 46121894197,
+    "workflowHead": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2"
+  }
 }
