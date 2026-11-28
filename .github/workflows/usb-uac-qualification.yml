@@ -72,8 +72,8 @@ jobs:
           SDKCONFIG_DEFAULTS_PATHS="$(IFS=';'; echo "${DEFAULT_PATHS[*]}")"
           test "$(cat evidence/idf-version.txt)" = "ESP-IDF v5.5.6"
           test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
-          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATH" set-target esp32s3
-          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATH" reconfigure 2>&1 | tee evidence/reconfigure.log
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" set-target esp32s3
+          idf.py -C "$FIRMWARE" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" reconfigure 2>&1 | tee evidence/reconfigure.log
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           python "$FIRMWARE/patches/apply_uac_lifecycle_patch.py" \
             "$FIRMWARE/managed_components/espressif__usb_device_uac" \
