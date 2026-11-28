@@ -509,6 +509,23 @@ internal static class Program
             patternFrames, alignment.Correlation, integrity, false, false);
         if (incompleteTailOutcome != "FAIL")
             throw new InvalidOperationException("A capture missing even one active source frame was incorrectly accepted as complete identity coverage.");
+        var strictRejectsServiceFaults = EvaluateCaptureOutcome(true, true, patternFrames, patternFrames, alignment.Correlation, integrity,
+                false, false, hostServiceDeadlineMisses: 1) != "FAIL" ||
+            EvaluateCaptureOutcome(true, true, patternFrames, patternFrames, alignment.Correlation, integrity,
+                false, false, getBufferErrors: 1) != "FAIL" ||
+            EvaluateCaptureOutcome(true, true, patternFrames, patternFrames, alignment.Correlation, integrity,
+                false, false, activeSilentFlagBlocks: 1) != "FAIL";
+        if (strictRejectsServiceFaults)
+            throw new InvalidOperationException("Strict roundtrip qualification accepted an active silent packet, capture deadline miss, or GetBuffer error.");
+        var flagTestAnchor = new[] { new ClockDriftPoint(0, WarmupFrames, 1000, 1000, 0, 1) };
+        var silentFlagClassification = CountFlaggedCaptureBlocksInActiveSource(new[]
+        {
+            new CaptureBlock(0, 0, 900, 48, 48 * BlockAlign, 0, 0, (int)AudioClientBufferFlags.Silent),
+            new CaptureBlock(48, 48 * BlockAlign, 1000, 48, 48 * BlockAlign, 0, 0, (int)AudioClientBufferFlags.Silent),
+            new CaptureBlock(96, 96 * BlockAlign, 1100, 48, 48 * BlockAlign, 0, 0, (int)AudioClientBufferFlags.Silent),
+        }, flagTestAnchor, WarmupFrames + 100, (int)AudioClientBufferFlags.Silent) == 1;
+        if (!silentFlagClassification)
+            throw new InvalidOperationException("Silent-packet qualification did not exclude pre-start packets and detect a packet inside the active reference interval.");
         if (ApplyEventWaitObservation("PASS", 1) != "INCONCLUSIVE" ||
             ApplyEventWaitObservation("FAIL", 1) != "FAIL" ||
             ApplyEventWaitObservation("PASS", 0) != "PASS")
@@ -652,6 +669,8 @@ internal static class Program
                 devicePositionAlignedCaptureComparisonVerified = true,
                 incompleteClockDriftCoverageMarkedPartial = partialClockDriftReported,
                 incompleteActiveSignalTailRejected = incompleteTailOutcome == "FAIL",
+                activeSilentPacketRejectedButWarmupSilenceExcluded = silentFlagClassification,
+                strictRoundtripRejectsDeadlineMissesGetBufferErrorsAndActiveSilence = !strictRejectsServiceFaults,
                 eventWaitTimeoutAloneIsInconclusive = ApplyEventWaitObservation("PASS", 1) == "INCONCLUSIVE",
                 droppedCaptureFramesRemainReportedAsPositionGaps = true,
                 missingSourceFrameWithContinuousDevicePositionsRejected = hiddenDropIntegrity.MismatchSamples > 0,
@@ -1404,9 +1423,16 @@ internal static class Program
         var badUsbCounters = HasSteadyStateUsbFault(statusCounterTiming);
         var captureDiscontinuities = captureGaps > 0 || captureOverlaps > 0 || captureUnalignedBytes > 0 || discontinuityFlagBlocks > 0 || timestampErrorFlagBlocks > 0;
         var captureEventWaitTimeouts = exclusiveRecorder?.EventWaitTimeoutCount ?? 0;
+        var captureServiceDeadlineMisses = exclusiveRecorder?.HostServiceDeadlineMissCount ?? 0;
+        var captureGetBufferErrors = exclusiveRecorder?.GetBufferErrorCount ?? 0;
+        var activeSilentFlagBlocks = !muted && alignmentValid && exactFormat
+            ? CountFlaggedCaptureBlocksInActiveSource(blocksCopy, clockDrift.Points, activeSourceFrames,
+                (int)AudioClientBufferFlags.Silent)
+            : 0;
         var captureOutcome = EvaluateCaptureOutcome(exactFormat, alignmentValid, integrity.ComparedFrames, minimumComparedFrames,
             muted ? 1.0 : correlation.Correlation, integrity, recordingError is not null,
-            captureDiscontinuities || badUsbCounters || integrity.UnalignedCaptureBlocks > 0);
+            captureDiscontinuities || badUsbCounters || integrity.UnalignedCaptureBlocks > 0,
+            captureServiceDeadlineMisses, captureGetBufferErrors, activeSilentFlagBlocks);
         if (captureOutcome == "PASS" && (!counterTimingAvailable || !string.IsNullOrEmpty(statusPollingError)))
             captureOutcome = "INCONCLUSIVE";
         captureOutcome = ApplyEventWaitObservation(captureOutcome, captureEventWaitTimeouts);
@@ -1428,6 +1454,9 @@ internal static class Program
             deviceStatus.InvalidBytes > 0 || deviceStatus.StaleFrames > 0))
             reasons.Add("Cumulative firmware counters are nonzero but their increments could not be attributed to playback phases; this is INCONCLUSIVE unless PCM integrity or capture metadata independently failed.");
         if (captureEventWaitTimeouts > 0) reasons.Add("One or more WASAPI event waits timed out. Packet continuity and exact PCM comparison are retained; timeout alone is not treated as proof of lost audio.");
+        if (activeSilentFlagBlocks > 0) reasons.Add($"{activeSilentFlagBlocks} WASAPI silent-flagged capture blocks overlapped the active deterministic source interval.");
+        if (captureServiceDeadlineMisses > 0) reasons.Add($"Exclusive WASAPI capture service missed {captureServiceDeadlineMisses} packet deadline(s).");
+        if (captureGetBufferErrors > 0) reasons.Add($"Exclusive WASAPI GetBuffer reported {captureGetBufferErrors} recoverable buffer error(s).");
         if (!string.IsNullOrEmpty(statusPollingError)) reasons.Add("Timed HID diagnostic sampling had a read error; cumulative counters remain available, but playback-edge versus steady-state attribution is incomplete.");
         if (!counterTimingAvailable) reasons.Add("Timed HID reports did not provide continuous, sufficiently dense startup/playback/post-stop counter attribution." +
             (statusCounterTiming.Issues.Length == 0 ? string.Empty : " " + string.Join(" ", statusCounterTiming.Issues)));
@@ -1494,6 +1523,14 @@ internal static class Program
                 dataDiscontinuityFlagBlocks = discontinuityFlagBlocks,
                 timestampErrorFlagBlocks = timestampErrorFlagBlocks,
                 silentFlagBlocks = silentFlagBlocks,
+                activeSilentFlagBlocks,
+                exclusiveCaptureServiceQualification = new
+                {
+                    metricsAvailable = exclusiveRecorder is not null,
+                    hostServiceDeadlineMisses = captureServiceDeadlineMisses,
+                    getBufferErrors = captureGetBufferErrors,
+                    semantics = "Strict PASS rejects packet deadlines and GetBuffer errors on the direct exclusive capture path. Silent flags are rejected when their device-position interval overlaps the aligned active reference interval."
+                },
                 exclusiveCaptureService = exclusiveRecorder?.ServiceMetricsToObject(),
                 minimumComparedFrames = minimumComparedFrames,
                 enoughFramesForRequestedComparison = integrity.ComparedFrames >= minimumComparedFrames,
@@ -1764,8 +1801,17 @@ internal static class Program
         private readonly TaskCompletionSource<long> _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly long[] _serviceTimeHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
         private readonly long[] _packetArrivalHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
+        private readonly long[] _eventWaitDurationHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
+        private readonly long[] _eventLoopIntervalHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
         private long _mmcssRegistered;
         private long _eventWaitTimeouts;
+        private long _eventWaitCount;
+        private long _eventSignalReturnCount;
+        private long _eventWaitLongerThanPeriodCount;
+        private long _eventLoopLongerThanPeriodCount;
+        private long _maxEventWaitMicroseconds;
+        private long _maxEventLoopIntervalMicroseconds;
+        private long _lastEventLoopReturnTicks;
         private long _bufferEmptyCount;
         private long _bufferErrorCount;
         private long _packetCount;
@@ -1874,7 +1920,28 @@ internal static class Program
                 _started.TrySetResult(QpcNow100ns());
                 while (true)
                 {
+                    var waitStartTicks = Stopwatch.GetTimestamp();
                     var signaled = frameEvent.WaitOne(3 * _bufferMilliseconds);
+                    var waitReturnTicks = Stopwatch.GetTimestamp();
+                    var waitTicks = waitReturnTicks - waitStartTicks;
+                    var waitUs = Math.Max(0, (long)Math.Round(waitTicks * 1_000_000.0 / Stopwatch.Frequency));
+                    Interlocked.Increment(ref _eventWaitCount);
+                    if (signaled) Interlocked.Increment(ref _eventSignalReturnCount);
+                    RecordHistogram(_eventWaitDurationHistogram, waitUs);
+                    UpdateMaximum(ref _maxEventWaitMicroseconds, waitUs);
+                    var longPeriodThresholdUs = _bufferMilliseconds * 1_500L;
+                    if (waitUs > longPeriodThresholdUs)
+                        Interlocked.Increment(ref _eventWaitLongerThanPeriodCount);
+                    var previousReturnTicks = Interlocked.Exchange(ref _lastEventLoopReturnTicks, waitReturnTicks);
+                    if (previousReturnTicks > 0 && waitReturnTicks >= previousReturnTicks)
+                    {
+                        var loopTicks = waitReturnTicks - previousReturnTicks;
+                        var loopUs = Math.Max(0, (long)Math.Round(loopTicks * 1_000_000.0 / Stopwatch.Frequency));
+                        RecordHistogram(_eventLoopIntervalHistogram, loopUs);
+                        UpdateMaximum(ref _maxEventLoopIntervalMicroseconds, loopUs);
+                        if (loopUs > longPeriodThresholdUs)
+                            Interlocked.Increment(ref _eventLoopLongerThanPeriodCount);
+                    }
                     if (!signaled && !_stopping) Interlocked.Increment(ref _eventWaitTimeouts);
                     ReadAvailablePackets(capture, silenceBuffer);
                     if (_stopping) break;
@@ -2040,6 +2107,23 @@ internal static class Program
             negotiatedBufferMs = Interlocked.Read(ref _negotiatedBufferFrames) * 1000.0 / WaveFormat.SampleRate,
             bufferSizeAlignmentRetries = Interlocked.Read(ref _bufferSizeAlignmentRetries),
             eventWaitTimeouts = EventWaitTimeoutCount,
+            eventWaitTiming = new
+            {
+                waitCalls = Interlocked.Read(ref _eventWaitCount),
+                signalReturns = Interlocked.Read(ref _eventSignalReturnCount),
+                longerThan1_5RequestedPeriodCount = Interlocked.Read(ref _eventWaitLongerThanPeriodCount),
+                maxWaitElapsedUs = Interlocked.Read(ref _maxEventWaitMicroseconds),
+                waitElapsed = HistogramToObject(_eventWaitDurationHistogram),
+                semantics = "QPC time spent inside WaitOne; includes blocking and thread wake/scheduling delay, not a USB transfer timestamp.",
+            },
+            eventLoopReturnInterval = new
+            {
+                intervals = Math.Max(0, Interlocked.Read(ref _eventWaitCount) - 1),
+                longerThan1_5RequestedPeriodCount = Interlocked.Read(ref _eventLoopLongerThanPeriodCount),
+                maxObservedUs = Interlocked.Read(ref _maxEventLoopIntervalMicroseconds),
+                distribution = HistogramToObject(_eventLoopIntervalHistogram),
+                semantics = "QPC interval between successive WaitOne returns; includes intervening packet-drain work and scheduling delay, not an endpoint packet interval.",
+            },
             zeroFrameDrainEndCount = Interlocked.Read(ref _bufferEmptyCount),
             getBufferErrorCount = Interlocked.Read(ref _bufferErrorCount),
             packetsServiced = Interlocked.Read(ref _packetCount),
@@ -2979,10 +3063,33 @@ internal static class Program
         return exitCode;
     }
 
-    private static string EvaluateCaptureOutcome(bool exactFormat, bool aligned, long comparedFrames, long minimumComparedFrames,
-        double correlation, SampleIntegrityResult integrity, bool recordingError, bool discontinuity)
+    private static int CountFlaggedCaptureBlocksInActiveSource(CaptureBlock[] blocks, ClockDriftPoint[] anchors,
+        long activeSourceFrames, int flagMask)
     {
-        if (recordingError || discontinuity) return "FAIL";
+        if (blocks.Length == 0 || anchors.Length == 0 || activeSourceFrames <= WarmupFrames) return 0;
+        var firstAnchor = anchors[0];
+        var flaggedBlocks = 0;
+        foreach (var block in blocks)
+        {
+            if ((block.FlagsNumeric & flagMask) == 0 || block.Frames <= 0 ||
+                block.DevicePosition + block.Frames <= firstAnchor.CapturedDevicePosition)
+                continue;
+            var startOffset = (int)Math.Max(0, firstAnchor.CapturedDevicePosition - block.DevicePosition);
+            var expectedSourceStart = firstAnchor.SourceFrame +
+                (block.DevicePosition + startOffset - firstAnchor.CapturedDevicePosition);
+            var expectedSourceEnd = expectedSourceStart + block.Frames - startOffset;
+            if (expectedSourceStart < activeSourceFrames && expectedSourceEnd > WarmupFrames)
+                flaggedBlocks++;
+        }
+        return flaggedBlocks;
+    }
+
+    private static string EvaluateCaptureOutcome(bool exactFormat, bool aligned, long comparedFrames, long minimumComparedFrames,
+        double correlation, SampleIntegrityResult integrity, bool recordingError, bool discontinuity,
+        long hostServiceDeadlineMisses = 0, long getBufferErrors = 0, int activeSilentFlagBlocks = 0)
+    {
+        if (recordingError || discontinuity || hostServiceDeadlineMisses != 0 || getBufferErrors != 0 || activeSilentFlagBlocks != 0)
+            return "FAIL";
         if (!exactFormat) return "INCONCLUSIVE";
         if (!aligned || Math.Abs(correlation) < MinimumAlignmentCorrelation ||
             comparedFrames < minimumComparedFrames || integrity.MismatchSamples != 0)
