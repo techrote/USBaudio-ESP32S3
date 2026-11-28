@@ -539,6 +539,11 @@ internal static class Program
             CriticalEventWindowSlot(CriticalEventWindowFirstWaitIndex + CriticalEventWindowSampleCount) == -1;
         if (!eventWindowIndicesCorrect)
             throw new InvalidOperationException("The bounded event timing window does not select wait indices 9,996 through 10,004 exactly.");
+        if (ParseMmcssRelativePriority(null) != ("default", (int?)null) ||
+            ParseMmcssRelativePriority("normal") != ("normal", (int?)0) ||
+            ParseMmcssRelativePriority("high") != ("high", (int?)1) ||
+            ParseMmcssRelativePriority("critical") != ("critical", (int?)2))
+            throw new InvalidOperationException("The optional capture-thread MMCSS relative-priority mapping is incorrect.");
 
         var generatedCaptureGate = new GeneratedCaptureVerdictInput(true, true, 479_520, 479_520,
             false, true, false, false, true, true, true, true, true, 0, 0);
@@ -681,6 +686,7 @@ internal static class Program
                 activeSilentPacketRejectedButWarmupSilenceExcluded = silentFlagClassification,
                 strictRoundtripRejectsDeadlineMissesGetBufferErrorsAndActiveSilence = !strictRejectsServiceFaults,
                 boundedCallbackTenThousandEventWindowVerified = eventWindowIndicesCorrect,
+                captureMmcssPriorityOptionsMapToAvrtValues = true,
                 eventWaitTimeoutAloneIsInconclusive = ApplyEventWaitObservation("PASS", 1) == "INCONCLUSIVE",
                 droppedCaptureFramesRemainReportedAsPositionGaps = true,
                 missingSourceFrameWithContinuousDevicePositionsRejected = hiddenDropIntegrity.MismatchSamples > 0,
@@ -1129,6 +1135,7 @@ internal static class Program
             _ => throw new ArgumentException("mode must be shared or exclusive"),
         };
         var bufferMs = ParseInt(Option(options, "buffer-ms") ?? "40", 1, 2000, "buffer-ms");
+        var captureMmcssPriority = ParseMmcssRelativePriority(Option(options, "capture-mmcss-priority"));
         var seconds = ParseInt(Option(options, "seconds") ?? (stress ? "120" : "8"), 2, MaximumRunSeconds, "seconds");
         var renderTailGuardMs = ParseInt(Option(options, "render-tail-ms") ?? "100", 0, 2000, "render-tail-ms");
         var deviceModeName = (Option(options, "device-mode") ?? "identity").ToLowerInvariant();
@@ -1244,7 +1251,7 @@ internal static class Program
         }
         using var recorder = shareMode == AudioClientShareMode.Shared ? recorderBuilder.Build() : null;
         using var exclusiveRecorder = shareMode == AudioClientShareMode.Exclusive
-            ? new ExclusiveEventWasapiCapture(captureDevice, waveFormat, bufferMs, rawCapture)
+            ? new ExclusiveEventWasapiCapture(captureDevice, waveFormat, bufferMs, rawCapture, captureMmcssPriority.Priority)
             : null;
 
         var captureClientFormat = recorder?.WaveFormat ?? exclusiveRecorder!.WaveFormat;
@@ -1814,6 +1821,9 @@ internal static class Program
         private readonly long[] _eventWaitDurationHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
         private readonly long[] _eventLoopIntervalHistogram = new long[HistogramUpperBoundsMicroseconds.Length + 1];
         private long _mmcssRegistered;
+        private long _mmcssPriorityApplied;
+        private long _mmcssPriorityWin32Error;
+        private readonly int? _mmcssRelativePriority;
         private long _eventWaitTimeouts;
         private long _eventWaitCount;
         private long _eventSignalReturnCount;
@@ -1844,12 +1854,14 @@ internal static class Program
         public event CaptureDataHandler? DataAvailable;
         public event Action<Exception?>? RecordingStopped;
 
-        public ExclusiveEventWasapiCapture(MMDevice device, WaveFormat format, int bufferMilliseconds, bool rawMode)
+        public ExclusiveEventWasapiCapture(MMDevice device, WaveFormat format, int bufferMilliseconds, bool rawMode,
+            int? mmcssRelativePriority = null)
         {
             _deviceId = device.ID;
             WaveFormat = format;
             _bufferMilliseconds = bufferMilliseconds;
             _rawMode = rawMode;
+            _mmcssRelativePriority = mmcssRelativePriority;
         }
 
         public void StartRecording()
@@ -1914,6 +1926,12 @@ internal static class Program
             var taskIndex = 0u;
             var mmcssHandle = AvSetMmThreadCharacteristicsW("Pro Audio", ref taskIndex);
             Interlocked.Exchange(ref _mmcssRegistered, mmcssHandle != IntPtr.Zero ? 1 : 0);
+            if (_mmcssRelativePriority is int mmcssPriority)
+            {
+                var priorityApplied = mmcssHandle != IntPtr.Zero && AvSetMmThreadPriority(mmcssHandle, mmcssPriority);
+                Interlocked.Exchange(ref _mmcssPriorityApplied, priorityApplied ? 1 : 0);
+                Interlocked.Exchange(ref _mmcssPriorityWin32Error, priorityApplied ? 0 : Marshal.GetLastWin32Error());
+            }
             MMDeviceEnumerator? enumerator = null;
             MMDevice? device = null;
             AudioClient? client = null;
@@ -2152,6 +2170,9 @@ internal static class Program
             captureComApartment = "MTA; client created, initialized, started, serviced and released on the capture thread",
             mmcssRequested = "Pro Audio",
             mmcssRegistered = Interlocked.Read(ref _mmcssRegistered) != 0,
+            mmcssRelativePriorityRequested = MmcssRelativePriorityName(_mmcssRelativePriority),
+            mmcssRelativePriorityApplied = _mmcssRelativePriority is null ? (bool?)null : Interlocked.Read(ref _mmcssPriorityApplied) != 0,
+            mmcssRelativePriorityWin32Error = Interlocked.Read(ref _mmcssPriorityWin32Error),
             requestedBufferMs = _bufferMilliseconds,
             negotiatedBufferFrames = Interlocked.Read(ref _negotiatedBufferFrames),
             negotiatedBufferMs = Interlocked.Read(ref _negotiatedBufferFrames) * 1000.0 / WaveFormat.SampleRate,
@@ -3239,6 +3260,10 @@ internal static class Program
     [DllImport("avrt.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "AvSetMmThreadCharacteristicsW")]
     private static extern IntPtr AvSetMmThreadCharacteristicsW(string taskName, ref uint taskIndex);
 
+    [DllImport("avrt.dll", SetLastError = true, EntryPoint = "AvSetMmThreadPriority")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AvSetMmThreadPriority(IntPtr avrtHandle, int priority);
+
     [DllImport("avrt.dll", SetLastError = true, EntryPoint = "AvRevertMmThreadCharacteristics")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AvRevertMmThreadCharacteristics(IntPtr avrtHandle);
@@ -3310,6 +3335,24 @@ internal static class Program
 
     private static string? Option(Dictionary<string, string> options, string name) => options.TryGetValue(name, out var value) ? value : null;
 
+    private static (string Name, int? Priority) ParseMmcssRelativePriority(string? value) => value?.ToLowerInvariant() switch
+    {
+        null or "default" => ("default", null),
+        "normal" => ("normal", 0),
+        "high" => ("high", 1),
+        "critical" => ("critical", 2),
+        _ => throw new ArgumentException("capture-mmcss-priority must be default, normal, high, or critical"),
+    };
+
+    private static string MmcssRelativePriorityName(int? value) => value switch
+    {
+        null => "default",
+        0 => "normal",
+        1 => "high",
+        2 => "critical",
+        _ => $"unknown ({value})",
+    };
+
     private static int ParseInt(string text, int min, int max, string name)
     {
         if (!int.TryParse(text, out var value) || value < min || value > max)
@@ -3340,7 +3383,7 @@ internal static class Program
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5 (max 1800)] [--buffer-ms 40] [--raw-capture true|false (noise defaults true)] [--outdir captures/generated]");
-        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 8 (max 1800)] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
+        Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--capture-mmcss-priority default|normal|high|critical] [--seconds 8 (max 1800)] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
         Console.WriteLine("  trn01-uac stress --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--seconds 120 (max 1800)] [--render-tail-ms 100]");
         Console.WriteLine("Run uses the selected device-to-host capture endpoint, not Windows system loopback capture.");
     }
