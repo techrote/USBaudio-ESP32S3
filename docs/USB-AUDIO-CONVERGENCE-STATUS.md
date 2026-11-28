@@ -10,7 +10,7 @@
 | Numerical identity, frame buffers and native regressions | **PASS** | PR #23 native audio-core/renderer tests include exhaustive PCM16 identity, frame-aligned ring behavior and lifecycle recovery. Its continuity oracle rejects loss, duplication, reorder, corruption, reset, channel swap and truncation. |
 | Descriptor validation | **PASS compiled / NOT-RUN on wire** | Hosted ELF extraction validates all six PR #23 profiles and the three TRN-01 renderers. The common UAC configuration descriptor is 261 bytes. No independent USB bus capture was made. |
 | Windows evaluator build and offline checks | **PASS** | PR #23 locked utility checks and PR #28 corrected recorder builds/offline tests pass hosted CI. The direct exclusive path uses an MTA-owned event-driven WASAPI client and does not call `GetNextPacketSize` in exclusive mode. |
-| Physical Windows UAC enumeration | **PASS historically / CURRENT BOARD MAPPING UNRESOLVED** | Prior Windows evidence showed Board A's UAC2 playback/capture plus optional HID and a separate capture-only UAC endpoint on the in-box class driver. The current PnP inventory shows `303A:8051` capture-only and COM23 Serial/JTAG, with `303A:8001` absent. No current PCB-to-endpoint mapping is claimed. |
+| Physical Windows UAC enumeration | **PASS historically / CURRENT BOARD MAPPING UNRESOLVED** | Prior Windows evidence showed Board A's UAC2 playback/capture plus optional HID and a separate capture-only UAC endpoint on the in-box class driver. The latest PnP snapshot shows the `303A:8001` composite playback/capture device and a separate `303A:1001` Serial/JTAG device on COM23; `303A:8051` is absent. No current PCB-to-endpoint mapping is claimed. |
 | Stereo playback, capture and duplex | **PASS on historical Board A** | Exclusive duplex identity compared 8,616,000 frames over 180 seconds at a requested 10 ms WASAPI buffer with zero PCM mismatches. Capture-only R3 synthesis also returned measurable stereo audio. |
 | Exact digital identity | **PASS exclusive / FAIL strict shared** | The historical exclusive identity run was bit-exact for 180 seconds. Shared raw identity differed by up to 2 PCM16 LSB and reported a Windows discontinuity flag; its cause is unresolved. |
 | Sustained capture/streaming | **PARTIAL** | A corrected-recorder 30-minute exclusive capture on the capture-only R3 endpoint completed 86,406,720 stereo frames. It recorded zero WASAPI discontinuity/timestamp flags, device-position gaps/overlaps, buffer errors, event timeouts or host service deadline misses. This is a **recording PASS**; source-sample continuity is **INCONCLUSIVE** because the musical stream had no frame-index/CRC oracle. Historical R3 host-position gaps remain open. Three clean five-minute duplex trials and an oracle-backed 30-minute run remain outstanding. |
@@ -22,9 +22,10 @@
 
 ## Current Windows and board state
 
-- The latest PnP snapshot contains native USB Serial/JTAG COM23 and the `303A:8051` capture-only UAC function. The composite `303A:8001` function is absent. This state is consistent with one board in ROM/serial mode and one running capture-only firmware, but the physical cable mapping is unresolved.
-- No flash or eFuse write was made during this convergence update. The 30-minute capture used the running capture-only endpoint; its exact installed firmware hash was not reread.
-- Do not infer Board A or Board B from COM number alone. Re-establish the PCB mapping before any further flash or board-specific qualification.
+- The latest PnP snapshot contains the `303A:8001` composite playback/capture device and a separate `303A:1001` USB Serial/JTAG device on COM23; the capture-only `303A:8051` endpoint is absent. In an earlier unplug observation, only COM23 disappeared while `303A:8051` remained, so that action did not identify either audio board.
+- Read-only esptool probes on CH340 ports COM21 and COM24 both identified ESP8266 chips rather than ESP32-S3. Do not use those ports for this mission's S3 firmware.
+- No flash or eFuse write was made during this convergence update. The 30-minute capture used `303A:8051` at the time of capture; its exact installed firmware hash was not reread.
+- Do not infer Board A or Board B from COM number alone. The current physical board mapping remains unresolved, and the diagnostic sequence image remains unflashed.
 
 ## Reproducibility and population handover
 
