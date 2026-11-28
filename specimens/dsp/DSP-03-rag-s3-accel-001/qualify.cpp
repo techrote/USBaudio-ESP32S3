@@ -246,6 +246,35 @@ template<class F> void bench(const char* id,unsigned n,unsigned units,F fn){
     vTaskDelay(1);
 #endif
 }
+#ifdef ESP_PLATFORM
+void memory_bench(){
+    // Matched aligned allocation, combined working set = 2*n*sizeof(float).
+    for(unsigned n:{512u,2048u,8192u,32768u}){
+        for(bool external:{false,true}){
+            uint32_t caps=MALLOC_CAP_8BIT|(external?MALLOC_CAP_SPIRAM:MALLOC_CAP_INTERNAL);
+            float* x=static_cast<float*>(heap_caps_aligned_alloc(16,n*sizeof(float),caps));
+            float* y=static_cast<float*>(heap_caps_aligned_alloc(16,n*sizeof(float),caps));
+            if(!x||!y){
+                std::printf("SKIP,memory_%s,%u,allocation_unavailable\n",external?"psram":"internal",n);
+                heap_caps_free(x);heap_caps_free(y);continue;
+            }
+            for(unsigned i=0;i<n;++i){x[i]=a[i%N];y[i]=b[i%N];}
+            const double ref=oracle_dot(x,y,n);
+            float opt=0;bool ok=aes3_dot(x,y,n,opt);
+            // Error bound is conservative, grows with term count; report actual error.
+            double tol=1e-6*n;
+            if(!ok||!std::isfinite(opt)||std::fabs(opt-ref)>tol||std::fabs(dot(x,y,n)-ref)>tol){
+                std::printf("MEMORY_FAIL,%s,%u,%.12g,%.12g\n",external?"psram":"internal",n,ref,double(opt));
+                ++failures;
+            }else{
+                bench(external?"memory_psram_dot":"memory_internal_dot",n,n,[&]{return dot(x,y,n);});
+                bench(external?"memory_psram_aes3":"memory_internal_aes3",n,n,[&]{float v=0;return aes3_dot(x,y,n,v)?v:std::numeric_limits<float>::quiet_NaN();});
+            }
+            heap_caps_free(x);heap_caps_free(y);
+        }
+    }
+}
+#endif
 void benchmark(){
     bench("observer_empty",0,0,[]{return 0.0f;});
     // Reinitialize to the exact deterministic input, independent of FIR tests.
@@ -299,6 +328,9 @@ void benchmark(){
     }
     bench("life_scalar",W*H,W*H,[]{life(grid,next,W,H);return float(next[0]);});
     bench("life_interior",W*H,W*H,[]{life_interior(grid,other,W,H);return float(other[0]);});
+#ifdef ESP_PLATFORM
+    memory_bench();
+#endif
 }
 int run(){
 #ifdef ESP_PLATFORM
@@ -311,8 +343,8 @@ int run(){
     std::puts("SCHEMA,QUALITY,id,count,max_abs,rmse,bias,signal_to_error_dB");
     std::puts("SCHEMA,BENCH,id,block,work_units,reps,median_ns,p95_ns,p99_ns,max_ns");
     init();numerical();
-    std::printf("SUMMARY,%u,%u\n",checks,failures);
     if(!failures)benchmark();
+    std::printf("SUMMARY,%u,%u\n",checks,failures);
     std::puts("END");return failures?1:0;
 }
 } // namespace

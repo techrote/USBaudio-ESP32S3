@@ -75,6 +75,12 @@ jobs:
           xtensa-esp-elf-objdump -d --disassemble=dsps_dotprod_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-dot-disassembly.txt
           grep -qi 'ee.ldf.128.ip' evidence/aes3-dot-disassembly.txt
           grep -qi 'madd.s' evidence/aes3-dot-disassembly.txt
+          xtensa-esp-elf-objdump -d --disassemble=dsps_fft2r_fc32_aes3_ evidence/s3_accel_benchmark.elf > evidence/aes3-fft-disassembly.txt
+          grep -qi 'ee.ldf.64.ip' evidence/aes3-fft-disassembly.txt
+          xtensa-esp-elf-objdump -d --disassemble=dsps_biquad_f32_aes3 evidence/s3_accel_benchmark.elf > evidence/aes3-biquad-disassembly.txt
+          grep -qi 'madd.s' evidence/aes3-biquad-disassembly.txt
+          cp "$ESP_DSP_PATH/LICENSE" evidence/ESP-DSP-LICENSE
+          cp "$IDF_PATH/LICENSE" evidence/ESP-IDF-LICENSE
           (cd evidence && sha256sum *.bin *.elf > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
