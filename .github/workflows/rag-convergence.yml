@@ -29,6 +29,7 @@ jobs:
           node --version
           node research/rag-compute-001/verify.mjs | tee convergence-evidence/node-replay.txt
           python3 research/rag-convergence-001/independent.py | tee convergence-evidence/independent.json
+          python3 research/rag-convergence-001/cluster.py convergence-evidence/cluster.csv
           python3 research/rag-convergence-001/retrieval.py convergence-evidence | tee convergence-evidence/retrieval-summary.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
