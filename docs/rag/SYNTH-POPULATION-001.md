@@ -17,6 +17,12 @@ The [collection guide](../synth/README.md),
 for exact revisions and gate status. None of the records below claims physical
 USB admission, S3 deadlines, measured target polyphony or subjective listening.
 
+Qualified application source: `7da4c083b1c7027466520576e4293f1cbc12585b`.
+[Final synthesis CI](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630):
+17/17 jobs PASS, including twelve target builds, four native configurations and
+the 31-WAV audition/comparison job. See the [immutable receipt](../../research/usb-synth-population-001/closure.json).
+Subsequent archival documentation does not change the qualified application.
+
 ## SYN-POP-001 — Six independently implemented instrument architectures
 
 **HOST-REPRODUCED / BUILD-REPRODUCED; physical NOT-RUN.** SYN-01A Copperline is an

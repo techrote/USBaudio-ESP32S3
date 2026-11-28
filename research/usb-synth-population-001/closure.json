@@ -1,0 +1,1421 @@
+{
+  "schema": "usb-synth-population-closure-v1",
+  "disposition": "DRAFT/HOLD",
+  "application_source": {
+    "repository": "https://github.com/techrote/USBaudio-ESP32S3",
+    "commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+    "tree": "1f3687a6343365bd62a0d345b09770b5ba197189"
+  },
+  "archive_scope": "Subsequent archival commit changes reports/catalogue/receipts only; application and workflow bytes remain at the qualified source.",
+  "specimens_implemented_and_target_built": 6,
+  "target_profiles_built": 12,
+  "physical_usb_qualified": 0,
+  "hosted_runs": [
+    {
+      "id": 46107857630,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630",
+      "name": "USB synth population qualification",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "jobs": [
+        {
+          "id": 140864534266,
+          "name": "Offline audition and comparative evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534459,
+          "name": "Native / gcc-O3",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534461,
+          "name": "Native / gcc-O2",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534463,
+          "name": "Native / sanitizers",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534478,
+          "name": "SYN-01A-subtractive / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534528,
+          "name": "Native / clang-O3",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534553,
+          "name": "SYN-02A-phase-garden / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534596,
+          "name": "SYN-01B-wavetable / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534604,
+          "name": "SYN-02A-phase-garden / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534611,
+          "name": "SYN-04A-seed-choir / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534622,
+          "name": "SYN-03A-modal-glass / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534642,
+          "name": "SYN-01B-wavetable / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534646,
+          "name": "SYN-03A-modal-glass / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534673,
+          "name": "SYN-01A-subtractive / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534685,
+          "name": "SYN-04A-seed-choir / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534692,
+          "name": "SYN-03B-string-field / uac target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        },
+        {
+          "id": 140864534728,
+          "name": "SYN-03B-string-field / midi target",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857630
+        }
+      ]
+    },
+    {
+      "id": 46107857534,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857534",
+      "name": "RAG convergence computational evidence",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "jobs": [
+        {
+          "id": 140864534212,
+          "name": "computational",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857534
+        },
+        {
+          "id": 140864534410,
+          "name": "archive-recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 46107857534
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15248955087,
+      "name": "synth-SYN-03B-string-field-uac",
+      "size_in_bytes": 2646748,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248955087",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248955087/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:36:14Z",
+      "expires_at": "2026-12-28T04:36:12Z",
+      "updated_at": "2026-11-28T04:36:14Z",
+      "digest": "sha256:9f550579b63ac6c32ca7ce28a5736d16fc7cc9d64497093a3526a98d50b8860f",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248840235,
+      "name": "synth-SYN-02A-phase-garden-midi",
+      "size_in_bytes": 2684263,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248840235",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248840235/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:33:07Z",
+      "expires_at": "2026-12-28T04:33:06Z",
+      "updated_at": "2026-11-28T04:33:07Z",
+      "digest": "sha256:47b7ee0d77bd86408707a1cebb0372c53c5f90a00020a41b5180c41cab152a93",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248765335,
+      "name": "synth-SYN-01A-subtractive-midi",
+      "size_in_bytes": 2671832,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248765335",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248765335/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:32:52Z",
+      "expires_at": "2026-12-28T04:32:50Z",
+      "updated_at": "2026-11-28T04:32:52Z",
+      "digest": "sha256:ea87f9654b8e890a18d503d76dc8177c546f93211812b009e3ed8cf0bb3cba2b",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248686070,
+      "name": "synth-SYN-03A-modal-glass-midi",
+      "size_in_bytes": 2701142,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248686070",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248686070/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:35:59Z",
+      "expires_at": "2026-12-28T04:35:58Z",
+      "updated_at": "2026-11-28T04:35:59Z",
+      "digest": "sha256:5cf04c2b42087c849add71f1b82e99fa484bbca5783398a1e8046228d15e69ec",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248660804,
+      "name": "synth-SYN-01A-subtractive-uac",
+      "size_in_bytes": 2650281,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248660804",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248660804/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:32:51Z",
+      "expires_at": "2026-12-28T04:32:48Z",
+      "updated_at": "2026-11-28T04:32:51Z",
+      "digest": "sha256:a4d5f81524ee6c7b973e1d7e660bededc6af9a679668d45232595751fdadcd51",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248630805,
+      "name": "synth-SYN-04A-seed-choir-uac",
+      "size_in_bytes": 2643317,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248630805",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248630805/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:36:59Z",
+      "expires_at": "2026-12-28T04:36:57Z",
+      "updated_at": "2026-11-28T04:36:59Z",
+      "digest": "sha256:42f911908e90bfd633ba1448d567ba145f65b9dd0f5d54a06453d207ef25d59a",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248536665,
+      "name": "synth-native-sanitizers",
+      "size_in_bytes": 1040699,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248536665",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248536665/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:31:21Z",
+      "expires_at": "2026-12-28T04:31:20Z",
+      "updated_at": "2026-11-28T04:31:21Z",
+      "digest": "sha256:b25366c64c08155a079b5ee3537bd193764e03bcc6b07243312670717519d665",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248417413,
+      "name": "synth-SYN-02A-phase-garden-uac",
+      "size_in_bytes": 2662485,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248417413",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248417413/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:33:44Z",
+      "expires_at": "2026-12-28T04:33:42Z",
+      "updated_at": "2026-11-28T04:33:44Z",
+      "digest": "sha256:dcae7a392ce4ac5bd85eda342df79eaee20ce27d87e54266d1c0a47f879c0aa2",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248327161,
+      "name": "synth-native-gcc-O2",
+      "size_in_bytes": 219238,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248327161",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248327161/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:30:50Z",
+      "expires_at": "2026-12-28T04:30:49Z",
+      "updated_at": "2026-11-28T04:30:50Z",
+      "digest": "sha256:921689b3cf2a783a5cdf500ef79160455d8080444d42c3f0db0ae0246436e87d",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248292221,
+      "name": "synth-native-capacity-and-comparisons",
+      "size_in_bytes": 54608,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248292221",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248292221/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:31:28Z",
+      "expires_at": "2026-12-28T04:31:27Z",
+      "updated_at": "2026-11-28T04:31:28Z",
+      "digest": "sha256:9fc38cf90dcfe65859a1f9b7ee7a164c4ffb3e36d408244b11ef226696ee04ba",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248253195,
+      "name": "synth-SYN-04A-seed-choir-midi",
+      "size_in_bytes": 2665953,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248253195",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248253195/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:36:50Z",
+      "expires_at": "2026-12-28T04:36:48Z",
+      "updated_at": "2026-11-28T04:36:50Z",
+      "digest": "sha256:4318b0a8132eb763289696f0e7f9b236fcb0d4865a7f620dc38c0b5030342239",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248192885,
+      "name": "synth-SYN-01B-wavetable-midi",
+      "size_in_bytes": 2699389,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248192885",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248192885/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:34:02Z",
+      "expires_at": "2026-12-28T04:34:01Z",
+      "updated_at": "2026-11-28T04:34:02Z",
+      "digest": "sha256:6767ffd81ce7642a8f6f48e752d0bd23eb2232ae0c7b47c923c07c801ed3f3b8",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248113075,
+      "name": "synth-audition-31-presets",
+      "size_in_bytes": 106031868,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248113075",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248113075/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:31:27Z",
+      "expires_at": "2026-12-28T04:31:22Z",
+      "updated_at": "2026-11-28T04:31:27Z",
+      "digest": "sha256:55c604321ddb53c787d0b563b0d10b34fdf316720d9608adae3a510c3d6afccc",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248108095,
+      "name": "synth-native-clang-O3",
+      "size_in_bytes": 232019,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248108095",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248108095/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:30:59Z",
+      "expires_at": "2026-12-28T04:30:58Z",
+      "updated_at": "2026-11-28T04:30:59Z",
+      "digest": "sha256:c7252537146694f2a78b5eb340fccd7750bfb965cf90e5b80fca6380e31adddf",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248044301,
+      "name": "synth-SYN-03A-modal-glass-uac",
+      "size_in_bytes": 2682782,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248044301",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248044301/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:35:20Z",
+      "expires_at": "2026-12-28T04:35:17Z",
+      "updated_at": "2026-11-28T04:35:20Z",
+      "digest": "sha256:cb92aaa16499c1567c4ee57bc5812825c0253751e9e5941958b32cb241d8ceec",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15247848713,
+      "name": "synth-SYN-01B-wavetable-uac",
+      "size_in_bytes": 2679101,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247848713",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247848713/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:33:41Z",
+      "expires_at": "2026-12-28T04:33:40Z",
+      "updated_at": "2026-11-28T04:33:41Z",
+      "digest": "sha256:c336d436d696d8a0b3acca73316613eca7aca399e2c99f0ec82235c164941cf6",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15247689160,
+      "name": "synth-native-gcc-O3",
+      "size_in_bytes": 254563,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247689160",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247689160/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:30:55Z",
+      "expires_at": "2026-12-28T04:30:54Z",
+      "updated_at": "2026-11-28T04:30:55Z",
+      "digest": "sha256:d33d8454c0d1429e159424ddd1f8f561839fd77b9bfb09176462dcf3c0927e74",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15247639793,
+      "name": "synth-SYN-03B-string-field-midi",
+      "size_in_bytes": 2669413,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247639793",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247639793/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:36:09Z",
+      "expires_at": "2026-12-28T04:36:06Z",
+      "updated_at": "2026-11-28T04:36:09Z",
+      "digest": "sha256:13eec2099ac1b35de972e5a035857c9a989fa00313e9b5127f52b319bac40ba6",
+      "workflow_run": {
+        "id": 46107857630,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15248372009,
+      "name": "convergence-computational",
+      "size_in_bytes": 60076,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248372009",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15248372009/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:30:42Z",
+      "expires_at": "2027-02-26T04:30:28Z",
+      "updated_at": "2026-11-28T04:30:42Z",
+      "digest": "sha256:723cffa8288838256574808e336c235cdf520d94ef7ab69596400cc1af7b90d0",
+      "workflow_run": {
+        "id": 46107857534,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    },
+    {
+      "id": 15247853445,
+      "name": "convergence-archive-recovery",
+      "size_in_bytes": 527038,
+      "url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247853445",
+      "archive_download_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/actions/artifacts/15247853445/zip",
+      "expired": false,
+      "created_at": "2026-11-28T04:30:46Z",
+      "expires_at": "2027-02-26T04:30:28Z",
+      "updated_at": "2026-11-28T04:30:46Z",
+      "digest": "sha256:60b2b4bb8f50a4e6e4e3ab7adb300692c8118851478df00a8034746a55d32f96",
+      "workflow_run": {
+        "id": 46107857534,
+        "repository_id": 1475061488,
+        "head_repository_id": 1475061488,
+        "head_branch": "synth/usb-synth-population-001",
+        "head_sha": "7da4c083b1c7027466520576e4293f1cbc12585b"
+      }
+    }
+  ],
+  "download_digest_verification": [
+    {
+      "artifact_id": 15248536665,
+      "name": "synth-native-sanitizers",
+      "bytes": 1040699,
+      "sha256": "b25366c64c08155a079b5ee3537bd193764e03bcc6b07243312670717519d665",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248327161,
+      "name": "synth-native-gcc-O2",
+      "bytes": 219238,
+      "sha256": "921689b3cf2a783a5cdf500ef79160455d8080444d42c3f0db0ae0246436e87d",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248292221,
+      "name": "synth-native-capacity-and-comparisons",
+      "bytes": 54608,
+      "sha256": "9fc38cf90dcfe65859a1f9b7ee7a164c4ffb3e36d408244b11ef226696ee04ba",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248113075,
+      "name": "synth-audition-31-presets",
+      "bytes": 106031868,
+      "sha256": "55c604321ddb53c787d0b563b0d10b34fdf316720d9608adae3a510c3d6afccc",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248108095,
+      "name": "synth-native-clang-O3",
+      "bytes": 232019,
+      "sha256": "c7252537146694f2a78b5eb340fccd7750bfb965cf90e5b80fca6380e31adddf",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15247689160,
+      "name": "synth-native-gcc-O3",
+      "bytes": 254563,
+      "sha256": "d33d8454c0d1429e159424ddd1f8f561839fd77b9bfb09176462dcf3c0927e74",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248840235,
+      "name": "synth-SYN-02A-phase-garden-midi",
+      "bytes": 2684263,
+      "sha256": "47b7ee0d77bd86408707a1cebb0372c53c5f90a00020a41b5180c41cab152a93",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248765335,
+      "name": "synth-SYN-01A-subtractive-midi",
+      "bytes": 2671832,
+      "sha256": "ea87f9654b8e890a18d503d76dc8177c546f93211812b009e3ed8cf0bb3cba2b",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248660804,
+      "name": "synth-SYN-01A-subtractive-uac",
+      "bytes": 2650281,
+      "sha256": "a4d5f81524ee6c7b973e1d7e660bededc6af9a679668d45232595751fdadcd51",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248417413,
+      "name": "synth-SYN-02A-phase-garden-uac",
+      "bytes": 2662485,
+      "sha256": "dcae7a392ce4ac5bd85eda342df79eaee20ce27d87e54266d1c0a47f879c0aa2",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248192885,
+      "name": "synth-SYN-01B-wavetable-midi",
+      "bytes": 2699389,
+      "sha256": "6767ffd81ce7642a8f6f48e752d0bd23eb2232ae0c7b47c923c07c801ed3f3b8",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15247848713,
+      "name": "synth-SYN-01B-wavetable-uac",
+      "bytes": 2679101,
+      "sha256": "c336d436d696d8a0b3acca73316613eca7aca399e2c99f0ec82235c164941cf6",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248955087,
+      "name": "synth-SYN-03B-string-field-uac",
+      "bytes": 2646748,
+      "sha256": "9f550579b63ac6c32ca7ce28a5736d16fc7cc9d64497093a3526a98d50b8860f",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248686070,
+      "name": "synth-SYN-03A-modal-glass-midi",
+      "bytes": 2701142,
+      "sha256": "5cf04c2b42087c849add71f1b82e99fa484bbca5783398a1e8046228d15e69ec",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248630805,
+      "name": "synth-SYN-04A-seed-choir-uac",
+      "bytes": 2643317,
+      "sha256": "42f911908e90bfd633ba1448d567ba145f65b9dd0f5d54a06453d207ef25d59a",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248253195,
+      "name": "synth-SYN-04A-seed-choir-midi",
+      "bytes": 2665953,
+      "sha256": "4318b0a8132eb763289696f0e7f9b236fcb0d4865a7f620dc38c0b5030342239",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248044301,
+      "name": "synth-SYN-03A-modal-glass-uac",
+      "bytes": 2682782,
+      "sha256": "cb92aaa16499c1567c4ee57bc5812825c0253751e9e5941958b32cb241d8ceec",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15247639793,
+      "name": "synth-SYN-03B-string-field-midi",
+      "bytes": 2669413,
+      "sha256": "13eec2099ac1b35de972e5a035857c9a989fa00313e9b5127f52b319bac40ba6",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15248372009,
+      "name": "convergence-computational",
+      "bytes": 60076,
+      "sha256": "723cffa8288838256574808e336c235cdf520d94ef7ab69596400cc1af7b90d0",
+      "verified": "PASS"
+    },
+    {
+      "artifact_id": 15247853445,
+      "name": "convergence-archive-recovery",
+      "bytes": 527038,
+      "sha256": "60b2b4bb8f50a4e6e4e3ab7adb300692c8118851478df00a8034746a55d32f96",
+      "verified": "PASS"
+    }
+  ],
+  "native": [
+    {
+      "configuration": "gcc-O2",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O2"
+      ],
+      "status": "PASS",
+      "physical_usb": "NOT-RUN",
+      "specimen_count": 6,
+      "transport": {
+        "status": "PASS",
+        "assertions": 9604774,
+        "concurrent_packets": 100000,
+        "midi_cases": 4096
+      },
+      "adapter": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "modal_hidden_state": {
+        "specimen": "SYN-03A",
+        "suite": "hidden-state-safety",
+        "checks": 3,
+        "failures": 0,
+        "subnormal_observations": 0,
+        "physical_usb": "NOT-RUN"
+      }
+    },
+    {
+      "configuration": "gcc-O3",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O3"
+      ],
+      "status": "PASS",
+      "physical_usb": "NOT-RUN",
+      "specimen_count": 6,
+      "transport": {
+        "status": "PASS",
+        "assertions": 9604774,
+        "concurrent_packets": 100000,
+        "midi_cases": 4096
+      },
+      "adapter": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "modal_hidden_state": {
+        "specimen": "SYN-03A",
+        "suite": "hidden-state-safety",
+        "checks": 3,
+        "failures": 0,
+        "subnormal_observations": 0,
+        "physical_usb": "NOT-RUN"
+      }
+    },
+    {
+      "configuration": "clang-O3",
+      "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O3"
+      ],
+      "status": "PASS",
+      "physical_usb": "NOT-RUN",
+      "specimen_count": 6,
+      "transport": {
+        "status": "PASS",
+        "assertions": 9604774,
+        "concurrent_packets": 100000,
+        "midi_cases": 4096
+      },
+      "adapter": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "modal_hidden_state": {
+        "specimen": "SYN-03A",
+        "suite": "hidden-state-safety",
+        "checks": 3,
+        "failures": 0,
+        "subnormal_observations": 0,
+        "physical_usb": "NOT-RUN"
+      }
+    },
+    {
+      "configuration": "sanitizers",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flags": [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ],
+      "status": "PASS",
+      "physical_usb": "NOT-RUN",
+      "specimen_count": 6,
+      "transport": {
+        "status": "PASS",
+        "assertions": 9604774,
+        "concurrent_packets": 100000,
+        "midi_cases": 4096
+      },
+      "adapter": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "modal_hidden_state": {
+        "specimen": "SYN-03A",
+        "suite": "hidden-state-safety",
+        "checks": 3,
+        "failures": 0,
+        "subnormal_observations": 0,
+        "physical_usb": "NOT-RUN"
+      }
+    }
+  ],
+  "target_builds": [
+    {
+      "specimen": "SYN-01A",
+      "name": "Copperline",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "d3a49d90901b1f10886efdd42c2295263105e1ac13cee95d48933c7e8ad3d60e",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_01a.bin",
+        "bytes": 230208,
+        "sha256": "b2fd70893830673f66f664d31e3a6eb634b627ff73f28a5ec00ada633543aa3c"
+      },
+      "elf": {
+        "path": "syn_01a.elf",
+        "bytes": 4471224,
+        "sha256": "6468fe8feb5c36ec3563b6fac0ad506cd9d3dd0ac9e9c1a66772bbe81b6a82b5"
+      },
+      "engine_state_symbol_bytes": 1224,
+      "native_engine_state_bytes": 1224,
+      "linker_diram_used_bytes": 57927,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_01a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248660804,
+      "artifact_sha256": "a4d5f81524ee6c7b973e1d7e660bededc6af9a679668d45232595751fdadcd51",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-01A",
+      "name": "Copperline",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "4c97604961e8a53c0fcb8439726412379f4c3cfe7272da27d1184d9135c9e153",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_01a.bin",
+        "bytes": 232304,
+        "sha256": "eb2952175d3efe993b099854d495440994152bc27b8a2065a2505a9c658932ea"
+      },
+      "elf": {
+        "path": "syn_01a.elf",
+        "bytes": 4503028,
+        "sha256": "0cbacb06b9605aadd091fddcfdd472feb58b012d3ea988115bcdaed2fa1a96d3"
+      },
+      "engine_state_symbol_bytes": 1224,
+      "native_engine_state_bytes": 1224,
+      "linker_diram_used_bytes": 58599,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_01a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248765335,
+      "artifact_sha256": "ea87f9654b8e890a18d503d76dc8177c546f93211812b009e3ed8cf0bb3cba2b",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-01B",
+      "name": "Prismatic",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "d5b861371469205b2f9e68f87ec30fee8ac6f85a85fbe9405c331a712c0da8fe",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_01b.bin",
+        "bytes": 244544,
+        "sha256": "1aaa5c6ad7e1ce5e6fd425dcaebdf146b4f2f62c8ce42a9d61ac5138e58992bf"
+      },
+      "elf": {
+        "path": "syn_01b.elf",
+        "bytes": 4489956,
+        "sha256": "cdc5b7da8132f6c94a3d038afbcd30a9e2e3a15768d6af092127d43fe7ae40a9"
+      },
+      "engine_state_symbol_bytes": 15228,
+      "native_engine_state_bytes": 15228,
+      "linker_diram_used_bytes": 71927,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_01b.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15247848713,
+      "artifact_sha256": "c336d436d696d8a0b3acca73316613eca7aca399e2c99f0ec82235c164941cf6",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-01B",
+      "name": "Prismatic",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "7da4c1df30eb883fb02d29eff20cee5633b8a23b44c6b92e864b9ec5480c4679",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_01b.bin",
+        "bytes": 246640,
+        "sha256": "957e48f62569931b939d703566fa564a3d56b11fca84f402b6c3f31d6eb40b7a"
+      },
+      "elf": {
+        "path": "syn_01b.elf",
+        "bytes": 4517656,
+        "sha256": "1b82d3b3a181b25fa96b263064a24d1481b3a0ec6294035bc9e7a547b6080f38"
+      },
+      "engine_state_symbol_bytes": 15228,
+      "native_engine_state_bytes": 15228,
+      "linker_diram_used_bytes": 72599,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_01b.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248192885,
+      "artifact_sha256": "6767ffd81ce7642a8f6f48e752d0bd23eb2232ae0c7b47c923c07c801ed3f3b8",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-02A",
+      "name": "Phase Garden",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "5a8696f1beab8dac099f622475b5380378da4a210037e19a13408dae9d310832",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_02a.bin",
+        "bytes": 231888,
+        "sha256": "e1ae3563e6ed6dee3db8102fd856ba566441ccaab345e9dc2c915d0ad12f8ffe"
+      },
+      "elf": {
+        "path": "syn_02a.elf",
+        "bytes": 4477224,
+        "sha256": "57f5cef74468b0e4b82e6908d48bb6afd84cba825e276a65628a202b319f1c86"
+      },
+      "engine_state_symbol_bytes": 5020,
+      "native_engine_state_bytes": 5020,
+      "linker_diram_used_bytes": 61719,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_02a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248417413,
+      "artifact_sha256": "dcae7a392ce4ac5bd85eda342df79eaee20ce27d87e54266d1c0a47f879c0aa2",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-02A",
+      "name": "Phase Garden",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "eec8188c88c00b690e7291eef6d347df14bc36acb7358b8021c47fcd693e54c8",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_02a.bin",
+        "bytes": 233984,
+        "sha256": "239ed5ddedcc52fd39497fea8681d58bad303402dfbf4d57419ffdb7c62c5377"
+      },
+      "elf": {
+        "path": "syn_02a.elf",
+        "bytes": 4509044,
+        "sha256": "bc18db55d78dd52a947b01934099b0361de61f552686429262f7b19fac8c3987"
+      },
+      "engine_state_symbol_bytes": 5020,
+      "native_engine_state_bytes": 5020,
+      "linker_diram_used_bytes": 62391,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_02a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248840235,
+      "artifact_sha256": "47b7ee0d77bd86408707a1cebb0372c53c5f90a00020a41b5180c41cab152a93",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-03A",
+      "name": "Modal Glass",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "134d6af1aa87f4dc22841b1be0df1b7b71305e8ed49f297cd139adac8e7c9879",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_03a.bin",
+        "bytes": 234448,
+        "sha256": "1b88960817503c5f745f9dd342904e0304c6948077fce345177489f4f2b7b1e8"
+      },
+      "elf": {
+        "path": "syn_03a.elf",
+        "bytes": 4497108,
+        "sha256": "bff6633480e7fd852449c9ddf19000c2ac4486cc10fa777fd519265520435198"
+      },
+      "engine_state_symbol_bytes": 1720,
+      "native_engine_state_bytes": 1720,
+      "linker_diram_used_bytes": 58423,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_03a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248044301,
+      "artifact_sha256": "cb92aaa16499c1567c4ee57bc5812825c0253751e9e5941958b32cb241d8ceec",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-03A",
+      "name": "Modal Glass",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "0f74f209665e120cf06fe48ee79bfc8fd3fb36f9276800e0805269adaa02d378",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_03a.bin",
+        "bytes": 236544,
+        "sha256": "96a08916759db6f5b317a8916dbfcc82f840d6605ccbfd364e726dcefcfe4057"
+      },
+      "elf": {
+        "path": "syn_03a.elf",
+        "bytes": 4528920,
+        "sha256": "cedf762e47e15d97ebdb9d455ceb3f3e62210e0cc3cdcbae2b6c0426bf6c43e0"
+      },
+      "engine_state_symbol_bytes": 1720,
+      "native_engine_state_bytes": 1720,
+      "linker_diram_used_bytes": 59095,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_03a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248686070,
+      "artifact_sha256": "5cf04c2b42087c849add71f1b82e99fa484bbca5783398a1e8046228d15e69ec",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-03B",
+      "name": "String Field",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "dbaba1a733f84e923a71cc4a65a1ada0eed8d02115a3eb124b5d48ea61a42ded",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_03b.bin",
+        "bytes": 229376,
+        "sha256": "458cdc08816a295bf89749118554d4322cc33c1cba936dc2bde921a89463431f"
+      },
+      "elf": {
+        "path": "syn_03b.elf",
+        "bytes": 4467296,
+        "sha256": "615050293f0bbb69a59201106dad1643a7505bcfff705e74174a1a8e9f502b0b"
+      },
+      "engine_state_symbol_bytes": 49784,
+      "native_engine_state_bytes": 49784,
+      "linker_diram_used_bytes": 106487,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_03b.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248955087,
+      "artifact_sha256": "9f550579b63ac6c32ca7ce28a5736d16fc7cc9d64497093a3526a98d50b8860f",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-03B",
+      "name": "String Field",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "eba6834e8cf3b8a2976dee11eb7a47fb54aeb89c164653c3c400e9c901a73014",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_03b.bin",
+        "bytes": 231472,
+        "sha256": "99ce3e1ffd20228946c0c7ab55bd9bdaa7704d37745b08f6fc645f044dbcda0d"
+      },
+      "elf": {
+        "path": "syn_03b.elf",
+        "bytes": 4499116,
+        "sha256": "c5a12f8a54223b6b3052c950923fc78d14bd5bd4427beedcadcbfa740fdabf37"
+      },
+      "engine_state_symbol_bytes": 49784,
+      "native_engine_state_bytes": 49784,
+      "linker_diram_used_bytes": 107159,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_03b.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15247639793,
+      "artifact_sha256": "13eec2099ac1b35de972e5a035857c9a989fa00313e9b5127f52b319bac40ba6",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-04A",
+      "name": "Seed Choir",
+      "profile": "uac",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 76,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 41,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "bc6b8e88a08063417f4ebdeb7e147dc0e2c721d8875c24ed7b90e28d5f0d07fb",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_04a.bin",
+        "bytes": 228912,
+        "sha256": "7737b3e5169b3785fe640a1c513f1879356bf9833472b30ad530a56182e304ae"
+      },
+      "elf": {
+        "path": "syn_04a.elf",
+        "bytes": 4466976,
+        "sha256": "ee54a14e8a940ccb90bd0c6d70ff99275fed6f7e680aeee771b2c76a7cdeb97b"
+      },
+      "engine_state_symbol_bytes": 1232,
+      "native_engine_state_bytes": 1232,
+      "linker_diram_used_bytes": 57935,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_04a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248630805,
+      "artifact_sha256": "42f911908e90bfd633ba1448d567ba145f65b9dd0f5d54a06453d207ef25d59a",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    },
+    {
+      "specimen": "SYN-04A",
+      "name": "Seed Choir",
+      "profile": "midi",
+      "build": "PASS",
+      "descriptor_validation": "PASS",
+      "descriptor_check_count": 128,
+      "negative_descriptors": {
+        "status": "PASS",
+        "evidence_class": "HOST-REPRODUCED-VALIDATOR-NEGATIVES",
+        "checker_sha256": "a2d061ae65b1298d50f402477fabeea62f5a3951b61c23b5c9669ab56ff1258c",
+        "descriptor_negative_count": 55,
+        "elf_negative_count": 3
+      },
+      "negative_descriptors_sha256": "0a7eb0091870f449a3a0d5c487cc26370fc455df81d08b5774bc453641b71216",
+      "physical_usb": "NOT-RUN",
+      "target_cpu_timing": "NOT-RUN",
+      "windows_midi_admission": "NOT-RUN",
+      "app_bin": {
+        "path": "syn_04a.bin",
+        "bytes": 231008,
+        "sha256": "f1b69b2993d90d2cf8e28d17b93d69db89a06dae06a5f1f64e79fc28219b8303"
+      },
+      "elf": {
+        "path": "syn_04a.elf",
+        "bytes": 4498780,
+        "sha256": "40eb71a1cbb9fc3aa8c4e7b56e62077c3ccb35c6980964c438c12023c71a8b20"
+      },
+      "engine_state_symbol_bytes": 1232,
+      "native_engine_state_bytes": 1232,
+      "linker_diram_used_bytes": 58607,
+      "linker_resource_scope": "Static linked memory; not runtime heap/stack headroom",
+      "flash_files": {
+        "0x0": "bootloader/bootloader.bin",
+        "0x10000": "syn_04a.bin",
+        "0x8000": "partition_table/partition-table.bin"
+      },
+      "verified_payload_files": 22,
+      "artifact_id": 15248253195,
+      "artifact_sha256": "4318b0a8132eb763289696f0e7f9b236fcb0d4865a7f620dc38c0b5030342239",
+      "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+    }
+  ],
+  "audio": {
+    "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+    "wav_count": 31,
+    "musical_presets": 29,
+    "reference_presets": 2,
+    "seconds_each": 24,
+    "total_seconds": 744,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "pcm_bits": 16,
+    "seed": 20261128,
+    "all_wav_hashes_verified": true,
+    "independent_pcm_audit": "PASS",
+    "subjective_listening": "NOT-RUN",
+    "physical_usb_capture": "NOT-RUN",
+    "audition_artifact_id": 15248113075,
+    "audition_zip_sha256": "55c604321ddb53c787d0b563b0d10b34fdf316720d9608adae3a510c3d6afccc"
+  },
+  "independent_review_files": [
+    "review-conventional.md",
+    "review-algorithmic.md",
+    "review-physical-generative.md",
+    "target-review.json",
+    "audition-review.json",
+    "native-summary.json"
+  ],
+  "retained_negative_results": [
+    "256-entry PM sine table fails declared lookup-quality budget",
+    "local LeakSanitizer unavailable under ptrace; hosted sanitizer PASS",
+    "original demo panic rearm and recursive replacement-tail growth repaired",
+    "original descriptor false-PASS cases repaired",
+    "modal per-mode subnormal tails repaired",
+    "fresh MIDI epoch race and competing startup FIFO writers repaired",
+    "local browser runtime QA NOT-RUN: Chromium executable missing"
+  ],
+  "hardware_access": "NONE",
+  "physical_usb": "NOT-RUN",
+  "physical_windows_audio": "NOT-RUN",
+  "physical_midi_coexistence": "NOT-RUN",
+  "target_deadline_capacity": "NOT-RUN",
+  "target_runtime_memory": "NOT-RUN",
+  "subjective_listening": "NOT-RUN"
+}

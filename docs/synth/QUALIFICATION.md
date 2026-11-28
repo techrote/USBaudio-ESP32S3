@@ -1,5 +1,57 @@
 # USB-SYNTH-POPULATION-001 qualification
 
+## Final qualified application revision
+
+**Six substantial instrument candidates satisfy implementation and target-build
+requirements.** Application source
+[`7da4c083b1c7027466520576e4293f1cbc12585b`](https://github.com/techrote/USBaudio-ESP32S3/commit/7da4c083b1c7027466520576e4293f1cbc12585b),
+tree `1f3687a6343365bd62a0d345b09770b5ba197189`, passed the complete
+[17-job synthesis matrix](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630).
+The [two existing corpus regression jobs](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857534)
+also passed. All receipts identify clean checked-out source. The subsequent
+archival commit adds only reports/catalogue/receipts and uses `[skip ci]` to
+avoid rebuilding unchanged application bytes; it does not claim a new tested
+application revision or change any gate to physical PASS.
+
+The [machine-readable closure](../../research/usb-synth-population-001/closure.json)
+records all 19 job conclusions, 20 artifact identities/digests, dependency pins,
+image hashes and per-gate statuses. All downloaded archive digests were verified.
+The orchestrator and an independent specialist each verified the twelve target
+packages' **264 payload hashes**; the specialist also compared all 288 extracted
+files with their ZIP members and re-extracted every actual ELF descriptor.
+The [target review](../../research/usb-synth-population-001/target-review.json),
+[audition review](../../research/usb-synth-population-001/audition-review.json),
+[native comparison summary](../../research/usb-synth-population-001/native-summary.json)
+and [per-voice memory observations](../../research/usb-synth-population-001/voice-memory.json)
+retain distinct methods and scopes.
+
+| Specimen | Native suites, GCC O2/O3, Clang O3, ASan/UBSan | UAC / MIDI build | Descriptor checks UAC / MIDI | Physical USB |
+| --- | --- | --- | --- | --- |
+| SYN-01A Copperline | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+| SYN-01B Prismatic | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+| SYN-02A Phase Garden | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+| SYN-03A Modal Glass | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+| SYN-03B String Field | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+| SYN-04A Seed Choir | PASS in all four configurations | PASS / PASS | 76 / 128 PASS | NOT-RUN |
+
+Actual target compiler: `xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0`.
+Hosted native compilers: GCC 13.3.0 and Clang 18.1.3. The normal hosted sanitizer
+job passed without the local ptrace LeakSanitizer workaround.
+
+| Specimen | Actual target mutable engine symbol, bytes | UAC app BIN, bytes | MIDI app BIN, bytes | UAC / MIDI linked DIRAM used, bytes |
+| --- | ---: | ---: | ---: | ---: |
+| SYN-01A | 1,224 | 230,208 | 232,304 | 57,927 / 58,599 |
+| SYN-01B | 15,228 | 244,544 | 246,640 | 71,927 / 72,599 |
+| SYN-02A | 5,020 | 231,888 | 233,984 | 61,719 / 62,391 |
+| SYN-03A | 1,720 | 234,448 | 236,544 | 58,423 / 59,095 |
+| SYN-03B | 49,784 | 229,376 | 231,472 | 106,487 / 107,159 |
+| SYN-04A | 1,232 | 228,912 | 231,008 | 57,935 / 58,607 |
+
+These are linker/image measurements. DIRAM includes linked code/data/BSS and is
+not runtime heap headroom. All profiles disable PSRAM and fit their configured
+1 MiB application partition within a 4 MiB flash layout. Stack watermarks,
+runtime heap and sustained deadlines remain NOT-RUN.
+
 **Disposition: Draft/HOLD for subsequent owner physical evaluation.** This
 record distinguishes portable synthesis execution, compiled ESP32-S3 firmware,
 and physical USB behavior. The two reserved SuperMinis were not inspected,
@@ -118,6 +170,13 @@ capture. Hash manifests exclude themselves and remain reproducible when the
 packaging command is rerun. Qualification tools replace stale PASS receipts with
 RUNNING/FAIL when a new attempt fails.
 
+The canonical package passed independent verification of all 35 checksum-listed
+files, all 31 audio/selector mappings and all local asset references. Browser
+runtime layout/playback QA is **NOT-RUN**: the available Chromium launcher had
+no browser executable and exited 127. The failed launch is retained in the
+audition review. Source inspection of the player controls is not reported as
+executed browser interaction, and no subjective listening claim is made.
+
 ## Computation, memory and alternatives
 
 Native capacity CSVs vary requested notes **1, 2, 4, 8, 16**, block frames
@@ -158,6 +217,17 @@ The modal comparison executes equivalent 64-mode AoS/SoA recurrences with a
 matched double-precision output witness. Nine timing repetitions and raw source
 identities are retained. A native SoA advantage is a candidate S3 experiment,
 not an S3 vectorization result.
+
+On the canonical hosted GCC 13.3 O3 run, the default 1024-entry sine evaluation
+had a median **4.372539 ms per 1,048,576 calls**, versus **6.555272 ms** for `sinf`,
+over nine repeats after 100,000 warmup calls. This measures the sine kernel,
+not a complete six-voice instrument. The matched 64-mode layout experiment,
+48,000 frames per repeat, had AoS/SoA medians **3.126687 / 1.973259 ms**, with zero
+output difference between the two float implementations. Its double reference
+is a separate correctness witness in the modal engine tests. The full-engine
+capacity collection has **1,860 aggregate trial rows**, representing 476,160
+measured render blocks and 62,853,120 frames. Individual block timestamps are
+not retained; the CSVs retain the stated per-trial distributions.
 
 No explicit S3 SIMD or ESP-DSP kernel is inserted merely to satisfy an
 optimization label. The accepted acceleration research showed why dispatch,

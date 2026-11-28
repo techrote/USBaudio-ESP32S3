@@ -75,6 +75,22 @@ flag and are never target build evidence.
 
 ## Evidence lineage
 
+Final application source **`7da4c083b1c7027466520576e4293f1cbc12585b`** passed
+[17/17 synthesis jobs](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630)
+and [2/2 corpus jobs](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857534).
+[closure.json](closure.json) records job/artifact identities, exact source/tree,
+pins, twelve image hashes, target memory symbols, and all remaining NOT-RUN gates.
+All twenty downloaded CI archives matched their GitHub digests. The target
+payload and actual ELF audit is [target-review.json](target-review.json), the
+canonical audio/asset audit is [audition-review.json](audition-review.json), and
+raw-native workload interpretation is [native-summary.json](native-summary.json).
+Native per-voice/object allocation observations are in [voice-memory.json](voice-memory.json).
+
+The final archival commit changes only reports/catalogue/receipts and uses
+`[skip ci]`; application, test, tool and workflow bytes remain at the qualified
+source above. This preserves exact build identity without a self-referential
+claim that a commit contains receipts for its own future CI execution.
+
 Initial source `5b8b597a80c16201a75323435fab31574140ca9d` built successfully in all
 12 target configurations in
 [run 46105796823](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46105796823).
@@ -85,7 +101,7 @@ jobs; the initial run is retained as historical evidence only.
 The specialist reviews in this directory document failed controls and repaired
 regressions. Each local test receipt includes content hashes because local work
 preceded the final application commit. The final hosted source commit and target
-ELF hashes establish immutable build identity. The final archival receipt must
-preserve GitHub artifact IDs, digests and expiration separately from internal
+ELF hashes establish immutable build identity. The final archival receipt
+preserves GitHub artifact IDs, digests and expiration separately from internal
 file SHA-256 lists. An uploaded artifact is not proof that every included gate
 passed: read the conclusion and per-file receipts.
