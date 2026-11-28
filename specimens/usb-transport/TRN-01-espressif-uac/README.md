@@ -3,7 +3,7 @@
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 **Candidate:** TRN-01, pinned Espressif USB Audio Class component
 **Source:** see the exact source commit in the build and physical evidence receipts.
-**Disposition:** Draft/HOLD. Board A has the baseline app installed and physically enumerates as UAC, but exact identity is intermittent and sustained integrity fails.
+**Disposition:** Draft/HOLD. Board A has the earlier baseline app installed and physically enumerates as UAC, but exact identity is intermittent and sustained integrity fails. A USB-IN-paced correction now builds locally; physical qualification is pending.
 
 TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo PCM16 playback and capture. It routes host playback through an internal digital frame ring or returns deterministic generated PCM. The baseline needs no ADC, DAC, external codec, custom driver, serial PCM path or network connection. Vendor HID is an optional control/diagnostic interface; ordinary UAC streaming does not depend on running the host utility.
 
@@ -12,18 +12,19 @@ TRN-01 is a native USB Audio Class 2.0 ESP32-S3 specimen for fixed 48 kHz stereo
 | Gate | State | Evidence boundary |
 | --- | --- | --- |
 | Source implementation | IMPLEMENTED | Fixed-rate UAC2 profile, bounded DSP controls, deterministic generator, identity ring and stream lifecycle. |
-| Pinned firmware build | PASS locally | Windows ESP-IDF 5.5.6 baseline and mic-1ms profiles build; exact source-matched receipts are recorded, with hosted rerun pending. |
+| Pinned firmware build | PASS locally | USB-IN-paced baseline and mic-1ms profiles build from source b8d61347f5cad935a3361f78d8d52ae3d4c362a2; hosted runs are pending. |
 | Compiled descriptor validation | PASS | Exact descriptor arrays extracted from the ELF and checked; no on-wire capture. |
-| Numerical and ring regression suite | PASS, hosted | Exhaustive PCM16 identity and randomized/concurrent SPSC/lifecycle tests passed hosted CTest. |
+| Numerical and ring regression suite | PASS, hosted previously | Exhaustive PCM16 identity and randomized/concurrent SPSC/lifecycle tests passed hosted CTest; the new component-patch regression passes locally. |
 | Windows utility | PASS locally; hosted update pending | Locked .NET Release build and strict offline positive/negative self-check pass. |
-| Board A install | PASS, baseline | The original Board A flash was privately backed up; the baseline app, bootloader and partition table were read back and hash-verified. COM22 was its historical pre-write port and is absent while UAC owns the PHY. |
+| Board A install | PASS, earlier baseline | Original flash backup is private; latest earlier baseline, bootloader and partition table were read back and hash-verified. The USB-IN-paced image is built but not installed. |
 | Windows UAC enumeration | PASS | Render/capture endpoints opened at exact PCM16 stereo/48 kHz; selected audio and HID functions share a PnP container. No USB wire trace. |
 | Simultaneous duplex | PASS, short only | Both exclusive WASAPI directions ran together in short tests. |
 | Exact identity and sustained integrity | FAIL / INCONCLUSIVE | One short run mismatched 529,951 samples; an exact short comparison covered 7.4508 s of the required 7.5 s and is now INCONCLUSIVE; a prior 180 s trial failed exact comparison. |
+| mic-1ms earlier build | FAIL, three trials | 8 s and two 12 s strict exclusive trials failed; callback-rate snapshots showed a temporary fall to about 24,000 frames/s during the longer runs. |
 | Lifecycle, DSP and instrument demonstration | NOT-RUN | Continue after stable transport is established. Firmware PRBS generation exists but generator-only capture is untested. |
 | DAW / ASIO | NOT-RUN / NOT-CLAIMED | UAC enumeration does not imply ASIO support. |
 
-The current measured gates and limitations are in [QUALIFICATION.md](QUALIFICATION.md) and [qualification.json](evidence/qualification.json). Build hashes are in [build-receipt.json](evidence/build-receipt.json), and ELF descriptor bytes/checks in [descriptor-evidence.json](evidence/descriptor-evidence.json). The `mic-1ms` profile is a separate cadence experiment with separate artifacts/receipts; it is not accepted or installed by default.
+The current measured gates and limitations are in [QUALIFICATION.md](QUALIFICATION.md) and [qualification.json](evidence/qualification.json). Build hashes are in [build-receipt.json](evidence/build-receipt.json), and ELF descriptor bytes/checks in [descriptor-evidence.json](evidence/descriptor-evidence.json). The mic-1ms profile is a separate cadence experiment. An earlier build was installed for three strict trials and failed; the latest event-paced image remains uninstalled.
 
 ## USB profile
 
@@ -38,11 +39,11 @@ The current measured gates and limitations are in [QUALIFICATION.md](QUALIFICATI
 
 The audio core implements exact PCM16 identity at Q16.16 unity, symmetric round-to-nearest and saturation for non-unity gain, mute, channel swap, left/right duplication and mono averaging. Lifecycle generations invalidate stale ring data across stream changes, suspend/resume, disconnect and mode changes. The deterministic generator restarts from a known seed when its epoch changes.
 
-The pinned component is Espressif `usb_device_uac` 1.3.2 with Espressif TinyUSB `0.19.0~3`. Version-checked patches add alternate-setting and bus-lifecycle notifications, invalidate capture blocks across lifecycle changes, prevent a producer from overwriting an unconsumed capture block, and deliver playback synchronously from TinyUSB task context to the bounded application ring. The last change removes the component's overwrite-prone single-slot playback handoff. These changes remain subject to physical streaming and scheduling measurement.
+The pinned component is Espressif usb_device_uac 1.3.2 with Espressif TinyUSB 0.19.0~3. Version-checked patches add alternate-setting and bus-lifecycle notifications, invalidate capture blocks across lifecycle changes, prevent overwrite of unconsumed blocks, deliver playback synchronously from TinyUSB task context, and wake capture production after the previous block is admitted to the IN FIFO. The event-paced producer replaces vTaskDelayUntil pacing for published blocks; continuity benefit remains subject to physical measurement.
 
 ESP32-S3 USB-OTG and USB Serial/JTAG share the internal PHY. The observed native USB-C port exposes UAC and HID while the TinyUSB firmware owns that PHY; the Serial/JTAG COM interface disappears during the audio application. Espressif documents that TinyUSB switches the internal PHY connection at runtime and that Serial/JTAG download requires manually entering ROM download mode in that state. This mission has not burned `USB_PHY_SEL` or any other eFuse. See Espressif's [USB PHY overview](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_phy.html), [ESP32-S3 USB-OTG guide](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_otg.html) and [ESP-IDF USB-OTG console limitations](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/usb-otg-console.html).
 
-The baseline capture producer interval is 10 ms. Strict short exclusive-mode trials show intermittent identity underflow. A separate 1 ms producer cadence experiment preserves the same 22-packet IN FIFO cushion; it changes callback cadence, not endpoint buffering. Its 22 × 196-byte allocation is 4,312 bytes, with a nominal half-FIFO prefill of about 11.2 ms. Sustained A/B qualification is outstanding. TinyUSB's FIFO-count feedback regulates host playback OUT FIFO fill and does not discipline the application loopback ring or capture-task cadence. Host-side QPC estimates near 69.5 ms are not hardware or firmware latency measurements.
+The baseline requests 480 frames per 10 ms; the mic-1ms comparison requests 48 frames per 1 ms. Both retain the same 22-packet, 4,312-byte IN FIFO. Its nominal half-FIFO prefill is about 11.2 ms, so the 1 ms setting is not a 1 ms endpoint-buffer configuration. Earlier mic-1ms physical trials failed. The USB-IN-paced correction is now built in both profiles, but has not been physically tested. TinyUSB's FIFO-count feedback regulates host playback OUT FIFO and does not discipline the application loopback ring. Host-side QPC estimates near 69.5 ms are not hardware or firmware latency measurements.
 
 ## Pinned build and artifacts
 
@@ -66,7 +67,7 @@ cmd /d /c build.cmd mic-1ms
 
 This profile is an experiment, not the accepted baseline. Install it only after its exact build and descriptor receipts are committed, using `flash.ps1 -Profile mic-1ms`; the default install remains the baseline profile.
 
-The checked application, bootloader and partition-table binaries are in [evidence/artifacts](evidence/artifacts). Their offsets, sizes and SHA-256 values are in [build-receipt.json](evidence/build-receipt.json). The app image is 241,936 bytes and leaves 806,640 bytes in the 1 MiB application partition. The ELF stays as a generated build output and its hash is recorded in the receipt. The hosted workflow builds both `baseline` and `mic-1ms` profiles and checks each effective Kconfig interval against the selected profile; the updated workflow still needs a run on this revision.
+The checked application, bootloader and partition-table binaries are in [evidence/artifacts](evidence/artifacts). Their offsets, sizes and SHA-256 values are in [build-receipt.json](evidence/build-receipt.json). The event-paced baseline app is 241,776 bytes and leaves 806,800 bytes in the 1 MiB application partition. The ELF stays as a generated build output and its hash is recorded in the receipt. The hosted workflow builds both baseline and mic-1ms profiles and checks each effective Kconfig interval against the selected profile.
 
 ## Board allocation and approved install
 
@@ -74,7 +75,7 @@ Fresh pre-write inspection identified Board A on COM22 and Board B on COM23 as E
 
 The owner explicitly authorized ordinary ESP-IDF bootloader, partition-table and application writes to Board A, with read-only eFuse/security inspection and a private pre-write backup. `identify-board-a.ps1` records the chip MAC privately after the owner selects Board A and puts it in ROM download mode. `flash.ps1` accepts an enumerated native USB Serial/JTAG COM port only after matching that private MAC allowlist, checking the ESP32-S3/flash/eFuse state and validating profile-specific receipts and artifacts. Each install gets a unique receipt, a fresh private full-flash backup, standard image writes at `0x0000`, `0x8000` and `0x10000`, and exact readback comparison. It does not burn eFuses or alter secure-boot, flash-encryption or ROM-download settings.
 
-After the source, artifact and receipt commits are present and hosted checks pass, manually enter ROM download mode on Board A with its BOOT/RESET controls, then use private identity and backup files outside the repository:
+After the source, artifact and receipt commits are present, manually enter ROM download mode on Board A with its BOOT/RESET controls, then use private identity and backup files outside the repository:
 
 ```powershell
 cd specimens/usb-transport/TRN-01-espressif-uac/firmware

@@ -4,7 +4,7 @@
   "issue": "USB-TRANSPORT-001 (#1)",
   "asOf": "2026-11-28",
   "status": "DRAFT_HOLD",
-  "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
+  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
   "profile": {
     "class": "UAC2",
     "speed": "full-speed",
@@ -25,23 +25,23 @@
         "evidence/build-receipt.json",
         "evidence/mic-1ms-build.json"
       ],
-      "hostedCurrentCommit": "PENDING"
+      "hostedCurrentCommit": "PASS"
     },
     {
       "gate": "Numerical identity and buffering tests",
-      "state": "PASS_PREVIOUS_HOSTED_REVISION",
-      "evidence": "firmware/tests/audio_core_test.c",
-      "hostedCurrentCommit": "PENDING"
+      "state": "PASS_HOSTED_CURRENT",
+      "evidence": "firmware/tests/audio_core_test.c; firmware/tests/test_capture_pacing_patch.py",
+      "hostedCurrentCommit": "PASS"
     },
     {
       "gate": "Descriptor validation",
-      "state": "PASS_LOCAL_COMPILED_ELF",
+      "state": "PASS_LOCAL_COMPILED_ELF_CURRENT",
       "onWireCapture": "NOT_CAPTURED"
     },
     {
       "gate": "Windows utility build and offline tests",
-      "state": "PASS_LOCAL",
-      "hostedCurrentCommit": "PENDING"
+      "state": "PASS_LOCAL_AND_HOSTED",
+      "hostedCurrentCommit": "PASS"
     },
     {
       "gate": "Physical Windows UAC enumeration",
@@ -86,13 +86,13 @@
     }
   ],
   "states": {
-    "baselineFirmwareBuild": "PASS_LOCAL",
-    "mic1msFirmwareBuild": "PASS_LOCAL",
-    "compiledDescriptorValidation": "PASS_LOCAL_BOTH_PROFILES",
-    "windowsUtilityBuild": "PASS_LOCAL",
-    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL",
-    "nativeCoreTests": "PASS_PREVIOUS_HOSTED_RUN_CURRENT_COMMIT_PENDING",
-    "boardAInstall": "PASS_BASELINE_READBACK",
+    "baselineFirmwareBuild": "PASS_LOCAL_USB_EVENT_PACED_BUILD",
+    "mic1msFirmwareBuild": "PASS_LOCAL_USB_EVENT_PACED_BUILD",
+    "compiledDescriptorValidation": "PASS_LOCAL_BOTH_USB_EVENT_PACED_PROFILES",
+    "windowsUtilityBuild": "PASS_LOCAL_AND_HOSTED",
+    "windowsUtilityOfflineSelfCheck": "PASS_LOCAL_AND_HOSTED",
+    "nativeCoreTests": "PASS_HOSTED_CURRENT",
+    "boardAInstall": "PASS_OLD_BASELINE_READBACK; NEW_USB_EVENT_PACED_IMAGE_NOT_INSTALLED",
     "windowsUacEnumeration": "PASS",
     "stereoPlayback": "PASS_SHORT",
     "stereoCapture": "PASS_SHORT",
@@ -116,20 +116,23 @@
       "descriptorEvidence": "evidence/descriptor-evidence.json",
       "profile": "baseline",
       "captureIntervalMs": 10,
-      "applicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
-      "installedOn": "Board A",
-      "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445",
-      "installedImageSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+      "applicationSha256": "4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1",
+      "installedOn": null,
+      "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+      "installedImageSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
+      "physicalStatus": "BUILT_NOT_INSTALLED",
+      "previousBoardAImageSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055"
     },
     "mic-1ms": {
       "receipt": "evidence/mic-1ms-build.json",
       "descriptorEvidence": "evidence/mic-1ms-descriptor-evidence.json",
       "profile": "mic-1ms",
       "captureIntervalMs": 1,
-      "applicationSha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "applicationSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
       "installedOn": null,
       "physicalStatus": "BUILT_NOT_INSTALLED",
-      "sourceCommit": "255fb9cfd3fa83ea79cf3f5d348e3499a824b445"
+      "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+      "latestBuildPhysicalStatus": "BUILT_NOT_INSTALLED"
     }
   },
   "physicalEnumeration": {
@@ -221,6 +224,78 @@
       "firmwarePlaybackFrames": 8639904,
       "firmwareCaptureFrames": 8649600,
       "firmwareBuildSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+    },
+    {
+      "trialId": "mic-1ms-exclusive-event-40ms-8s-tail-fail",
+      "record": "evidence/physical/mic-1ms-exclusive-event-40ms-8s-fail/qualification-record.json",
+      "firmwareProfile": "mic-1ms",
+      "firmwareBuildSourceCommit": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2",
+      "firmwareApplicationSha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "outcome": "FAIL",
+      "requestedSeconds": 8,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 360000,
+      "comparedFrames": 360000,
+      "comparedSamples": 720000,
+      "mismatchedSamples": 2112,
+      "maxAbsErrorLsb": 6552,
+      "rmsErrorLsb": 205.64678091667005,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 62.2229,
+      "firmwareUnderflowFrames": 14352,
+      "firmwarePlaybackDroppedFrames": 0,
+      "firmwareStaleFrames": 96,
+      "firmwareCounterCaveat": "Cumulative HID attribution is interval-based: steady interval counters were zero, while playback-stop-boundary and post-playback underflow were nonzero; exact USB-frame timing is not established."
+    },
+    {
+      "trialId": "mic-1ms-exclusive-event-40ms-12s-overflow-fail",
+      "record": "evidence/physical/mic-1ms-exclusive-event-40ms-12s-fail/qualification-record.json",
+      "firmwareProfile": "mic-1ms",
+      "firmwareBuildSourceCommit": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2",
+      "firmwareApplicationSha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "outcome": "FAIL",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 552000,
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 304806,
+      "maxAbsErrorLsb": 13099,
+      "rmsErrorLsb": 2727.547725930762,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 62.0237,
+      "firmwareUnderflowFrames": 12000,
+      "firmwarePlaybackDroppedFrames": 16352,
+      "firmwareStaleFrames": 784,
+      "firmwareCounterCaveat": "HID deltas are cumulative snapshots attributed by host QPC intervals; 16352 playback drops fell in the steady-state bucket, but exact frame-time attribution remains approximate."
+    },
+    {
+      "trialId": "mic-1ms-exclusive-event-40ms-12s-repeat-fail",
+      "record": "evidence/physical/mic-1ms-exclusive-event-40ms-12s-repeat-fail/qualification-record.json",
+      "firmwareProfile": "mic-1ms",
+      "firmwareBuildSourceCommit": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2",
+      "firmwareApplicationSha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "outcome": "FAIL",
+      "requestedSeconds": 12,
+      "requestedWasapiBufferMs": 40,
+      "shareMode": "Exclusive",
+      "activeFramesRequired": 552000,
+      "comparedFrames": 552000,
+      "comparedSamples": 1104000,
+      "mismatchedSamples": 876635,
+      "maxAbsErrorLsb": 13094,
+      "rmsErrorLsb": 4719.9660356790455,
+      "wasapiDevicePositionGaps": 0,
+      "wasapiDevicePositionOverlaps": 0,
+      "hostRoundtripEstimateMs": 61.7054,
+      "firmwareUnderflowFrames": 13824,
+      "firmwarePlaybackDroppedFrames": 16448,
+      "firmwareStaleFrames": 832,
+      "firmwareCounterCaveat": "Cumulative HID deltas are attributed by host QPC intervals. Steady-state dropped-frame count is measured; exact per-frame timing within the status interval is not known."
     }
   ],
   "bufferTelemetry": {
@@ -285,7 +360,8 @@
       "currentSerialJtagCom": "ABSENT_WHILE_UAC_OWNS_PHY",
       "eFusesWritten": false,
       "securityStatePreWrite": "secure boot disabled; flash encryption disabled; ROM download recovery enabled (read-only inspection)",
-      "installedFirmwareSourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4"
+      "installedFirmwareSourceCommit": "d9960f6a82164f855e2a389e2c4499ce837ce0ac",
+      "latestInstallReceipt": "evidence/hardware/board-a-install-baseline-20261128-080255.json"
     },
     {
       "role": "Board B reserved control/recovery device",
@@ -294,12 +370,22 @@
       "currentFlashContents": "NOT_REVALIDATED"
     }
   ],
-  "physicalBlocker": "Board A must be manually placed into ROM download mode with its BOOT/RESET controls before the next profile can be installed; its UAC firmware currently owns the native USB PHY.",
-  "nextPhysicalAction": "Owner: on Board A only, hold BOOT, tap RESET, release BOOT, then report the newly appearing ROM USB Serial/JTAG COM port. Identify Board A read-only and compare its private chip MAC allowlist before any flash write.",
+  "physicalBlocker": "The event-paced build is prepared; Board A must enter ROM download mode for its installation. Board B remains reserved and untouched.",
+  "nextPhysicalAction": "Install the event-paced baseline on Board A, then repeat exact exclusive WASAPI identity, short and sustained duplex, and lifecycle recovery trials.",
   "references": {
     "uacComponent": "https://components.espressif.com/components/espressif/usb_device_uac/versions/1.3.2",
     "espIdf": "https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html",
     "usbPhy": "https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_phy.html",
     "tinyusb": "https://github.com/hathach/tinyusb/tree/0.19.0"
+  },
+  "captureProducerPacingChange": {
+    "change": "UAC capture producer waits for notification after its staged block is queued into the TinyUSB IN FIFO",
+    "hypothesis": "Decouple capture-source reads from fixed FreeRTOS tick cadence to prevent callback-rate collapse under IN FIFO backpressure",
+    "evidenceClass": "PINNED_LOCAL_BUILD_AND_PATCH_REGRESSION",
+    "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
+    "baselineBuild": "PASS",
+    "mic1msBuild": "PASS",
+    "patchTest": "PASS_LOCAL",
+    "physicalStatus": "NOT_RUN"
   }
 }

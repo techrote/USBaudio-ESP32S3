@@ -3,7 +3,7 @@
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
   "physicalQualification": "NOT_RUN",
   "buildStatus": "PASS",
-  "sourceCommit": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2",
+  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
   "target": "esp32s3",
   "profile": "mic-1ms",
   "micIntervalMs": 1,
@@ -19,13 +19,13 @@
   "sdkconfigSha256": "97a2edbfddcc8cfc7a3c8ef3e3b91f2922401e007198059b09f0e3d670201eca",
   "firmwareVersion": "1.0.0",
   "appPartitionBytes": 1048576,
-  "appPartitionFreeBytes": 806640,
+  "appPartitionFreeBytes": 806800,
   "artifacts": {
     "application": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-mic-1ms-experiment.bin",
       "offset": "0x010000",
-      "sizeBytes": 241936,
-      "sha256": "3d8127121292590f69173229edf61ac1e44085268c9374efadaa72fbab1639ec",
+      "sizeBytes": 241776,
+      "sha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
       "matchesCurrentBuild": true
     },
     "bootloader": {
@@ -46,17 +46,17 @@
   "elf": {
     "path": "firmware/build-mic-1ms/trn01_uac.elf",
     "committed": false,
-    "sizeBytes": 4280516,
-    "sha256": "9d12d3a0168c154048ea439be669d5958f153b70acb724467c8eb02d96441297"
+    "sizeBytes": 4281040,
+    "sha256": "ec035dbb1aafd4c8c6948f2fba15403ee28516d4f757972b9498825e6603a2f1"
   },
-  "descriptorEvidence": "evidence/mic-1ms-descriptor-evidence.json",
+  "descriptorEvidence": "mic-1ms-descriptor-evidence.json",
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
   "onWireCapture": null,
   "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
     "status": "PASS",
-    "pushRunId": 46121887712,
-    "pullRequestRunId": 46121894197,
-    "workflowHead": "b882444e7d718d6c47549b5a6b4bba3dc131b4a2"
+    "pushRunId": 46124724336,
+    "pullRequestRunId": 46124727560,
+    "workflowHead": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2"
   }
 }

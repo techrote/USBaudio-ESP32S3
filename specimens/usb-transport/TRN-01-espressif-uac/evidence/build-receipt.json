@@ -3,7 +3,7 @@
   "evidenceClass": "LOCAL-REPRODUCED-BUILD",
   "physicalQualification": "NOT_RUN",
   "buildStatus": "PASS",
-  "sourceCommit": "d9960f6a82164f855e2a389e2c4499ce837ce0ac",
+  "sourceCommit": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2",
   "target": "esp32s3",
   "profile": "baseline",
   "micIntervalMs": 10,
@@ -19,13 +19,13 @@
   "sdkconfigSha256": "7284893c7122129c30141713cdba30573e26054bdbe514fec696ed4029da2484",
   "firmwareVersion": "1.0.0",
   "appPartitionBytes": 1048576,
-  "appPartitionFreeBytes": 806640,
+  "appPartitionFreeBytes": 806800,
   "artifacts": {
     "application": {
       "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16.bin",
       "offset": "0x010000",
-      "sizeBytes": 241936,
-      "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+      "sizeBytes": 241776,
+      "sha256": "4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1",
       "matchesCurrentBuild": true
     },
     "bootloader": {
@@ -46,17 +46,17 @@
   "elf": {
     "path": "firmware/build/trn01_uac.elf",
     "committed": false,
-    "sizeBytes": 4280580,
-    "sha256": "09813751b877c976294f4e2a194f054dac8490e7b32363aeb797f802350d7499"
+    "sizeBytes": 4281016,
+    "sha256": "3bb5dd6440a1bdb1222ce0e135631db38aa8c6f4a5639208c24988aa88a53bbb"
   },
-  "descriptorEvidence": "evidence/descriptor-evidence.json",
+  "descriptorEvidence": "descriptor-evidence.json",
   "descriptorEvidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
   "onWireCapture": null,
   "reproducibility": "This record identifies the exact local build outputs; cross-host and independent clean-build byte reproducibility are not claimed.",
   "hostedBuild": {
     "status": "PASS",
-    "pushRunId": 46122344810,
-    "pullRequestRunId": 46122349253,
-    "workflowHead": "d9960f6a82164f855e2a389e2c4499ce837ce0ac"
+    "pushRunId": 46124724336,
+    "pullRequestRunId": 46124727560,
+    "workflowHead": "b8d61347f5cad935a3361f78d8d52ae3d4c362a2"
   }
 }

@@ -4,7 +4,7 @@ version: 0.4.0
 date: 2026-11-28
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
-source_commit: 255fb9cfd3fa83ea79cf3f5d348e3499a824b445
+source_commit: b8d61347f5cad935a3361f78d8d52ae3d4c362a2
 predecessor_source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
 candidate: TRN-01
 ---
@@ -29,7 +29,15 @@ The per-trial raw playback/capture PCM, gzip-compressed capture-position metadat
 
 **Engineering interpretation:** A 48-frame shortage fits the baseline 10 ms capture task requesting 480 frames while the playback ring has 432 visible frames; the remaining 48 are zero-filled. The ring read snapshots available frames and does not wait for data published just after the snapshot. This is a plausible failure mechanism, not a proven scheduler trigger. TinyUSB's `AUDIO_FEEDBACK_METHOD_FIFO_COUNT` regulates host playback using OUT FIFO occupancy; it does not discipline the application loopback ring or capture task. The device-to-host IN FIFO follows a separate TinyUSB path. There is no instrumentation yet for OUT packet lengths, ring occupancy at read, mic-task wake lateness or IN FIFO depth/packet choice. No oscillator-rate or clock-drift conclusion is established.
 
-**Cadence experiment:** the separately configured `mic-1ms` profile requests 48 frames each millisecond while holding the TinyUSB IN FIFO at 22 maximum packets (4,312 bytes), equal to the 10 ms baseline. It changes producer cadence, not endpoint buffering; the nominal half-FIFO prefill remains about 11.2 ms. The profile is built but not yet physically installed or accepted. Repeat matched 8-second trials and a multi-minute run before claiming improvement. If the underflow persists, instrument OUT receive/FIFO values, ring occupancy at read, wake lateness, and IN packet selection before changing feedback policy.
+**Cadence experiment:** the separately configured `mic-1ms` profile requests 48 frames each millisecond while holding the TinyUSB IN FIFO at 22 maximum packets (4,312 bytes), equal to the 10 ms baseline. Three exclusive Windows trials on its earlier firmware build failed: the 8-second capture had 2,112 mismatched scalar samples at the active-signal tail; the first 12-second capture had 304,806 mismatches; a 12-second repeat had 876,635 mismatches. Windows device-position gaps/overlaps remained zero. In both long trials, HID interval snapshots showed the capture-source callback temporarily delivering about 24,000 frames/s while the 1,024-frame playback ring filled and dropped frames. This is associated evidence for producer starvation/backpressure, not proof of a single scheduler root cause.
+
+### USB-UAC-TRN01-PACING-005 — PINNED BUILD / PHYSICAL NOT RUN
+
+The candidate now includes a fourth version-checked patch for Espressif `usb_device_uac` 1.3.2. The old capture task produced a block and then used `vTaskDelayUntil(MIC_INTERVAL_MS)`, independent of endpoint FIFO consumption. In the corrected source, `tud_audio_tx_done_isr` notifies the producer task only after the staged block has been admitted to the TinyUSB IN FIFO; the task prepares the next complete block on that event and waits indefinitely while a block is pending. Empty or failed source callbacks retain a bounded cadence retry. TinyUSB invokes this audio transfer callback while servicing its device task; the application callback remains out of the hardware ISR.
+
+Both baseline and `mic-1ms` profiles built locally from source `b8d61347f5cad935a3361f78d8d52ae3d4c362a2` with ESP-IDF 5.5.6 and extracted the same 261-byte descriptor shape. The patch application/idempotence regression passed locally. The new baseline image SHA-256 is `4dc68059c51022695281f99672282c1421eddbebd36905ee100bb3477fbd7ff1`; the new `mic-1ms` image SHA-256 is `690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390`. At this evidence point Board A still has the earlier baseline image `d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055`. The event-paced correction is not yet installed or physically measured, so it has no accepted continuity or latency result.
+
+**Next experiment:** install the event-paced baseline on Board A, repeat the strict 12-second identity test and extend any exact result to a several-minute run. If loss recurs, instrument the source callback rate, OUT receive sizes, ring occupancy at each read, task wake reason, IN FIFO depth and packet cadence before changing feedback policy.
 
 **Host-side timing:** the 8-second runs estimate 69.02 and 69.47 ms; the 180-second run estimates 71.15 ms from Windows playback position polling and capture packet QPC timestamps. These estimates include Windows/driver/endpoint behavior and are not calibrated hardware latency, USB-frame timing or firmware-only latency. The requested 40 ms WASAPI duration is not the measured roundtrip.
 
@@ -83,7 +91,7 @@ The current ELF contains the same intended 261-byte configuration shape: four in
 
 The source contains a separate audio core with Q16.16 exact-unity bypass, saturated symmetric non-unity gain, channel routing, mute, a 1,024-frame power-of-two SPSC ring with a per-frame lifecycle epoch, and explicit stream state. Its test source covers all 65,536 PCM16 values in identity mode, representative gain/routing, complete-frame admission, empty/full/overflow/underflow/wraparound, randomized chunks, concurrent producer/consumer traffic and lifecycle stale-data recovery. The local Windows host lacks `pthread.h`, so this native test did not run locally. The first hosted run caught and led to correction of a test expectation error: the wraparound scenario admits frames 5–12, while the assertion expected 4–11. Corrected CTest passed on [hosted run 46110759991](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46110759991).
 
-The pinned UAC component was adapted by three version-checked source patches. They add alternate-setting and mount/suspend/resume/disconnect lifecycle callbacks, invalidate pending capture blocks by generation, avoid overwriting a capture block until consumed, and pass playback into the bounded application sink from TinyUSB task context instead of a single overwrite-prone component staging slot. This is a source-level correction that still requires physical streaming and scheduling evidence.
+The pinned UAC component is adapted by four version-checked source patches. They add alternate-setting and mount/suspend/resume/disconnect lifecycle callbacks, invalidate pending capture blocks by generation, avoid overwriting a capture block until consumed, pass playback into the bounded application sink from TinyUSB task context, and wake the capture producer when a staged block is admitted to the IN FIFO. These are source-level corrections that still require physical streaming and scheduling evidence.
 
 ### USB-UAC-TRN01-HOST-002 — HOST-REPRODUCED SOFTWARE CHECKS / CI RETRY PENDING
 
