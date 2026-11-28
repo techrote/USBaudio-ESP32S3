@@ -486,6 +486,39 @@ internal static class Program
             ApplyEventWaitObservation("PASS", 0) != "PASS")
             throw new InvalidOperationException("WASAPI event-wait timeouts were not distinguished from demonstrated packet or PCM failure.");
 
+        var generatedCaptureGate = new GeneratedCaptureVerdictInput(true, true, 479_520, 479_520,
+            false, true, false, false, true, true, true, true, 0, 0);
+        var generatedCaptureGatePass = EvaluateGeneratedCaptureOutcome(generatedCaptureGate) == "PASS";
+        var generatedCaptureGateRejects95Percent = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            CapturedFrames = 456_000,
+        }) == "FAIL";
+        var generatedCaptureGateRejectsSilentAndPacketFaults = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            PacketFault = true,
+        }) == "FAIL";
+        var generatedCaptureGateRejectsDeadlineMisses = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            HostServiceDeadlineMisses = 1,
+        }) == "FAIL";
+        var generatedCaptureGateRejectsBufferErrors = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            GetBufferErrors = 1,
+        }) == "FAIL";
+        var generatedCaptureGateRequiresExactReference = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            DeterministicReferencePass = false,
+        }) == "FAIL";
+        var generatedCaptureGateTreatsWaitTimeoutAsInconclusive = EvaluateGeneratedCaptureOutcome(generatedCaptureGate with
+        {
+            EventWaitTimedOut = true,
+        }) == "INCONCLUSIVE";
+        if (!generatedCaptureGatePass || !generatedCaptureGateRejects95Percent ||
+            !generatedCaptureGateRejectsSilentAndPacketFaults || !generatedCaptureGateRejectsDeadlineMisses ||
+            !generatedCaptureGateRejectsBufferErrors || !generatedCaptureGateRequiresExactReference ||
+            !generatedCaptureGateTreatsWaitTimeoutAsInconclusive)
+            throw new InvalidOperationException("Generated-capture strict duration and transport-fault gates failed.");
+
         var statusPayload = BuildTestHidStatusPayload();
         var parsedStatus = ParseHidStatusReport(statusPayload);
         var reportWithId = new byte[statusPayload.Length + 1];
@@ -580,6 +613,10 @@ internal static class Program
                 malformedHidStatusRejected = malformedStatusRejected,
                 unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
                 unsupportedFirmwareModeRejected = unsupportedModeRejected,
+                generatedCaptureStrictDurationAndFaultGates = generatedCaptureGatePass &&
+                    generatedCaptureGateRejects95Percent && generatedCaptureGateRejectsSilentAndPacketFaults &&
+                    generatedCaptureGateRejectsDeadlineMisses && generatedCaptureGateRejectsBufferErrors &&
+                    generatedCaptureGateRequiresExactReference && generatedCaptureGateTreatsWaitTimeoutAsInconclusive,
             },
         }, JsonOptions));
         return 0;
@@ -820,7 +857,10 @@ internal static class Program
         var exactFormat = IsExactPcm16Stereo48k(captureFormat);
         var capturedFrames = exactFormat ? pcm.Length / BlockAlign : pcm.Length / Math.Max(1, captureFormat.BlockAlign);
         var rmsPeak = MeasurePcmLevel(pcm, captureFormat);
-        var enoughFrames = capturedFrames >= seconds * SampleRate * 95L / 100L;
+        var requestedFrames = (long)seconds * SampleRate;
+        var captureFrameCountTolerance = Math.Min((long)bufferMs * SampleRate / 1_000, SampleRate / 100);
+        var minimumRequiredFrames = Math.Max(0, requestedFrames - captureFrameCountTolerance);
+        var enoughFrames = capturedFrames >= minimumRequiredFrames;
         var positionContinuity = MeasureCaptureDevicePositionContinuity(captureBlocks);
         var positionGaps = positionContinuity.Gaps;
         var positionOverlaps = positionContinuity.Overlaps;
@@ -833,17 +873,18 @@ internal static class Program
         var counterFrameTolerance = Math.Max(2 * bufferMs * SampleRate / 1000, 1024);
         var firmwareFrameCountMatchesCapture = Math.Abs((long)expectedFrameDelta - capturedFrames) <= counterFrameTolerance;
         var packetFault = positionGaps != 0 || positionOverlaps != 0 || unalignedBytes != 0 ||
-            discontinuityBlocks != 0 || timestampErrorBlocks != 0 || recorder.EventWaitTimeoutCount != 0;
+            discontinuityBlocks != 0 || timestampErrorBlocks != 0 || silentFlagBlocks != 0;
         var signalPresent = rmsPeak.NonzeroSamples > capturedFrames && rmsPeak.PeakLsb >= 512 && rmsPeak.RmsLsb >= 128;
         var deterministicNoisePass = deterministicNoise is null ||
             (deterministicNoise.Value.AlignmentState == "ALIGNED" && deterministicNoise.Value.MismatchSamples == 0);
-        var outcome = !exactFormat || association is null || !enoughFrames || recordingError is not null || !finalFresh
-            ? "INCONCLUSIVE"
-            : packetFault || !signalPresent || final.UnderflowFrames != armed.UnderflowFrames ||
-              final.DroppedFrames != armed.DroppedFrames || final.InvalidBytes != armed.InvalidBytes ||
-              final.StaleFrames != armed.StaleFrames || !firmwareFrameCountMatchesCapture || !deterministicNoisePass
-                ? "FAIL"
-                : "PASS";
+        var getBufferErrorCount = recorder.GetBufferErrorCount;
+        var hostServiceDeadlineMisses = recorder.HostServiceDeadlineMissCount;
+        var outcome = EvaluateGeneratedCaptureOutcome(new GeneratedCaptureVerdictInput(
+            exactFormat, association, capturedFrames, minimumRequiredFrames, recordingError is not null, finalFresh,
+            recorder.EventWaitTimeoutCount != 0, packetFault, signalPresent,
+            final.UnderflowFrames == armed.UnderflowFrames && final.DroppedFrames == armed.DroppedFrames &&
+            final.InvalidBytes == armed.InvalidBytes && final.StaleFrames == armed.StaleFrames,
+            firmwareFrameCountMatchesCapture, deterministicNoisePass, hostServiceDeadlineMisses, getBufferErrorCount));
         object? frequency = signalName == "synth" ? new
         {
             leftHz = EstimateSineFrequency(pcm, captureFormat, 0.25, 0.20, 0),
@@ -867,7 +908,8 @@ internal static class Program
             deviceAssociation = new { method = "PnP ContainerId comparison for selected capture endpoint and diagnostic HID interface.",
                 captureAndHidSameContainer = association.HasValue ? association.Value.ToString().ToUpperInvariant() : "UNKNOWN" },
             format = FormatInfo(captureFormat), exactFormat,
-            capture = new { frames = capturedFrames, requiredMinimumFrames = seconds * SampleRate * 95L / 100L,
+            capture = new { frames = capturedFrames, requestedFrames, requiredMinimumFrames = minimumRequiredFrames,
+                frameCountToleranceFrames = captureFrameCountTolerance,
                 rawBytes = rawPcm.Length, alignedBytes = pcm.Length, unalignedBytes, blocks = captureBlocks.Count,
                 emptyDataCallbacks = captureBlocks.Count(block => block.Frames == 0),
                 positionGaps, positionOverlaps, discontinuityBlocks, timestampErrorBlocks, silentFlagBlocks,
@@ -1652,6 +1694,8 @@ internal static class Program
         public WaveFormat WaveFormat { get; }
         public long CaptureStartedQpc100ns => _started.Task.IsCompletedSuccessfully ? _started.Task.Result : 0;
         public long EventWaitTimeoutCount => Interlocked.Read(ref _eventWaitTimeouts);
+        public long GetBufferErrorCount => Interlocked.Read(ref _bufferErrorCount);
+        public long HostServiceDeadlineMissCount => Interlocked.Read(ref _deadlineMissCount);
         public event CaptureDataHandler? DataAvailable;
         public event Action<Exception?>? RecordingStopped;
 
@@ -2829,6 +2873,17 @@ internal static class Program
         return "PASS";
     }
 
+    private static string EvaluateGeneratedCaptureOutcome(GeneratedCaptureVerdictInput input)
+    {
+        if (!input.ExactFormat || input.Association is null || input.RecordingError || !input.FinalStatusFresh)
+            return "INCONCLUSIVE";
+        if (input.Association == false || input.CapturedFrames < input.MinimumRequiredFrames || input.PacketFault ||
+            !input.SignalPresent || !input.FirmwareCountersClean || !input.FirmwareFrameCountMatches ||
+            !input.DeterministicReferencePass || input.HostServiceDeadlineMisses != 0 || input.GetBufferErrors != 0)
+            return "FAIL";
+        return input.EventWaitTimedOut ? "INCONCLUSIVE" : "PASS";
+    }
+
     private static bool HasSteadyStateUsbFault(StatusCounterTiming timing) =>
         timing.State == "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS" &&
         (timing.SteadyState.UnderflowFrames > 0 ||
@@ -3042,6 +3097,11 @@ internal static class Program
     private readonly record struct GeneratedNoiseIntegrityResult(string AlignmentState, int CapturedFrameOffset,
         long ComparedFrames, long ComparedSamples, long ExactSamples, long MismatchSamples,
         int MaxAbsErrorLsb, double? RmsErrorLsb);
+    private readonly record struct GeneratedCaptureVerdictInput(bool ExactFormat, bool? Association,
+        long CapturedFrames, long MinimumRequiredFrames, bool RecordingError, bool FinalStatusFresh,
+        bool EventWaitTimedOut, bool PacketFault, bool SignalPresent, bool FirmwareCountersClean,
+        bool FirmwareFrameCountMatches, bool DeterministicReferencePass, long HostServiceDeadlineMisses,
+        long GetBufferErrors);
     private readonly record struct PlaybackPosition(long Frame, long QpcPosition100ns);
     private readonly record struct TimedHidStatus(long Qpc100ns, HidStatus Status);
     private readonly record struct CounterDeltas(ulong UnderflowFrames, ulong DroppedFrames, ulong InvalidBytes, ulong StaleFrames)
