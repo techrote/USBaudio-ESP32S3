@@ -24,6 +24,14 @@ R2 is a separate, independently buildable sound revision. It retains the same ca
 
 Build r2 from the repository root using the same ESP-IDF PowerShell environment shown below, substituting `firmware-r2` for `firmware` in the `idf.py` commands. `sdkconfig.reference` preserves the exact generated configuration used for the packaged image.
 
+## R3 sound experiment — Arcing Toaster in the Bath
+
+R3 is a third, independent sound revision. It replaces the restrained plucked r2 phrase with a 195 BPM four-on-the-floor industrial sequence: hard-swept kicks, occasional sixteenth-note pickup kicks, snare and offbeat noise hats, stacked detuned saw bass, electrical arc bursts, and a short alarm that resolves its flat ninth into each minor-key bar. The loop moves through F minor, D-flat, E-flat and C7 flat-nine. A deliberately driven hard clip followed by six-bit amplitude quantization supplies the krach/zaag edge; the chord movement and resolving alarm keep a tonal thread through the distortion. USB remains capture-only stereo PCM16 at 48 kHz, with no host playback, MIDI, controls or effects stage.
+
+- Source: firmware-r3/, separate from r1 and r2. Build with idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 build after setting up the pinned ESP-IDF 5.5.6 environment.
+- Physical state: NOT-RUN until the separately identified r3 image is flashed and captured. A successful build alone is not USB or audio qualification.
+- Sound target: clipped and intentionally abrasive, with a steady 195 BPM kick, syncopated distorted bass, brief alarm/arc accents, and the four-bar minor progression. The physical sample and measurements will be added here after capture.
+
 ## USB profile and implementation
 
 | Property | Configured profile |

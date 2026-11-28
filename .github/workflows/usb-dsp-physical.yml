@@ -28,7 +28,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Build DSP and both independent USB instrument variants
+      - name: Build DSP and all independent USB instrument revisions
         shell: bash
         run: |
           set -euxo pipefail
@@ -52,7 +52,10 @@ jobs:
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r2 set-target esp32s3
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r2 build 2>&1 | tee ci-evidence/syn-phy-r2-build.log
           idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r2 size | tee ci-evidence/syn-phy-r2-size.txt
-          sha256sum specimens/dsp/DSP-PHY-001/firmware/build/dsp_phy_001.bin specimens/synth/SYN-PHY-001-pm-uac/firmware/build/syn_phy_001_capture.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/syn_phy_001_fault_toaster.bin | tee ci-evidence/images.sha256
+          idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 set-target esp32s3
+          idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 build 2>&1 | tee ci-evidence/syn-phy-r3-build.log
+          idf.py -C specimens/synth/SYN-PHY-001-pm-uac/firmware-r3 size | tee ci-evidence/syn-phy-r3-size.txt
+          sha256sum specimens/dsp/DSP-PHY-001/firmware/build/dsp_phy_001.bin specimens/synth/SYN-PHY-001-pm-uac/firmware/build/syn_phy_001_capture.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/syn_phy_001_fault_toaster.bin specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.bin | tee ci-evidence/images.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -66,6 +69,9 @@ jobs:
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/**/*.bin
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/**/*.elf
             specimens/synth/SYN-PHY-001-pm-uac/firmware-r2/build/**/*.map
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.bin
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.elf
+            specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/**/*.map
 
   windows-capture-utility:
     runs-on: windows-2022
