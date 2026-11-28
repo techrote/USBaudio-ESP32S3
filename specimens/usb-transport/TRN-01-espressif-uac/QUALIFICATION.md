@@ -4,6 +4,8 @@
 
 **Disposition:** Draft/HOLD — Board A is privately identified on COM22. Its current `phy-diag` image enumerates as UAC2 plus HID after a physical RESET without BOOT. Exact exclusive duplex passed for 180 s at a requested 10 ms WASAPI buffer; waveshaper, delay, synth and routing/gain/mute controls passed on the Board A-matched PnP container. Shared-mode identity did not pass strict exactness. Playback-only, cable reconnect, suspend/resume, DAW routing, on-wire descriptor capture and sub-10 ms buffer search remain open.
 
+The Windows evaluator's exclusive-capture implementation was corrected after those physical runs to use a single MTA-owned WASAPI client and `GetBuffer`/`ReleaseBuffer` servicing. The corrected utility builds and passes its offline self-check; physical captures have **not yet been repeated with this host implementation**. Historical physical results below retain their original evaluator and criteria.
+
 **Issue:** [USB-TRANSPORT-001 (#1)](https://github.com/techrote/USBaudio-ESP32S3/issues/1)
 
 **Candidate PR:** [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)
@@ -17,6 +19,12 @@ This record separates compiled evidence, Windows observations, local software te
 - Espressif `usb_device_uac` `1.3.2`, TinyUSB `0.19.0~3`, `cmake_utilities` `1.4.1`; see [dependencies.lock](firmware/dependencies.lock).
 - Xtensa compiler `14.2.0_20260121`, Python `3.12.10`, esptool `4.14.0`.
 - Windows tool: .NET SDK `10.0.402`, NAudio `3.3.0`, HidSharp `2.6.4`, locked in `packages.lock.json`.
+
+## Host exclusive-capture servicing correction (2026-11-28)
+
+Microsoft documents `IAudioCaptureClient::GetNextPacketSize` as shared-mode only. The direct exclusive recorder now drains `GetBuffer` until the returned frame count is zero, releases each non-empty lease on the same dedicated MTA thread, retries only `AUDCLNT_E_BUFFER_ERROR` on the next event pass, and allows device invalidation or resource failures to fail the run. Recording storage and packet metadata are preallocated; file writes occur after capture. The receipt includes MMCSS registration, buffer-empty/error counts, event timeouts, host callback service-time and QPC packet-arrival distributions, maxima and deadline misses. These metrics describe host servicing and are not evidence of on-wire USB delivery.
+
+Local `dotnet build tools/windows-uac-control/windows-uac-control.csproj --no-restore -c Release` and `dotnet run --project tools/windows-uac-control/windows-uac-control.csproj --no-build -c Release -- self-check` both **PASS** on this source snapshot. The self-check exercises empty/available/invalid packet classification, retryable buffer error and fatal device invalidation, in addition to the existing PCM, control, alignment and negative qualification cases. Physical requalification using this corrected host path is **NOT-RUN**; all previously recorded physical outcomes remain historical results from their stated run receipts.
 
 Source review found that `usb_device_uac` 1.3.2 ignored the return value from `usb_new_phy()`. The version-checked `apply_uac_usb_phy_result_patch.py` now propagates PHY acquisition failure before TinyUSB initialization; patch regression tests and the pinned target build pass. The patch is included in the installed Board A image. The later physical result showed that the earlier no-UAC snapshot followed a USB Serial/JTAG monitor reset which left the chip in ROM DOWNLOAD mode. A physical RESET without BOOT launched the app and UAC enumerated; the earlier snapshot was not evidence that the application had failed its PHY initialization.
 
