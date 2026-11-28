@@ -14,7 +14,7 @@ start=[i for i,x in enumerate(lines) if x.startswith("META,")]
 if len(start)!=1: p.error("Require exactly one META line (capture one fresh boot)")
 end=[i for i in range(start[0],len(lines)) if lines[i]=="END"]
 if len(end)!=1: p.error("Require exactly one END line")
-prefixes=("META,","SCHEMA,","CHECK,","QUALITY,","BENCH,","HEAP,","SKIP,","MEMORY_FAIL,","SUMMARY,","END")
+prefixes=("META,","SCHEMA,","CHECK,","QUALITY,","BENCH,","CYCLES,","CORE,","HEAP,","SKIP,","MEMORY_FAIL,","SUMMARY,","END")
 rows=[x for x in lines[start[0]:end[0]+1] if x.startswith(prefixes)]
 a.output.write_text("\n".join(rows)+"\n",encoding="utf-8")
 try:

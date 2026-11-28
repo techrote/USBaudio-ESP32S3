@@ -5,6 +5,7 @@
 #include <limits>
 #ifdef ESP_PLATFORM
 #include "esp_timer.h"
+#include "esp_cpu.h"
 #include "esp_system.h"
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
@@ -235,14 +236,27 @@ uint64_t now_ns(){
 }
 template<class F> void bench(const char* id,unsigned n,unsigned units,F fn){
     constexpr unsigned reps=101;uint64_t ts[reps];
+#ifdef ESP_PLATFORM
+    uint32_t cs[reps];
+#endif
     for(unsigned i=0;i<8;++i){witness=fn();asm volatile("" ::: "memory");}
     for(unsigned i=0;i<reps;++i){
         asm volatile("" ::: "memory");
-        uint64_t t=now_ns();witness=fn();asm volatile("" ::: "memory");ts[i]=now_ns()-t;
+        uint64_t t=now_ns();
+#ifdef ESP_PLATFORM
+        uint32_t c0=esp_cpu_get_cycle_count();
+#endif
+        witness=fn();asm volatile("" ::: "memory");
+#ifdef ESP_PLATFORM
+        cs[i]=uint32_t(esp_cpu_get_cycle_count()-c0);
+#endif
+        ts[i]=now_ns()-t;
     }
     std::sort(ts,ts+reps);
     std::printf("BENCH,%s,%u,%u,%u,%llu,%llu,%llu,%llu\n",id,n,units,reps,(unsigned long long)ts[50],(unsigned long long)ts[95],(unsigned long long)ts[99],(unsigned long long)ts[100]);
 #ifdef ESP_PLATFORM
+    std::sort(cs,cs+reps);
+    std::printf("CYCLES,%s,%u,%u,%u,%u,%u,%u,%u\n",id,n,units,reps,cs[50],cs[95],cs[99],cs[100]);
     vTaskDelay(1);
 #endif
 }
@@ -265,8 +279,9 @@ void memory_bench(){
             double tol=1e-6*n;
             if(!ok||!std::isfinite(opt)||std::fabs(opt-ref)>tol||std::fabs(dot(x,y,n)-ref)>tol){
                 std::printf("MEMORY_FAIL,%s,%u,%.12g,%.12g\n",external?"psram":"internal",n,ref,double(opt));
-                ++failures;
+                gate("memory_dot_numeric",false);
             }else{
+                gate("memory_dot_numeric",true);
                 bench(external?"memory_psram_dot":"memory_internal_dot",n,n,[&]{return dot(x,y,n);});
                 bench(external?"memory_psram_aes3":"memory_internal_aes3",n,n,[&]{float v=0;return aes3_dot(x,y,n,v)?v:std::numeric_limits<float>::quiet_NaN();});
             }
@@ -335,6 +350,7 @@ void benchmark(){
 int run(){
 #ifdef ESP_PLATFORM
     std::printf("META,physical-target,esp32s3,%s,timer_ns_resolution,1000\n",esp_get_idf_version());
+    std::printf("CORE,main_task,%d,configured_cpu_mhz,%d\n",int(xPortGetCoreID()),CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
     std::printf("HEAP,internal_free,%u,largest,%u,spiram_free,%u\n",unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
 #else
     std::puts("META,host-native,not-target,steady_clock_ns");
@@ -342,6 +358,9 @@ int run(){
     std::puts("SCHEMA,CHECK,id,status,max_or_indicator,limit");
     std::puts("SCHEMA,QUALITY,id,count,max_abs,rmse,bias,signal_to_error_dB");
     std::puts("SCHEMA,BENCH,id,block,work_units,reps,median_ns,p95_ns,p99_ns,max_ns");
+#ifdef ESP_PLATFORM
+    std::puts("SCHEMA,CYCLES,id,block,work_units,reps,median_cycles,p95_cycles,p99_cycles,max_cycles");
+#endif
     init();numerical();
     if(!failures)benchmark();
     std::printf("SUMMARY,%u,%u\n",checks,failures);
