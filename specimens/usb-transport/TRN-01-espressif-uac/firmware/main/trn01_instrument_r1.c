@@ -109,7 +109,7 @@ esp_err_t trn01_r1_render(uint8_t *buffer, size_t required, size_t *received, vo
         return ESP_ERR_INVALID_SIZE;
     }
 
-    
+
     const size_t frames = required / 4u;
 
     for (size_t frame = 0; frame < frames; ++frame, ++frame_cursor) {
@@ -148,4 +148,3 @@ esp_err_t trn01_r1_render(uint8_t *buffer, size_t required, size_t *received, vo
     *received = required;
     return ESP_OK;
 }
-
