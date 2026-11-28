@@ -2,7 +2,7 @@
   "schema": "trn01-physical-windows-enumeration-v1",
   "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-OBSERVATION",
   "observationDate": "2026-11-28",
-  "boardRole": "Board A primary audio specimen",
+  "boardRole": "UNRESOLVED; selected UAC endpoint was not correlated to a physical silicon identity",
   "firmwareProfile": "baseline",
   "firmwareApplicationSha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
   "host": "Windows; machine-specific identity withheld",

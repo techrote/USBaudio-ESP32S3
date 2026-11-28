@@ -1,0 +1,15 @@
+{
+  "schema": "trn01-readonly-usb-phy-state-v1",
+  "evidenceClass": "PHYSICAL-READONLY-EFUSE-INSPECTION",
+  "port": "COM23",
+  "boardIdentity": "Other currently connected ESP32-S3; distinct from privately identified Board A on COM22; MAC withheld",
+  "startedUtc": "2026-11-28T11:48:21.0436128Z",
+  "finishedUtc": "2026-11-28T11:48:25.6774102Z",
+  "result": "PASS",
+  "eFuseFields": {
+    "USB_PHY_SEL": "0b0; internal PHY default assigned to USB Device (USB Serial/JTAG), external PHY assigned to USB OTG"
+  },
+  "eFusesWritten": false,
+  "rawToolOutputPublished": false,
+  "interpretation": "This read identifies the current COM23 device's default PHY routing. USB_PHY_SEL=0 is not proof that runtime USB-OTG selection is impossible; firmware can switch the shared internal PHY. This current device does not match the remembered USB_PHY_SEL=1 configuration."
+}

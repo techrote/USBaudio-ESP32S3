@@ -39,5 +39,20 @@
   "installVerify": "PASS; esptool --verify reported successful verification for all three writes",
   "postResetObservation": "FAIL_UAC_NOT_ENUMERATED; see evidence/physical/windows-post-com22-reflash-20261128.json. No matching TRN-01 render/capture or HID endpoints were visible; COM22 USB Serial/JTAG reappeared.",
   "eFusesWritten": false,
-  "originalFlashContentsPublic": false
+  "originalFlashContentsPublic": false,
+  "postReflashReadOnlySecurityInspection": {
+    "receipt": "board-a-security-state-readonly-20261128.json",
+    "startedUtc": "2026-11-28T11:43:44.9700304Z",
+    "finishedUtc": "2026-11-28T11:43:51.7275848Z",
+    "result": "PASS_READ_ONLY",
+    "secureBootEnabled": false,
+    "flashEncryptionCount": "0 / disabled",
+    "romDownloadDisabled": false,
+    "usbOtgDisabled": false,
+    "usbSerialJtagDisabled": false,
+    "usbSerialJtagDownloadDisabled": false,
+    "usbOtgDownloadDisabled": false,
+    "securityDownloadEnabled": false,
+    "eFusesWritten": false
+  }
 }

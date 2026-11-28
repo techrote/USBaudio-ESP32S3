@@ -1,0 +1,21 @@
+{
+  "schema": "trn01-readonly-security-state-v1",
+  "evidenceClass": "PHYSICAL-READONLY-EFUSE-INSPECTION",
+  "port": "COM22",
+  "boardIdentity": "PASS; chip_id previously matched private Board A allowlist; identity withheld",
+  "startedUtc": "2026-11-28T11:43:44.9700304Z",
+  "finishedUtc": "2026-11-28T11:43:51.7275848Z",
+  "result": "PASS",
+  "eFuseFields": {
+    "SECURE_BOOT_EN": "False R/W (0b0)",
+    "SPI_BOOT_CRYPT_CNT": "Disable R/W (0b000)",
+    "DIS_DOWNLOAD_MODE": "False R/W (0b0)",
+    "DIS_USB_OTG": "False R/W (0b0)",
+    "DIS_USB_SERIAL_JTAG": "False R/W (0b0)",
+    "DIS_USB_SERIAL_JTAG_DOWNLOAD_MODE": "False R/W (0b0)",
+    "DIS_USB_OTG_DOWNLOAD_MODE": "False R/W (0b0)",
+    "ENABLE_SECURITY_DOWNLOAD": "False R/W (0b0)"
+  },
+  "eFusesWritten": false,
+  "rawToolOutputPublished": false
+}

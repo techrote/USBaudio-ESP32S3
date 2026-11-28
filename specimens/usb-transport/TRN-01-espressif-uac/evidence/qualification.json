@@ -182,7 +182,8 @@
     "internalGeneratedAudio": "PASS_HISTORICAL_SELECTED_ENDPOINT_SYNTH_CAPTURE_240000_HOST_FRAMES; BOARD_A_CORRELATION_UNRESOLVED",
     "boardBStatus": "OTHER_S3_SELECTED_DURING_COM25_ROM_SESSION_RECEIVED_CANDIDATE_WRITE; CURRENT_COM23_SERIAL_FUNCTION_VISIBLE; APP_HASH_AND_BOOT_STATE_NOT_REVALIDATED",
     "currentBoardAControls": "UNAVAILABLE; UAC/HID DID NOT ENUMERATE AFTER LATEST COM22 REFLASH; LAST FRESH CONTROL STATUS BEFORE RESET WAS IDENTITY/ROUTE0/GAIN100/UNMUTED",
-    "boardAReflash": "PASS_WRITE_VERIFY_ON_PRIVATE_ALLOWLIST_MATCHED_COM22; POST_RESET_UAC_ENUMERATION_FAIL"
+    "boardAReflash": "PASS_WRITE_VERIFY_ON_PRIVATE_ALLOWLIST_MATCHED_COM22; POST_RESET_UAC_ENUMERATION_FAIL",
+    "boardASecurityState": "PASS_READ_ONLY_AFTER_REFLASH; SECURE_BOOT_DISABLED; FLASH_ENCRYPTION_DISABLED; ROM_AND_USB_DOWNLOAD_PATHS_ENABLED; USB_PHY_SEL=0_FROM_PRIOR_READ_ONLY_INSPECTION; NO_EFUSE_WRITES"
   },
   "firmwareBuilds": {
     "baseline": {
@@ -1314,7 +1315,7 @@
       "installReadback": "PASS_ESPTOOL_VERIFY",
       "originalPreWriteFlashBackup": "PRIVATE_4_MIB_SIZE_AND_SHA256_VERIFIED; retained outside repository",
       "flashMacOrSerialPublished": false,
-      "currentSerialJtagCom": "COM22 present after verified flash/reset; Board A chip identity was privately allowlist matched",
+      "currentSerialJtagCom": "COM22 present after verified flash/reset; Board A chip identity privately allowlist matched; fresh read-only security state confirmed",
       "eFusesWritten": false,
       "securityStatePreWrite": "secure boot disabled; flash encryption disabled; ROM download recovery enabled (read-only inspection)",
       "installedFirmwareSourceCommit": "1d7596a59e0f98ae061f6e8ca0fd2f2958a860f7",
@@ -1328,7 +1329,9 @@
       },
       "currentModeBasis": "After the latest verified COM22 reflash and hard reset, Windows enumerated COM22 USB Serial/JTAG but no candidate UAC or HID. The prior identity/unmuted HID status predates this reflash.",
       "latestPostResetEnumeration": "FAIL_UAC_NOT_ENUMERATED; evidence/physical/windows-post-com22-reflash-20261128.json",
-      "runtimeBootConfirmed": false
+      "runtimeBootConfirmed": false,
+      "securityStateAfterLatestReflash": "READ_ONLY_2026-11-28; secure boot false; flash encryption counter disabled; ROM download and USB OTG/Serial-JTAG download paths not disabled; USB_PHY_SEL=0 from prior read-only prewrite/install inspection; no eFuse writes",
+      "latestSecurityInspectionReceipt": "evidence/hardware/board-a-security-state-readonly-20261128.json"
     },
     {
       "role": "Other connected S3 (reserved Board B)",
@@ -1340,11 +1343,13 @@
       "applicationWriteReadback": "NOT_REVALIDATED",
       "eFusesWritten": false,
       "otherChipBoardIdentity": "FAILED private Board A allowlist (selected chip is the other connected S3); MAC value withheld",
-      "unassignedPhysicalEvidence": "One 12 s exclusive identity run passed on an S3 whose physical board identity was unresolved. It is retained as unassigned evidence and does not qualify Board A or Board B."
+      "unassignedPhysicalEvidence": "One 12 s exclusive identity run passed on an S3 whose physical board identity was unresolved. It is retained as unassigned evidence and does not qualify Board A or Board B.",
+      "currentSecurityState": "READ_ONLY_2026-11-28; USB_PHY_SEL=0 on current COM23 device; no eFuse writes",
+      "latestSecurityInspectionReceipt": "evidence/hardware/other-s3-com23-usb-phy-readonly-20261128.json"
     }
   ],
-  "physicalBlocker": "No blocker to the demonstrated single-board exclusive UAC/audio/DSP/synth paths. Remaining physical gates: shared-mode exactness cause, gain/mute/routing, disconnect/reconnect, suspend/resume, DAW routing, on-wire descriptor capture, and calibrated hardware latency.",
-  "nextPhysicalAction": "Retain the candidate as the Board A baseline; next qualify lifecycle and controls, then try ordinary DAW endpoint routing. Do not infer ASIO or cross-platform compatibility.",
+  "physicalBlocker": "Current Board A blocker: verified COM22 firmware write completes, but Windows does not enumerate TRN-01 UAC/HID after reset. COM22 and current COM23 both report USB_PHY_SEL=0 in read-only records. This describes default PHY routing, not a prohibition on firmware runtime switching. The prior candidate endpoint identity/DSP/synth/control passes lack a unique silicon correlation.",
+  "nextPhysicalAction": "Diagnose Board A application startup and runtime handoff of the shared internal USB PHY to UAC after reset; then repeat exact identity/DSP/control acceptance tied to Board A. Preserve shared-mode failure, reconnect/suspend, DAW and on-wire descriptor gaps.",
   "references": {
     "uacComponent": "https://components.espressif.com/components/espressif/usb_device_uac/versions/1.3.2",
     "espIdf": "https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/usb_device.html",
