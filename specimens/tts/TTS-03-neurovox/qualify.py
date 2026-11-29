@@ -3,7 +3,7 @@ root=pathlib.Path(__file__).resolve().parents[3]; here=pathlib.Path(__file__).re
 out=root/"out"/"neurovox";out.mkdir(parents=True,exist_ok=True)
 cc=os.environ.get("CC","gcc");flags=shlex.split(os.environ.get("CFLAGS","-O2 -Wall -Wextra -Werror"))
 exe=out/("neurovox.exe" if os.name=="nt" else "neurovox")
-subprocess.run([cc,"-std=c11",*flags,"-ffp-contract=off","-I"+str(root/"support/tts-frontend"),"-I"+str(root/"support/tts-uac-cdc"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"neurovox.c"),str(here/"native.c"),"-lm","-o",str(exe)],check=True)
+subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-ffp-contract=off","-I"+str(root/"support/tts-frontend"),"-I"+str(root/"support/tts-uac-cdc"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"neurovox.c"),str(here/"native.c"),"-lm","-o",str(exe)],check=True)
 subprocess.run([str(exe),"--test"],check=True)
 items=json.loads((root/"tools/tts/comparative_corpus.json").read_text())["items"]
 items+= [{"id":"heldout-1","mode":"phonemes","payload":"M AE2 Z UW1 SH EH1"},{"id":"heldout-2","mode":"text","payload":"A violet engine sings at dawn."}]
