@@ -38,7 +38,8 @@ static bool word(const pg_profile*p,tts_plan_t*q,const char*w,size_t n){
   at+=len;
  }
  int vowel=-1;for(unsigned i=start;i<q->count;i++)if(p->phones[q->units[i].phone].cls==1){vowel=(int)i;if(p->stress==1)break;}
- if(p->stress&&vowel>=0)q->units[vowel].stress=2;return true;
+ if(p->stress&&vowel>=0)q->units[vowel].stress=2;
+ return true;
 }
 bool pg_plan(const polyglot_t*s,const char*str,bool phon,tts_plan_t*out){
  if(!s||!str||!out||!s->profile.count)return false;
@@ -50,7 +51,8 @@ bool pg_plan(const polyglot_t*s,const char*str,bool phon,tts_plan_t*out){
   if(phon){unsigned stress=0;if(k&&tok[k-1]>='0'&&tok[k-1]<='2'){stress=(unsigned)(tok[--k]-'0');tok[k]=0;}
    int id=find(p,tok);if(id<0||!emit(p,&q,(unsigned)id,stress))return false;
   }else{for(size_t j=0;j<k;j++){if(tok[j]>='A'&&tok[j]<='Z')tok[j]=(char)(tok[j]+32);if(tok[j]<'a'||tok[j]>'z')return false;}
-   if(q.count&&!emit(p,&q,0,0))return false;if(!word(p,&q,tok,k))return false;}
+   if(q.count&&!emit(p,&q,0,0))return false;
+   if(!word(p,&q,tok,k))return false;}
  }
  if(!q.count)return false;
  q.source_chars=(uint16_t)n;*out=q;return true;

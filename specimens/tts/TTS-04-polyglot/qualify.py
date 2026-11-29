@@ -12,7 +12,7 @@ for modify in (lambda p:p["phones"].append(p["phones"][0]),lambda p:p["phones"][
  else:raise AssertionError("invalid profile admitted")
 cc=os.environ.get("CC","gcc");flags=shlex.split(os.environ.get("CFLAGS","-O2 -Wall -Wextra -Werror"))
 exe=out/("polyglot.exe" if os.name=="nt" else "polyglot")
-subprocess.run([cc,"-std=c11",*flags,"-ffp-contract=off","-I"+str(root/"support/tts-frontend"),"-I"+str(root/"support/tts-uac-cdc"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"polyglot.c"),str(here/"native.c"),"-lm","-o",str(exe)],check=True)
+subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-ffp-contract=off","-I"+str(root/"support/tts-frontend"),"-I"+str(root/"support/tts-uac-cdc"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"polyglot.c"),str(here/"native.c"),"-lm","-o",str(exe)],check=True)
 subprocess.run([str(exe),"--test",str(out/"base.pgp"),str(out/"vesper.pgp")],check=True)
 items=[dict(i,profile="base",mode="shared-"+i["mode"]) for i in json.loads((root/"tools/tts/comparative_corpus.json").read_text())["items"]]
 items += [dict(id="same-base",profile="base",mode="phonemes",payload="M AA1 S IY2"),dict(id="same-vesper",profile="vesper",mode="phonemes",payload="M AA1 S IY2"),dict(id="vesper-poem",profile="vesper",mode="text",payload="sala khaz sala mi"),dict(id="vesper-new",profile="vesper",mode="phonemes",payload="KHA LU2 ZE M IY1"),dict(id="base-override",profile="base",mode="text",payload="hello world"),dict(id="base-heldout",profile="base",mode="text",payload="violet machine")]
