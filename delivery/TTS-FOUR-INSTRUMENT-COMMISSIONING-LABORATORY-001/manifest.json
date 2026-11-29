@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "repository": "techrote/USBaudio-ESP32S3",
+  "acceptance_issue": 34,
+  "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "trees": {
+    "beb2ec2848fc8a38d6114e6a23272c74b08365f1": "c9588ad33e058078e8e6457d195b7f980646cf16",
+    "b0502f2906abd6c74510d47e343c95e3d074ce97": "0356affac9b62e0f6005179ad4a1945336a3b946",
+    "9c18ff8f18bda6f53c337afc8be6933c09f62b6d": "912ea649629837b2fbd0720a9019a77cfea20f74"
+  },
+  "targets": {
+    "TTS-01-microvox": {
+      "file": "inputs/microvox-target.zip",
+      "run": 46262599470,
+      "artifact": 15310607513,
+      "head": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+      "sha256": "b64019cb34a7f2a917ab570a4752042690c60da6fe2cd9321815869ee5d5782b",
+      "bytes": 158385,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46262599470/artifacts/15310607513",
+      "engine": "MICROVOX",
+      "vid": "303A",
+      "pid": "80B1",
+      "pr": 30,
+      "receipt": {
+        "schema": 2,
+        "specimen": "TTS-01-microvox",
+        "source_sha": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+        "no_psram": true,
+        "flash_tuple": [
+          {
+            "offset": "0x0",
+            "path": "build/bootloader/bootloader.bin",
+            "artifact_path": "flash/00000000-bootloader.bin",
+            "bytes": 20464,
+            "sha256": "bfd444c3abcd7e0ec8dc15cb6b5432f0c12607163cc68f0c162b930bedbb6bcd"
+          },
+          {
+            "offset": "0x8000",
+            "path": "build/partition_table/partition-table.bin",
+            "artifact_path": "flash/00008000-partition-table.bin",
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          {
+            "offset": "0x10000",
+            "path": "build/tts_specimen.bin",
+            "artifact_path": "flash/00010000-tts_specimen.bin",
+            "bytes": 240032,
+            "sha256": "8fa1b50111bc09c8bdd7d26ff51489ce98c9194a809541a4e3a77142cf21eed6"
+          }
+        ],
+        "write_flash_args": [
+          "--flash_mode",
+          "dio",
+          "--flash_size",
+          "4MB",
+          "--flash_freq",
+          "80m"
+        ],
+        "flash_settings": {
+          "flash_mode": "dio",
+          "flash_size": "4MB",
+          "flash_freq": "80m"
+        },
+        "extra_esptool_args": {
+          "after": "hard_reset",
+          "before": "default_reset",
+          "stub": true,
+          "chip": "esp32s3"
+        },
+        "project_name": "tts_specimen",
+        "idf_ver": null,
+        "target": "esp32s3"
+      }
+    },
+    "TTS-02-lpc-speak": {
+      "file": "inputs/lpc-speak-target.zip",
+      "run": 46262599470,
+      "artifact": 15310722092,
+      "head": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+      "sha256": "83f38112fd5d55dac94167b1db7a4e99e1f990996a041b7bb526584102964fd4",
+      "bytes": 155786,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46262599470/artifacts/15310722092",
+      "engine": "LPC-SPEAK",
+      "vid": "303A",
+      "pid": "80B2",
+      "pr": 30,
+      "receipt": {
+        "schema": 2,
+        "specimen": "TTS-02-lpc-speak",
+        "source_sha": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+        "no_psram": true,
+        "flash_tuple": [
+          {
+            "offset": "0x0",
+            "path": "build/bootloader/bootloader.bin",
+            "artifact_path": "flash/00000000-bootloader.bin",
+            "bytes": 20464,
+            "sha256": "f6524eb227623ee6c79d37cb6ebe4c17e83b96579fad8ace0738fc291e3294b4"
+          },
+          {
+            "offset": "0x8000",
+            "path": "build/partition_table/partition-table.bin",
+            "artifact_path": "flash/00008000-partition-table.bin",
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          {
+            "offset": "0x10000",
+            "path": "build/tts_specimen.bin",
+            "artifact_path": "flash/00010000-tts_specimen.bin",
+            "bytes": 236320,
+            "sha256": "1f5a31c313e1fec7019944043b96bb3c8ee31449cdc072524459fd106c3c5b4b"
+          }
+        ],
+        "write_flash_args": [
+          "--flash_mode",
+          "dio",
+          "--flash_size",
+          "4MB",
+          "--flash_freq",
+          "80m"
+        ],
+        "flash_settings": {
+          "flash_mode": "dio",
+          "flash_size": "4MB",
+          "flash_freq": "80m"
+        },
+        "extra_esptool_args": {
+          "after": "hard_reset",
+          "before": "default_reset",
+          "stub": true,
+          "chip": "esp32s3"
+        },
+        "project_name": "tts_specimen",
+        "idf_ver": null,
+        "target": "esp32s3"
+      }
+    },
+    "TTS-03-neurovox": {
+      "file": "inputs/neurovox-target.zip",
+      "run": 46276367433,
+      "artifact": 15316805976,
+      "head": "b0502f2906abd6c74510d47e343c95e3d074ce97",
+      "sha256": "145c6500cff32204127ab411a7739d66e9a0a2cb78a5f8693fac28ae29b4e123",
+      "bytes": 157941,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46276367433/artifacts/15316805976",
+      "engine": "NEUROVOX",
+      "vid": "303A",
+      "pid": "80B3",
+      "pr": 35,
+      "receipt": {
+        "schema": 2,
+        "specimen": "TTS-03-neurovox",
+        "source_sha": "b0502f2906abd6c74510d47e343c95e3d074ce97",
+        "no_psram": true,
+        "flash_tuple": [
+          {
+            "offset": "0x0",
+            "path": "build/bootloader/bootloader.bin",
+            "artifact_path": "flash/00000000-bootloader.bin",
+            "bytes": 20464,
+            "sha256": "3efb022c0dbe3d62c75689d2828587882d94bb584e600899dcbb6179bba070ae"
+          },
+          {
+            "offset": "0x8000",
+            "path": "build/partition_table/partition-table.bin",
+            "artifact_path": "flash/00008000-partition-table.bin",
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          {
+            "offset": "0x10000",
+            "path": "build/tts_specimen.bin",
+            "artifact_path": "flash/00010000-tts_specimen.bin",
+            "bytes": 238944,
+            "sha256": "1a7a53f97f967da6bdf720183ed34458d8a360247e677ed68ec6b4444e465f3f"
+          }
+        ],
+        "write_flash_args": [
+          "--flash_mode",
+          "dio",
+          "--flash_size",
+          "4MB",
+          "--flash_freq",
+          "80m"
+        ],
+        "flash_settings": {
+          "flash_mode": "dio",
+          "flash_size": "4MB",
+          "flash_freq": "80m"
+        },
+        "extra_esptool_args": {
+          "after": "hard_reset",
+          "before": "default_reset",
+          "stub": true,
+          "chip": "esp32s3"
+        },
+        "project_name": "tts_specimen",
+        "idf_ver": null,
+        "target": "esp32s3"
+      }
+    },
+    "TTS-04-polyglot": {
+      "file": "inputs/polyglot-target.zip",
+      "run": 46276398280,
+      "artifact": 15316641474,
+      "head": "9c18ff8f18bda6f53c337afc8be6933c09f62b6d",
+      "sha256": "266c1ee6ae80d67405997d849680b081de11256c9aac6219827d653d38fda7e5",
+      "bytes": 158821,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46276398280/artifacts/15316641474",
+      "engine": "POLYGLOT",
+      "vid": "303A",
+      "pid": "80B4",
+      "pr": 36,
+      "receipt": {
+        "schema": 2,
+        "specimen": "TTS-04-polyglot",
+        "source_sha": "9c18ff8f18bda6f53c337afc8be6933c09f62b6d",
+        "no_psram": true,
+        "flash_tuple": [
+          {
+            "offset": "0x0",
+            "path": "build/bootloader/bootloader.bin",
+            "artifact_path": "flash/00000000-bootloader.bin",
+            "bytes": 20464,
+            "sha256": "c5207a5264d23d9f4abd6206f843299035872776fcdbd559fdc71d7d379ac152"
+          },
+          {
+            "offset": "0x8000",
+            "path": "build/partition_table/partition-table.bin",
+            "artifact_path": "flash/00008000-partition-table.bin",
+            "bytes": 3072,
+            "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+          },
+          {
+            "offset": "0x10000",
+            "path": "build/tts_specimen.bin",
+            "artifact_path": "flash/00010000-tts_specimen.bin",
+            "bytes": 240176,
+            "sha256": "af203ac3f042c989401b3914d35a38efb77b09051ebfb99e64b1acf36cbfeaeb"
+          }
+        ],
+        "write_flash_args": [
+          "--flash_mode",
+          "dio",
+          "--flash_size",
+          "4MB",
+          "--flash_freq",
+          "80m"
+        ],
+        "flash_settings": {
+          "flash_mode": "dio",
+          "flash_size": "4MB",
+          "flash_freq": "80m"
+        },
+        "extra_esptool_args": {
+          "after": "hard_reset",
+          "before": "default_reset",
+          "stub": true,
+          "chip": "esp32s3"
+        },
+        "project_name": "tts_specimen",
+        "idf_ver": null,
+        "target": "esp32s3"
+      }
+    }
+  },
+  "native": [
+    {
+      "file": "inputs/first-wave-gcc.zip",
+      "run": 46262599470,
+      "artifact": 15310697923,
+      "head": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+      "sha256": "fd06e3633c37add2e82d33ad13d69d558cd73087eb327fa1d6847e06fe8fc736",
+      "bytes": 13341539,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46262599470/artifacts/15310697923"
+    },
+    {
+      "file": "inputs/neurovox-gcc.zip",
+      "run": 46276367433,
+      "artifact": 15316221122,
+      "head": "b0502f2906abd6c74510d47e343c95e3d074ce97",
+      "sha256": "e64a94dae424cbff2537401b9ca769a258cf2b7efe3ddc566a27c2aee6326c64",
+      "bytes": 18868714,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46276367433/artifacts/15316221122"
+    },
+    {
+      "file": "inputs/polyglot-gcc.zip",
+      "run": 46276398280,
+      "artifact": 15316346674,
+      "head": "9c18ff8f18bda6f53c337afc8be6933c09f62b6d",
+      "sha256": "28487a1cd5e0fa4f1bf3101fed8e2967e18d7a3687ae4962f1303a69bfe64482",
+      "bytes": 4931468,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46276398280/artifacts/15316346674"
+    }
+  ],
+  "physical": "NOT RUN",
+  "disposition": "Draft/HOLD"
+}
