@@ -8,6 +8,7 @@ const here=dirname(fileURLToPath(import.meta.url));
 const root=resolve(here,'../..');
 const tmp=mkdtempSync(join(tmpdir(),'rag-compute-'));
 const parse=p=>JSON.parse(readFileSync(p,'utf8'));
+const readLfText=p=>readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const run=(name,...args)=>execFileSync(process.execPath,[join(here,name),...args],{stdio:'inherit'});
 // Only libm log10 SNR outputs permit cross-runtime rounding tolerance.
 // All structure, counts, identities, other floats and frozen CSVs remain exact.
@@ -35,7 +36,7 @@ try {
  run('models.mjs',tmp);
  const expected=parse(join(here,'models.json')), actual=parse(join(tmp,'models.json'));
  assert.deepEqual(actual,expected);
- for(const key of Object.keys(expected).filter(k=>Array.isArray(expected[k])))assert.equal(readFileSync(join(tmp,key+'.csv'),'utf8'),readFileSync(join(here,key+'.csv'),'utf8'));
+ for(const key of Object.keys(expected).filter(k=>Array.isArray(expected[k])))assert.equal(readLfText(join(tmp,key+'.csv')),readLfText(join(here,key+'.csv')));
  if(process.argv[2]) {
    run('audit.mjs',process.argv[2],join(tmp,'empirical.json'));
    empiricalEqual(parse(join(tmp,'empirical.json')),parse(join(here,'empirical.json')));
