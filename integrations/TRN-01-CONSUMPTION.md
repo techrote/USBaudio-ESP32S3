@@ -2,7 +2,11 @@
 
 PR #23 is the authoritative implementation of the reusable TRN-01 USB transport. PR #28 keeps its standalone DSP research and musical instrument specimens independent while carrying a pinned submodule at [`integrations/trn01-transport`](trn01-transport). This is an optional reproducible dependency and reference build, not a repository-wide runtime requirement.
 
-The current reviewed transport pin is `5046658cf3d3b2f9a48370bbd60978a2b0b38530`, recorded in `trn01-transport.commit` and in the submodule gitlink. It includes the R1, R2 and R3 renderer profiles, host/native tests, compiled descriptor validation, ESP-IDF reproducible-build mode, the dual-run hosted artifact receipt, and corrected bootloader byte lengths. The firmware source lives under `integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/firmware`; `trn01_instrument.h` defines the renderer interface and its implementations are independently selected at build time.
+The current reviewed transport pin is `1b9ca62e6976fb25a965fb335f6b0c3b090c404a`, recorded in `trn01-transport.commit` and in the submodule gitlink. It includes the R1, R2 and R3 renderer profiles, host/native tests, compiled descriptor validation, ESP-IDF reproducible-build mode, the dual-run hosted artifact receipt, corrected bootloader byte lengths and the current Windows qualification tooling. The firmware source lives under `integrations/trn01-transport/specimens/usb-transport/TRN-01-espressif-uac/firmware`; `trn01_instrument.h` defines the renderer interface and its implementations are independently selected at build time.
+
+## Current pinned-consumer qualification
+
+At PR #28 HEAD `57b5060fb2da8eaa58957b8136859fe05bb0a580`, hosted consumer run [46211206174](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46211206174) passed the pinned TRN-01 R1/R2/R3 builds, compiled descriptor checks, native renderer/audio tests and Windows capture utility checks against the transport pin above. The retained consumer bundle is [artifact 15290325301](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46211206174/artifacts/15290325301). The separate RAG/computational workflow [46211206167](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46211206167) also passed. The consumer build verified all nine application, bootloader and partition images against the PR #23 hosted reference hashes and lengths. This is hosted build/reproducibility evidence only; the integrated R1/R2/R3 profiles remain physically unqualified.
 
 ## Reproduce the integrated profiles
 
