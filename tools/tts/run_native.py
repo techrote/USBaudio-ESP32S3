@@ -17,6 +17,7 @@ def main():
     transport=['support/tts-uac-cdc/transport_core.c','support/tts-uac-cdc/audio_queue.c']
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,'-Isupport/tts-uac-cdc',*transport,'tests/tts/test_transport_core.c','-o',str(out/'test_transport_core')]);run([str(out/'test_transport_core')])
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,'-pthread','-Isupport/tts-uac-cdc','support/tts-uac-cdc/transport_core.c','tests/tts/test_transport_concurrency.c','-o',str(out/'test_transport_concurrency')]);run([str(out/'test_transport_concurrency')])
+    run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,'-Itests/tts/adapter_mocks','-Isupport/tts-uac-cdc',*inc,*common,*transport,'tests/tts/test_adapter.c','-lm','-o',str(out/'test_adapter')]);run([str(out/'test_adapter')])
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-01-microvox/microvox.c','specimens/tts/TTS-01-microvox/tests/test_microvox.c','-lm','-o',str(out/'test_microvox')]);run([str(out/'test_microvox')])
     run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-02-lpc-speak/lpc_speak.c','specimens/tts/TTS-02-lpc-speak/tests/test_lpc.c','-lm','-o',str(out/'test_lpc')]);run([str(out/'test_lpc')])
     cli=out/'render_tts';run([cc,'-std=c11','-D_POSIX_C_SOURCE=200809L',*flags,*inc,*common,'specimens/tts/TTS-01-microvox/microvox.c','specimens/tts/TTS-02-lpc-speak/lpc_speak.c','tools/tts/render_cli.c','-lm','-o',str(cli)])

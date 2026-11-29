@@ -52,6 +52,8 @@ static _Atomic unsigned master_mute;
 static tts_audio_queue_t audio_queue;
 static tts_transport_t transport;
 static tts_control_settings_t settings = {100, 0, 100, 1};
+/* These tags belong to the synth task, not the USB callback context. */
+static uint32_t engine_session, engine_generation;
 static TaskHandle_t synth_task_handle;
 static TaskHandle_t usb_task_handle;
 
@@ -146,6 +148,7 @@ bool tud_audio_tx_done_isr(uint8_t rhport, uint16_t n_bytes,
 
     int16_t pcm[TTS_AUDIO_PACKET_SAMPLES];
     uint32_t e = atomic_load_explicit(&stream_epoch, memory_order_acquire);
+    uint32_t session = tts_transport_session(&transport);
     uint32_t u = tts_transport_utterance(&transport);
     bool running = atomic_load_explicit(&stream_active, memory_order_acquire);
     uint32_t discarded = 0u;
@@ -154,6 +157,7 @@ bool tud_audio_tx_done_isr(uint8_t rhport, uint16_t n_bytes,
         atomic_fetch_add_explicit(&stale_audio_packets, discarded, memory_order_relaxed);
 
     if (!running || e != atomic_load_explicit(&stream_epoch, memory_order_acquire) ||
+        session != tts_transport_session(&transport) ||
         u != tts_transport_utterance(&transport)) {
         memset(pcm, 0, sizeof(pcm));
         have = false;
@@ -269,21 +273,43 @@ static void complete(const tts_transport_command_t *cmd, const char *response) {
         atomic_fetch_add_explicit(&completion_push_failures, 1u, memory_order_relaxed);
 }
 
+/* Never let an in-flight command claim the replacement session's generation.
+ * The USB task can rotate the session while the synth task parses or starts. */
+static bool start_owned_utterance(const tts_transport_command_t *cmd,
+                                  const tts_plan_t *plan, uint32_t *generation) {
+    if (cmd->session != tts_transport_session(&transport) ||
+        !tts_engine_binding_start(plan, &settings)) return false;
+    if (cmd->session != tts_transport_session(&transport)) {
+        tts_engine_binding_cancel();
+        return false;
+    }
+    *generation = tts_transport_advance_utterance(&transport);
+    engine_session = cmd->session;
+    engine_generation = *generation;
+    if (engine_session != tts_transport_session(&transport) ||
+        engine_generation != tts_transport_utterance(&transport)) {
+        tts_engine_binding_cancel();
+        return false;
+    }
+    return true;
+}
+
 static void process_command(const tts_transport_command_t *cmd) {
     if (cmd->session != tts_transport_session(&transport)) return;
 
     char response[TTS_TRANSPORT_RESPONSE_BYTES];
     tts_plan_t plan;
     tts_parse_result_t parsed;
+    uint32_t generation;
 
     if (!strncmp(cmd->text, "SAY ", 4)) {
         parsed = tts_plan_text(&plan, cmd->text + 4);
-        if (parsed == TTS_PARSE_OK && tts_engine_binding_start(&plan, &settings)) {
-            uint32_t generation = tts_transport_advance_utterance(&transport);
+        if (parsed == TTS_PARSE_OK && start_owned_utterance(cmd, &plan, &generation)) {
             atomic_store_explicit(&cancel_silence_pending, false, memory_order_release);
             snprintf(response, sizeof(response), "OK id=%u SAY units=%u generation=%u\r\n",
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
+            if (cmd->session != tts_transport_session(&transport)) return;
             atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
             snprintf(response, sizeof(response), "ERR id=%u SAY parse=%d\r\n",
                      (unsigned)cmd->id, parsed);
@@ -294,12 +320,12 @@ static void process_command(const tts_transport_command_t *cmd) {
 
     if (!strncmp(cmd->text, "PHON ", 5)) {
         parsed = tts_plan_phonemes(&plan, cmd->text + 5);
-        if (parsed == TTS_PARSE_OK && tts_engine_binding_start(&plan, &settings)) {
-            uint32_t generation = tts_transport_advance_utterance(&transport);
+        if (parsed == TTS_PARSE_OK && start_owned_utterance(cmd, &plan, &generation)) {
             atomic_store_explicit(&cancel_silence_pending, false, memory_order_release);
             snprintf(response, sizeof(response), "OK id=%u PHON units=%u generation=%u\r\n",
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
+            if (cmd->session != tts_transport_session(&transport)) return;
             atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
             snprintf(response, sizeof(response), "ERR id=%u PHON parse=%d\r\n",
                      (unsigned)cmd->id, parsed);
@@ -341,7 +367,7 @@ static void process_command(const tts_transport_command_t *cmd) {
          * command acknowledgement is published. Bytes already admitted to the
          * TinyUSB/USB endpoint or delivered to the host are not recalled. */
         tts_engine_binding_cancel();
-        uint32_t generation = tts_transport_advance_utterance(&transport);
+        generation = tts_transport_advance_utterance(&transport);
         atomic_fetch_add_explicit(&cancel_count, 1u, memory_order_relaxed);
         atomic_store_explicit(&cancel_generation, generation, memory_order_release);
         atomic_store_explicit(&cancel_start_packet,
@@ -414,80 +440,89 @@ static void process_command(const tts_transport_command_t *cmd) {
     complete(cmd, response);
 }
 
-static void synth_task(void *arg) {
-    (void)arg;
+static void synth_step(void) {
     float mono[TTS_AUDIO_PACKET_FRAMES];
     tts_audio_packet_t packet;
 
-    for (;;) {
-        uint32_t cancel_request = tts_transport_take_engine_cancel(&transport);
-        if (cancel_request && cancel_request == tts_transport_utterance(&transport))
-            tts_engine_binding_cancel();
+    uint32_t cancel_request = tts_transport_take_engine_cancel(&transport);
+    if (cancel_request && cancel_request == tts_transport_utterance(&transport))
+        tts_engine_binding_cancel();
 
-        if (tts_transport_completion_space(&transport)) {
-            tts_transport_command_t command;
-            if (tts_transport_command_pop(&transport, &command))
-                process_command(&command);
-        }
-
-        if (!atomic_load_explicit(&stream_active, memory_order_acquire)) {
-            vTaskDelay(pdMS_TO_TICKS(1));
-            continue;
-        }
-        if (tts_audio_queue_count(&audio_queue) >= TTS_AUDIO_QUEUE_PACKETS - 2u) {
-            vTaskDelay(pdMS_TO_TICKS(1));
-            continue;
-        }
-
-        uint32_t e = atomic_load_explicit(&stream_epoch, memory_order_acquire);
-        uint32_t u = tts_transport_utterance(&transport);
-        int64_t start = esp_timer_get_time();
-        (void)tts_engine_binding_render(mono, TTS_AUDIO_PACKET_FRAMES);
-        uint32_t elapsed = (uint32_t)(esp_timer_get_time() - start);
-
-        atomic_fetch_add_explicit(&render_calls, 1u, memory_order_relaxed);
-        atomic_fetch_add_explicit(&render_total_us, elapsed, memory_order_relaxed);
-        update_max(&render_max_us, elapsed);
-        if (elapsed <= 100u) atomic_fetch_add_explicit(&render_le_100us, 1u, memory_order_relaxed);
-        else if (elapsed <= 250u) atomic_fetch_add_explicit(&render_le_250us, 1u, memory_order_relaxed);
-        else if (elapsed <= 500u) atomic_fetch_add_explicit(&render_le_500us, 1u, memory_order_relaxed);
-        else if (elapsed <= 750u) atomic_fetch_add_explicit(&render_le_750us, 1u, memory_order_relaxed);
-        else if (elapsed <= 1000u) atomic_fetch_add_explicit(&render_le_1000us, 1u, memory_order_relaxed);
-        else atomic_fetch_add_explicit(&render_over_1ms, 1u, memory_order_relaxed);
-
-        /* A lifecycle/cancel generation change during rendering invalidates the
-         * rendered packet. Engine cancellation itself remains synth-task-owned. */
-        if (!atomic_load_explicit(&stream_active, memory_order_acquire) ||
-            e != atomic_load_explicit(&stream_epoch, memory_order_acquire) ||
-            u != tts_transport_utterance(&transport)) {
-            continue;
-        }
-
-        float gain = atomic_load_explicit(&master_mute, memory_order_relaxed)
-                         ? 0.0f
-                         : powf(10.0f,
-                                (float)atomic_load_explicit(&volume_db256, memory_order_relaxed) /
-                                    (256.0f * 20.0f));
-        packet.stream_epoch = e;
-        packet.utterance_generation = u;
-        for (unsigned i = 0; i < TTS_AUDIO_PACKET_FRAMES; ++i) {
-            float x = mono[i];
-            if (!isfinite(x)) x = 0.0f;
-            if (x > 0.8f) {
-                x = 0.8f;
-                atomic_fetch_add_explicit(&clip_count, 1u, memory_order_relaxed);
-            }
-            if (x < -0.8f) {
-                x = -0.8f;
-                atomic_fetch_add_explicit(&clip_count, 1u, memory_order_relaxed);
-            }
-            int16_t q = (int16_t)lrintf(x * gain * 32767.0f);
-            packet.pcm[2u * i] = q;
-            packet.pcm[2u * i + 1u] = q;
-        }
-        if (!tts_audio_queue_push(&audio_queue, &packet))
-            atomic_fetch_add_explicit(&audio_push_failures, 1u, memory_order_relaxed);
+    if (tts_transport_completion_space(&transport)) {
+        tts_transport_command_t command;
+        if (tts_transport_command_pop(&transport, &command))
+            process_command(&command);
     }
+
+    if (!atomic_load_explicit(&stream_active, memory_order_acquire)) {
+        vTaskDelay(pdMS_TO_TICKS(1));
+        return;
+    }
+    if (tts_audio_queue_count(&audio_queue) >= TTS_AUDIO_QUEUE_PACKETS - 2u) {
+        vTaskDelay(pdMS_TO_TICKS(1));
+        return;
+    }
+
+    uint32_t e = atomic_load_explicit(&stream_epoch, memory_order_acquire);
+    uint32_t session = tts_transport_session(&transport);
+    uint32_t u = tts_transport_utterance(&transport);
+    /* A session can rotate after the mailbox check above but before render.
+     * Never relabel samples from the previous engine owner with a new token. */
+    if (tts_engine_binding_active() &&
+        (engine_session != session || engine_generation != u))
+        tts_engine_binding_cancel();
+    int64_t start = esp_timer_get_time();
+    (void)tts_engine_binding_render(mono, TTS_AUDIO_PACKET_FRAMES);
+    uint32_t elapsed = (uint32_t)(esp_timer_get_time() - start);
+
+    atomic_fetch_add_explicit(&render_calls, 1u, memory_order_relaxed);
+    atomic_fetch_add_explicit(&render_total_us, elapsed, memory_order_relaxed);
+    update_max(&render_max_us, elapsed);
+    if (elapsed <= 100u) atomic_fetch_add_explicit(&render_le_100us, 1u, memory_order_relaxed);
+    else if (elapsed <= 250u) atomic_fetch_add_explicit(&render_le_250us, 1u, memory_order_relaxed);
+    else if (elapsed <= 500u) atomic_fetch_add_explicit(&render_le_500us, 1u, memory_order_relaxed);
+    else if (elapsed <= 750u) atomic_fetch_add_explicit(&render_le_750us, 1u, memory_order_relaxed);
+    else if (elapsed <= 1000u) atomic_fetch_add_explicit(&render_le_1000us, 1u, memory_order_relaxed);
+    else atomic_fetch_add_explicit(&render_over_1ms, 1u, memory_order_relaxed);
+
+    /* A lifecycle/cancel generation change during rendering invalidates the
+     * rendered packet. Engine cancellation itself remains synth-task-owned. */
+    if (!atomic_load_explicit(&stream_active, memory_order_acquire) ||
+        e != atomic_load_explicit(&stream_epoch, memory_order_acquire) ||
+        session != tts_transport_session(&transport) ||
+        u != tts_transport_utterance(&transport)) {
+        return;
+    }
+
+    float gain = atomic_load_explicit(&master_mute, memory_order_relaxed)
+                     ? 0.0f
+                     : powf(10.0f,
+                            (float)atomic_load_explicit(&volume_db256, memory_order_relaxed) /
+                                (256.0f * 20.0f));
+    packet.stream_epoch = e;
+    packet.utterance_generation = u;
+    for (unsigned i = 0; i < TTS_AUDIO_PACKET_FRAMES; ++i) {
+        float x = mono[i];
+        if (!isfinite(x)) x = 0.0f;
+        if (x > 0.8f) {
+            x = 0.8f;
+            atomic_fetch_add_explicit(&clip_count, 1u, memory_order_relaxed);
+        }
+        if (x < -0.8f) {
+            x = -0.8f;
+            atomic_fetch_add_explicit(&clip_count, 1u, memory_order_relaxed);
+        }
+        int16_t q = (int16_t)lrintf(x * gain * 32767.0f);
+        packet.pcm[2u * i] = q;
+        packet.pcm[2u * i + 1u] = q;
+    }
+    if (!tts_audio_queue_push(&audio_queue, &packet))
+        atomic_fetch_add_explicit(&audio_push_failures, 1u, memory_order_relaxed);
+}
+
+static void synth_task(void *arg) {
+    (void)arg;
+    for (;;) synth_step();
 }
 
 static void usb_drain_completions(void) {

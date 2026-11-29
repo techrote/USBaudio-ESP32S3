@@ -1,7 +1,7 @@
 #include "tts_frontend.h"
-#include <stdio.x>
-#include <stdlib.x>
-#include <string.x>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static void json_string(FILE *f, const char *s) {
     fputc('"', f);
@@ -37,6 +37,7 @@ int main(int argc,char **argv) {
                 i+1u<plan.count?",":"");
     }
     fprintf(f,"  ]\n}\n");
-    fclose(f);
+    int failed=ferror(f);
+    if (fclose(f)!=0 || failed) return 4;
     return 0;
 }
