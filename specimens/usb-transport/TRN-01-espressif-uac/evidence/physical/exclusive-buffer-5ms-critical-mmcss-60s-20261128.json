@@ -1,0 +1,225 @@
+{
+  "schema": "trn01-wasapi-event-trial-v1",
+  "startedUtc": "2026-11-28T22:57:01.818155+00:00",
+  "firmware": {
+    "profile": "phy-diag",
+    "applicationSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9",
+    "provenance": "Board A image identity inherited from the install record; HID reports application counters but the app image hash was not read back during this trial."
+  },
+  "hostUtility": {
+    "sourceCommit": "7dc1783e009c0fca0dd3f2adb3d22041092478f7",
+    "assemblySha256": "498f7153fe5bf13c374782447ef44cbc2fad4f3414222fc83c5ba529b9d05f07",
+    "tool": "trn01-uac.dll",
+    "association": "Selected render, capture and HID endpoints resolved to one present PnP container; local identifiers omitted."
+  },
+  "host": {
+    "windows": "Microsoft Windows NT 10.0.26300.0",
+    "dotnet": "10.0.13"
+  },
+  "format": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "shareMode": "Exclusive",
+    "requestedBufferMs": 5,
+    "negotiatedCaptureBufferFrames": 240,
+    "negotiatedCaptureBufferMs": 5,
+    "captureMmcssTask": "Pro Audio",
+    "captureMmcssRegistered": true,
+    "captureMmcssRelativePriority": "critical",
+    "captureMmcssRelativePriorityApplied": true
+  },
+  "duration": {
+    "requestedSeconds": 60,
+    "capturedFramesIncludingTails": 2891040,
+    "requiredComparedFrames": 2856000,
+    "comparedFrames": 2856000,
+    "comparedSeconds": 59.5
+  },
+  "outcome": {
+    "disposition": "PASS",
+    "reasons": [],
+    "mismatchSamples": 0,
+    "maxErrorLsb": 0,
+    "rmsErrorLsb": 0,
+    "capturePositionGapFrames": 0,
+    "capturePositionOverlaps": 0,
+    "captureDataDiscontinuityFlagBlocks": 0,
+    "captureTimestampErrorFlagBlocks": 0,
+    "silentFlagBlocks": 0,
+    "activeSilentFlagBlocks": 0,
+    "captureEventWaitTimeouts": 0,
+    "getBufferErrors": 0,
+    "captureServiceDeadlineMisses": 0,
+    "steadyFirmwareCounters": {
+      "underflowFrames": 0,
+      "droppedFrames": 0,
+      "invalidBytes": 0,
+      "staleFrames": 0
+    },
+    "hostSideLatencyEstimateMs": 27.0706,
+    "clockDrift": {
+      "state": "MEASURED_FROM_PCM_CORRELATION",
+      "estimatedRelativeDriftPpm": 0,
+      "requestedPoints": 60,
+      "observedPoints": 60,
+      "measuredThroughElapsedSeconds": 59,
+      "coverageFraction": 1
+    }
+  },
+  "hostTiming": {
+    "waitCalls": 12047,
+    "maxWaitUs": 8308,
+    "maxEventLoopReturnIntervalUs": 8698,
+    "maxPacketServiceUs": 1094,
+    "maxPacketQpcInterarrivalUs": 5663,
+    "eventWindow": {
+      "firstWaitIndex": 9996,
+      "lastWaitIndex": 10004,
+      "samples": [
+        {
+          "waitIndex": 9996,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 49982959,
+          "waitElapsedUs": 4984,
+          "intervalFromPreviousWaitReturnUs": 4998,
+          "afterPriorDrainToWaitStartUs": -1,
+          "packetDrainPassUs": 14,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2399040,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 9997,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 49987966,
+          "waitElapsedUs": 4741,
+          "intervalFromPreviousWaitReturnUs": 5007,
+          "afterPriorDrainToWaitStartUs": 252,
+          "packetDrainPassUs": 16,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2399280,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 9998,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 49992972,
+          "waitElapsedUs": 4990,
+          "intervalFromPreviousWaitReturnUs": 5006,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 21,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2399520,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 9999,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 49997968,
+          "waitElapsedUs": 4975,
+          "intervalFromPreviousWaitReturnUs": 4996,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 19,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2399760,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 10000,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 50006666,
+          "waitElapsedUs": 142,
+          "intervalFromPreviousWaitReturnUs": 8698,
+          "afterPriorDrainToWaitStartUs": 8537,
+          "packetDrainPassUs": 17,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2400000,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 10001,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 50007959,
+          "waitElapsedUs": 1277,
+          "intervalFromPreviousWaitReturnUs": 1294,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 28,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2400240,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 10002,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 50012959,
+          "waitElapsedUs": 4971,
+          "intervalFromPreviousWaitReturnUs": 5000,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 12,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2400480,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 10003,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 50017963,
+          "waitElapsedUs": 4991,
+          "intervalFromPreviousWaitReturnUs": 5004,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 18,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2400720,
+          "lastPacketFrames": 240
+        },
+        {
+          "waitIndex": 10004,
+          "signalReturned": true,
+          "elapsedAfterCaptureStartUs": 50022959,
+          "waitElapsedUs": 4978,
+          "intervalFromPreviousWaitReturnUs": 4996,
+          "afterPriorDrainToWaitStartUs": 0,
+          "packetDrainPassUs": 14,
+          "packetsServicedThisPass": 1,
+          "emptyDrainEndsThisPass": 1,
+          "lastPacketDevicePosition": 2400960,
+          "lastPacketFrames": 240
+        }
+      ],
+      "semantics": "Bounded host trace around WaitOne index 10,000. afterPriorDrainToWaitStartUs measures host-thread time after the previous packet drain ended and before this WaitOne began; packetDrainPassUs measures time from this WaitOne return through the next drain end. It also records WaitOne elapsed time, inter-return interval, per-pass packet/empty-drain counts, and the last serviced WASAPI device position. These are host-side timings, not USB bus timestamps; compare device positions to capture-block metadata."
+    }
+  },
+  "artifacts": {
+    "resultjson": {
+      "file": "result.json",
+      "bytes": 561539,
+      "sha256": "ce717afa26dd8d64beedaa70a08f9977b4287963c1819729febdc9caf1b05055"
+    },
+    "recording-captureraw": {
+      "file": "recording-capture.raw",
+      "bytes": 11564160,
+      "sha256": "3b3bd2d95824e9327a219394a7b0c90da3b76d36f2728bedb1532774a276e6a8"
+    },
+    "playback-sourceraw": {
+      "file": "playback-source.raw",
+      "bytes": 11904000,
+      "sha256": "fe89107d8df4e81f7fa3ee5b8a549cabf023919ff2e0dbec97b29a2b409c56e1"
+    },
+    "capture-blocksjson": {
+      "file": "capture-blocks.json",
+      "bytes": 3412586,
+      "sha256": "046c9d2bddea92d9d8fba0599c802e05677da730202dbb923a68cd10b2d42728"
+    }
+  },
+  "artifactBundle": null,
+  "interpretation": "PASS. Explicit MMCSS relative priority CRITICAL was accepted. All 2,856,000 required frames matched exactly, with no capture-position gaps, service deadline misses, event timeouts, or steady firmware faults."
+}
