@@ -1,0 +1,33 @@
+name: TTS Codex handover packaging
+on:
+  push:
+    branches: [delivery/tts-physical-closure-001-codex]
+    paths:
+      - 'delivery/TTS-PHYSICAL-CLOSURE-001-CODEX/**'
+      - '.github/workflows/tts-codex-handover.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Repackage only existing qualified artifacts, never build or flash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp -a "delivery/TTS-PHYSICAL-CLOSURE-001-CODEX" "${RUNNER_TEMP}/codex-package"
+          cd "${RUNNER_TEMP}/codex-package"
+          python3 tools/verify_package.py --download
+          python3 tools/verify_package.py --extract "${RUNNER_TEMP}/verified-inputs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TTS-PHYSICAL-CLOSURE-001-CODEX
+          path: ${{ runner.temp }}/codex-package/
+          if-no-files-found: error
+          retention-days: 30

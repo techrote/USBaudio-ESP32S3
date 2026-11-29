@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "name": "tts-foundry-common-corpus",
+  "sample_rate": 48000,
+  "items": [
+    {"id":"hello-world","category":"ordinary","mode":"text","payload":"Hello world."},
+    {"id":"machine-voice","category":"ordinary","mode":"text","payload":"The machine has found its voice."},
+    {"id":"seashells","category":"consonant-contrast","mode":"text","payload":"She sells seashells by the seashore."},
+    {"id":"pangram","category":"broad-coverage","mode":"text","payload":"The quick brown fox jumps over the lazy dog."},
+    {"id":"signal-statement","category":"intonation","mode":"text","payload":"The signal is ready."},
+    {"id":"signal-question","category":"intonation","mode":"text","payload":"Is the signal ready?"},
+    {"id":"count-one-ten","category":"numbers","mode":"text","payload":"Count from one to ten: one, two, three, four, five, six, seven, eight, nine, ten."},
+    {"id":"word-music","category":"musical-language","mode":"text","payload":"The word becomes music."},
+    {"id":"vowel-words","category":"vowel-contrast","mode":"text","payload":"Beat bit bet bat bot bought book boot bird bait bite boat boy bout."},
+    {"id":"consonant-words","category":"consonant-contrast","mode":"text","payload":"Pat bat, tan Dan, coat goat, fan van, sip zip, thin then, ship vision, chin gin."},
+    {"id":"punctuation","category":"punctuation","mode":"text","payload":"Ready, steady, speak; pause. Are we ready? Yes!"},
+    {"id":"long-phrase","category":"long-form","mode":"text","payload":"A small offline speech instrument should remain responsive while it receives commands, changes voice settings, survives stream transitions, and continues to produce bounded deterministic audio without relying on a network connection."},
+    {"id":"phoneme-vowels","category":"explicit-phonemes","mode":"phonemes","payload":"IY1 IH1 EH1 AE1 AA1 AO1 UH1 UW1 ER1 EY1 AY1 OW1 OY1 AW1"},
+    {"id":"phoneme-consonants","category":"explicit-phonemes","mode":"phonemes","payload":"P B T D K G F V TH DH S Z SH ZH CH JH M N NG L R W Y HH"},
+    {"id":"phoneme-diphthongs","category":"diphthongs","mode":"phonemes","payload":"EY1 AY1 OW1 OY1 AW1 PAU EY2 AY2 OW2 OY2 AW2"},
+    {"id":"pitched-vowels-high","category":"musical-vocalisation","mode":"phonemes","payload":"AA1 IY2 OW1 UW2 AE1 ER2","controls":{"rate":70,"pitch":700,"stress":170,"voice":2}},
+    {"id":"pitched-vowels-low","category":"musical-vocalisation","mode":"phonemes","payload":"UW2 AO1 AA2 ER1 IY2","controls":{"rate":145,"pitch":-500,"stress":150,"voice":0}}
+  ]
+}
