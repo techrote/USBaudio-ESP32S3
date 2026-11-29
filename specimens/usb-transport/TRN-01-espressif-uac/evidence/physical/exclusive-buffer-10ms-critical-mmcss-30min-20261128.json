@@ -224,6 +224,12 @@
       "sha256": "8a5a93568b495acff897b056c7c77ae259c2cc167ace667baa95263ab398db2b"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "sha256": "a5daf508eaed0b60fde84ef67c4309969ad7281f017aa0d87091032b33aff7f9",
+    "sizeBytes": 1310267852,
+    "format": "ZIP with one shared source PCM16LE and raw captures, evaluator results and packet metadata for CRITICAL 5/10/40 ms thirty-minute trials"
+  },
   "interpretation": "Strict FAIL. Two 480-frame WASAPI capture-position gaps occurred at 6:47.798 (packet QPC interval 12.827 ms) and 9:17.625 (20.494 ms). Service max was 1.149 ms; no GetBuffer errors, event timeouts, service deadline misses, or steady firmware faults were observed. The positions point to host capture/endpoint continuity; they do not establish on-wire USB loss."
 }

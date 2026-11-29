@@ -225,6 +225,12 @@
       "sha256": "3ea2533d2faff1a54557c5d01276aac79024fac79b7ea59a07603c8aa5c6f930"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "sha256": "a5daf508eaed0b60fde84ef67c4309969ad7281f017aa0d87091032b33aff7f9",
+    "sizeBytes": 1310267852,
+    "format": "ZIP with one shared source PCM16LE and raw captures, evaluator results and packet metadata for CRITICAL 5/10/40 ms thirty-minute trials"
+  },
   "interpretation": "Strict FAIL. One 240-frame capture-position gap at device position 71,357,280 after 24:46.599. Its WASAPI packet-QPC interval was 18.2385 ms; maximum WaitOne was 14.423 ms and one wait timed out. Per-packet service max was 1.285 ms, GetBuffer errors and host service deadline misses were zero, and steady firmware underflow/drop/stale counters were zero. The post-gap scalar mismatches are consistent with the evaluator retaining its fixed sample-position anchor after one missing packet."
 }

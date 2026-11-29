@@ -220,6 +220,12 @@
       "sha256": "d32c3821c3885a4fba24f395f889b7da6b9d6a52e5417868a676c21044a54dcd"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-30min-comparison-20261129.zip",
+    "sha256": "a5daf508eaed0b60fde84ef67c4309969ad7281f017aa0d87091032b33aff7f9",
+    "sizeBytes": 1310267852,
+    "format": "ZIP with one shared source PCM16LE and raw captures, evaluator results and packet metadata for CRITICAL 5/10/40 ms thirty-minute trials"
+  },
   "interpretation": "PASS. Explicit MMCSS relative priority CRITICAL was accepted. All 86,376,000 required frames matched exactly, with no capture-position gaps/overlaps, event timeouts, host capture deadline misses, GetBuffer errors, or steady firmware faults. Host-side QPC roundtrip estimate was 62.2347 ms; this is not calibrated physical or firmware-only latency."
 }

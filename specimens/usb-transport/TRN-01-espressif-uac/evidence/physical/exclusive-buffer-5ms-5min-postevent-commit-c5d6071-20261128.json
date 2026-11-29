@@ -223,6 +223,12 @@
       "sha256": "e083a1274d02f356cb2ab6922170f0f6884dc07bc926d109443285ec230ef084"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-5ms-five-minute-comparison-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-5ms-five-minute-comparison-20261129.zip",
+    "sha256": "420eac5b1d629ccc019d10ab941322c87710c32d14fb45ea4011fc88c5861b56",
+    "sizeBytes": 164615211,
+    "format": "ZIP with shared source PCM16LE and raw captures, evaluator results and packet metadata for default versus CRITICAL 5 ms five-minute trials"
+  },
   "interpretation": "Strict FAIL by one 240-frame capture-position gap at wait index 10,000. The previous drain ended 9.933 ms before WaitOne began; the wait returned in 178 us and drain took 42 us. All compared PCM remained exact, but the missing 240 frames left the requested duration incomplete. This refutes treating the three earlier 5 ms passes as a general stability guarantee."
 }

@@ -220,6 +220,12 @@
       "sha256": "02fee3a8d592d64d7b0e424c9401180b7d75dfe7284fe17ad396f9dbe500bd55"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-5ms-five-minute-comparison-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-5ms-five-minute-comparison-20261129.zip",
+    "sha256": "420eac5b1d629ccc019d10ab941322c87710c32d14fb45ea4011fc88c5861b56",
+    "sizeBytes": 164615211,
+    "format": "ZIP with shared source PCM16LE and raw captures, evaluator results and packet metadata for default versus CRITICAL 5 ms five-minute trials"
+  },
   "interpretation": "PASS. Explicit MMCSS relative priority CRITICAL was accepted. All 14,376,000 required frames matched exactly, with no capture-position gaps, service deadline misses, event timeouts, or steady firmware faults."
 }

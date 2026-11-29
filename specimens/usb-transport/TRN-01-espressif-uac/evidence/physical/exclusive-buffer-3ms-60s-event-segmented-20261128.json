@@ -226,6 +226,12 @@
       "sha256": "d7401d72bb537fd96ea58879783c48286957f9301cf6ca455fb8d4e32f708fa4"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "sha256": "ce7a920f90d8e5bf4c429243bae23c7ae52cf76da207bf4c9f666b2b600a3521",
+    "sizeBytes": 44186104,
+    "format": "ZIP with raw PCM16LE source/capture, evaluator results and packet metadata for low-period event-window trials"
+  },
   "interpretation": "Strict FAIL. Four thousand thirty-two capture-position gap frames, nine exclusive event timeouts, and 3,888 steady-state device loopback underflow frames. The first Windows position gap begins at 21.584 s and is followed by repeated short-position skips. The 10,000th wait trace also shows an 8.504 ms interval between the prior drain end and this wait start."
 }

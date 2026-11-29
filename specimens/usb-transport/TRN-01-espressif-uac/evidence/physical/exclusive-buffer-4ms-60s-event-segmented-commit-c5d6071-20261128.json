@@ -223,6 +223,12 @@
       "sha256": "9b048d66368e1f4dc0db53ce1be16eeca464e93427f6fdb8a2162740a80fbaa9"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "sha256": "ce7a920f90d8e5bf4c429243bae23c7ae52cf76da207bf4c9f666b2b600a3521",
+    "sizeBytes": 44186104,
+    "format": "ZIP with raw PCM16LE source/capture, evaluator results and packet metadata for low-period event-window trials"
+  },
   "interpretation": "Strict FAIL. One 192-frame WASAPI capture-position gap at wait index 10,000. The previous drain ended 11.077 ms before this WaitOne began; WaitOne returned in 220 us and the next drain took 36 us. Packet positions jumped from 1,919,808 to 1,920,192. This is host-side scheduling/endpoint evidence, not a USB bus timestamp."
 }

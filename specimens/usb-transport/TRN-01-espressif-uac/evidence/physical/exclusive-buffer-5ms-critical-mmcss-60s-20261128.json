@@ -220,6 +220,12 @@
       "sha256": "046c9d2bddea92d9d8fba0599c802e05677da730202dbb923a68cd10b2d42728"
     }
   },
-  "artifactBundle": null,
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-489b1b5764f58ffba998/trn01-exclusive-buffer-low-period-event-windows-20261129.zip",
+    "sha256": "ce7a920f90d8e5bf4c429243bae23c7ae52cf76da207bf4c9f666b2b600a3521",
+    "sizeBytes": 44186104,
+    "format": "ZIP with raw PCM16LE source/capture, evaluator results and packet metadata for low-period event-window trials"
+  },
   "interpretation": "PASS. Explicit MMCSS relative priority CRITICAL was accepted. All 2,856,000 required frames matched exactly, with no capture-position gaps, service deadline misses, event timeouts, or steady firmware faults."
 }
