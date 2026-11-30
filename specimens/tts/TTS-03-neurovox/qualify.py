@@ -20,4 +20,6 @@ for mode in range(4):
  receipt[str(mode)]=dict(rows=rows,host_wall_s=elapsed,host_rtf=elapsed/sum(r["seconds"] for r in rows))
 assert any(a["sha256"]!=b["sha256"] for a,b in zip(receipt["0"]["rows"],receipt["2"]["rows"]))
 assert any(a["sha256"]!=b["sha256"] for a,b in zip(receipt["0"]["rows"],receipt["3"]["rows"]))
+assert max(r["peak"] for r in receipt["0"]["rows"]) < .90
+assert all(r["clipped"] == 0 for r in receipt["0"]["rows"])
 (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")

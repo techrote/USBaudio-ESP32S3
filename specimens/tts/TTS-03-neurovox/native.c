@@ -12,9 +12,9 @@ static void test(void){
  tts_plan_t p;assert(tts_plan_phonemes(&p,"AA1 M IY2 S UW1")==TTS_PARSE_OK);
  tts_control_settings_t c={100,0,100,1};neurovox_t a,b,d;nv_init(&a,NV_LEARNED);nv_init(&b,NV_LEARNED);nv_init(&d,NV_BASELINE);
  assert(nv_start(&a,&p,&c)&&nv_start(&b,&p,&c)&&nv_start(&d,&p,&c));
- double energy=0,diff=0;float x[48],y[48],z[48];unsigned loops=0;
- while(a.active){assert(++loops<10000);nv_render(&a,x,48);nv_render(&b,y,48);nv_render(&d,z,48);assert(!memcmp(x,y,sizeof x));for(unsigned i=0;i<48;i++){assert(isfinite(x[i])&&fabsf(x[i])<=.95f);energy+=x[i]*x[i];diff+=fabsf(x[i]-z[i]);}}
- assert(energy>0&&diff>0);nv_cancel(&b);nv_render(&b,y,48);for(unsigned i=0;i<48;i++)assert(y[i]==0);
+ double energy=0,diff=0,mean=0;float peak=0;float x[48],y[48],z[48];unsigned loops=0,samples=0;
+ while(a.active){assert(++loops<10000);nv_render(&a,x,48);nv_render(&b,y,48);nv_render(&d,z,48);assert(!memcmp(x,y,sizeof x));for(unsigned i=0;i<48;i++){assert(isfinite(x[i])&&fabsf(x[i])<=.95f);energy+=x[i]*x[i];diff+=fabsf(x[i]-z[i]);mean+=x[i];samples++;if(fabsf(x[i])>peak)peak=fabsf(x[i]);}}
+ assert(energy>0&&diff>0&&peak<.90f&&fabs(mean/samples)<.02);nv_cancel(&b);nv_render(&b,y,48);for(unsigned i=0;i<48;i++)assert(y[i]==0);
  p.units[0].phone=255;assert(!nv_start(&a,&p,&c));printf("PASS state=%zu energy=%g difference=%g\n",sizeof a,energy,diff);
 }
 int main(int argc,char**argv){

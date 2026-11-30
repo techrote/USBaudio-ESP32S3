@@ -48,7 +48,13 @@ size_t nv_render(neurovox_t*s,float*out,size_t n){
   float input=s->voiced*pulse+(1-s->voiced)*noise*.6f,sum=0;
   for(unsigned k=0;k<3;k++){float y=s->gain[k]*input+s->a1[k]*s->y1[k]+s->a2[k]*s->y2[k];s->y2[k]=s->y1[k];s->y1[k]=y;sum+=y/(float)(k+1);}
   float env=clamp((float)s->pos/240.f,0,1)*clamp((float)(s->total-s->pos)/240.f,0,1);
-  float z=.33f*sum*env*(1.f+.0008f*u->stress*s->settings.stress_percent);out[i]=isfinite(z)?clamp(z,-.95f,.95f):0;++s->pos;
+  float z=.27f*sum*env*(1.f+.0008f*u->stress*s->settings.stress_percent);
+  if(!isfinite(z))z=0;
+  /* Cheap output conditioning: remove resonator/excitation DC, then use a smooth
+   * bounded knee rather than hard clipping. 0.995 is ~38 Hz at 48 kHz. */
+  float hp=z-s->dc_x+.995f*s->dc_y;s->dc_x=z;s->dc_y=hp;
+  float az=fabsf(hp);float shaped=hp/(1.f+.35f*az);
+  out[i]=clamp(shaped,-.90f,.90f);++s->pos;
  }
  return n;
 }
