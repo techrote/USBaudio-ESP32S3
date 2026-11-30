@@ -6,3 +6,5 @@ PGP1: 12-byte header, bounded 48 phonetic units and 64 rules; 16-byte phone and 
 
 ## Continuation: bounded live profile control
 The target opts into specimen-local `PGBEGIN <bytes>`, `PGDATA <hex>`, `PGCOMMIT`, `PGABORT`, and `PGSTATUS`. Chunks are capped at 160 decoded bytes so they fit the existing bounded command line. Upload is idle-only and bounded by `PG_BYTES`; malformed chunks reset staging, and commit uses the existing transactional PGP1 CRC/semantic validator before replacing the live profile. The optional adapter hook is compile-disabled for other TTS engines. Shared SAY/PHON remains unchanged; arbitrary custom-profile text/G2P over CDC is still not claimed.
+
+Qualification note: this continuation must pass both the POLYGLOT research workflow and the shared TTS foundry regression before physical use.
