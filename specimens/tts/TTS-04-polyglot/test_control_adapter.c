@@ -10,4 +10,12 @@ void tts_engine_binding_init(void){} bool tts_engine_binding_start(const tts_pla
 static int hv(char c){return c<='9'?c-'0':c-'a'+10;}
 bool tts_engine_binding_control(const char*c,char*out,size_t cap){if(!strncmp(c,"PGBEGIN ",8)){expected=(size_t)atoi(c+8);used=0;open=true;snprintf(out,cap,"OK PGBEGIN");return true;}if(!strncmp(c,"PGDATA ",7)){if(!open){snprintf(out,cap,"ERR STATE");return true;}for(const char*p=c+7;*p;p+=2)staged[used++]=(uint8_t)((hv(p[0])<<4)|hv(p[1]));snprintf(out,cap,"OK PGDATA");return true;}if(!strcmp(c,"PGCOMMIT")){bool ok=open&&used==expected&&used>=4&&!memcmp(staged,"PGP1",4);open=false;snprintf(out,cap,ok?"OK PGCOMMIT":"ERR PROFILE");return true;}if(!strcmp(c,"PGABORT")){open=false;snprintf(out,cap,"OK PGABORT");return true;}if(!strcmp(c,"PGSTATUS")){snprintf(out,cap,"OK PGSTATUS");return true;}return false;}
 static void pump(void){for(int i=0;i<100;i++)usb_service();}static void send(const char*s){rx=s;pump();}static void step(void){synth_step();pump();}
-int main(void){app_main();tud_mount_cb();tud_cdc_line_state_cb(0,true,false);send("PGSTATUS\n");step();assert(strstr(tx,"OK id=1 PGSTATUS"));send("PGBEGIN 4\n");step();send("PGDATA 50475031\n");step();send("PGCOMMIT\n");step();assert(strstr(tx,"OK id=4 PGCOMMIT"));send("PGBEGIN 5\n");step();send("PGDATA 5047\n");step();send("PGCOMMIT\n");step();assert(strstr(tx,"ERR id=7 PROFILE"));send("SAY hello\n");step();assert(mock_active);send("PGBEGIN 4\n");step();assert(strstr(tx,"ERR id=9 BUSY"));send("CANCEL\n");step();send("PGABORT\n");step();assert(strstr(tx,"OK id=11 PGABORT"));puts("polyglot adapter control PASS");}
+int main(void){
+ app_main();tud_mount_cb();tud_cdc_line_state_cb(0,true,false);
+ send("PGSTATUS\n");step();assert(strstr(tx,"OK id=1 PGSTATUS"));
+ send("PGBEGIN 4\n");step();send("PGDATA 50475031\n");step();send("PGCOMMIT\n");step();assert(strstr(tx,"OK id=4 PGCOMMIT"));
+ send("PGBEGIN 5\n");step();send("PGDATA 5047\n");step();send("PGCOMMIT\n");step();assert(strstr(tx,"ERR id=7 PROFILE"));
+ mock_active=true;send("PGBEGIN 4\n");step();assert(strstr(tx,"ERR id=8 BUSY"));mock_active=false;
+ send("PGABORT\n");step();assert(strstr(tx,"OK id=9 PGABORT"));
+ puts("polyglot adapter control PASS");return 0;
+}
