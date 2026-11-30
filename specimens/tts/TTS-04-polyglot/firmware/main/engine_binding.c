@@ -22,6 +22,13 @@ bool tts_engine_binding_control(const char*cmd,char*out,size_t cap){
  if(!strncmp(cmd,"PGDATA ",7)){const char*p=cmd+7;size_t chars=strlen(p);if(!open){snprintf(out,cap,"ERR PROFILE_STATE");return true;}if(!chars||(chars&1u)||chars>320||used+chars/2>expected){reset_upload();snprintf(out,cap,"ERR PROFILE_DATA");return true;}for(size_t i=0;i<chars;i+=2){int x=hex(p[i]),y=hex(p[i+1]);if(x<0||y<0){reset_upload();snprintf(out,cap,"ERR PROFILE_HEX");return true;}staging[used++]=(uint8_t)((x<<4)|y);}snprintf(out,cap,"OK PGDATA received=%u remaining=%u",(unsigned)used,(unsigned)(expected-used));return true;}
  if(!strcmp(cmd,"PGABORT")){reset_upload();snprintf(out,cap,"OK PGABORT");return true;}
  if(!strcmp(cmd,"PGCOMMIT")){if(!open||used!=expected){reset_upload();snprintf(out,cap,"ERR PROFILE_INCOMPLETE");return true;}if(engine.active){reset_upload();snprintf(out,cap,"ERR BUSY");return true;}bool ok=pg_load(&engine,staging,used);reset_upload();if(!ok){snprintf(out,cap,"ERR PROFILE_INVALID");return true;}snprintf(out,cap,"OK PGCOMMIT phones=%u rules=%u",(unsigned)engine.profile.count,(unsigned)engine.profile.nrules);return true;}
+ if(!strncmp(cmd,"PGSAY ",6)||!strncmp(cmd,"PGPHON ",7)){
+  if(engine.active||open){snprintf(out,cap,"ERR BUSY");return true;}
+  bool phon=cmd[2]=='P';const char*text=cmd+(phon?7:6);tts_plan_t plan;
+  if(!pg_plan(&engine,text,phon,&plan)){snprintf(out,cap,"ERR PROFILE_PARSE");return true;}
+  if(!pg_start(&engine,&plan,&(tts_control_settings_t){100,0,100,1})){snprintf(out,cap,"ERR PROFILE_START");return true;}
+  snprintf(out,cap,"OK %s units=%u",phon?"PGPHON":"PGSAY",(unsigned)plan.count);return true;
+ }
  if(!strcmp(cmd,"PGSTATUS")){snprintf(out,cap,"OK PGSTATUS phones=%u rules=%u staging=%u received=%u expected=%u",(unsigned)engine.profile.count,(unsigned)engine.profile.nrules,open?1u:0u,(unsigned)used,(unsigned)expected);return true;}
  return false;
 }
