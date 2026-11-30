@@ -29,4 +29,9 @@ for item in items:
 assert all(r["rms"]>0 for r in rows)
 d={r["id"]:r for r in rows};assert d["same-base"]["sha256"]!=d["same-vesper"]["sha256"]
 elapsed=time.perf_counter()-start
+# Compile and execute the real adapter command-dispatch seam with the optional hook.
+adapter=out/("polyglot-adapter.exe" if os.name=="nt" else "polyglot-adapter")
+mock=root/"tests/tts/adapter_mocks"
+subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-DTTS_ENGINE_CONTROL=1","-I"+str(mock),"-I"+str(root/"support/tts-uac-cdc"),"-I"+str(root/"support/tts-frontend"),str(root/"support/tts-uac-cdc/audio_queue.c"),str(root/"support/tts-uac-cdc/transport_core.c"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"test_control_adapter.c"),"-lm","-o",str(adapter)],check=True)
+subprocess.run([str(adapter)],check=True)
 (out/"receipt.json").write_text(json.dumps(dict(rows=rows,host_wall_s=elapsed,host_rtf_including_two_renders=elapsed/(2*sum(r["seconds"] for r in rows))),indent=2)+"\n")
