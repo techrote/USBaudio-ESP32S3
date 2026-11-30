@@ -1,0 +1,1328 @@
+{
+  "candidate": "749df2948312c275be0d911df18d62a3a3a61b3e",
+  "run": 46411881956,
+  "population_source": "a2a1e172adaf7cc57eb27d408bbe761743f9bc58",
+  "profiles": [
+    {
+      "specimen": "TTS-01-microvox",
+      "source": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+      "artifact": 15375585996,
+      "archive_sha256": "112d61960061d9d546660fb3fbd53f9cd1e4a406c4d790303c0e3313dc0ef9a2",
+      "original_artifact": 15310607513,
+      "overlay_commit": "59b020bdee454a5f815b3568a72ddb40b1033b91",
+      "overlay_tree": "a98f4c547d63b56553e355748d6b577f4f5e63fd",
+      "vid": "303A",
+      "pid": "80C1",
+      "device_hex": "12010002ef0201403a30c180000101020301",
+      "configuration_sha256": "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0",
+      "app_sha256": "6fc2ba05778b17f90994a10c1b37c46dff4a01c58b02c8f97369470e9784c00b",
+      "app_bytes": 240032,
+      "bootloader_comparison": {
+        "byte_equal": false,
+        "original_timestamp": "Nov 29 2026 12:32:10",
+        "successor_timestamp": "Nov 30 2026 11:44:49",
+        "timestamp_offset": 72,
+        "differing_bytes": 40,
+        "original_sha256": "bfd444c3abcd7e0ec8dc15cb6b5432f0c12607163cc68f0c162b930bedbb6bcd",
+        "successor_sha256": "1e176ef2d105dff7cc8af8e94df9d7cf7a77db43ec3b2fffc6c10dd7b0b31ad0",
+        "image_checksums_and_digests_valid": true,
+        "comparison_scope": "all bytes except verified timestamp and recomputed image integrity trailer"
+      },
+      "bootloader_sha256": "1e176ef2d105dff7cc8af8e94df9d7cf7a77db43ec3b2fffc6c10dd7b0b31ad0",
+      "partition_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "source": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+      "artifact": 15374352385,
+      "archive_sha256": "a4cb32d6d136bb9b6cf8928d9e359b68fdc4bdf3862fd0ddba90244195e8840c",
+      "original_artifact": 15310722092,
+      "overlay_commit": "9b715a0a6651aa02597f48a5905b78ba69b8833f",
+      "overlay_tree": "84154c7fd0ab52658021d0b868e8e7733011089c",
+      "vid": "303A",
+      "pid": "80C2",
+      "device_hex": "12010002ef0201403a30c280000101020301",
+      "configuration_sha256": "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0",
+      "app_sha256": "a78778e38232adc11a8f2c06e4310bd12018e84fe15e2e5ab15447decee9eb33",
+      "app_bytes": 236320,
+      "bootloader_comparison": {
+        "byte_equal": false,
+        "original_timestamp": "Nov 29 2026 12:31:59",
+        "successor_timestamp": "Nov 30 2026 11:45:03",
+        "timestamp_offset": 72,
+        "differing_bytes": 40,
+        "original_sha256": "f6524eb227623ee6c79d37cb6ebe4c17e83b96579fad8ace0738fc291e3294b4",
+        "successor_sha256": "2a094f4d0b109b093440ab26ed433d3ed2675cfa50a83006c5c9235aa472487a",
+        "image_checksums_and_digests_valid": true,
+        "comparison_scope": "all bytes except verified timestamp and recomputed image integrity trailer"
+      },
+      "bootloader_sha256": "2a094f4d0b109b093440ab26ed433d3ed2675cfa50a83006c5c9235aa472487a",
+      "partition_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "source": "b0502f2906abd6c74510d47e343c95e3d074ce97",
+      "artifact": 15374292590,
+      "archive_sha256": "b4d19da39a7153c83200f80b3aa38cce5cd1b3b9f8ea52b422239382f33d8b3f",
+      "original_artifact": 15316805976,
+      "overlay_commit": "39c37fbe5218c1d59e65ba2b20594641db92c44a",
+      "overlay_tree": "bad46031291f9b4e5f75674e1014abba994abffc",
+      "vid": "303A",
+      "pid": "80C3",
+      "device_hex": "12010002ef0201403a30c380000101020301",
+      "configuration_sha256": "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0",
+      "app_sha256": "e071393c057250d8639dd668306d605320dac22e59c9c85123edd2fe517c6e7b",
+      "app_bytes": 238944,
+      "bootloader_comparison": {
+        "byte_equal": false,
+        "original_timestamp": "Nov 29 2026 15:07:09",
+        "successor_timestamp": "Nov 30 2026 11:45:24",
+        "timestamp_offset": 72,
+        "differing_bytes": 40,
+        "original_sha256": "3efb022c0dbe3d62c75689d2828587882d94bb584e600899dcbb6179bba070ae",
+        "successor_sha256": "55ff70ad013cfcb307a9b306bb1ae7d872ac6b5a2ae47c0f69bb731eb0b7e3e4",
+        "image_checksums_and_digests_valid": true,
+        "comparison_scope": "all bytes except verified timestamp and recomputed image integrity trailer"
+      },
+      "bootloader_sha256": "55ff70ad013cfcb307a9b306bb1ae7d872ac6b5a2ae47c0f69bb731eb0b7e3e4",
+      "partition_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "source": "9c18ff8f18bda6f53c337afc8be6933c09f62b6d",
+      "artifact": 15375211324,
+      "archive_sha256": "0e66f38a2603a521734a46084d225c06c0e00971983f6d8d5303367b407d2ab4",
+      "original_artifact": 15316641474,
+      "overlay_commit": "dbdc8a9bb4c68c8c094d426a2463c5948cd0593f",
+      "overlay_tree": "d44d4fe770072a271afa28ea71c1ae655e282c8a",
+      "vid": "303A",
+      "pid": "80C4",
+      "device_hex": "12010002ef0201403a30c480000101020301",
+      "configuration_sha256": "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0",
+      "app_sha256": "dd8e68296cdc0a025c60e248dccff15d4632dd55d1b6e9e7852d8841f01b84d2",
+      "app_bytes": 240192,
+      "bootloader_comparison": {
+        "byte_equal": false,
+        "original_timestamp": "Nov 29 2026 15:06:52",
+        "successor_timestamp": "Nov 30 2026 11:45:10",
+        "timestamp_offset": 72,
+        "differing_bytes": 40,
+        "original_sha256": "c5207a5264d23d9f4abd6206f843299035872776fcdbd559fdc71d7d379ac152",
+        "successor_sha256": "d41a8794c1de09984118b82094584f006fbd209ff9764e5a5c90bfc7d1261940",
+        "image_checksums_and_digests_valid": true,
+        "comparison_scope": "all bytes except verified timestamp and recomputed image integrity trailer"
+      },
+      "bootloader_sha256": "d41a8794c1de09984118b82094584f006fbd209ff9764e5a5c90bfc7d1261940",
+      "partition_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    }
+  ],
+  "unique_profiles_including_population": 22,
+  "native_wavs": [
+    {
+      "original": "audio-original/base/lpc-00.wav",
+      "preview": "audio-preview/base/lpc-00.wav",
+      "original_sha256": "19af37acdd7024d0f44e540bf6fcc250e3178622317ff9e39e7f855fd90c41ea",
+      "preview_sha256": "870443ec1a6ce4c95ea32d07c20563a968d76ff411bf495412b689ccbcb9f3c4",
+      "peak": 9467,
+      "frames": 183648
+    },
+    {
+      "original": "audio-original/base/lpc-01.wav",
+      "preview": "audio-preview/base/lpc-01.wav",
+      "original_sha256": "a861a4b0a689e191afe22308b37a058e0f73dd38e5187da0150433a8f5e0e09b",
+      "preview_sha256": "e1641a5259abbc007bfdc1452618cfbdbc5bd3fd8ead25eda7ff38abc4a69dfc",
+      "peak": 9389,
+      "frames": 384816
+    },
+    {
+      "original": "audio-original/base/lpc-02.wav",
+      "preview": "audio-preview/base/lpc-02.wav",
+      "original_sha256": "d3cebb123876deb674e2d16bde53e450ccd2689513c8d22e09731f0352a37fe8",
+      "preview_sha256": "cdf061ad5bc3f6a6e592ed104fd5364e0c706f15a9d1f6346133d5c93f9bff94",
+      "peak": 9867,
+      "frames": 216096
+    },
+    {
+      "original": "audio-original/base/lpc-03.wav",
+      "preview": "audio-preview/base/lpc-03.wav",
+      "original_sha256": "e9fc0510b3b55c2cde0e942f043edbb9b079980f14395eb56a8e67a9f4340531",
+      "preview_sha256": "0c15004362cf7b1111526b493f3a51e92244f9e66a6a170c3dd4dbde4d163013",
+      "peak": 9402,
+      "frames": 222912
+    },
+    {
+      "original": "audio-original/base/lpc-04.wav",
+      "preview": "audio-preview/base/lpc-04.wav",
+      "original_sha256": "2d2b47a146907fcdf9b12bf5ba93703a79b19a8c3f7220cb022679236f412cfd",
+      "preview_sha256": "ca8c41b9f300d820b0c7cd76add3ed5c5fb76920f8089a5016ecb7b447e9a091",
+      "peak": 9436,
+      "frames": 200160
+    },
+    {
+      "original": "audio-original/base/lpc-05.wav",
+      "preview": "audio-preview/base/lpc-05.wav",
+      "original_sha256": "3c9b9da66d02b94619ae54007a9cd364c817ab597d0b9d7635608f2ce41e7e75",
+      "preview_sha256": "52aea0ea41e7fa617cc6d853f3a967be00da5578b7dce9341b1d4f153c3eea63",
+      "peak": 9430,
+      "frames": 224736
+    },
+    {
+      "original": "audio-original/base/lpc-06.wav",
+      "preview": "audio-preview/base/lpc-06.wav",
+      "original_sha256": "355633de2e26f72af69cd59393ed74df56a792e386d2ff6b1f451450de088075",
+      "preview_sha256": "9e18a59e9372df11959025ece6ee5ba72400e1ccbeb56a295eee6747212e4b4b",
+      "peak": 9351,
+      "frames": 200112
+    },
+    {
+      "original": "audio-original/base/lpc-07.wav",
+      "preview": "audio-preview/base/lpc-07.wav",
+      "original_sha256": "f63470cb66015afc1d8a2cb7e9d693b6d2a4d7ea6a57085529be7552ae0525fc",
+      "preview_sha256": "2df0c23d435741bb26c5d5c385f48165840cb4db0e2d448d8d97129f5caf6135",
+      "peak": 9980,
+      "frames": 195168
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-consonant-words.wav",
+      "preview": "audio-preview/base/lpc-cmp-consonant-words.wav",
+      "original_sha256": "56bb2cceff88d8e3d10e082816ab4d6e07f3d8a736a1aa6a94beae35b541205d",
+      "preview_sha256": "61fe8ff1182c552c3b79f1f6244070abd66ca57285ad897c82c9fc3d1e4fa0cd",
+      "peak": 9410,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-count-one-ten.wav",
+      "preview": "audio-preview/base/lpc-cmp-count-one-ten.wav",
+      "original_sha256": "a4e38e674d0141133159bbbde5a379fd1101a4b038c2d2f63a87acce4421cd90",
+      "preview_sha256": "4619c320b421910426b43bc45b5f9aca669f42d8ed6e2bff1263b69e76e2bec1",
+      "peak": 9407,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-hello-world.wav",
+      "preview": "audio-preview/base/lpc-cmp-hello-world.wav",
+      "original_sha256": "3c4f425cdaf18bdfd8b34fccd0cf2912201e46473fd6d109bd12402f0a9e792e",
+      "preview_sha256": "1151e07295c856b9e2ba8a1edf91657049bcaf638981e36358430ecee7b53346",
+      "peak": 9357,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-long-phrase.wav",
+      "preview": "audio-preview/base/lpc-cmp-long-phrase.wav",
+      "original_sha256": "e77fbe0e638bc985c95be806e56ef971cecd81fc9159d03af0705897fa99991e",
+      "preview_sha256": "bc01bd1ac4e8571086e54a229e581d2288b6f24cede288cf32ce361c61ca4545",
+      "peak": 9418,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-machine-voice.wav",
+      "preview": "audio-preview/base/lpc-cmp-machine-voice.wav",
+      "original_sha256": "c746df2eeef81f64d91fc7507876dec9520ad26afaafe5f0c423f8c7d6b48f24",
+      "preview_sha256": "226b1479a25bd95eb488053d084dcc3a8a4859d603adf6d00182beea31650162",
+      "peak": 9363,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-pangram.wav",
+      "preview": "audio-preview/base/lpc-cmp-pangram.wav",
+      "original_sha256": "c167a0493cea5fe347ce7888963301e9a39b0deb11d60e5030a83f6bf169817f",
+      "preview_sha256": "d36d0c62a7dd55e0f43524bb5c1a0112046a71f04d4dd9e927e715b0a1a64fe3",
+      "peak": 9431,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-phoneme-consonants.wav",
+      "preview": "audio-preview/base/lpc-cmp-phoneme-consonants.wav",
+      "original_sha256": "317645d694ca82f182ed04df0a3a53399ac03d7f213e3dceab9b885bc8c1e759",
+      "preview_sha256": "093d60f700063cce7beb662e9682ddb7fa32e96b0141cffd302347d2f461d088",
+      "peak": 4943,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-phoneme-diphthongs.wav",
+      "preview": "audio-preview/base/lpc-cmp-phoneme-diphthongs.wav",
+      "original_sha256": "f9adb5b92ff2057815a7b1b8117b93c9e1730dd586de7cae50aff986a4e44235",
+      "preview_sha256": "f18072071c7c9348ce327091a942bf9f148353dad99c650c167da09e754bf8e2",
+      "peak": 10239,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-phoneme-vowels.wav",
+      "preview": "audio-preview/base/lpc-cmp-phoneme-vowels.wav",
+      "original_sha256": "55e454bf6a793d8b899fa9482c0fd678cb4cbbea24fa59f403bf435ff14fa054",
+      "preview_sha256": "c8ab0cc1e6b7d64f12c4f30680b00018d99376d5f71e168033379e97812c5609",
+      "peak": 9865,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-pitched-vowels-high.wav",
+      "preview": "audio-preview/base/lpc-cmp-pitched-vowels-high.wav",
+      "original_sha256": "a99209c62ab3fc831f33bec1e1d681e603d13891b83d55406996291527f40646",
+      "preview_sha256": "4e2d4724ae2cc35580073c4e4d5d61e4ab11436414720cfa2876a9a807677f37",
+      "peak": 10955,
+      "frames": 60528
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-pitched-vowels-low.wav",
+      "preview": "audio-preview/base/lpc-cmp-pitched-vowels-low.wav",
+      "original_sha256": "89d1adb357289e2d90f8414f1cb37ff5be5fc96c6ef91ccb40371c5a60ce263f",
+      "preview_sha256": "b38a1e3131641a1b83f15584712571944fd9f19bdcb0c95a936219984975aaa2",
+      "peak": 11563,
+      "frames": 31488
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-punctuation.wav",
+      "preview": "audio-preview/base/lpc-cmp-punctuation.wav",
+      "original_sha256": "e9aa645cca1150edf76656477e5f90eabf341c321b4db3091c5360a453cd6503",
+      "preview_sha256": "47170d5d74f21d36eb6bcddf3ada13c87ffe61e0a0498f9a45db6b8e438dda68",
+      "peak": 9901,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-seashells.wav",
+      "preview": "audio-preview/base/lpc-cmp-seashells.wav",
+      "original_sha256": "4eb1c2c4fd2696e6ff007bd84cbb541d2afc262699de4ca9be4eb43c990ceb21",
+      "preview_sha256": "b73bfd6c9e3638f4a90305717dd12684791844fe7f4e5d3ac60e65515d50444a",
+      "peak": 8845,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-signal-question.wav",
+      "preview": "audio-preview/base/lpc-cmp-signal-question.wav",
+      "original_sha256": "b1b97b799fca575e11d360b680b2c54f6a7a5270cda9349b12fbeb3f89e8eabf",
+      "preview_sha256": "5752569497c9d7869810983e3d5977d16de5b4d7dc9f4867cded0822781f3269",
+      "peak": 8508,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-signal-statement.wav",
+      "preview": "audio-preview/base/lpc-cmp-signal-statement.wav",
+      "original_sha256": "21e303e6018a8a76b48f31728de06ec3681ca1685073d82d8ebdb5ea050f7c6d",
+      "preview_sha256": "1e5708895166d6ea66e6231bc597a0678f6f4e1bf33fb89567c764f30ee5c64f",
+      "peak": 8577,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-vowel-words.wav",
+      "preview": "audio-preview/base/lpc-cmp-vowel-words.wav",
+      "original_sha256": "40a59f0bc425889b3d3c7340e865450e2d0cb7cc4cdffa83ce60c0a8629c85fe",
+      "preview_sha256": "76fb809b544e71d22defadc0503fb746a2151963f4d978f02d8e81f206d8d66e",
+      "peak": 9428,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/base/lpc-cmp-word-music.wav",
+      "preview": "audio-preview/base/lpc-cmp-word-music.wav",
+      "original_sha256": "fa2c365929661642fde20ae7704d2da3e7ee4ec14948194d6358fa838d204acd",
+      "preview_sha256": "66480ed08f17fdf56ccd4001303050d4e244e00d9ce9126cf72364dd69f6ee45",
+      "peak": 9336,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/base/microvox-00.wav",
+      "preview": "audio-preview/base/microvox-00.wav",
+      "original_sha256": "6f0828ccce14f103d27f262f252c2fc64090a9ce692be6ea673d6593d254f4de",
+      "preview_sha256": "43f0522effab14475660f49785a1596cbbe680b211773545f2cee5e133e2cfb3",
+      "peak": 13359,
+      "frames": 183648
+    },
+    {
+      "original": "audio-original/base/microvox-01.wav",
+      "preview": "audio-preview/base/microvox-01.wav",
+      "original_sha256": "d368dbbf60cbc298803f1b32ee4f247a121a75c2a899a1fc61f8d5598629ac65",
+      "preview_sha256": "fa034472dd4d301ebb7a8c37761fbdcf830ba86bed6e9cbbf8cf13ec99339410",
+      "peak": 13537,
+      "frames": 384816
+    },
+    {
+      "original": "audio-original/base/microvox-02.wav",
+      "preview": "audio-preview/base/microvox-02.wav",
+      "original_sha256": "87d1d6102629a9f2825314bb240fbac3492525ff8f8bc4fc1b2172e23a622df6",
+      "preview_sha256": "787e9c74cee51b16dba051db1b8817cdf33cd5af028e414f9a2381c8deb31dc4",
+      "peak": 13415,
+      "frames": 216096
+    },
+    {
+      "original": "audio-original/base/microvox-03.wav",
+      "preview": "audio-preview/base/microvox-03.wav",
+      "original_sha256": "5e191bab1e703f7ca9eed51cedfec1d4c2bb3a848218b95132217f255cf1a933",
+      "preview_sha256": "8b8a0415ca10cfdd2b445a4fc84aaf3e152476d6ff1a5d700b13b13b68a5de0c",
+      "peak": 13519,
+      "frames": 222912
+    },
+    {
+      "original": "audio-original/base/microvox-04.wav",
+      "preview": "audio-preview/base/microvox-04.wav",
+      "original_sha256": "c5ccbac7e9f99dbb13adfd9465482bf93836686befe4da7ef3a1d51c4f3b5175",
+      "preview_sha256": "b370e197e01b21ecf83d93bb136ecaf658355dc90b8ef15fa47c7b7f691b9241",
+      "peak": 13545,
+      "frames": 200160
+    },
+    {
+      "original": "audio-original/base/microvox-05.wav",
+      "preview": "audio-preview/base/microvox-05.wav",
+      "original_sha256": "4f8fc06217b3bf192c52e699349150ad07645e994585f5713c60a8ca9813d179",
+      "preview_sha256": "efec6ef3d3fa2923cfba73e0e0d2c15f246d3a23af75a1d8da3e96c4d180b779",
+      "peak": 13430,
+      "frames": 224736
+    },
+    {
+      "original": "audio-original/base/microvox-06.wav",
+      "preview": "audio-preview/base/microvox-06.wav",
+      "original_sha256": "539168b9a75468c9ed089d6a27f0eb3d791a132a76f51f000814b9e34faeae99",
+      "preview_sha256": "a3a6efdb32ddc0c0841bc35daedda810f79462deeb6ed8a35d7954e212d49781",
+      "peak": 13511,
+      "frames": 200112
+    },
+    {
+      "original": "audio-original/base/microvox-07.wav",
+      "preview": "audio-preview/base/microvox-07.wav",
+      "original_sha256": "d73b4f80d409830765b28c11a1cb992e3fb74477447d3b2a20af37185a3dd1f7",
+      "preview_sha256": "740772d1104e788a5c15f05d7ebe879bc5c6948a4d99f9c7071037aa43d6b9d1",
+      "peak": 13502,
+      "frames": 195168
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-consonant-words.wav",
+      "preview": "audio-preview/base/microvox-cmp-consonant-words.wav",
+      "original_sha256": "9c4245d8065e4605a97f7314c0c96ad76a51242554b19b97a5a0e7c57fc8a629",
+      "preview_sha256": "0afdf7a37b5009dd33d651b0af55bd509c336bdcdca100d11e841d01a9fbf7ec",
+      "peak": 13358,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-count-one-ten.wav",
+      "preview": "audio-preview/base/microvox-cmp-count-one-ten.wav",
+      "original_sha256": "850de7b9db63d0aaf2f2728565db818beda810c7997dc73e75215e64dabfd125",
+      "preview_sha256": "c99c3f6c834029eface8f448e1040499aa3c2dd115dfd8febb34ceeecabee68a",
+      "peak": 13515,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-hello-world.wav",
+      "preview": "audio-preview/base/microvox-cmp-hello-world.wav",
+      "original_sha256": "bd1e3d3a6b930d7f0d31de9df2a3c696af40eb258c0f859b12b0400b934cc4b1",
+      "preview_sha256": "334067bfc56b7c16ed8299984667b24affd0b3ed585a5528907882c0cb27b7ec",
+      "peak": 13406,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-long-phrase.wav",
+      "preview": "audio-preview/base/microvox-cmp-long-phrase.wav",
+      "original_sha256": "72912214815cc018be862e749483ee776537b05e11802e2ce0d4922d395969ed",
+      "preview_sha256": "fb206456e3c8799c6c1709a0bfdba18b528e500428764c0959d7e1050a744c24",
+      "peak": 13511,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-machine-voice.wav",
+      "preview": "audio-preview/base/microvox-cmp-machine-voice.wav",
+      "original_sha256": "5ab71c93dcd948f64bf3930b304843d5fedfb58594da09c2bd6a496940d257b1",
+      "preview_sha256": "0aa3a0e4d9ae4ced1fdfe0d37c5d4f7bd56f1f997a3553dd28c5cffb9516d434",
+      "peak": 13527,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-pangram.wav",
+      "preview": "audio-preview/base/microvox-cmp-pangram.wav",
+      "original_sha256": "3e5b347c8f33bff90f36095846172e8335b0ac86647395b5931932a99b2eb217",
+      "preview_sha256": "9f7e1aad3e7a9118cc4912b054d8982abe662693e746af5f8868ba551bf0c2a9",
+      "peak": 13512,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-phoneme-consonants.wav",
+      "preview": "audio-preview/base/microvox-cmp-phoneme-consonants.wav",
+      "original_sha256": "71fa36bc6222c152a5c678a7e0fab9db74261e1e0dce38514ab8e06503a0a9ac",
+      "preview_sha256": "217dc08fa393f2f9c5775ea8ac56b4adc14eb9a8899027b423c8ec984e9cc4ff",
+      "peak": 9073,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-phoneme-diphthongs.wav",
+      "preview": "audio-preview/base/microvox-cmp-phoneme-diphthongs.wav",
+      "original_sha256": "f6e6568ecd6beec29e1d0d93e45c7f1c12644a7025cc7cddb6da4fea4454600c",
+      "preview_sha256": "58cd382421e833c4e4b5a52ddf5cd9a0d35040a1e495157b7194d62d33dda002",
+      "peak": 14512,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-phoneme-vowels.wav",
+      "preview": "audio-preview/base/microvox-cmp-phoneme-vowels.wav",
+      "original_sha256": "50b60ae6ebfa11c702937118cf2ea5f327dd23af81589671da8e20fe54a22b81",
+      "preview_sha256": "de41a85b3ca9c347b398d844222ce01fca78323d9e64d408c9ed57aaf55f961d",
+      "peak": 13538,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-pitched-vowels-high.wav",
+      "preview": "audio-preview/base/microvox-cmp-pitched-vowels-high.wav",
+      "original_sha256": "31aa06df4f0549ed47121a61b4d549a90d0ba61435857e6ca15496301223937c",
+      "preview_sha256": "c70cf9f33a2aac412484916878106cb7d99ebe5fdcda49f4177d7f335fe9c4ff",
+      "peak": 14653,
+      "frames": 60528
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-pitched-vowels-low.wav",
+      "preview": "audio-preview/base/microvox-cmp-pitched-vowels-low.wav",
+      "original_sha256": "d18dd1b7b56e6bffbcabc74da08676b115dc56f7448ad97a1e6670a11ade570e",
+      "preview_sha256": "26c1ae2941c0b419f4740f715fd487244c3dc732290e948c91a9c82b472bc2de",
+      "peak": 15539,
+      "frames": 31488
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-punctuation.wav",
+      "preview": "audio-preview/base/microvox-cmp-punctuation.wav",
+      "original_sha256": "355a8cb18153631e134c81742b8e354377e216ad47ea4435de19a60aa17083f6",
+      "preview_sha256": "9de26ac37cda03bff0a1dbf58503ec5f5ec64922f4fe5729fa570502e8ec7437",
+      "peak": 13993,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-seashells.wav",
+      "preview": "audio-preview/base/microvox-cmp-seashells.wav",
+      "original_sha256": "f57c227117666c8396e1d86bb5e1ee29dd26e89adcc731ebec6c804a03bd30ec",
+      "preview_sha256": "7ccbee57ff7fa3f738baf2eac2bc06bf7c465720e543521379c9da99f692e2f1",
+      "peak": 12768,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-signal-question.wav",
+      "preview": "audio-preview/base/microvox-cmp-signal-question.wav",
+      "original_sha256": "47c80784403979c06794ba2cb086fcd30b3b860e142b79ad8a614cc51a736aa3",
+      "preview_sha256": "0c82be9349ada9f2d7bea5fc5e7d8aaac4271ab2cf6bad3d6dd49d554cdaae4a",
+      "peak": 12900,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-signal-statement.wav",
+      "preview": "audio-preview/base/microvox-cmp-signal-statement.wav",
+      "original_sha256": "4faba97045069221bb583758ca2f84157041e2643a4e69da42e5e892a130537f",
+      "preview_sha256": "ca6e396829de47c1b3c90a8e3bb32e5047f1bdbe9f34e71b72ecccbb60ad6c3c",
+      "peak": 12911,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-vowel-words.wav",
+      "preview": "audio-preview/base/microvox-cmp-vowel-words.wav",
+      "original_sha256": "e23f083152288a70c6e5a4454efcb6c029b3889ac295f4fee56caa92fb1eb6d9",
+      "preview_sha256": "50e4007bb8d1a24df825651e8e76e7c9bc55d7de5e22595bba86f5f17a1a5a04",
+      "peak": 13628,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/base/microvox-cmp-word-music.wav",
+      "preview": "audio-preview/base/microvox-cmp-word-music.wav",
+      "original_sha256": "44b1e91fd9edacf672e4a96c30b55788effcb7bd88ebfe673a3b0f51300edae4",
+      "preview_sha256": "f48594136f449839c6f856afcbc9bceff93cb19b95d285805b59addbba55c1a0",
+      "peak": 13396,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/neurovox/0-consonant-words.wav",
+      "preview": "audio-preview/neurovox/0-consonant-words.wav",
+      "original_sha256": "33beecd547b06433a15920022bccd132911bd117074aff2ad3324b853286ad81",
+      "preview_sha256": "7fcd23a6e9929ed4696845c12f213121a18fc9c4e191e40b205961f09751f6b6",
+      "peak": 31129,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/neurovox/0-count-one-ten.wav",
+      "preview": "audio-preview/neurovox/0-count-one-ten.wav",
+      "original_sha256": "6e187caeb6805a36c0584adbe3171ce5a2c5bea2ac9547c8fc05a3adee749ab8",
+      "preview_sha256": "4c77fde10cafc67bd6bce0b338e17dac164b4d66ddaf0847fc6a197c5ddf3da3",
+      "peak": 31129,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/neurovox/0-heldout-1.wav",
+      "preview": "audio-preview/neurovox/0-heldout-1.wav",
+      "original_sha256": "f14383bfb449e01dd7a9713ca4f62f944b9444798fd788b66a3aff257ab1e4f3",
+      "preview_sha256": "8af0488bed22fcc3725f3538b90b02f3c3c04b57b787b013ce724441781c6a3e",
+      "peak": 31129,
+      "frames": 41952
+    },
+    {
+      "original": "audio-original/neurovox/0-heldout-2.wav",
+      "preview": "audio-preview/neurovox/0-heldout-2.wav",
+      "original_sha256": "784671d1f9e51c4811f5d7a488f86e9f0a4c88642b972afab2c896ed05add518",
+      "preview_sha256": "9c1fb542be333748b081fa9b8296b3dd93a67538ca78688c3d55c6209c254dc1",
+      "peak": 31129,
+      "frames": 125184
+    },
+    {
+      "original": "audio-original/neurovox/0-hello-world.wav",
+      "preview": "audio-preview/neurovox/0-hello-world.wav",
+      "original_sha256": "5e4b9dae47cb0a0167219baff622f8b2aeca8636b816ff01a7d906409984e7a0",
+      "preview_sha256": "1f6b1d5ce3f9ee3a9b8142c0f7c96f18a8aa8e4e026ac1fa515f5853ec808e30",
+      "peak": 27241,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/neurovox/0-long-phrase.wav",
+      "preview": "audio-preview/neurovox/0-long-phrase.wav",
+      "original_sha256": "7e73dc23a5f8e522aae6d6cab962581b97638b51306b0ff3dec283bde3b80be3",
+      "preview_sha256": "cf55383ce8117058334c87b9ded037261d153df0a314a0ffe4dadeced4ddd248",
+      "peak": 31129,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/neurovox/0-machine-voice.wav",
+      "preview": "audio-preview/neurovox/0-machine-voice.wav",
+      "original_sha256": "d563f8ff6d4e543b890f8314cb0ba6e9f482b0a2e36d1be0341069d0e49271ef",
+      "preview_sha256": "3f6816a5b1fb321536d46f734e26200b6094010213acc1b422f710d66c550b62",
+      "peak": 31129,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/neurovox/0-pangram.wav",
+      "preview": "audio-preview/neurovox/0-pangram.wav",
+      "original_sha256": "2512cdc52dc3657e4705acd5bb476a452e6ae8dcc1eea2ac737c6555bd980250",
+      "preview_sha256": "f67898deeb82a2ab7274ccd22156fb1a3523d46529f64a6079238ce646ce6434",
+      "peak": 31129,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/neurovox/0-phoneme-consonants.wav",
+      "preview": "audio-preview/neurovox/0-phoneme-consonants.wav",
+      "original_sha256": "932fd48e2e431197d22bf463a34de9ae99348304c5f0047f6d858f4a58eb0ea5",
+      "preview_sha256": "8d3719c698fb1baa9ec7ed2824cc20778ec6ddbce2b0b098e7516da0a3d59998",
+      "peak": 31129,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/neurovox/0-phoneme-diphthongs.wav",
+      "preview": "audio-preview/neurovox/0-phoneme-diphthongs.wav",
+      "original_sha256": "72519a2b3278ec36a3094ef8d23d6ac939c870b47281bb544b124e68c0d13ad1",
+      "preview_sha256": "1fe9e1e68826d7b98580339c9fb2b797f68c04b50f597db5630ac8410037d3a1",
+      "peak": 26269,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/neurovox/0-phoneme-vowels.wav",
+      "preview": "audio-preview/neurovox/0-phoneme-vowels.wav",
+      "original_sha256": "fc8101fbbf7d383fd3716c3ff08852f5b2038e08fa6f62bd19b08df6f686ef16",
+      "preview_sha256": "86dcdbac18f9337119b78c193eaa5b2c0822f48e4be9a8abf3c848b081b883f7",
+      "peak": 31129,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/neurovox/0-pitched-vowels-high.wav",
+      "preview": "audio-preview/neurovox/0-pitched-vowels-high.wav",
+      "original_sha256": "db891f87e94b60370c2c90dfebc5efacc1f8f344820124299cb860999c459f57",
+      "preview_sha256": "ae204324fcf523f20a95362655af2ddfc06fca3840722b0121eab154316418d9",
+      "peak": 31086,
+      "frames": 60546
+    },
+    {
+      "original": "audio-original/neurovox/0-pitched-vowels-low.wav",
+      "preview": "audio-preview/neurovox/0-pitched-vowels-low.wav",
+      "original_sha256": "3d5e39d828ca2d9f0789a7f3a33accbae8099adadf969c6da97b5784f703396e",
+      "preview_sha256": "8612ceddd0560e8b6c1942b4e67bbd1e89e798ca7ed14cd55facd49706c6be77",
+      "peak": 31129,
+      "frames": 31530
+    },
+    {
+      "original": "audio-original/neurovox/0-punctuation.wav",
+      "preview": "audio-preview/neurovox/0-punctuation.wav",
+      "original_sha256": "2c41e5d675e7627d0fcc5e5de24b5775d4cf95d3a6a23e01c6ce756ad3bf4374",
+      "preview_sha256": "33b46cb6bc46092cc94c5a5991d41f7e1a630a33de18777eb8e4f5a9312f2713",
+      "peak": 31129,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/neurovox/0-seashells.wav",
+      "preview": "audio-preview/neurovox/0-seashells.wav",
+      "original_sha256": "1a3c1a388e41f81f642dd5bee004efe98085ac048e7b3cd0dfae821d8370bc11",
+      "preview_sha256": "a91d234ece2c495c9dd612c61344e8670692a125587ed91a63cfb751817ddb83",
+      "peak": 31129,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/neurovox/0-signal-question.wav",
+      "preview": "audio-preview/neurovox/0-signal-question.wav",
+      "original_sha256": "6e4f926291b4a21e0e5b666e9a5cd33ac024b74256144d95b41a9d0b048f5880",
+      "preview_sha256": "b8f1701b35179f69ea36fddb284a7a56149aab3ffd3e045bbd51e84deb475021",
+      "peak": 31129,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/neurovox/0-signal-statement.wav",
+      "preview": "audio-preview/neurovox/0-signal-statement.wav",
+      "original_sha256": "5a285d9e48e428dd44c1f411910d68f7a519ad7591bcbce5f43f208b96a5f99b",
+      "preview_sha256": "cff326080fe09bab3d8b23ad8694fd132a8dc99f66e3bedef2126b8cfc9146a9",
+      "peak": 31129,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/neurovox/0-vowel-words.wav",
+      "preview": "audio-preview/neurovox/0-vowel-words.wav",
+      "original_sha256": "cd4cadeac25b444855b5a4a17da2b8778315abd4f9c943d2a97725752afb5425",
+      "preview_sha256": "48f75143425116edc22da4d5e06cc5725e7720c75bc37327655cb55252c9c626",
+      "peak": 31129,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/neurovox/0-word-music.wav",
+      "preview": "audio-preview/neurovox/0-word-music.wav",
+      "original_sha256": "ae07063210648a4646eae78f79bc5e49cfc4eeb62b1390526d6ed4b824664d88",
+      "preview_sha256": "1de007de83bfa86b10c8705b26dd6453b8c1734d4e4f6453d820f619803b2124",
+      "peak": 31129,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/neurovox/1-consonant-words.wav",
+      "preview": "audio-preview/neurovox/1-consonant-words.wav",
+      "original_sha256": "dbc9a0a1d3d4ee26c6ce97c5e6b1e627b8f35a7eae7061a436f888ac6bad2e89",
+      "preview_sha256": "3efc4a8ff370ad656b864d8f7d4bbaf832fccc7f55fc334e1c99867c58911d6c",
+      "peak": 31129,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/neurovox/1-count-one-ten.wav",
+      "preview": "audio-preview/neurovox/1-count-one-ten.wav",
+      "original_sha256": "a686ab73b3a1008c9b0dbb16f1f97041fb065202721a2b37c89bb146436b67f3",
+      "preview_sha256": "f3b4e9c900d6986845ea0f4fa98057846fc2948df11d11c58a9701cf083145f6",
+      "peak": 31129,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/neurovox/1-heldout-1.wav",
+      "preview": "audio-preview/neurovox/1-heldout-1.wav",
+      "original_sha256": "e214e1b6b606cad779e03e8d28cf68d3f481a8c38f189820abcbad72c81a5326",
+      "preview_sha256": "9cc749a723948214bb351460d9a07d32a3d6ca1230646ddddff821fdc612c38e",
+      "peak": 31129,
+      "frames": 41952
+    },
+    {
+      "original": "audio-original/neurovox/1-heldout-2.wav",
+      "preview": "audio-preview/neurovox/1-heldout-2.wav",
+      "original_sha256": "2f3a4dd2f4081da061c4ab6e3108401ebdf98cac7893b4b303367fc032287dd1",
+      "preview_sha256": "ad0b2a5ba9fe89b739bbafb64b1be5f33c6cb71e07891a2bcd3f86f086600478",
+      "peak": 31129,
+      "frames": 125184
+    },
+    {
+      "original": "audio-original/neurovox/1-hello-world.wav",
+      "preview": "audio-preview/neurovox/1-hello-world.wav",
+      "original_sha256": "e274315f4ffa602ea65662a1d9e0f60159f9c08f4fd3956529ef7c4d753821f8",
+      "preview_sha256": "83283e19bf091cc28db4be12c6a228b2d7f3d90b69ec666a74b9f99ad5a31a90",
+      "peak": 24596,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/neurovox/1-long-phrase.wav",
+      "preview": "audio-preview/neurovox/1-long-phrase.wav",
+      "original_sha256": "0e08f1174550cb18f92059c2669ad919c2c97b851b6fead25815292e3e6b8fc9",
+      "preview_sha256": "dfe6c1247ec7224ae3b50595400d936cd545fc4b6e68ecbe1133297b9f4f106f",
+      "peak": 31129,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/neurovox/1-machine-voice.wav",
+      "preview": "audio-preview/neurovox/1-machine-voice.wav",
+      "original_sha256": "00e3d07cc4940e66d7dab366f7872415f549fa354e3cc16efb8511f5c68ec4a8",
+      "preview_sha256": "3210356e8af85b96d744587523c670320b5ca925f883f7435fa83438e3ec539f",
+      "peak": 31129,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/neurovox/1-pangram.wav",
+      "preview": "audio-preview/neurovox/1-pangram.wav",
+      "original_sha256": "b5c282ebf74248220ba7b8c499bc59ccdf167860916ad2d890804148245e89e2",
+      "preview_sha256": "a505df0e78a4e067cf2cbcf70856fb0dbcae8650b163b149ead3dd2abe6f317b",
+      "peak": 31129,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/neurovox/1-phoneme-consonants.wav",
+      "preview": "audio-preview/neurovox/1-phoneme-consonants.wav",
+      "original_sha256": "50688c38ce1db05e9e3e4b5d1676acd3e808a996a71eebd34ae3e42f6745f6dc",
+      "preview_sha256": "f203638883799dce51ed36e9e0b3fbbe70f3e9c283080aaaa79a380061d4dd2e",
+      "peak": 31129,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/neurovox/1-phoneme-diphthongs.wav",
+      "preview": "audio-preview/neurovox/1-phoneme-diphthongs.wav",
+      "original_sha256": "91c2db933815e8263f51dcf11969e13342df0707d7dc53010419f28f35afe98a",
+      "preview_sha256": "cc68e4c19e8ae2a14848d14f29874fb11bcf5b03f5c2ace5e6ef18cd621b417c",
+      "peak": 25489,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/neurovox/1-phoneme-vowels.wav",
+      "preview": "audio-preview/neurovox/1-phoneme-vowels.wav",
+      "original_sha256": "57d894dd3232d57b29cfe6904c769d7207e5cb036d4a2d32eda470d509aae6b6",
+      "preview_sha256": "2e90b936a51a7c02a7a278707d779941eeb3a600bc51276e0cb6623e79b51ab9",
+      "peak": 31129,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/neurovox/1-pitched-vowels-high.wav",
+      "preview": "audio-preview/neurovox/1-pitched-vowels-high.wav",
+      "original_sha256": "3bffbf60721ceba324586b2871a67ccbfbf252b2326ecc1ec0a3f8c2250692b1",
+      "preview_sha256": "23a691556a07e200f7dda36abe19f0cb447aae9d1a9e4bfd71cae1cfe2347602",
+      "peak": 21045,
+      "frames": 60546
+    },
+    {
+      "original": "audio-original/neurovox/1-pitched-vowels-low.wav",
+      "preview": "audio-preview/neurovox/1-pitched-vowels-low.wav",
+      "original_sha256": "e5d639e7d97ebdc285a9c65402faa10def9fb4389f35e25ee5dfe39172a46962",
+      "preview_sha256": "9fe1a57108ac028d26c7a39a7ff9ebba09adee75407df7985e99108ec160cdeb",
+      "peak": 31129,
+      "frames": 31530
+    },
+    {
+      "original": "audio-original/neurovox/1-punctuation.wav",
+      "preview": "audio-preview/neurovox/1-punctuation.wav",
+      "original_sha256": "875a0826237c17cf3ac34c0408c6b67440afc70f4413c0240c9e7fde5620c769",
+      "preview_sha256": "a96aa605d1b5e72c765d2b9b8fa27343153db761213c132a60134327053670af",
+      "peak": 31129,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/neurovox/1-seashells.wav",
+      "preview": "audio-preview/neurovox/1-seashells.wav",
+      "original_sha256": "edbb96d541f5408e6108369b8ecc251d19304ab72c7989c64b499690604123f4",
+      "preview_sha256": "1ba32a5a5b58c1fd40a66273f46b819cc9af05a0b37f620554b9a4134a42f21f",
+      "peak": 31129,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/neurovox/1-signal-question.wav",
+      "preview": "audio-preview/neurovox/1-signal-question.wav",
+      "original_sha256": "bbd66e3aed761edc10859dcaf130762f64bd16b7642e2f9de5115aea9d02f94d",
+      "preview_sha256": "4098c6705f0ca2e998183d6f19eb16b413d06182d5fd39e33d60fb7333cd16cb",
+      "peak": 31129,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/neurovox/1-signal-statement.wav",
+      "preview": "audio-preview/neurovox/1-signal-statement.wav",
+      "original_sha256": "e1e5df27b33a1b234c477e0739d75ff051111b0da91d488695667d1354381819",
+      "preview_sha256": "1d14023f844997d71a41f8d85e6b7bd4b115f8ce567b1295de743816bc0e029c",
+      "peak": 31129,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/neurovox/1-vowel-words.wav",
+      "preview": "audio-preview/neurovox/1-vowel-words.wav",
+      "original_sha256": "b330e34dedb1d9a6094df5a766d5d288d24a39f38db74ea4c6ee65c6fd62de0b",
+      "preview_sha256": "ccf687c14b206dd5fff13876a196027fd4dbdb8186d82cf33749863e9fdd54bd",
+      "peak": 31129,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/neurovox/1-word-music.wav",
+      "preview": "audio-preview/neurovox/1-word-music.wav",
+      "original_sha256": "44fe12c84b4f9e4a7b7fc2393479495fedaf1b5011b948e1eee57c439f13e34f",
+      "preview_sha256": "e38e5e4810cc9bcf645009446e2ca5cc1bd04a3645385a73b33b6bba0fe7eb1a",
+      "peak": 31129,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/neurovox/2-consonant-words.wav",
+      "preview": "audio-preview/neurovox/2-consonant-words.wav",
+      "original_sha256": "c2a710fcee3a76edb6772f994237f7854099fd04dd37842d2aac68ff4b67df63",
+      "preview_sha256": "10ae5a710e0874560631ba959819caeae68c5582060a6e40331d72f308284be9",
+      "peak": 31129,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/neurovox/2-count-one-ten.wav",
+      "preview": "audio-preview/neurovox/2-count-one-ten.wav",
+      "original_sha256": "3ceeb32f5568253c1fe36820185ef827629792bcb6a5a17861b91ba6834a71a4",
+      "preview_sha256": "321cb7faa2dc987a3791038e98319f2a47f5585a8776a318fc3d374c7387f5c4",
+      "peak": 31129,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/neurovox/2-heldout-1.wav",
+      "preview": "audio-preview/neurovox/2-heldout-1.wav",
+      "original_sha256": "78f2beed86e175a973817dda1057df883025157388f13cb9a16af292c1eed4c1",
+      "preview_sha256": "27f4d7d23f64c6edf9ec3a6f6afb5b0d1be0f53f4a114eedd132af00b36b6f59",
+      "peak": 31129,
+      "frames": 41952
+    },
+    {
+      "original": "audio-original/neurovox/2-heldout-2.wav",
+      "preview": "audio-preview/neurovox/2-heldout-2.wav",
+      "original_sha256": "6a455c9966677337b5ed92bd6af66207d83a3f650ec06812af1797f76cb76806",
+      "preview_sha256": "9ab5f0093bf63b6e70193276f37706d30fa593cedd63907dd8bc88fff78d23e3",
+      "peak": 31129,
+      "frames": 125184
+    },
+    {
+      "original": "audio-original/neurovox/2-hello-world.wav",
+      "preview": "audio-preview/neurovox/2-hello-world.wav",
+      "original_sha256": "f264d87acb78422f87fb92a0155f0d5288ec5d1f3e5ba27d927abc227906fc71",
+      "preview_sha256": "3aa0155a01e4d06da81c0a92aea026f1edd978509349e358fb147edcf31d58be",
+      "peak": 25748,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/neurovox/2-long-phrase.wav",
+      "preview": "audio-preview/neurovox/2-long-phrase.wav",
+      "original_sha256": "fafc027632a071fd863d23060a8f5295af6139c7c0abb18cd36007b72a6a1b21",
+      "preview_sha256": "2ddbdf265141b00600f298b6fc6b20cf501ba2f8e37227e6e8cfcc72e95ec61f",
+      "peak": 31129,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/neurovox/2-machine-voice.wav",
+      "preview": "audio-preview/neurovox/2-machine-voice.wav",
+      "original_sha256": "a150ce517c1a3359c2cee9337c8a5ecc5e37e5e7d86b5910629431f9ffb792e6",
+      "preview_sha256": "9f9c0ed70e31c2f84f1c5d965f1caacc7c99e8d81ff6b42ea670527c1a513eb5",
+      "peak": 31129,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/neurovox/2-pangram.wav",
+      "preview": "audio-preview/neurovox/2-pangram.wav",
+      "original_sha256": "176d8995a8b863c54832f23d0a0975e1f04adc0bbc9168f316bc581285f832bb",
+      "preview_sha256": "5451afcf3291f0072c37113b9aa068679654831f83fd9dcd303c5d0e28696cc9",
+      "peak": 31129,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/neurovox/2-phoneme-consonants.wav",
+      "preview": "audio-preview/neurovox/2-phoneme-consonants.wav",
+      "original_sha256": "b056564c7db209f34a4fe7d3ea0606b85a0522e16c83c3bcae21ed851ad6a87a",
+      "preview_sha256": "32f03b8743c7ba6ab5909065fd3425437faaa7c235a60116ac11609355a40975",
+      "peak": 31129,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/neurovox/2-phoneme-diphthongs.wav",
+      "preview": "audio-preview/neurovox/2-phoneme-diphthongs.wav",
+      "original_sha256": "1afc7b421bc9e1d9e408d62ce09d90b2c9b289900e2ed6572a5c702fe03f707b",
+      "preview_sha256": "f8e72e8ca0bfb93a45e4b182c8eb851320af0040cd614446d40a9e7a048020d1",
+      "peak": 26671,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/neurovox/2-phoneme-vowels.wav",
+      "preview": "audio-preview/neurovox/2-phoneme-vowels.wav",
+      "original_sha256": "d7b692874d78530fb20d96dbbc7ad4b69524d19d4c2317a8fdde253f638d16f6",
+      "preview_sha256": "a62b1481baff816fd6a592925885e6aa8b689bdd4b3dfaa0e2869c41d355c740",
+      "peak": 31129,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/neurovox/2-pitched-vowels-high.wav",
+      "preview": "audio-preview/neurovox/2-pitched-vowels-high.wav",
+      "original_sha256": "02d2d2b4ec9a2718b7745555784c6b7a6939da90f89a6f9260ee7921963d11a5",
+      "preview_sha256": "fcc60271c6d8c89752b6ddb56ec97eaa837aa3aa0a24559e7278bb90f74f49ff",
+      "peak": 24845,
+      "frames": 60546
+    },
+    {
+      "original": "audio-original/neurovox/2-pitched-vowels-low.wav",
+      "preview": "audio-preview/neurovox/2-pitched-vowels-low.wav",
+      "original_sha256": "e9bf129414092014797d8416de22d7ce4b2013489986853ec06ec395de486eaa",
+      "preview_sha256": "b1e4b67ada67b735bf64b0cced4e74f392fa87e23bd30c181dd2eaa84794f3df",
+      "peak": 31129,
+      "frames": 31530
+    },
+    {
+      "original": "audio-original/neurovox/2-punctuation.wav",
+      "preview": "audio-preview/neurovox/2-punctuation.wav",
+      "original_sha256": "839ea9c3afc6044ef21c58be7b2222aee8717275fe650f5f98959b1a250aa36b",
+      "preview_sha256": "36fcfea34c69d2dd527f4cad670e024a0c5fa8e541cd78e345b4086416c3ae7a",
+      "peak": 31129,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/neurovox/2-seashells.wav",
+      "preview": "audio-preview/neurovox/2-seashells.wav",
+      "original_sha256": "799aa8eaafb09111044a1a7a1168c20457835c5292282b72945030384b1b8b0a",
+      "preview_sha256": "e0efebc5784c38c42d8fb0f7e45e09ef489c1e2657eea5f188f2d1a2f045149a",
+      "peak": 31129,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/neurovox/2-signal-question.wav",
+      "preview": "audio-preview/neurovox/2-signal-question.wav",
+      "original_sha256": "5f298d03863d05719bfda94a30f2adc9795d98aea6ac81b11db7878b26106ac1",
+      "preview_sha256": "a3643546428d9419f0d007ad94244f2a965c66d6601e9dada8abe94aa6a9308e",
+      "peak": 31129,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/neurovox/2-signal-statement.wav",
+      "preview": "audio-preview/neurovox/2-signal-statement.wav",
+      "original_sha256": "6159a917c44cbe166c19b216c355c5680ab5d5cc99d5aa8117b92053b04ede86",
+      "preview_sha256": "fb8f3a8e4c118647e784d1dcf3e50103359c21d0ede23205bbc1c51c771f69ad",
+      "peak": 31129,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/neurovox/2-vowel-words.wav",
+      "preview": "audio-preview/neurovox/2-vowel-words.wav",
+      "original_sha256": "0aec34145e285adc95672342f1c6967502c685373b28f821a5d867d11fa43cd3",
+      "preview_sha256": "6c1cffd37c8d8bc6af7eee0a929626a9da90f6e5192e7e0796a33a157f402e54",
+      "peak": 31129,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/neurovox/2-word-music.wav",
+      "preview": "audio-preview/neurovox/2-word-music.wav",
+      "original_sha256": "ce28ec3ed10ac2dfeb2898b9d191a4347fb3ec154ec1af6bd2ae0b842d3ca631",
+      "preview_sha256": "7bdbe55da108f33141b34b8aea37bd4b987deac2db55725dc435f75d804f42f1",
+      "peak": 31129,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/neurovox/3-consonant-words.wav",
+      "preview": "audio-preview/neurovox/3-consonant-words.wav",
+      "original_sha256": "bb1ad411a1524a032d10a195245eff7c02c3fba30825797ee8aa00a2b2ba4f7d",
+      "preview_sha256": "c5103f6722343be96c3343b4e6eb6d085300102e2e03f982ded4f23055bdb78b",
+      "peak": 31129,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/neurovox/3-count-one-ten.wav",
+      "preview": "audio-preview/neurovox/3-count-one-ten.wav",
+      "original_sha256": "7d2fa08261517122be00a42f6957fa0e7039404eb230442aee5931a4462c66e6",
+      "preview_sha256": "5838292d9d1fdc6102f38db8b56626adb00bb628edc1c119312d45ea1e7578a5",
+      "peak": 31129,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/neurovox/3-heldout-1.wav",
+      "preview": "audio-preview/neurovox/3-heldout-1.wav",
+      "original_sha256": "31e4c4888c65ac4a18d32bdf8bf9cf87ade50cc944aadafea6c37971b0899248",
+      "preview_sha256": "14e6968026e9cc8cc09d4a14320492d02cfbd23e65c788bf6639bcec967595a9",
+      "peak": 31129,
+      "frames": 41952
+    },
+    {
+      "original": "audio-original/neurovox/3-heldout-2.wav",
+      "preview": "audio-preview/neurovox/3-heldout-2.wav",
+      "original_sha256": "b58c754aa32871119a43c45f8c021340fe6775f577f86a32766e5066c7088c80",
+      "preview_sha256": "a84291de17fac75b0173193738067578441a63b9276c61d5b67fb7cc8b8da1a8",
+      "peak": 31129,
+      "frames": 125184
+    },
+    {
+      "original": "audio-original/neurovox/3-hello-world.wav",
+      "preview": "audio-preview/neurovox/3-hello-world.wav",
+      "original_sha256": "3279fd7340d9cf64ee1961fa41960e26d720f8a8c9855ea7a08c8b19ee06f253",
+      "preview_sha256": "1fcdd8d711cd20add4cfe0960f286e6ac577af6c4160a57299ac3cc95a76c217",
+      "peak": 31129,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/neurovox/3-long-phrase.wav",
+      "preview": "audio-preview/neurovox/3-long-phrase.wav",
+      "original_sha256": "8a09f65258df0ec03c949c55b00cfafbb4b26240ebfa3c12167b1219993f3318",
+      "preview_sha256": "0dec85806e1a71f78375dd34d16510f29515c46cc4e41eefba3b1832e33ad243",
+      "peak": 31129,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/neurovox/3-machine-voice.wav",
+      "preview": "audio-preview/neurovox/3-machine-voice.wav",
+      "original_sha256": "58d3c41f3e8f951a6f7d71afff10b028d5c55567018bfae1209836cac2d16cb2",
+      "preview_sha256": "5276da4ddc51af6d9ad8c60735e8dedc1feb4aab9e8527fbea84ee310a4e0a1c",
+      "peak": 31129,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/neurovox/3-pangram.wav",
+      "preview": "audio-preview/neurovox/3-pangram.wav",
+      "original_sha256": "cdd8fbc5d94dce9ec0864b91ed749f109663d1512c94920b8d513a9d49e0e43f",
+      "preview_sha256": "5a75c0c800c17ea3c697157c949f4f1f4e5c5d94281b756ac91ae530f8eabc39",
+      "peak": 31129,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/neurovox/3-phoneme-consonants.wav",
+      "preview": "audio-preview/neurovox/3-phoneme-consonants.wav",
+      "original_sha256": "dedf9f56d0e81419f1324c3950641f98323238e0e448f8aaa98b54d636299edd",
+      "preview_sha256": "b1eda49b7ddbb1f3dd912d41f66427dba814d4a38c5a3bf5ff4b0c6a2cfd3120",
+      "peak": 31129,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/neurovox/3-phoneme-diphthongs.wav",
+      "preview": "audio-preview/neurovox/3-phoneme-diphthongs.wav",
+      "original_sha256": "7b6a5876df5d14637d796d43d4bdc753b82afd7bd71ebee6d93e7b33658b5148",
+      "preview_sha256": "7f27fa6d9bda79b25b16e46e1101e7158ebaf3075a2b3c6e9070c9fb79657581",
+      "peak": 31129,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/neurovox/3-phoneme-vowels.wav",
+      "preview": "audio-preview/neurovox/3-phoneme-vowels.wav",
+      "original_sha256": "f7d1bc1a29c6de666bc675bb3ae497bda0684c4cbc74418c85220670b7a0be2b",
+      "preview_sha256": "5884aa2f6b331899911c7767f784cc5b457044cc4416adb8652f3ac3041fbd25",
+      "peak": 31129,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/neurovox/3-pitched-vowels-high.wav",
+      "preview": "audio-preview/neurovox/3-pitched-vowels-high.wav",
+      "original_sha256": "148c33f3b472a065dd3a61ad67d72ade678b64ac57ae33c27bd406995d600775",
+      "preview_sha256": "f7ba9d17678a969666521ad09299a2570e61a76db818477badf397e548430628",
+      "peak": 25924,
+      "frames": 60546
+    },
+    {
+      "original": "audio-original/neurovox/3-pitched-vowels-low.wav",
+      "preview": "audio-preview/neurovox/3-pitched-vowels-low.wav",
+      "original_sha256": "cb703bd7dae74427cada2281039ed2b168f767b56da51015fa0fc85838a8d74f",
+      "preview_sha256": "7c440bec4cdf5ad57024d1fc2184cb2308e86035dc47d26fdba01cf974e639ef",
+      "peak": 31129,
+      "frames": 31530
+    },
+    {
+      "original": "audio-original/neurovox/3-punctuation.wav",
+      "preview": "audio-preview/neurovox/3-punctuation.wav",
+      "original_sha256": "e90ecd23396bccc3338e52b3c24ed487da8b77e9714dc0e8766b4705dba846cc",
+      "preview_sha256": "3e3eddb622de67d165b744643d66878fc8cd778f5334eb0d55b48e79c35a789f",
+      "peak": 31129,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/neurovox/3-seashells.wav",
+      "preview": "audio-preview/neurovox/3-seashells.wav",
+      "original_sha256": "905ae67ee21888acaec314d84af710a9d7c7f658c2c46721ebd61d22993ed76b",
+      "preview_sha256": "8941e63e9973f161b71e2c98e7dd8b65366fca782a009a67dcce386317185b70",
+      "peak": 31129,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/neurovox/3-signal-question.wav",
+      "preview": "audio-preview/neurovox/3-signal-question.wav",
+      "original_sha256": "870ca15cb56b3d5e31617da34e1c09b8f359e51049964eeae6982bd16815aae4",
+      "preview_sha256": "28502a736c70bd91cf033725845d7dd0a60ee335d4f57c924cb839b4c6900138",
+      "peak": 31129,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/neurovox/3-signal-statement.wav",
+      "preview": "audio-preview/neurovox/3-signal-statement.wav",
+      "original_sha256": "bb12caff41e775581271243d365a09363a732fdf51f0a4502e1b7e085d1f9ca5",
+      "preview_sha256": "1e2f627e154ad08e166eee734688f24f6461f0377002c2a716f358cba6daa594",
+      "peak": 31129,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/neurovox/3-vowel-words.wav",
+      "preview": "audio-preview/neurovox/3-vowel-words.wav",
+      "original_sha256": "4aff2de27a3d6884224e8599ca5a202fdcbfe9970c591b2d2d8ec219d7bbbede",
+      "preview_sha256": "0efcd3b4f2422db37af591791800829a831e2ca67efb97a24fc65f2aaa1bde86",
+      "peak": 31129,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/neurovox/3-word-music.wav",
+      "preview": "audio-preview/neurovox/3-word-music.wav",
+      "original_sha256": "db3417a1bac0b4878491052c1c2ec430bf4d7d7fef4182d64c783e87fe35c7d8",
+      "preview_sha256": "ccc812ecbab76be2d73dfd4868b8594ce0268228c61f327a82f7a065dc372704",
+      "peak": 31129,
+      "frames": 100032
+    },
+    {
+      "original": "audio-original/polyglot/base-heldout.wav",
+      "preview": "audio-preview/polyglot/base-heldout.wav",
+      "original_sha256": "e76bd926768c84c95653dd0e25719c40a55d93c294b771e61a13235375d4951b",
+      "preview_sha256": "ae5806ff1c5c555355721e4a16a938eb4e430be8eaee2eb31c3af7828fe246ed",
+      "peak": 14198,
+      "frames": 75360
+    },
+    {
+      "original": "audio-original/polyglot/base-override.wav",
+      "preview": "audio-preview/polyglot/base-override.wav",
+      "original_sha256": "f885509a03e458704dc33758b8d9ba6bf65641b1b9a15f2fa6140d0ff98ba765",
+      "preview_sha256": "3eae4835f4d2fc26eaf90221a59f5cc16b4a2e515df04a4f6ea00133b8b4fe8f",
+      "peak": 15696,
+      "frames": 53520
+    },
+    {
+      "original": "audio-original/polyglot/consonant-words.wav",
+      "preview": "audio-preview/polyglot/consonant-words.wav",
+      "original_sha256": "b7dde81f92211171b51157fe098d4bf4ac105e32441668a29c700f193074b422",
+      "preview_sha256": "0d0053a1450ab85683ade6c95fb377ca62c46dbe84278857748bbec3857522c2",
+      "peak": 14256,
+      "frames": 303072
+    },
+    {
+      "original": "audio-original/polyglot/count-one-ten.wav",
+      "preview": "audio-preview/polyglot/count-one-ten.wav",
+      "original_sha256": "8c9e2aed24c21d71d84291c1c61c0cd2357651d7f92e3b0a3e4113a4d779c0b7",
+      "preview_sha256": "d1bd09f19116ea7fefdd3e9107574b3609444df6ab1951fbbef051b34398ce5a",
+      "peak": 15343,
+      "frames": 298464
+    },
+    {
+      "original": "audio-original/polyglot/hello-world.wav",
+      "preview": "audio-preview/polyglot/hello-world.wav",
+      "original_sha256": "ae8c2a5e1809b30f939729a8f89b93a48d9b177b1b2430382d43ad62e21d4cac",
+      "preview_sha256": "4668d055fe3165a46860eaff4da8d7304023b2cef16c70c90c55df2ca3e502a7",
+      "peak": 15122,
+      "frames": 67296
+    },
+    {
+      "original": "audio-original/polyglot/long-phrase.wav",
+      "preview": "audio-preview/polyglot/long-phrase.wav",
+      "original_sha256": "ce7b706f6914b0daf335757d488c7989d50b9092c8f9332fbff48051b75c68c1",
+      "preview_sha256": "258b591d7853e2b8e9149b8227ffb1602f859361b7a818e72438d429390e33e7",
+      "peak": 15364,
+      "frames": 862368
+    },
+    {
+      "original": "audio-original/polyglot/machine-voice.wav",
+      "preview": "audio-preview/polyglot/machine-voice.wav",
+      "original_sha256": "5089c4d8f5c1a7b8b5cf22f9dc6cd24bdfda6ffb1c4f63224ac5563c679bce1a",
+      "preview_sha256": "edaccd590188355cc2f79d38ce8e9b0a6fdf6da0453db412bed7787be1afaabf",
+      "peak": 15404,
+      "frames": 114624
+    },
+    {
+      "original": "audio-original/polyglot/pangram.wav",
+      "preview": "audio-preview/polyglot/pangram.wav",
+      "original_sha256": "7b1b43ca590902d5c8caccee192b8ebfb52f8c8bccad0f7e69c7d5c73ab98f4f",
+      "preview_sha256": "89b37444a811ba09fb991a84b040a308ae904ba1f8ee345319b9c3c4929240b0",
+      "peak": 16097,
+      "frames": 157824
+    },
+    {
+      "original": "audio-original/polyglot/phoneme-consonants.wav",
+      "preview": "audio-preview/polyglot/phoneme-consonants.wav",
+      "original_sha256": "934f1e90724d714f4d728fc88bafce3f7708afde30bc0de79ed66b72575c7371",
+      "preview_sha256": "e5d8c671df248d85112b7c175fc6834a5001b7a11e7a0809e9405ace01696e31",
+      "peak": 7212,
+      "frames": 105216
+    },
+    {
+      "original": "audio-original/polyglot/phoneme-diphthongs.wav",
+      "preview": "audio-preview/polyglot/phoneme-diphthongs.wav",
+      "original_sha256": "5dfb4bc12d8757a03f715ce74113a7e78cf1747e15c5ac52e19199bdc64d09eb",
+      "preview_sha256": "ebc3ce922bcb96c17cb4fd5a4cd7433c01f25e255f7352eec7283d371a1a4898",
+      "peak": 16638,
+      "frames": 72960
+    },
+    {
+      "original": "audio-original/polyglot/phoneme-vowels.wav",
+      "preview": "audio-preview/polyglot/phoneme-vowels.wav",
+      "original_sha256": "292bc4f1832eac062980a346e5303ac368c809c15849f1a9048a08eed22c9a70",
+      "preview_sha256": "7f41c31083da5200b3950ad7808a4083a5cafda054e74fdd121f50bba32799ca",
+      "peak": 15521,
+      "frames": 91296
+    },
+    {
+      "original": "audio-original/polyglot/pitched-vowels-high.wav",
+      "preview": "audio-preview/polyglot/pitched-vowels-high.wav",
+      "original_sha256": "9923e60e5c8868d8fc8c15eab507c76bd95c979d76e9ae5a4c63be7f26949b1b",
+      "preview_sha256": "545b1ba1ee0ab5e03fd569f9ed6a9857953d4a493c6de315161b0575e780a7b7",
+      "peak": 12989,
+      "frames": 60546
+    },
+    {
+      "original": "audio-original/polyglot/pitched-vowels-low.wav",
+      "preview": "audio-preview/polyglot/pitched-vowels-low.wav",
+      "original_sha256": "fd421902192c2d884ce861f4f125b08e3db489a9b49aff75fc9f6e3c670164c8",
+      "preview_sha256": "26eded57e042052f33f1bbca69ea609e48081dcaae8c9709e0784bccc0f6c95b",
+      "peak": 24123,
+      "frames": 31530
+    },
+    {
+      "original": "audio-original/polyglot/punctuation.wav",
+      "preview": "audio-preview/polyglot/punctuation.wav",
+      "original_sha256": "f0b66a6e933dd55fbaedb606dbf174d5e5a018c5896b4502b2651000e50f7c44",
+      "preview_sha256": "669d6c50a200462a600d30cf61630d2153f09464720fac782045713e411908e3",
+      "peak": 15413,
+      "frames": 186528
+    },
+    {
+      "original": "audio-original/polyglot/same-base.wav",
+      "preview": "audio-preview/polyglot/same-base.wav",
+      "original_sha256": "32742be0f24d2b00862b8ba11a4b71e841e45f882015faa450ddd2f6ca8734ab",
+      "preview_sha256": "6f983a03aad2975c2fc7731ffca1784aa4d18bf135b09cb5694d93bc88d3a380",
+      "peak": 15906,
+      "frames": 31680
+    },
+    {
+      "original": "audio-original/polyglot/same-vesper.wav",
+      "preview": "audio-preview/polyglot/same-vesper.wav",
+      "original_sha256": "8aa0f5afca544008c6fb3412f5e906b2baa9a18d907a352fe125baa3bbe05a9d",
+      "preview_sha256": "503b07cf7bd49eda4f452de082b2a71ba77a36c680242c91603f33273519de55",
+      "peak": 16096,
+      "frames": 44736
+    },
+    {
+      "original": "audio-original/polyglot/seashells.wav",
+      "preview": "audio-preview/polyglot/seashells.wav",
+      "original_sha256": "7edf2ff460b08e836d1b96f29f566a277fde263bee057661b6a91748c3a1da3d",
+      "preview_sha256": "fbfed6293ea5ccedbc1f52a1244329ba071ecc6906a483d7cca26ed7a7dd92ca",
+      "peak": 15656,
+      "frames": 124992
+    },
+    {
+      "original": "audio-original/polyglot/signal-question.wav",
+      "preview": "audio-preview/polyglot/signal-question.wav",
+      "original_sha256": "e9d44af44ddc1018a3262a5a2f57e868a7f7e4d18711d731360322e0caa99998",
+      "preview_sha256": "6e305b3f8d9b48726c4d3cd5614e2d182d1f5232ba7e285d3b3e3efd5aa7b6c5",
+      "peak": 11767,
+      "frames": 86112
+    },
+    {
+      "original": "audio-original/polyglot/signal-statement.wav",
+      "preview": "audio-preview/polyglot/signal-statement.wav",
+      "original_sha256": "dc080580ae3fa13a6d11919cc039a3a7bff26578d3a94702a59bc497954ddb11",
+      "preview_sha256": "be06225f968cacd62d69db5631ae2728ad93098e31b6b00519e42fdd341e60b8",
+      "peak": 11849,
+      "frames": 84672
+    },
+    {
+      "original": "audio-original/polyglot/vesper-generated.wav",
+      "preview": "audio-preview/polyglot/vesper-generated.wav",
+      "original_sha256": "129a44795082d04d0b11960191c3d9e7dd7558fbfff7d12b6792c2709a318c4e",
+      "preview_sha256": "dc4f5e8aed61e9a6e5c4eddc836e9cfaa00b1329886ac55a72e11478fcdd453d",
+      "peak": 13630,
+      "frames": 104736
+    },
+    {
+      "original": "audio-original/polyglot/vesper-new.wav",
+      "preview": "audio-preview/polyglot/vesper-new.wav",
+      "original_sha256": "ff509aae7598c79b7034db4c1b6527e88b47e97db89238f151cfb8157a299717",
+      "preview_sha256": "f3509d838f77f707bc4da7c08e5dd3403587b04504e10fd4bb8b7f3aff2f9f6b",
+      "peak": 17028,
+      "frames": 52368
+    },
+    {
+      "original": "audio-original/polyglot/vesper-poem.wav",
+      "preview": "audio-preview/polyglot/vesper-poem.wav",
+      "original_sha256": "06993c9456ec5ec14afe3b7aada296624ee73ef0b555bfcc824a16ad03e29035",
+      "preview_sha256": "8c92bd544bef4eb932a32ec5ff77bf049786b9ea73c195d000e114b977d5365a",
+      "peak": 18737,
+      "frames": 130752
+    },
+    {
+      "original": "audio-original/polyglot/vowel-words.wav",
+      "preview": "audio-preview/polyglot/vowel-words.wav",
+      "original_sha256": "ffc68043f5d944a5a452215bae1998c6bf146956db11e0c1ba88735fdbbe8e7c",
+      "preview_sha256": "c0191e7d38ee0305be7f7af97a697ab32398afa8c3cefebaf8f1bc2b3b65e0ff",
+      "peak": 16752,
+      "frames": 205920
+    },
+    {
+      "original": "audio-original/polyglot/word-music.wav",
+      "preview": "audio-preview/polyglot/word-music.wav",
+      "original_sha256": "916b5c6123453e61f69257f6f71519642938c9b2598cc55334130d61f000500a",
+      "preview_sha256": "d2cc6835a4f420045d195f4f42efd950e62ded01e9a7e55d627c5bd05b08f8df",
+      "peak": 15118,
+      "frames": 100032
+    }
+  ],
+  "preview_gain": 0.125,
+  "physical": "NOT-RUN",
+  "disposition": "Draft/HOLD; independent acceptance and external VID/PID allocation pending",
+  "package_sha256": "17c330d2b4bb92c768b234131be7769d2ee5ec9d6e33d3b07c707ac12ddb3994",
+  "package_bytes": 105564580,
+  "clean_extract_files": 359
+}

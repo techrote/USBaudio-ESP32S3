@@ -1,0 +1,30 @@
+{
+  "schema": "tts-reconstruction-input-v1",
+  "historical_prior_receipt_sha256": "f14b7fd4c8047548e2ae339babc027178c02544342b1a8329ebf9412c682b12e",
+  "rows": [
+    {
+      "lane": "tts",
+      "artifact": 15310607513,
+      "archive_sha256": "b64019cb34a7f2a917ab570a4752042690c60da6fe2cd9321815869ee5d5782b",
+      "app_sha256": "8fa1b50111bc09c8bdd7d26ff51489ce98c9194a809541a4e3a77142cf21eed6"
+    },
+    {
+      "lane": "tts",
+      "artifact": 15310722092,
+      "archive_sha256": "83f38112fd5d55dac94167b1db7a4e99e1f990996a041b7bb526584102964fd4",
+      "app_sha256": "1f5a31c313e1fec7019944043b96bb3c8ee31449cdc072524459fd106c3c5b4b"
+    },
+    {
+      "lane": "tts",
+      "artifact": 15316641474,
+      "archive_sha256": "266c1ee6ae80d67405997d849680b081de11256c9aac6219827d653d38fda7e5",
+      "app_sha256": "af203ac3f042c989401b3914d35a38efb77b09051ebfb99e64b1acf36cbfeaeb"
+    },
+    {
+      "lane": "tts",
+      "artifact": 15316805976,
+      "archive_sha256": "145c6500cff32204127ab411a7739d66e9a0a2cb78a5f8693fac28ae29b4e123",
+      "app_sha256": "1a7a53f97f967da6bdf720183ed34458d8a360247e677ed68ec6b4444e465f3f"
+    }
+  ]
+}

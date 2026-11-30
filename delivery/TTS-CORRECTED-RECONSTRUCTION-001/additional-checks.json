@@ -1,0 +1,32 @@
+{
+  "manifest_entries": 358,
+  "gallery_links": 302,
+  "attenuation_pairs": 150,
+  "negative_controls_passed": 24,
+  "controls": [
+    "traversal",
+    "drive",
+    "duplicate",
+    "case",
+    "file parent",
+    "file child",
+    "reserved",
+    "trailing dot",
+    "TTS-01-microvox corrupt image",
+    "TTS-01-microvox valid but different boot payload",
+    "TTS-01-microvox old PID",
+    "TTS-01-microvox duplicate descriptor",
+    "TTS-02-lpc-speak corrupt image",
+    "TTS-02-lpc-speak valid but different boot payload",
+    "TTS-02-lpc-speak old PID",
+    "TTS-02-lpc-speak duplicate descriptor",
+    "TTS-03-neurovox corrupt image",
+    "TTS-03-neurovox valid but different boot payload",
+    "TTS-03-neurovox old PID",
+    "TTS-03-neurovox duplicate descriptor",
+    "TTS-04-polyglot corrupt image",
+    "TTS-04-polyglot valid but different boot payload",
+    "TTS-04-polyglot old PID",
+    "TTS-04-polyglot duplicate descriptor"
+  ]
+}
