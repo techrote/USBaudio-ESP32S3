@@ -15,11 +15,13 @@ for mode in range(4):
   subprocess.run([str(exe),str(mode),item["mode"],item["payload"],str(wav),*[str(c.get(k,v)) for k,v in zip(("rate","pitch","stress","voice"),(100,0,100,1))]],check=True)
   with wave.open(str(wav),"rb") as w:
    n=w.getnframes();x=struct.unpack("<%dh"%n,w.readframes(n))
-  rows.append(dict(id=item["id"],seconds=n/48000,peak=max(map(abs,x))/32768,rms=math.sqrt(sum(a*a for a in x)/n)/32768,silence_fraction=sum(a==0 for a in x)/n,clipped=sum(abs(a)>=32767 for a in x),sha256=hashlib.sha256(wav.read_bytes()).hexdigest()))
+  mean=sum(x)/n/32768
+  rows.append(dict(id=item["id"],seconds=n/48000,peak=max(map(abs,x))/32768,rms=math.sqrt(sum(a*a for a in x)/n)/32768,dc=mean,silence_fraction=sum(a==0 for a in x)/n,clipped=sum(abs(a)>=32767 for a in x),sha256=hashlib.sha256(wav.read_bytes()).hexdigest()))
  elapsed=time.perf_counter()-start
  receipt[str(mode)]=dict(rows=rows,host_wall_s=elapsed,host_rtf=elapsed/sum(r["seconds"] for r in rows))
 assert any(a["sha256"]!=b["sha256"] for a,b in zip(receipt["0"]["rows"],receipt["2"]["rows"]))
 assert any(a["sha256"]!=b["sha256"] for a,b in zip(receipt["0"]["rows"],receipt["3"]["rows"]))
 assert max(r["peak"] for r in receipt["0"]["rows"]) < .90
 assert all(r["clipped"] == 0 for r in receipt["0"]["rows"])
+assert max(abs(r["dc"]) for r in receipt["0"]["rows"]) < .01
 (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
