@@ -1,0 +1,12 @@
+{
+  "stimuli": 17,
+  "primary": 68,
+  "controls": 51,
+  "preview_gain_checks": 119,
+  "manifest_entries": 121,
+  "gallery_links": 120,
+  "clean_extracted_files": 122,
+  "bad_input_rejections": 3,
+  "output_sha256": "902d11d8b0369b5700bb2269114b167838f734f989bb01e01360802b722ec811",
+  "physical": "NOT-RUN"
+}
