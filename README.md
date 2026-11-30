@@ -2,7 +2,25 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+**Status: research and implementation candidates, Draft/HOLD. Six independent
+USB instrument projects have native synthesis and target-build evidence;
+physical USB operation remains NOT-RUN.**
+
+## First instrument collection
+
+[USB-SYNTH-POPULATION-001](docs/synth/README.md) provides Copperline subtractive,
+Prismatic wavetable, Phase Garden PM, Modal Glass resonators, String Field
+physical strings and Seed Choir generative synthesis. Each specimen has its own
+engine, presets, deterministic performance, tests and ESP32-S3 firmware project.
+The collection includes 31 native/offline WAV auditions, pinned UAC2-only and
+experimental standard-MIDI build profiles, and independent numerical review.
+
+- [Audition, build and performance guide](docs/synth/README.md)
+- [Qualification and limitations](docs/synth/QUALIFICATION.md)
+- [Draft/HOLD PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26)
+
+No connected board was accessed for the synthesis campaign. Build results and
+offline audio do not establish Windows admission or sustainable target polyphony.
 
 ## Development mandate
 
@@ -28,6 +46,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Empirical ESP32/CYD/S3 baseline](docs/rag/ESP32-EMPIRICAL-BASELINE.md): scoped measurements from Diviner, with source pins and explicit limitations.
 - [USB audio and DSP research seed](docs/rag/USB-AUDIO-DSP-RESEARCH.md): primary documentation, candidate architectures, calculated budgets, open questions and validation matrix.
 - [RAG maintenance contract](docs/rag/README.md): evidence classes, claim IDs, contribution rules and retrieval guidance.
+- [First synthesis population](docs/rag/SYNTH-POPULATION-001.md): independent instruments, numerical comparisons, qualified source/build boundaries and remaining physical gates.
 
 The empirical baseline is a versioned synthesis of the owner-led Diviner characterisation, not a new hardware result or a dependency on Diviner code.
 

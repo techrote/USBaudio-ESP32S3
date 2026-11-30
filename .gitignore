@@ -1,0 +1,8 @@
+# Reproducible local/CI output, not source evidence.
+**/build/
+**/managed_components/
+**/sdkconfig
+**/sdkconfig.old
+**/__pycache__/
+out/
+*.pyc

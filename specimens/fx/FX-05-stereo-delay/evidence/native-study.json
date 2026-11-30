@@ -1,0 +1,9 @@
+{
+"specimen":"FX-05","scope":"HOST-REPRODUCED; no S3 timing inferred",
+"compiler":"14.2.0","sample_rate_hz":48000,"stereo_frames":288000,"input_seed":"0x93217dab","preset":2,"trials":5,
+"comparison":"identical delay algorithm, controls, PCM I/O, stimulus and deadband; only persistent history storage differs",
+"compact_history_bytes":131072,"float_history_bytes":262144,
+"max_pcm_difference":1,"rms_pcm_difference":0.4363675821,"signal_to_difference_db":69.82266878,
+"timing":[{"variant":"pcm16_history","unit":"native_host_ns_per_64_stereo_frames","blocks":22500,"median":1583,"p95":1752,"maximum":100028},{"variant":"float32_history","unit":"native_host_ns_per_64_stereo_frames","blocks":22500,"median":1292,"p95":1573,"maximum":216720}],
+"precision_gate":true,"physical":"NOT-RUN","checksum":1815820
+}

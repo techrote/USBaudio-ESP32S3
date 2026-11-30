@@ -1,0 +1,99 @@
+{
+  "specimen": "FX-08",
+  "scope": "native host qualification, no target hardware or USB streaming",
+  "timestamp_utc": "2026-11-28T04:06:34Z",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "source_files_sha256": {
+    "dsp.hpp": "2e5e7af8ef8d6123751fa33eaa96b85b23d75c651776e2da148196353bc566e9",
+    "tests.cpp": "164f27f2392a2a52b347abf880ffc82bbe7c73c78c2bd1421f814610a129f1db",
+    "study.cpp": "10eaf79544a6f1299984251dc0a7bff211a7c0b1ae205fca0d546a153ce17ea5"
+  },
+  "runs": [
+    {
+      "name": "optimized",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-08-resonant-filter/tests.cpp",
+        "-o",
+        "/tmp/fx-08-optimized"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "d94d3d08e405dc7367a892df9cecd1c9f4e7700b5f1e767ec5106aafa4bf2c8a",
+      "run_exit_code": 0,
+      "stdout_file": "optimized.txt",
+      "stdout_sha256": "b811c038e0113abfcf5954316fd17124f4915cd6a0f94e7dbfbb660c7023dce2",
+      "stderr": "",
+      "environment_overrides": {}
+    },
+    {
+      "name": "address_undefined",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-08-resonant-filter/tests.cpp",
+        "-o",
+        "/tmp/fx-08-address_undefined"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "c7b556b48a336d034f0300e87c55ba3ac6a2a03a15092df1a27c233a3f2eea71",
+      "run_exit_code": 0,
+      "stdout_file": "address_undefined.txt",
+      "stdout_sha256": "b811c038e0113abfcf5954316fd17124f4915cd6a0f94e7dbfbb660c7023dce2",
+      "stderr": "",
+      "environment_overrides": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1"
+      }
+    },
+    {
+      "name": "study",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "/workspace/scratch/b5f3c4006355/USBaudio-ESP32S3/specimens/fx/FX-08-resonant-filter/study.cpp",
+        "-o",
+        "/tmp/fx-08-study"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "fee6af78812bb44975a0402b73e6ef2da25564a3185c453c76ad3aa051cc2d3f",
+      "run_exit_code": 0,
+      "stdout_file": "study.json",
+      "stdout_sha256": "fa673c4c6dc93e04823c09cec9de77998e8e43bd42152fc20ee41eb1e90bebe3",
+      "stderr": "",
+      "environment_overrides": {}
+    }
+  ],
+  "physical_usb_streaming": "NOT-RUN",
+  "target_cpu_time": "NOT-RUN",
+  "negative_results": [
+    {
+      "gate": "LeakSanitizer local execution",
+      "status": "BLOCKED",
+      "message": "detect_leaks=1 aborts under this ptrace-based container: LeakSanitizer does not work under ptrace. ASan/UBSan rerun with detect_leaks=0 PASS; leak detection requires hosted CI."
+    }
+  ]
+}

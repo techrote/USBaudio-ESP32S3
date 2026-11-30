@@ -1,0 +1,45 @@
+{
+  "specimen": "FX-05",
+  "scope": "Local native numerical and comparative execution; not target or physical execution",
+  "recorded_at_utc": "2026-11-28T04:17:03.566788+00:00",
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.14"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "native_flags": "-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+  "sanitizer_flags": "-std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer",
+  "sanitizer_environment": {
+    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1"
+  },
+  "native_checks": 26,
+  "native_failed": 0,
+  "sanitizer_checks": 26,
+  "sanitizer_failed": 0,
+  "sanitizer_process_exit": 0,
+  "leak_sanitizer": {
+    "status": "UNAVAILABLE_IN_LOCAL_ENVIRONMENT",
+    "initial_attempt_exit": 1,
+    "diagnostic": "LeakSanitizer has encountered a fatal error. LeakSanitizer does not work under ptrace (strace, gdb, etc).",
+    "handling": "Retained failure; successful address and undefined-behavior rerun disabled only leak detection. No local leak-check pass claimed."
+  },
+  "source_files_sha256": {
+    "dsp.hpp": "2d3b27d351af466832b6811d334a9ae364d2e570e0349205023e57ab6e9e1614",
+    "tests.cpp": "4a477f381fbf6f1ba03d5a21692218fd09172e4da0618c6096665ea6c9b11cad",
+    "study.cpp": "644eb709cc700efd66cfe65c1a987bcaee3b6f513cf0d8e52d1265be0297c284"
+  },
+  "timing_raw_file": "native-block-timings.csv (local generated artifact; reproduce with study.cpp)",
+  "target_build": "See final population qualification receipt; not established by this local native record",
+  "physical": "NOT-RUN",
+  "retained_negative_result": {
+    "file": "negative-nearest-feedback-limit-cycle.json",
+    "diagnosis": "Nearest-rounded PCM16 history stuck at 3 PCM counts after 120 s, feedback .86, delay 32766 frames, cross .5",
+    "repair": "Truncate persistent PCM16 history toward zero; output still rounds nearest. Exact-silence regression passes without tolerance change."
+  },
+  "revision_notes": [
+    "Scoped MIT headers/license added to original DSP/tests/studies; firmware licenses untouched.",
+    "History/damping/control values below 1e-20 are zeroed where applicable; regressions reject persistent subnormal states."
+  ]
+}
