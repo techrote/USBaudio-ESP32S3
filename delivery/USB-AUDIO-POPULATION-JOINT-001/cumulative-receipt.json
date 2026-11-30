@@ -1,0 +1,772 @@
+{
+  "source": "a2a1e172adaf7cc57eb27d408bbe761743f9bc58",
+  "tree": "31ed1ad3b6e9aa83257ab7b7f6e8ef9d20e2913a",
+  "artifacts": [
+    {
+      "id": 15374099281,
+      "label": "audition",
+      "sha256": "8d9dfb2078b2effce61e37d8273568984c06c54e14df6d1cd65998d4b7466b9c",
+      "manifest_entries": 35
+    },
+    {
+      "id": 15376040519,
+      "label": "effects",
+      "sha256": "82000041373a6387ae08f9cd3d59e97bfb713f36cf974d0403e338ba59de2c34",
+      "manifest_entries": 1058
+    },
+    {
+      "id": 15373984745,
+      "label": "SYN-01A-uac",
+      "sha256": "30103b0069dca85f5103cc218e5146bac208e72bd3bebeb009bbbd42e5bb6348",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374616258,
+      "label": "SYN-01A-midi",
+      "sha256": "684fb1e50884e53639afa5c3903f828569b84949f818679857ff6ab990945e70",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374421415,
+      "label": "SYN-01B-uac",
+      "sha256": "f2985994d23352695ac66c100a0bf8e3f783cf6374a23930711f416b70099b96",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15375605328,
+      "label": "SYN-01B-midi",
+      "sha256": "e47b7831cc788a3a6a4b2fc7704fc1d8141a11794ed7e8991ab49bd33a314ee3",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374271853,
+      "label": "SYN-02A-uac",
+      "sha256": "b83ce4454ffec49eed351f3323d9045fae19ae9f485cd4afe661a9bafe7608c7",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15375910009,
+      "label": "SYN-02A-midi",
+      "sha256": "c2cb5d1c4f95a04d9e9410a3fd8d0c31a072d76a015d86d8d710d58c10b9b05a",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374461791,
+      "label": "SYN-03A-uac",
+      "sha256": "c9c63788c014894720e57d8bdfde620b7e78d0329543932ae2891448820637b2",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15375411139,
+      "label": "SYN-03A-midi",
+      "sha256": "96673d2e708bfb2b716daac60c7086bd219eb7abf703d3539ed124f647fb8ee5",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15375390911,
+      "label": "SYN-03B-uac",
+      "sha256": "c601653f174baf9414525276a6979798da4737f6ad925f545ffa248c8d72a6fe",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15375715704,
+      "label": "SYN-03B-midi",
+      "sha256": "2bbf858cbcba05597f0346be8d98a7e003b1bee5e95423261379db4b4849b47b",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374636855,
+      "label": "SYN-04A-uac",
+      "sha256": "72ede9a610cff960b386c28ada1192850c0c313eb932592a9870e95c56696652",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374267006,
+      "label": "SYN-04A-midi",
+      "sha256": "8cc075c983b7a3bfceaea5a75398d668c60ec8292211a4502e4f0f6ef8801fc5",
+      "manifest_entries": 22
+    },
+    {
+      "id": 15374301381,
+      "label": "FX-05",
+      "sha256": "b0c14661d2a9dd80d2787ceb75ae4a79d2fa8b3f18bf9aadad3dffe450709b0b",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15374661408,
+      "label": "FX-06",
+      "sha256": "df03b66ff79fc1f123829a84611a33e1060689fa60cdee32910a6aaab544a629",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15375455588,
+      "label": "FX-07",
+      "sha256": "300f6ba8f3571f6d933454281428c65f24621e5e7700107844421986c724ae10",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15374537029,
+      "label": "FX-08",
+      "sha256": "08a3bfaf708128e24477567e2a91351e8ff4c230c8de87a26f4a1d3a6576d8eb",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15375620715,
+      "label": "FX-09",
+      "sha256": "e8a8c328d8bb4983f3e19aa3d78e513a23ad60b31d51fd0613bb902b39f07d6b",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15374591760,
+      "label": "FX-10",
+      "sha256": "6558b8d079a04345842fabff3fcd4750f334a3d491d19549faa12b01d5f3510a",
+      "manifest_entries": 4
+    },
+    {
+      "id": 15374431211,
+      "label": "rag-recovery",
+      "sha256": "0280477d2b9483f200abafe4b552861084beddaa38231050e70d0b2261c1dcb9",
+      "manifest_entries": 0
+    },
+    {
+      "id": 15374099148,
+      "label": "rag-computational",
+      "sha256": "2af446f7d8d82e7d3ffa251c56b0cc4f86b63f6f868823e88a9f3843eb1a5e49",
+      "manifest_entries": 0
+    },
+    {
+      "id": 15374044334,
+      "label": "synth-comparisons",
+      "sha256": "7e87be428d876ed68a034345e8ffa3bc29277e684710f92e19c3962bbe74bccf",
+      "manifest_entries": 0
+    }
+  ],
+  "original_manifest_entries": 1381,
+  "profiles": [
+    {
+      "label": "SYN-01A-uac",
+      "artifact": 15373984745,
+      "pid": "80A1",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a180000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "6c682505eea029e2cbf27173ce9e8689daecfd5b19880c93029a1e4e2cd3dfb8",
+      "app_bytes": 230208,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-01A-midi",
+      "artifact": 15374616258,
+      "pid": "80B1",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b180000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "416d5736286c917b6be102d41e96220959230b57ce5fd0b01271b1482b239b35",
+      "app_bytes": 232304,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "SYN-01B-uac",
+      "artifact": 15374421415,
+      "pid": "80A2",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a280000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "6a5c04c051d90310e9808d0aec6b07e8f19a60c7342eec2b643c40d26baa634a",
+      "app_bytes": 244544,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-01B-midi",
+      "artifact": 15375605328,
+      "pid": "80B2",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b280000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "03277c47b17bae1bf19726e3c5f449511faa018d933b03ca089f990fca3f9d64",
+      "app_bytes": 246640,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "SYN-02A-uac",
+      "artifact": 15374271853,
+      "pid": "80A3",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a380000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "375457ac0af63a6f84d738d4e813573fe09786409bcd890cae84d0229f1dd3a9",
+      "app_bytes": 231888,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-02A-midi",
+      "artifact": 15375910009,
+      "pid": "80B3",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b380000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "b2fc8dd6b6d28b5e489f533d8a3cebad68c4e1a483ed2760c47d11045203b93b",
+      "app_bytes": 233984,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "SYN-03A-uac",
+      "artifact": 15374461791,
+      "pid": "80A4",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a480000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "4751c6262ea5d39941c1087bdbc0a335541203baaee7db0df083351ff9954b4c",
+      "app_bytes": 234448,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-03A-midi",
+      "artifact": 15375411139,
+      "pid": "80B4",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b480000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "2fbb9d7d07bbb59025ba16afe280cf8f6a38c242ea76ab68cbc8cd4dcc0fdc50",
+      "app_bytes": 236544,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "SYN-03B-uac",
+      "artifact": 15375390911,
+      "pid": "80A5",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a580000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "97d7ec92ff62b5c8c30e41f1f355e272e54ffface46c00192015c85460b75fd2",
+      "app_bytes": 229376,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-03B-midi",
+      "artifact": 15375715704,
+      "pid": "80B5",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b580000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "13b4686c54af377f2e199d5d15e1d4261b89a0032b697743db4c16feaa02f31e",
+      "app_bytes": 231472,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "SYN-04A-uac",
+      "artifact": 15374636855,
+      "pid": "80A6",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30a680000101020301",
+      "configuration_sha256": "9e5725141568a6850b47e2e5f41a9c558dd0267cbdf14a1f4956b667563ade05",
+      "configuration_bytes": 145,
+      "app_sha256": "40e02db9d662a2556d903d63679a1d851aa3b4230e1ca538a5c786e18956e1c3",
+      "app_bytes": 228912,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "SYN-04A-midi",
+      "artifact": 15374267006,
+      "pid": "80B6",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30b680000101020301",
+      "configuration_sha256": "71cf9b2337f9a3cb2cfe14b9e95eb6f71f3c4f07df476ebe924b481a053c126b",
+      "configuration_bytes": 245,
+      "app_sha256": "ec2499e35a5d00798df26e1639df7fafab01f10fa9dea565b0a89a5d724639a2",
+      "app_bytes": 231008,
+      "endpoints": [
+        [
+          1,
+          1,
+          129,
+          13,
+          192,
+          1
+        ],
+        [
+          3,
+          0,
+          2,
+          2,
+          64,
+          0
+        ],
+        [
+          3,
+          0,
+          130,
+          2,
+          64,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "FX-05",
+      "artifact": 15374301381,
+      "pid": "80F5",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30f580010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "7eac4bee8284a316c1df51a108c8309b3381284375f950356da59578ea759232",
+      "app_bytes": 237296,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "FX-06",
+      "artifact": 15374661408,
+      "pid": "80F6",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30f680010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "e3bd1d4ccce8cf522d343a724d28ceefd0700f1f1b740aaac46f6110915edaf1",
+      "app_bytes": 238576,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "FX-07",
+      "artifact": 15375455588,
+      "pid": "80F7",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30f780010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "defbe6b145564f9e208bbd7eb8e330eed069b63a7297f6910c76f3a8daa8a60a",
+      "app_bytes": 236976,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "FX-08",
+      "artifact": 15374537029,
+      "pid": "80F8",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30f880010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "7f7887460df57c1437acfd61c91508b442405758bb9cb156283aad75df60ef8e",
+      "app_bytes": 243472,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "FX-09",
+      "artifact": 15375620715,
+      "pid": "80F9",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30f980010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "76f9797694182de4828301865dd249e3c2cffaf3656b87785106e7d8be59ad7a",
+      "app_bytes": 238688,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    },
+    {
+      "label": "FX-10",
+      "artifact": 15374591760,
+      "pid": "80FA",
+      "vid": "303A",
+      "device_hex": "12010002ef0201403a30fa80010001020301",
+      "configuration_sha256": "272be1c5090e70e6da09787e2c8fb94fbe8ea720e35c0ac8021f8735e0364b8e",
+      "configuration_bytes": 261,
+      "app_sha256": "5f2df8351dbd49f9e36e023bca6bf4844fd20a23226fa0eac66b2ab62d57690c",
+      "app_bytes": 244016,
+      "endpoints": [
+        [
+          1,
+          1,
+          1,
+          5,
+          196,
+          1
+        ],
+        [
+          1,
+          1,
+          129,
+          17,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          130,
+          5,
+          196,
+          1
+        ],
+        [
+          3,
+          0,
+          131,
+          3,
+          64,
+          10
+        ]
+      ]
+    }
+  ],
+  "wavs": 103,
+  "physical": "NOT-RUN",
+  "disposition": "Draft/HOLD",
+  "tts": "Excluded: #39 handoff pending",
+  "collection_manifest_entries": 1119,
+  "package_sha256": "beba2ec29bf2f75518e4585b80cbf94a408630b31a5a1ebd8f6f99648b9cc476",
+  "package_bytes": 215520609
+}

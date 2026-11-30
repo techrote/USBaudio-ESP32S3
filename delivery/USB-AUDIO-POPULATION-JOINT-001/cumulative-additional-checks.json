@@ -1,0 +1,20 @@
+{
+  "old_descriptor_matches": 18,
+  "local_gallery_links": 108,
+  "external_gallery_links": [],
+  "autoplay": 0,
+  "negative_cases": [
+    "traversal",
+    "drive",
+    "device",
+    "directory-case",
+    "file-directory",
+    "file-case",
+    "trailing-dot",
+    "wrong-digest",
+    "uncovered",
+    "duplicate-manifest"
+  ],
+  "physical": "NOT-RUN",
+  "browser_playback": "NOT-RUN"
+}
