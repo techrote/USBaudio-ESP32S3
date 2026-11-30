@@ -11,4 +11,7 @@ void tts_engine_binding_cancel(void);
 bool tts_engine_binding_active(void);
 size_t tts_engine_binding_state_bytes(void);
 const char *tts_engine_binding_name(void);
+#ifdef TTS_ENGINE_CONTROL
+bool tts_engine_binding_control(const char *command,char *response,size_t response_capacity);
+#endif
 #endif

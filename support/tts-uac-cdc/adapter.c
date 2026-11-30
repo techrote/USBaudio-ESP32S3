@@ -334,6 +334,21 @@ static void process_command(const tts_transport_command_t *cmd) {
         return;
     }
 
+#ifdef TTS_ENGINE_CONTROL
+    {
+        char engine_response[TTS_TRANSPORT_RESPONSE_BYTES - 32u];
+        if (tts_engine_binding_control(cmd->text, engine_response, sizeof(engine_response))) {
+            snprintf(response, sizeof(response), "%s id=%u %s\r\n",
+                     !strncmp(engine_response, "OK ", 3) ? "OK" : "ERR",
+                     (unsigned)cmd->id,
+                     !strncmp(engine_response, "OK ", 3) ? engine_response + 3 :
+                     !strncmp(engine_response, "ERR ", 4) ? engine_response + 4 : engine_response);
+            complete(cmd, response);
+            return;
+        }
+    }
+#endif
+
     struct option {
         const char *name;
         int *target;

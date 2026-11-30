@@ -14,4 +14,5 @@ bool pg_plan(const polyglot_t*s,const char*str,bool phon,tts_plan_t*out);
 bool pg_start(polyglot_t*s,const tts_plan_t*p,const tts_control_settings_t*c);
 bool pg_shared(polyglot_t*s,const tts_plan_t*p,const tts_control_settings_t*c);
 size_t pg_render(polyglot_t*s,float*out,size_t n);
+void pg_cancel(polyglot_t*s);
 #endif

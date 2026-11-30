@@ -102,3 +102,5 @@ size_t pg_render(polyglot_t*s,float*out,size_t n){
   out[i]=isfinite(y)?clamp(y,-.95f,.95f):0;++s->pos;
  }return n;
 }
+
+void pg_cancel(polyglot_t*s){if(s)s->active=false;}
