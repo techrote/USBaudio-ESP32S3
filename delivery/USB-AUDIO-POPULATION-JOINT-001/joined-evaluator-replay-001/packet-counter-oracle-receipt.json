@@ -1,0 +1,23 @@
+{
+  "native_recorder": "NOT-RUN",
+  "outcome": "OFFLINE-SYNTHETIC-ONLY",
+  "physical": "HOLD",
+  "python": "3.13.5",
+  "schema": "population-packet-counter-oracle-v1",
+  "seed": 3670073,
+  "source_blobs": {
+    "normalize_trace.py": "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+    "recorder_consistency.py": "bc1a042bb083385c62d69c6f14204557e6a338eb",
+    "test_normalize_trace.py": "9b6ff94bd855df596b77c1352bfc2dd2673be8d4",
+    "test_recorder_consistency.py": "7a3e1d7765c04451d0d7f47c86706637e2b4d807"
+  },
+  "totals": {
+    "all_timestamp_error": 12,
+    "counter_mutations": 96,
+    "forged_verdicts": 96,
+    "frames": 496079,
+    "positive": 96,
+    "rehashed_silent_mutations": 32,
+    "rows": 5121
+  }
+}

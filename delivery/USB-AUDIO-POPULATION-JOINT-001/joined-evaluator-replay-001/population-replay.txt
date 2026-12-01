@@ -1,0 +1,21 @@
+Executed in fresh /tmp/population-exact-replay/population on Linux Python 3.13.5 with PYTHONDONTWRITEBYTECODE=1.
+Source SHA-256 (matches package manifest):
+816299c2f3be123a15549422b3c233e8f091f3b6604a92897e0a3a78c7966884  normalize_trace.py
+6b8524389d28c28e3bcc34483cebae6ae12f927868ace4ed90be55c1863e1ef7  recorder_consistency.py
+03b8d0aa2c2b38d078774a27adf34ab4d08e5c559ce7c83ead745bd20e17d137  test_normalize_trace.py
+a91b90c0017f8a8994914445e54fcdd7420df336492ac293a490724ee3e3a9de  test_recorder_consistency.py
+Command: python -B -m unittest -v test_normalize_trace test_recorder_consistency
+test_cli (test_normalize_trace.Tests.test_cli) ... ok
+test_file_mutations (test_normalize_trace.Tests.test_file_mutations) ... ok
+test_rejections (test_normalize_trace.Tests.test_rejections) ... ok
+test_valid (test_normalize_trace.Tests.test_valid) ... ok
+test_all_timestamp_errors (test_recorder_consistency.TestWitness.test_all_timestamp_errors) ... ok
+test_baseline (test_recorder_consistency.TestWitness.test_baseline) ... ok
+test_clean_and_unknown_flag_only (test_recorder_consistency.TestWitness.test_clean_and_unknown_flag_only) ... ok
+test_cli (test_recorder_consistency.TestWitness.test_cli) ... ok
+test_negative_witnesses (test_recorder_consistency.TestWitness.test_negative_witnesses) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.314s
+
+OK
