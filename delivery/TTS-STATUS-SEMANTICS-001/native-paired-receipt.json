@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "scope": "synthetic CLI regression only; no device or owner observation",
+  "node": "v22.16.0",
+  "controls": 16,
+  "physical": "HOLD",
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "baseline",
+      "result": "PASS",
+      "normalized_sha256": "1465ffed09855b221ecb20acb086200560286704f870a54ff1c5cd2f9786679c"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "missing-normalized-packet",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "bound-but-invalid-status",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "packet-wav-disagreement-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "baseline",
+      "result": "PASS",
+      "normalized_sha256": "f74df367a7daaa801b0754bc9379e25c6c7444e4ac1c927e35b8e0c7666982fb"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "missing-normalized-packet",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "bound-but-invalid-status",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "packet-wav-disagreement-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "baseline",
+      "result": "PASS",
+      "normalized_sha256": "47a93d1fbb375b3158ca6bba13c656a2a34b7972e0c33ab50f65a996ece31d86"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "missing-normalized-packet",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "bound-but-invalid-status",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "packet-wav-disagreement-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "baseline",
+      "result": "PASS",
+      "normalized_sha256": "572286d1c09e9b5a1c2510e68def9c95678990f9afbe0bd8a8c24da1a4dbe47b"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "missing-normalized-packet",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "bound-but-invalid-status",
+      "result": "REJECTED-AS-EXPECTED"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "packet-wav-disagreement-retained",
+      "result": "PASS"
+    }
+  ]
+}
