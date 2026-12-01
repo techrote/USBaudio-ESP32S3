@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "scope": "synthetic offline payload equality only",
+  "python": "3.13.5",
+  "platform": "Linux",
+  "result": "PASS",
+  "unittest_methods": 5,
+  "profile_cases": 8,
+  "rehashed_wav_refusals": 8,
+  "raw_refusals": 3,
+  "binding_refusals": 12,
+  "envelope_exact_bytes": 33554432,
+  "envelope_plus_one": "REJECTED",
+  "duplicate_key": "REJECTED",
+  "subprocess_cases": 2,
+  "physical": "HOLD",
+  "source_blobs": {
+    "witness": "061e3c03eafb7ce8e7d18b2be5333ea6f26dda08",
+    "test": "f6ba181e21e63b5b14b799a139fda9321128828b"
+  },
+  "full_native_recorder": "NOT-RUN",
+  "independent_review": "REQUIRED"
+}
