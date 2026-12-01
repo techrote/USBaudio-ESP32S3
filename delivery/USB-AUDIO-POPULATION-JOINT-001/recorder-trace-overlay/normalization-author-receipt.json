@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-01",
+  "scope": "synthetic author evidence only",
+  "python": "3.13.5",
+  "command": "python -m unittest -v",
+  "methods": {
+    "test_cli": "PASS",
+    "test_file_mutations": "PASS",
+    "test_rejections": "PASS",
+    "test_valid": "PASS"
+  },
+  "receipt_row_mutation_refusals": 24,
+  "file_mutation_refusals": 5,
+  "cli_cases": 3,
+  "git_blobs": {
+    "normalize_trace.py": "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+    "test_normalize_trace.py": "9b6ff94bd855df596b77c1352bfc2dd2673be8d4"
+  },
+  "native_windows": "NOT-RUN",
+  "speech_cli_interop": "NOT-RUN",
+  "physical": "HOLD"
+}
