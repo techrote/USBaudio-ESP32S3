@@ -1,0 +1,17 @@
+test_cli (test_verify_replay.ReceiptTests.test_cli) ... ok
+test_duplicate_json (test_verify_replay.ReceiptTests.test_duplicate_json) ... ok
+test_extra_fields (test_verify_replay.ReceiptTests.test_extra_fields) ... ok
+test_extra_file (test_verify_replay.ReceiptTests.test_extra_file) ... ok
+test_fixed_fields (test_verify_replay.ReceiptTests.test_fixed_fields) ... ok
+test_log_mutation (test_verify_replay.ReceiptTests.test_log_mutation) ... ok
+test_missing_log (test_verify_replay.ReceiptTests.test_missing_log) ... ok
+test_order_and_count (test_verify_replay.ReceiptTests.test_order_and_count) ... ok
+test_oversize (test_verify_replay.ReceiptTests.test_oversize) ... ok
+test_step_mutations (test_verify_replay.ReceiptTests.test_step_mutations) ... ok
+test_symlink (test_verify_replay.ReceiptTests.test_symlink) ... ok
+test_valid (test_verify_replay.ReceiptTests.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.567s
+
+OK
