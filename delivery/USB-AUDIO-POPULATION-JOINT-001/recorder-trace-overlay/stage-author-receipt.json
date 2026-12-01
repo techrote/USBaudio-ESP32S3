@@ -1,0 +1,26 @@
+{
+  "schema": "usb-audio-recorder-stage-author-v1",
+  "date": "2026-12-01",
+  "parent": "f0894e048b76709c0df58e6e5a9c701000da1c45",
+  "python": "3.13.5",
+  "source_blob": "191e993d9ba050bd040b20dca7adf2ffd59eb49c",
+  "test_blob": "eba25c5ed1366ace014373993ddba2364c820c42",
+  "synthetic_git_tests": {
+    "passed": 6,
+    "total": 6,
+    "negative_controls": 5
+  },
+  "remote_production_input_identity_checks": {
+    "passed": 10,
+    "total": 10
+  },
+  "production_stage": "NOT-RUN",
+  "windows_build": "NOT-RUN",
+  "native_self_check": "NOT-RUN",
+  "physical": "HOLD",
+  "blockers": [
+    "GitHub DNS resolution unavailable",
+    "dotnet/csc/mono absent"
+  ],
+  "independent_review": "PENDING"
+}
