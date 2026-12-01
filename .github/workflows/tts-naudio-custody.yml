@@ -1,0 +1,58 @@
+name: TTS NAudio offline custody compatibility
+on:
+  push:
+    branches: ['delivery/tts-naudio-custody-001']
+    paths:
+      - '.github/workflows/tts-naudio-custody.yml'
+      - 'delivery/TTS-STATUS-SEMANTICS-001/naudio-custody/**'
+permissions:
+  contents: read
+jobs:
+  writer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact extraction, locked writer build and actual offline speech replay
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'naudio-evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          git rev-parse HEAD | Set-Content "$evidence/source.txt"
+          git rev-parse 'HEAD^{tree}' | Set-Content "$evidence/tree.txt"
+          $d = 'delivery/TTS-STATUS-SEMANTICS-001'
+          git archive --format=tar -o "$evidence/exact-source.tar" HEAD $d delivery/TTS-CAPTURE-RECEIPT-001
+          if ($LASTEXITCODE -ne 0) { throw 'archive failed' }
+          $clean = Join-Path $env:RUNNER_TEMP ('tts-naudio-' + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $clean | Out-Null
+          tar -xf "$evidence/exact-source.tar" -C $clean
+          if ($LASTEXITCODE -ne 0) { throw 'extraction failed' }
+          Set-Location "$clean/$d/naudio-custody"
+          if ((git hash-object UsbAudioCapture.csproj) -ne '8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce') { throw 'project pin mismatch' }
+          if ((git hash-object packages.lock.json) -ne '7ff00eef6cccbc548c50576f90956a4122d2a038') { throw 'lock pin mismatch' }
+          dotnet --version | Set-Content "$evidence/runtime.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'SDK unavailable' }
+          python --version | Add-Content "$evidence/runtime.txt"
+          node --version | Add-Content "$evidence/runtime.txt"
+          dotnet restore UsbAudioCapture.csproj --locked-mode 2>&1 | Tee-Object "$evidence/restore.log"
+          if ($LASTEXITCODE -ne 0) { throw 'locked restore failed' }
+          dotnet build UsbAudioCapture.csproj -c Release --no-restore 2>&1 | Tee-Object "$evidence/build.log"
+          if ($LASTEXITCODE -ne 0) { throw 'build failed' }
+          python qualify_naudio.py bin/Release/net8.0-windows/UsbAudioCapture.dll "$evidence/writer-files" "$evidence/result.json" 2>&1 | Tee-Object "$evidence/replay.log"
+          if ($LASTEXITCODE -ne 0) { throw 'actual writer replay failed' }
+          $result = Get-Content "$evidence/result.json" -Raw | ConvertFrom-Json
+          if ($result.result -ne 'PASS' -or $result.physical -ne 'HOLD' -or $result.native_recorder -ne 'NOT-RUN' -or $result.writer_invocations -ne 25 -or $result.full_fixture.controls -ne 48) { throw 'result gate failed' }
+          Set-Location $evidence
+          Get-ChildItem -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $rel = [IO.Path]::GetRelativePath($evidence, $_.FullName).Replace('\','/')
+            "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $rel"
+          } | Set-Content SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tts-naudio-offline-custody-evidence
+          path: naudio-evidence/
+          if-no-files-found: error
