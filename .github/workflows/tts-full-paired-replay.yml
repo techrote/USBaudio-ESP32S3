@@ -1,0 +1,55 @@
+name: TTS full paired clean extraction replay
+on:
+  push:
+    branches: ['delivery/tts-full-paired-replay-001']
+    paths:
+      - '.github/workflows/tts-full-paired-replay.yml'
+      - 'delivery/TTS-STATUS-SEMANTICS-001/population-pinned/**'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate fixture, extract exact source and execute
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/replay-evidence"
+          mkdir -p "$evidence"
+          git rev-parse HEAD > "$evidence/source.txt"
+          git rev-parse HEAD^{tree} > "$evidence/tree.txt"
+          python3 --version > "$evidence/runtime.txt"
+          node --version >> "$evidence/runtime.txt"
+          d=delivery/TTS-STATUS-SEMANTICS-001
+          test "$(git rev-parse HEAD:$d/full-paired-consistency-custody.py)" = 1f05a48a695bb330caacfb2a201da1bd1447501c
+          test "$(git rev-parse HEAD:$d/population-pinned/normalize_trace.py)" = c1cfe9e16560753de7a64ff8bdbff3d34d50cb48
+          test "$(git rev-parse HEAD:$d/population-pinned/recorder_consistency.py)" = bc1a042bb083385c62d69c6f14204557e6a338eb
+          git archive --format=tar HEAD "$d" delivery/TTS-CAPTURE-RECEIPT-001 > "$evidence/exact-source.tar"
+          sha256sum "$evidence/exact-source.tar" > "$evidence/archive.sha256"
+          clean="$(mktemp -d)"
+          tar -xf "$evidence/exact-source.tar" -C "$clean"
+          cd "$clean"
+          test "$(git hash-object "$d/full-paired-consistency-custody.py")" = 1f05a48a695bb330caacfb2a201da1bd1447501c
+          python3 "$d/full-paired-consistency-custody.py" "$d/population-pinned/normalize_trace.py" 2> "$evidence/stderr.log" | tee "$evidence/result.json"
+          python3 - "$evidence/result.json" <<'PY'
+          import json, sys
+          from collections import Counter
+          j = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert j["result"] == "PASS" and j["physical"] == "HOLD" and j["controls"] == 48
+          assert len(j["results"]) == 48 and all(x["result"] == "PASS" for x in j["results"])
+          assert Counter(x["specimen"] for x in j["results"]) == dict.fromkeys(("TTS-01-microvox", "TTS-02-lpc-speak", "TTS-03-neurovox", "TTS-04-polyglot"), 12)
+          assert len({(x["specimen"],x["case"],x.get("position")) for x in j["results"]}) == 48
+          PY
+          cd "$evidence"
+          sha256sum source.txt tree.txt runtime.txt result.json stderr.log exact-source.tar > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tts-full-paired-replay-evidence
+          path: replay-evidence/
+          if-no-files-found: error
