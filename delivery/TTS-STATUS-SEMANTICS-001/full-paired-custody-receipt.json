@@ -1,0 +1,236 @@
+{
+  "result": "PASS",
+  "controls": 32,
+  "scope": "synthetic native full paired and PCM custody CLI only",
+  "physical": "HOLD",
+  "python": "3.13.5",
+  "node": "v22.16.0",
+  "adapter_blob": "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+  "witness_blob": "061e3c03eafb7ce8e7d18b2be5333ea6f26dda08",
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "native-adapter-binder-semantic-trust",
+      "result": "PASS",
+      "normalized_capture_sha256": "f2fb81f75c485698af8dc03cf81621de6376f88a4b6ff8daeac0e7bc4ed8728c",
+      "bound_normalized_sha256": "f9dcc88fd9598833ad9f610119694d5fbb23b7b446544972a35fbe52ee783e0b",
+      "raw_arrival_gap": 19,
+      "final_union_gap": 9,
+      "trusted_frames": 34,
+      "excluded_position_frames": 14
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "full-paired-pcm-custody",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "wav_sha256": "5ec57019fa0102bdcaa05a97fb16fa5f293d2041ac7b01477d60897b8bbb859c",
+      "envelope_bytes": 2335,
+      "original_strict_outcome": "FAIL",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "same-length-substituted-wav-limitation-witness",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "substituted_pcm_sha256": "5d89f056865052bcb89c910d2d62872e029fb273c3db03f8968a52a41593c1b5",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "rehashed-substituted-wav-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "forged-recorder-verdict-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "-1"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "9007199254740992"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "incomplete-trace-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "native-adapter-binder-semantic-trust",
+      "result": "PASS",
+      "normalized_capture_sha256": "f2fb81f75c485698af8dc03cf81621de6376f88a4b6ff8daeac0e7bc4ed8728c",
+      "bound_normalized_sha256": "bf50caabd9521426f63a091b4ee85866da55eba4108a05489a746ca7493074f3",
+      "raw_arrival_gap": 19,
+      "final_union_gap": 9,
+      "trusted_frames": 34,
+      "excluded_position_frames": 14
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "full-paired-pcm-custody",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "wav_sha256": "5ec57019fa0102bdcaa05a97fb16fa5f293d2041ac7b01477d60897b8bbb859c",
+      "envelope_bytes": 2339,
+      "original_strict_outcome": "FAIL",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "same-length-substituted-wav-limitation-witness",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "substituted_pcm_sha256": "5d89f056865052bcb89c910d2d62872e029fb273c3db03f8968a52a41593c1b5",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "rehashed-substituted-wav-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "forged-recorder-verdict-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "-1"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "9007199254740992"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "incomplete-trace-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "native-adapter-binder-semantic-trust",
+      "result": "PASS",
+      "normalized_capture_sha256": "f2fb81f75c485698af8dc03cf81621de6376f88a4b6ff8daeac0e7bc4ed8728c",
+      "bound_normalized_sha256": "b0d905a5e453c8c75d0d54d419a5f9cfa4d9e6434e0b9ec9e196a9e393093109",
+      "raw_arrival_gap": 19,
+      "final_union_gap": 9,
+      "trusted_frames": 34,
+      "excluded_position_frames": 14
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "full-paired-pcm-custody",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "wav_sha256": "5ec57019fa0102bdcaa05a97fb16fa5f293d2041ac7b01477d60897b8bbb859c",
+      "envelope_bytes": 2335,
+      "original_strict_outcome": "FAIL",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "same-length-substituted-wav-limitation-witness",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "substituted_pcm_sha256": "5d89f056865052bcb89c910d2d62872e029fb273c3db03f8968a52a41593c1b5",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "rehashed-substituted-wav-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "forged-recorder-verdict-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "-1"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "9007199254740992"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "incomplete-trace-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "native-adapter-binder-semantic-trust",
+      "result": "PASS",
+      "normalized_capture_sha256": "f2fb81f75c485698af8dc03cf81621de6376f88a4b6ff8daeac0e7bc4ed8728c",
+      "bound_normalized_sha256": "03c737c5da4047cf92a2c235a1754cd4587fb9b5083fb6d93bebd693dcce6d9d",
+      "raw_arrival_gap": 19,
+      "final_union_gap": 9,
+      "trusted_frames": 34,
+      "excluded_position_frames": 14
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "full-paired-pcm-custody",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "wav_sha256": "5ec57019fa0102bdcaa05a97fb16fa5f293d2041ac7b01477d60897b8bbb859c",
+      "envelope_bytes": 2335,
+      "original_strict_outcome": "FAIL",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "same-length-substituted-wav-limitation-witness",
+      "result": "PASS",
+      "raw_pcm_sha256": "fbea809ba1f4788a462f73a03b7f0d04a63ee4cc0d96d20a10f5fdc2080964d7",
+      "substituted_pcm_sha256": "5d89f056865052bcb89c910d2d62872e029fb273c3db03f8968a52a41593c1b5",
+      "physical": "HOLD"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "rehashed-substituted-wav-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "forged-recorder-verdict-refused-by-custody",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "-1"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "unrepresentable-position-refused",
+      "result": "PASS",
+      "position": "9007199254740992"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "incomplete-trace-refused",
+      "result": "PASS"
+    }
+  ]
+}
