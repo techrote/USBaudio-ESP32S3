@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "scope": "synthetic JavaScript core independent frame-set oracle; no native CLI, binding or physical claim",
+  "seed": "0x20261201",
+  "random_cases": 512,
+  "explicit_cases": 6,
+  "negative_cases": 7,
+  "controls": 525,
+  "random_packets": 16873,
+  "random_trusted_runs": 4993,
+  "random_untrusted_rows": 8436,
+  "dependencies": {
+    "semantics.cjs": "4ccfd427cb895c15389fce5ceed55d803fc52d3e",
+    "paired-fixture.cjs": "73739d51ca5ca696a4e57ac3ea5d90a533446fff",
+    "position-trust.cjs": "c33127fd8293a8fa99bdc33657ecccb0b88111ac"
+  },
+  "physical": "HOLD",
+  "execution": "V8 JavaScript core; exact connector-read source, no native CLI"
+}
