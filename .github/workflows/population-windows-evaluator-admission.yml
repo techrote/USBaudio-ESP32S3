@@ -1,0 +1,147 @@
+name: Population Windows extracted evaluator admission
+on:
+  push:
+    branches: ['delivery/population-windows-evaluator-admission-001']
+    paths:
+      - '.github/workflows/population-windows-evaluator-admission.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  admission:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Retrieve original pinned artifact wrappers
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'windows-evaluator-admission-evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $inputs = Join-Path $env:RUNNER_TEMP 'population original wrappers'
+          New-Item -ItemType Directory -Path $inputs | Out-Null
+          $pins = @{
+            '15536399605' = '8f88a5f5ea3103b2a0759d98f4c29115b01e790fe36927c8c63abc70abda4a6f'
+            '15541714030' = '0c34f457dd1fbadf53246a061232f4327b7f0a2f8d7bfbd4aa78eb89678672e1'
+            '15539192475' = '4673b1e3f99953cd637947bad49540e9c7aebb7b21368fdeedd252105dc3513b'
+          }
+          foreach ($id in $pins.Keys) {
+            $dest = Join-Path $inputs "github-actions-artifact-$id.zip"
+            curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header 'Accept: application/vnd.github+json' --output $dest "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$id/zip"
+            if ($LASTEXITCODE -ne 0) { throw "Artifact download failed: $id" }
+            $digest = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($digest -cne $pins[$id]) { throw "Original wrapper digest mismatch: $id" }
+            "$id $digest" | Add-Content "$evidence/wrapper-hashes.txt"
+          }
+      - name: Exact source assembly and Windows extraction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'windows-evaluator-admission-evidence'
+          $pin = '42544fb700c1ee44ce72b3989c64e70f39767061'
+          $p = 'delivery/USB-AUDIO-POPULATION-JOINT-001/windows-evaluator-001'
+          $source = Join-Path $env:RUNNER_TEMP 'population exact assembler'
+          New-Item -ItemType Directory -Path $source | Out-Null
+          git rev-parse HEAD | Set-Content "$evidence/workflow-head.txt"
+          git -c core.autocrlf=false -c core.eol=lf archive --format=tar -o "$evidence/assembler-source.tar" $pin $p
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
+          tar -xf "$evidence/assembler-source.tar" -C $source
+          if ($LASTEXITCODE -ne 0) { throw 'Source extraction failed' }
+          $assembler = Join-Path "$source/$p" 'assemble_windows_evaluator.py'
+          $doc = Join-Path "$source/$p" 'START-HERE.md'
+          if ((git hash-object --no-filters $assembler) -cne '7419a6276f2a87cf485f8da65962d259c1d6a375' -or (git hash-object --no-filters $doc) -cne 'bae641e9cfd247aff732f2dd06e9613f2a5095c2') { throw 'Assembler source identity mismatch' }
+          $zip = Join-Path $evidence 'USBaudio-Windows-evaluator-001-HOLD.zip'
+          python -B $assembler "$env:RUNNER_TEMP/population original wrappers" $zip 1> "$evidence/assembly.stdout" 2> "$evidence/assembly.stderr"
+          if ($LASTEXITCODE -ne 0) { throw 'Assembly failed' }
+          $clean = Join-Path $env:RUNNER_TEMP 'population clean evaluator'
+          Expand-Archive -LiteralPath $zip -DestinationPath $clean
+          $manifest = Join-Path $clean 'SHA256SUMS'
+          if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant() -cne '62225bbfad0301475adc73e9d344fac546860f0886667c37c8e59af06b32cfd8') { throw 'Original companion manifest mismatch' }
+          $rows = @(Get-Content -LiteralPath $manifest)
+          if ($rows.Count -ne 82) { throw 'Wrong manifest denominator' }
+          foreach ($row in $rows) {
+            if ($row -cnotmatch '^([0-9a-f]{64})  (.+)$') { throw 'Invalid manifest' }
+            $digest = $Matches[1]; $relative = $Matches[2]
+            if ((Get-FileHash -LiteralPath (Join-Path $clean $relative) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $digest) { throw "Extracted file mismatch: $relative" }
+          }
+          if (@(Get-ChildItem -LiteralPath $clean -File -Recurse -Force).Count -ne 83) { throw 'Unexpected extracted file count' }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{ original_zip_sha256='eb336c0b93876afdba08a0952797bb2b8fd151bab49b24728eb37d86773bfc1b'; actual_zip_sha256=$hash; byte_identical=($hash -ceq 'eb336c0b93876afdba08a0952797bb2b8fd151bab49b24728eb37d86773bfc1b'); manifest_sha256='62225bbfad0301475adc73e9d344fac546860f0886667c37c8e59af06b32cfd8'; files=83; gallery_included=$false } | ConvertTo-Json | Set-Content "$evidence/extraction.json"
+      - name: Native offline entry point and Windows production suites
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'windows-evaluator-admission-evidence'
+          $clean = Join-Path $env:RUNNER_TEMP 'population clean evaluator'
+          dotnet --list-runtimes | Set-Content "$evidence/dotnet-runtimes.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime inventory failed' }
+          python --version | Set-Content "$evidence/python-version.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Python unavailable' }
+          node --version | Set-Content "$evidence/node-version.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Node unavailable' }
+          Set-Location $clean
+          dotnet .\recorder\UsbAudioCapture.dll --self-check 1> "$evidence/self-check.json" 2> "$evidence/self-check.stderr"
+          if ($LASTEXITCODE -ne 0) { throw 'Native self-check failed' }
+          if ((Get-Item "$evidence/self-check.stderr").Length -ne 0) { throw 'Native self-check stderr not empty' }
+          $r = Get-Content -Raw "$evidence/self-check.json" | ConvertFrom-Json
+          if ($r.schema -cne 'usb-audio-capture-self-check-v3' -or $r.outcome -cne 'PASS' -or $r.hardwareAccessed -isnot [bool] -or $r.hardwareAccessed -ne $false -or $r.packetTrace.outcome -cne 'PASS' -or $r.packetTrace.cases -ne 5 -or $r.packetTrace.hardwareAccessed -isnot [bool] -or $r.packetTrace.hardwareAccessed -ne $false) { throw 'Unexpected native receipt' }
+          python -B -c "import json,sys; from pathlib import Path; a,b=(json.loads(Path(p).read_text(encoding='utf-8-sig')) for p in sys.argv[1:]); assert a==b, 'native self-check differs from frozen receipt'" "$evidence/self-check.json" "$clean/evidence/recorder-self-check.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Native receipt comparison failed' }
+          'PASS' | Set-Content "$evidence/native-offline-status.txt"
+          $base = Join-Path $clean 'tools/joined-evaluator-source-002'
+          Set-Location $base
+          python -B verify_package.py . 1> "$evidence/verify.stdout" 2> "$evidence/verify.stderr"
+          if ($LASTEXITCODE -ne 0) { throw 'Production package verification failed' }
+          python -B replay_package.py . "$evidence/replay-002" --manifest-sha256 01e0282cbb9d570dadfa88b1d4aada41ada0306087515077825a03cab38cd9cf --verifier-sha256 8b432d6b58850524a4bc594d1da47ba0f2234fd79f240b38f30ff3e572cb3a96 --timeout 180
+          if ($LASTEXITCODE -ne 0) { throw 'Production replay failed' }
+          $j = Get-Content -Raw "$evidence/replay-002/receipt.json" | ConvertFrom-Json
+          if ($j.outcome -cne 'OFFLINE-SUITES-PASS' -or $j.planned_suites -ne 13 -or @($j.steps).Count -ne 16 -or $j.physical -cne 'HOLD' -or @($j.steps | Where-Object status -cne 'PASS').Count -ne 0) { throw 'Production replay receipt mismatch' }
+          $overlay = Join-Path $env:RUNNER_TEMP 'population disposable overlay'
+          Copy-Item -LiteralPath $base -Destination $overlay -Recurse
+          $donor = Join-Path $clean 'tools/joined-evaluator-003-overlay'
+          foreach ($file in @('coherent_paired_recorder.py','full-paired-consistency-custody.py')) {
+            Copy-Item -LiteralPath (Join-Path $donor $file) -Destination "$overlay/TTS-STATUS-SEMANTICS-001/$file"
+          }
+          Set-Location $overlay
+          python -B TTS-STATUS-SEMANTICS-001/full-paired-consistency-custody.py population/normalize_trace.py 1> "$evidence/speech-003.json" 2> "$evidence/speech-003.stderr"
+          if ($LASTEXITCODE -ne 0) { throw 'Speech overlay failed' }
+          python -B -c "import json,sys; from pathlib import Path; a,b=(json.loads(Path(p).read_text(encoding='utf-8-sig')) for p in sys.argv[1:]); assert a==b, 'speech overlay differs from frozen Linux receipt'" "$evidence/speech-003.json" "$clean/evidence/speech-003.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Speech overlay comparison failed' }
+          'PASS' | Set-Content "$evidence/production-offline-status.txt"
+      - name: Recheck immutable extraction and seal evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'windows-evaluator-admission-evidence'
+          $clean = Join-Path $env:RUNNER_TEMP 'population clean evaluator'
+          try {
+            $manifest = Join-Path $clean 'SHA256SUMS'
+            if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant() -cne '62225bbfad0301475adc73e9d344fac546860f0886667c37c8e59af06b32cfd8') { throw 'Extraction manifest changed or missing' }
+            $rows = @(Get-Content -LiteralPath $manifest)
+            foreach ($row in $rows) {
+              if ($row -cnotmatch '^([0-9a-f]{64})  (.+)$') { throw 'Invalid manifest' }
+              $digest = $Matches[1]; $relative = $Matches[2]
+              if ((Get-FileHash -LiteralPath (Join-Path $clean $relative) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $digest) { throw "Extracted file changed: $relative" }
+            }
+            if (@(Get-ChildItem -LiteralPath $clean -File -Recurse -Force).Count -ne 83) { throw 'Extraction inventory changed' }
+            'PASS' | Set-Content "$evidence/extraction-after-status.txt"
+          } finally {
+            Set-Location $evidence
+            Get-ChildItem -File -Recurse | Where-Object Name -ne 'SHA256SUMS' | Sort-Object FullName | ForEach-Object {
+              $rel = [IO.Path]::GetRelativePath($evidence, $_.FullName).Replace('\','/')
+              "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $rel"
+            } | Set-Content SHA256SUMS
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: population-windows-evaluator-admission-evidence
+          path: windows-evaluator-admission-evidence/
+          if-no-files-found: error
