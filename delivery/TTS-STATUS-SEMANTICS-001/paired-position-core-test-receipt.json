@@ -1,0 +1,175 @@
+{
+  "result": "PASS",
+  "scope": "synthetic JavaScript core with placeholder hashes; no CLI binding or physical USB",
+  "controls": 32,
+  "physical": "HOLD",
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "semantic-baseline",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "semantic-wav-mismatch",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "semantic-invalid-status",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "timestamp-error-excluded",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "unknown-flag-splits-run",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "all-invalid-no-trusted-runs",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "silent-position-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "malformed-position-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "semantic-baseline",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "semantic-wav-mismatch",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "semantic-invalid-status",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "timestamp-error-excluded",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "unknown-flag-splits-run",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "all-invalid-no-trusted-runs",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "silent-position-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "malformed-position-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "semantic-baseline",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "semantic-wav-mismatch",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "semantic-invalid-status",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "timestamp-error-excluded",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "unknown-flag-splits-run",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "all-invalid-no-trusted-runs",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "silent-position-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "malformed-position-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "semantic-baseline",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "semantic-wav-mismatch",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "semantic-invalid-status",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "timestamp-error-excluded",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "unknown-flag-splits-run",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "all-invalid-no-trusted-runs",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "silent-position-retained",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "malformed-position-refused",
+      "result": "PASS"
+    }
+  ],
+  "execution": "V8 isolated JavaScript core, fetched exact semantic source and new fixture/trust blobs",
+  "semantic_blob": "4ccfd427cb895c15389fce5ceed55d803fc52d3e",
+  "fixture_blob": "73739d51ca5ca696a4e57ac3ea5d90a533446fff",
+  "trust_blob": "c33127fd8293a8fa99bdc33657ecccb0b88111ac",
+  "test_blob": "dcaaa25edfaa28ef9011fd062027123f2d59f2fe",
+  "paired_native_cli": "NOT-RUN",
+  "windows": "NOT-RUN"
+}
