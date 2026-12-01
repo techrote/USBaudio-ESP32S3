@@ -1,0 +1,39 @@
+name: POLYGLOT pinned production control witness
+on:
+  push:
+    branches: [delivery/tts-polyglot-control-witness-001]
+    paths: ['delivery/tts-polyglot-control-witness-001/**', '.github/workflows/tts-polyglot-control-witness-001.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Authenticate frozen production inputs and run native witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 10ae10fcf0f9be9714c8fabb9a289f5cb16968c1
+          test -z "$(git diff HEAD^ HEAD -- specimens support tests)"
+          mkdir -p out/polyglot-control-witness
+          git rev-parse HEAD > out/polyglot-control-witness/head.txt
+          gcc --version > out/polyglot-control-witness/compiler.txt
+          pg=specimens/tts/TTS-04-polyglot
+          python "$pg/compile_profile.py" "$pg/profiles/base.json" --header out/polyglot-control-witness/pg_default.h
+          gcc -std=c11 -D_POSIX_C_SOURCE=200809L -DTTS_ENGINE_CONTROL=1 -O1 -g -Wall -Wextra -Werror -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie \
+            -Itests/tts/adapter_mocks -Isupport/tts-uac-cdc -Isupport/tts-frontend -I"$pg" -Iout/polyglot-control-witness \
+            support/tts-uac-cdc/audio_queue.c support/tts-uac-cdc/transport_core.c support/tts-frontend/tts_frontend.c \
+            "$pg/polyglot.c" "$pg/firmware/main/engine_binding.c" delivery/tts-polyglot-control-witness-001/witness.c \
+            -lm -o out/polyglot-control-witness/witness
+          out/polyglot-control-witness/witness phon | tee out/polyglot-control-witness/phon.log
+          out/polyglot-control-witness/witness text | tee out/polyglot-control-witness/text.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: polyglot-production-control-witness
+          path: out/polyglot-control-witness/
