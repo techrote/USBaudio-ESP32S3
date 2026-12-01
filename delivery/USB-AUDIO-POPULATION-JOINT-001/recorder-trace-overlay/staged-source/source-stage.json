@@ -1,0 +1,137 @@
+{
+  "schema": "usb-audio-recorder-stage-v1",
+  "outcome": "SOURCE-STAGED-ONLY",
+  "native_build": "NOT-RUN",
+  "native_self_check": "NOT-RUN",
+  "physical": "HOLD",
+  "inputs": [
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/Program.cs",
+      "blob": "538d557a1f8f3ce1958b7730381f8b75766f62d8",
+      "sha256": "bcdd984ed9b1824a869f7bee6f096613c724da0db3a8979be3d6c3dc0f0e9198",
+      "bytes": 13974
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/DirectWasapiCapture.cs",
+      "blob": "731db531fdf583ac707d1a2638975b980d718984",
+      "sha256": "86483a58f6b31c7a00173f251ac4f114aee41115cb06ca78278ba2bf6761daee",
+      "bytes": 19875
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/CaptureQualification.cs",
+      "blob": "3d92dffb3470d0a0babce92bf7a62692098f792b",
+      "sha256": "89e43cc9a5a313193c16496deaedb7300c9fff544c91ec18a268420a091ee484",
+      "bytes": 11224
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/ContinuityOracle.cs",
+      "blob": "59834023d55bf4d8ba877e94e092017d40e48fe0",
+      "sha256": "57d65a1f9b7e788ffac09ca822da1dea51d27ef07e71105b4fc5db229a150017",
+      "bytes": 14671
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/EndpointSelection.cs",
+      "blob": "01f5add7443a7396bd88fcfc32bc280f36b2fbee",
+      "sha256": "d4e2c14873cf70656aa7b1cf1ef3e1bd14745c9316d2b280a25732a6d4b876d0",
+      "bytes": 2650
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/UsbAudioCapture.csproj",
+      "blob": "8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce",
+      "sha256": "9944cab04fffb3fb0bb1a37c6bb9a404b22cec31b589e3cd4e24bfe93ee11e18",
+      "bytes": 456
+    },
+    {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/packages.lock.json",
+      "blob": "7ff00eef6cccbc548c50576f90956a4122d2a038",
+      "sha256": "36df6f80efcf6fa632d79d00f336eb1fb10509d0869b4f1165dc70d592c0f4ab",
+      "bytes": 3409
+    },
+    {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/Program.cs.overlay",
+      "blob": "7f4eb7cfd7ca3e882a8c0a870234c7e0b930bbe3",
+      "sha256": "45fab5a4a6543358d2de3d0bc7da44fbe2e3430248c20b6f66dd3349e4e8c607",
+      "bytes": 14579
+    },
+    {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/DirectWasapiCapture.cs.overlay",
+      "blob": "daebc4b1c8f056ace576d5950cd77de1c3347e4e",
+      "sha256": "b1396875a441dba28494c69bf777c01a4d9ac2505e8737a53cf80d44db145751",
+      "bytes": 20682
+    },
+    {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/PacketTrace.cs",
+      "blob": "d1a1aff2382a0d2890c36561fd70576e3d050bd3",
+      "sha256": "0a7d11939593cb46d8c38c8db0d3058b790abd4027b4e957dddbc846285198fc",
+      "bytes": 4975
+    }
+  ],
+  "outputs": {
+    "CaptureQualification.cs": {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/CaptureQualification.cs",
+      "blob": "3d92dffb3470d0a0babce92bf7a62692098f792b",
+      "sha256": "89e43cc9a5a313193c16496deaedb7300c9fff544c91ec18a268420a091ee484",
+      "bytes": 11224
+    },
+    "ContinuityOracle.cs": {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/ContinuityOracle.cs",
+      "blob": "59834023d55bf4d8ba877e94e092017d40e48fe0",
+      "sha256": "57d65a1f9b7e788ffac09ca822da1dea51d27ef07e71105b4fc5db229a150017",
+      "bytes": 14671
+    },
+    "DirectWasapiCapture.cs": {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/DirectWasapiCapture.cs.overlay",
+      "blob": "daebc4b1c8f056ace576d5950cd77de1c3347e4e",
+      "sha256": "b1396875a441dba28494c69bf777c01a4d9ac2505e8737a53cf80d44db145751",
+      "bytes": 20682
+    },
+    "EndpointSelection.cs": {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/EndpointSelection.cs",
+      "blob": "01f5add7443a7396bd88fcfc32bc280f36b2fbee",
+      "sha256": "d4e2c14873cf70656aa7b1cf1ef3e1bd14745c9316d2b280a25732a6d4b876d0",
+      "bytes": 2650
+    },
+    "PacketTrace.cs": {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/PacketTrace.cs",
+      "blob": "d1a1aff2382a0d2890c36561fd70576e3d050bd3",
+      "sha256": "0a7d11939593cb46d8c38c8db0d3058b790abd4027b4e957dddbc846285198fc",
+      "bytes": 4975
+    },
+    "Program.cs": {
+      "commit": "ac3b8070ef4b0897079247c6a6bf904fe7d3731f",
+      "path": "delivery/USB-AUDIO-POPULATION-JOINT-001/recorder-trace-overlay/Program.cs.overlay",
+      "blob": "7f4eb7cfd7ca3e882a8c0a870234c7e0b930bbe3",
+      "sha256": "45fab5a4a6543358d2de3d0bc7da44fbe2e3430248c20b6f66dd3349e4e8c607",
+      "bytes": 14579
+    },
+    "UsbAudioCapture.csproj": {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/UsbAudioCapture.csproj",
+      "blob": "8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce",
+      "sha256": "9944cab04fffb3fb0bb1a37c6bb9a404b22cec31b589e3cd4e24bfe93ee11e18",
+      "bytes": 456
+    },
+    "packages.lock.json": {
+      "commit": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+      "path": "tools/usb_audio_capture/packages.lock.json",
+      "blob": "7ff00eef6cccbc548c50576f90956a4122d2a038",
+      "sha256": "36df6f80efcf6fa632d79d00f336eb1fb10509d0869b4f1165dc70d592c0f4ab",
+      "bytes": 3409
+    }
+  }
+}
