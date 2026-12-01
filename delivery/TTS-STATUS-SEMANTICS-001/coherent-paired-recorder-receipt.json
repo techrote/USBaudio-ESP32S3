@@ -1,0 +1,113 @@
+{
+  "result": "PASS",
+  "scope": "synthetic recorder-side CLI controls only; no STATUS, intake, binder, trust or custody execution",
+  "physical": "HOLD",
+  "python": "3.13.5",
+  "pins": {
+    "normalize_trace.py": "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+    "recorder_consistency.py": "bc1a042bb083385c62d69c6f14204557e6a338eb"
+  },
+  "controls": 20,
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "coherent-adverse-normalization-and-consistency",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "forged-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "rehashed-nonzero-SILENT-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "case": "byte-exact-baseline-restoration",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "coherent-adverse-normalization-and-consistency",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "forged-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "rehashed-nonzero-SILENT-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "case": "byte-exact-baseline-restoration",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "coherent-adverse-normalization-and-consistency",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "forged-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "rehashed-nonzero-SILENT-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "case": "byte-exact-baseline-restoration",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "coherent-adverse-normalization-and-consistency",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "forged-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "rehashed-nonzero-SILENT-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "case": "byte-exact-baseline-restoration",
+      "result": "PASS"
+    }
+  ]
+}
