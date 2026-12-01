@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "scope": "synthetic author evidence only",
+  "parent": "6e8496ffa518a5a6dd2259a5a96b70a1fe525372",
+  "python": "3.13.5",
+  "node": "22.16.0",
+  "binding": {
+    "blob": "7630c0e4f74843d56e32638cb7a7caa8d730b770",
+    "sha256": "c21e654c9f9f483f676beb86b9cc3f4d4e85a9d311accb57d0a7acc69dd86d29",
+    "controls": 272,
+    "passed": 272,
+    "oracle_seed": 20261201
+  },
+  "intake_blob": "504aec4ce95e0042c8ac395eb108415a75f984c9",
+  "semantics": {
+    "blob": "4ccfd427cb895c15389fce5ceed55d803fc52d3e",
+    "cli_controls": 31,
+    "passed": 31
+  },
+  "windows": "NOT-RUN",
+  "real_recorder": "NOT-RUN",
+  "physical": "HOLD"
+}
