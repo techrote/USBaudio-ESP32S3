@@ -1,0 +1,13 @@
+# Joined evaluator source 002 — Draft/HOLD
+
+This is an additive sibling to the immutable 001 package at 14fefd6ddd1480ae2fc80e8e158d47ce35b5b5b7. Original README and package-author-receipt are retained as historical 001 evidence, not instructions or receipts for 002. All 38 original manifest members are unchanged. New source pins: Population differential 2af2c898b17511ae333b16fe5d8eb1783a4acb6c; Speech joined consistency/custody c99d25b6dfb91a142b800f02c46902c6b6d4342c; full paired custody is the unchanged Speech overlay staged at 2af2c898b17511ae333b16fe5d8eb1783a4acb6c. Neither Speech nor Population firmware branches are changed.
+
+Use the exact successor commit and external SHA-256 trust anchors in PR #38, not this manifest as its own trust anchor. From a local clone use git archive --format=zip --output=evaluator-002.zip <exact-commit> delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-source-002. Extract into a new private directory; no CRLF conversion. Authenticate package-manifest.json, verify_package.py and replay_package.py against the issue checkpoint before executing any code. Run verify_package.py first, then the new replay runner:
+
+    python -B replay_package.py . ../new-replay-output --manifest-sha256 <external-manifest-sha256> --verifier-sha256 <external-verifier-sha256> --timeout 180
+
+Output must be a new directory outside the package. Python 3.10+, Node 18+ on PATH, no device access. The runner verifies the original, verifies a disposable working copy, executes 13 offline suites and re-verifies the original; logs are SHA-256 bound in receipt.json. PASS means all declared subprocesses exited zero, not independent adjudication or physical qualification. Inspect individual logs/denominators. Each suite receives its own timeout; a failure, timeout or blocked step prevents aggregate PASS. No recorder compilation, streaming, device enumeration, or firmware operations.
+
+The paired-custody fixture still deliberately exercises narrower gates without recorder consistency. The separate joined-consistency-custody fixture admits coherent synthetic recorder bytes and rejects complementary mutations; it has no valid STATUS/binder/semantic/trust execution. Do not collapse the scopes. Actual native Windows locked recorder compilation and NAudio output compatibility remain NOT-RUN. Physical/deployment/release HOLD. The original historical adverse evidence remains immutable.
+
+Author runner control tests: python -B test_runner.py, 8/8 on Linux. These exercise orchestration using synthetic child programs, not the actual production suites. Complete production archive extraction and 13-suite run NOT-RUN locally; GitHub DNS and .NET unavailable. Independent review required.

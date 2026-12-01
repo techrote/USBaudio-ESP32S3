@@ -1,0 +1,22 @@
+{
+  "schema": "usb-audio-replay-runner-author-test-v1",
+  "scope": "synthetic child processes only; not production replay",
+  "python": "3.13.5",
+  "tests": 8,
+  "passed": 8,
+  "methods": [
+    "test_bad_anchor",
+    "test_fail_timeout_blocked",
+    "test_good",
+    "test_inside",
+    "test_nonempty",
+    "test_plan",
+    "test_verify_fail",
+    "test_work_copy"
+  ],
+  "runner_blob": "0483f95a315f87d791522d2159a6fa2cbce7051d",
+  "test_blob": "8975622a9f44c302521411a69c7a0ca08a286d14",
+  "production_replay": "NOT-RUN",
+  "native_build": "NOT-RUN",
+  "physical": "HOLD"
+}
