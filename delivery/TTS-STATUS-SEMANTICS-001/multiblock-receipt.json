@@ -1,0 +1,58 @@
+{
+  "result": "PASS",
+  "scope": "synthetic native adapter and custody CLIs only",
+  "physical": "HOLD",
+  "python": "3.13.5",
+  "dependency_blobs": [
+    "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+    "061e3c03eafb7ce8e7d18b2be5333ea6f26dda08"
+  ],
+  "cases": 4,
+  "substitutions_refused": 12,
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "pcm_bytes": 1048572,
+      "packet_rows": 547,
+      "raw_sha256": "c6123f189591f7aab1e973b33b85dcbb970b3e12049ff139fc0fa0ed59295fdb",
+      "mutations_refused": [
+        0,
+        1048571
+      ]
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "pcm_bytes": 1048576,
+      "packet_rows": 547,
+      "raw_sha256": "f50c629bb6644ec9df1633021425c85f2d5837fc6e7d7bcb563074cf4601b149",
+      "mutations_refused": [
+        0,
+        1048575
+      ]
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "pcm_bytes": 1048580,
+      "packet_rows": 547,
+      "raw_sha256": "09a291ca26035bc3ecfa4c9baa82c2b4d4f73f5d0ee63631b7bd9be175cc23d3",
+      "mutations_refused": [
+        0,
+        1048575,
+        1048576,
+        1048579
+      ]
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "pcm_bytes": 2097156,
+      "packet_rows": 1093,
+      "raw_sha256": "e9c27c5fdb46619396eb8a713e1cd2754821ce7a1a2f48991cf49a10857b6114",
+      "mutations_refused": [
+        0,
+        1048575,
+        1048576,
+        2097155
+      ]
+    }
+  ]
+}
