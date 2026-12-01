@@ -1,0 +1,256 @@
+{
+  "result": "PASS",
+  "physical": "HOLD",
+  "scope": "synthetic four-gate in-process CLI-entry-point interoperability only; no valid STATUS/binder/semantic/trust run",
+  "python": "3.13.5",
+  "dependency_blobs": {
+    "normalize_trace": "c1cfe9e16560753de7a64ff8bdbff3d34d50cb48",
+    "recorder_consistency": "bc1a042bb083385c62d69c6f14204557e6a338eb",
+    "validate": "504aec4ce95e0042c8ac395eb108415a75f984c9",
+    "wav_payload_witness": "061e3c03eafb7ce8e7d18b2be5333ea6f26dda08"
+  },
+  "controls": 28,
+  "cli_calls": 88,
+  "results": [
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "clean",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "PASS",
+      "silent_frames": 0,
+      "counters": {
+        "devicePositionDiscontinuityCount": 0,
+        "devicePositionGapFrames": 0,
+        "devicePositionOverlapFrames": 0,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 48
+      }
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "clean",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "adverse",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "FAIL",
+      "silent_frames": 10,
+      "counters": {
+        "devicePositionDiscontinuityCount": 4,
+        "devicePositionGapFrames": 34,
+        "devicePositionOverlapFrames": 20,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 52
+      }
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "adverse",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "adverse",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "adverse",
+      "case": "forged-historical-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-01-microvox",
+      "scenario": "adverse",
+      "case": "rehashed-matching-nonzero-SILENT-custody-admits-consistency-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "clean",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "PASS",
+      "silent_frames": 0,
+      "counters": {
+        "devicePositionDiscontinuityCount": 0,
+        "devicePositionGapFrames": 0,
+        "devicePositionOverlapFrames": 0,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 48
+      }
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "clean",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "adverse",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "FAIL",
+      "silent_frames": 10,
+      "counters": {
+        "devicePositionDiscontinuityCount": 4,
+        "devicePositionGapFrames": 34,
+        "devicePositionOverlapFrames": 20,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 52
+      }
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "adverse",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "adverse",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "adverse",
+      "case": "forged-historical-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-02-lpc-speak",
+      "scenario": "adverse",
+      "case": "rehashed-matching-nonzero-SILENT-custody-admits-consistency-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "clean",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "PASS",
+      "silent_frames": 0,
+      "counters": {
+        "devicePositionDiscontinuityCount": 0,
+        "devicePositionGapFrames": 0,
+        "devicePositionOverlapFrames": 0,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 48
+      }
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "clean",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "adverse",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "FAIL",
+      "silent_frames": 10,
+      "counters": {
+        "devicePositionDiscontinuityCount": 4,
+        "devicePositionGapFrames": 34,
+        "devicePositionOverlapFrames": 20,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 52
+      }
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "adverse",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "adverse",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "adverse",
+      "case": "forged-historical-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-03-neurovox",
+      "scenario": "adverse",
+      "case": "rehashed-matching-nonzero-SILENT-custody-admits-consistency-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "clean",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "PASS",
+      "silent_frames": 0,
+      "counters": {
+        "devicePositionDiscontinuityCount": 0,
+        "devicePositionGapFrames": 0,
+        "devicePositionOverlapFrames": 0,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 48
+      }
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "clean",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "adverse",
+      "case": "all-four-gates",
+      "result": "PASS",
+      "original_strict_outcome": "FAIL",
+      "silent_frames": 10,
+      "counters": {
+        "devicePositionDiscontinuityCount": 4,
+        "devicePositionGapFrames": 34,
+        "devicePositionOverlapFrames": 20,
+        "firstDevicePosition": 0,
+        "lastDevicePositionEnd": 52
+      }
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "adverse",
+      "case": "rehashed-WAV-substitution-intake-and-consistency-admit-custody-refuses",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "adverse",
+      "case": "forged-strict-PASS-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "adverse",
+      "case": "forged-historical-counter-refused",
+      "result": "PASS"
+    },
+    {
+      "specimen": "TTS-04-polyglot",
+      "scenario": "adverse",
+      "case": "rehashed-matching-nonzero-SILENT-custody-admits-consistency-refuses",
+      "result": "PASS"
+    }
+  ]
+}
