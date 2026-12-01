@@ -1,0 +1,25 @@
+{
+  "source": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+  "program_blob": "538d557a1f8f3ce1958b7730381f8b75766f62d8",
+  "direct_blob": "731db531fdf583ac707d1a2638975b980d718984",
+  "controls": [
+    "anchor 0: 1",
+    "anchor 1: 1",
+    "anchor 2: 1",
+    "anchor 3: 1",
+    "anchor 4: 2",
+    "anchor 5: 1",
+    "anchor 6: 1",
+    "anchor 7: 1",
+    "anchor 8: 1",
+    "anchor 9: 1",
+    "anchor 10: 1",
+    "anchor 11: 1",
+    "missing rejected",
+    "duplicate rejected",
+    "overlay integration anchors present"
+  ],
+  "native_build": "NOT-RUN",
+  "native_self_check": "NOT-RUN",
+  "physical": "HOLD"
+}
