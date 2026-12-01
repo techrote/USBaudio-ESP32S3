@@ -1,0 +1,8 @@
+{
+  "controls": 31,
+  "result": "PASS",
+  "scope": "synthetic normalized inputs; executed JavaScript core, no physical USB",
+  "node_cli": "NOT-RUN",
+  "windows": "NOT-RUN",
+  "physical": "HOLD"
+}
