@@ -1,0 +1,32 @@
+{
+  "schema": "usb-audio-joined-evaluator-package-author-v1",
+  "date": "2026-12-01",
+  "python": "3.13.5",
+  "platform": "Linux",
+  "synthetic_unittest": {
+    "methods": 10,
+    "passed": 10,
+    "cli_exit_codes": [
+      0,
+      2
+    ],
+    "controls": [
+      "mutation",
+      "missing file",
+      "extra file/directory",
+      "unsafe paths",
+      "case collision",
+      "duplicate path/key",
+      "symbolic link",
+      "scope escalation"
+    ]
+  },
+  "local_source_blobs": [
+    "15f7facf1f3f445126fcb9c54cdc1ec60d4dab02",
+    "b6d7a816ccf7099ecced6cd2fcd2b900dfc3f7fb"
+  ],
+  "production_python_extraction": "NOT-RUN",
+  "windows_native_build": "NOT-RUN",
+  "physical": "HOLD",
+  "independent_review": "REQUIRED"
+}
