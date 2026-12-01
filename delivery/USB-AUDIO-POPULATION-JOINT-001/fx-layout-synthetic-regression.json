@@ -1,0 +1,33 @@
+{
+  "schema": "fx-layout-synthetic-regression-v1",
+  "date": "2026-12-01",
+  "predecessor": "7f663be16dfe537b8046883fce957c360333d028",
+  "verifier_blob": "eba47b9eac72755d1ccef7e055360300ad929c22",
+  "test_blob": "5828ca773849112c6c076404fd24f2fd17d92f57",
+  "command": "python -m unittest -v test_fx_layout_verify",
+  "environment": "Linux Python 3.13.5",
+  "status": "PASS",
+  "methods": {
+    "passed": 5,
+    "total": 5
+  },
+  "synthetic_profile_layouts": {
+    "passed": 6,
+    "total": 6
+  },
+  "synthetic_negative_controls": {
+    "passed": 17,
+    "total": 17
+  },
+  "synthetic_full_run": {
+    "passed": 1,
+    "total": 1
+  },
+  "real_archives_reexecuted": false,
+  "physical": "HOLD",
+  "deployment": "HOLD",
+  "windows": "NOT-RUN",
+  "independent_acceptance": "HOLD",
+  "previous_real_archive_receipt_sha256": "dcbf321e62d19760173aae443fdd8e9874884066e2bfa496a48ee3ab2e662719",
+  "previous_real_archive_receipt_available_this_run": false
+}
