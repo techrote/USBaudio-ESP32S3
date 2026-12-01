@@ -1,0 +1,107 @@
+name: Population native recorder offline qualification
+on:
+  push:
+    branches: ['delivery/population-joint-evidence-001']
+    paths:
+      - '.github/workflows/population-native-recorder-offline.yml'
+permissions:
+  contents: read
+jobs:
+  recorder:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact immutable recorder extraction, locked build and offline self-check
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'population-native-recorder-evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          try {
+            $p = 'delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-source-002/recorder'
+            $pin = 'ea93e190af561bb8da392eec797ddfd7b70a2ed4'
+            git rev-parse HEAD | Set-Content "$evidence/workflow-head.txt"
+            git rev-parse 'HEAD^{tree}' | Set-Content "$evidence/workflow-tree.txt"
+            $pin | Set-Content "$evidence/source-commit.txt"
+            $expected = @{
+            'CaptureQualification.cs' = '3d92dffb3470d0a0babce92bf7a62692098f792b'
+            'ContinuityOracle.cs' = '59834023d55bf4d8ba877e94e092017d40e48fe0'
+            'DirectWasapiCapture.cs' = 'daebc4b1c8f056ace576d5950cd77de1c3347e4e'
+            'EndpointSelection.cs' = '01f5add7443a7396bd88fcfc32bc280f36b2fbee'
+            'PacketTrace.cs' = 'd1a1aff2382a0d2890c36561fd70576e3d050bd3'
+            'Program.cs' = '7f4eb7cfd7ca3e882a8c0a870234c7e0b930bbe3'
+            'README.md' = '7bfd0df408528f39f8094cad5918747345ed762d'
+            'UsbAudioCapture.csproj' = '8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce'
+            'packages.lock.json' = '7ff00eef6cccbc548c50576f90956a4122d2a038'
+            'source-stage.json' = '18c592b9cd2ca3f3b6c5899066d5b1ac18bd9d77'
+            }
+            if ($expected.Count -ne 10) { throw 'Incorrect source denominator' }
+            $clean = Join-Path $env:RUNNER_TEMP ('population-recorder-' + [guid]::NewGuid())
+            New-Item -ItemType Directory -Path $clean | Out-Null
+            git -c core.autocrlf=false -c core.eol=lf archive --format=tar -o "$evidence/exact-source.tar" $pin $p
+            if ($LASTEXITCODE -ne 0) { throw 'Exact archive failed' }
+            tar -xf "$evidence/exact-source.tar" -C $clean
+            if ($LASTEXITCODE -ne 0) { throw 'Extraction failed' }
+            Set-Location "$clean/$p"
+            $actual = @(Get-ChildItem -File -Force)
+            if ($actual.Count -ne $expected.Count -or @(Get-ChildItem -Directory -Force).Count -ne 0) { throw 'Unexpected extraction inventory' }
+            $sourceRows = @()
+            foreach ($file in $actual) {
+              if (!$expected.ContainsKey($file.Name)) { throw "Unexpected source: $($file.Name)" }
+              $blob = git hash-object --no-filters $file.FullName
+              if ($LASTEXITCODE -ne 0 -or $blob -cne $expected[$file.Name]) { throw "Source blob mismatch: $($file.Name)" }
+              $sourceRows += @{ file=$file.Name; blob=$blob; bytes=$file.Length; sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant() }
+            }
+            $m = Get-Content -Raw source-stage.json | ConvertFrom-Json
+            if (@($m.outputs.PSObject.Properties).Count -ne 8) { throw 'Wrong stage denominator' }
+            foreach ($f in $m.outputs.PSObject.Properties) {
+              if ($expected[$f.Name] -cne $f.Value.blob -or (Get-FileHash -Algorithm SHA256 -LiteralPath $f.Name).Hash.ToLowerInvariant() -cne $f.Value.sha256 -or (Get-Item -LiteralPath $f.Name).Length -ne $f.Value.bytes) { throw "Stage mismatch: $($f.Name)" }
+            }
+            ConvertTo-Json -InputObject $sourceRows -Depth 4 | Set-Content "$evidence/source-inventory.json"
+            $sdks = @(dotnet --list-sdks)
+            if ($LASTEXITCODE -ne 0) { throw 'SDK listing failed' }
+            $sdks | Set-Content "$evidence/sdks.txt"
+            $sdk = $sdks | ForEach-Object { if ($_ -match '^(8\.0\.\d+)\s') { $Matches[1] } } | Sort-Object { [version]$_ } -Descending | Select-Object -First 1
+            if (!$sdk) { throw 'Installed .NET 8 SDK required' }
+            @{ sdk=@{ version=$sdk; rollForward='disable' } } | ConvertTo-Json | Set-Content "$clean/global.json"
+            $selected = dotnet --version
+            if ($LASTEXITCODE -ne 0 -or $selected -ne $sdk) { throw 'Wrong SDK selected' }
+            dotnet --info | Set-Content "$evidence/runtime.txt"
+            if ($LASTEXITCODE -ne 0) { throw 'SDK info failed' }
+            dotnet restore UsbAudioCapture.csproj --locked-mode *> "$evidence/restore.log"
+            if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed' }
+            dotnet build UsbAudioCapture.csproj --no-restore -c Release *> "$evidence/build.log"
+            if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
+            $bin = Join-Path (Get-Location) 'bin/Release/net8.0-windows'
+            $dll = Join-Path $bin 'UsbAudioCapture.dll'
+            dotnet $dll --self-check 1> "$evidence/self-check.json" 2> "$evidence/self-check.stderr"
+            if ($LASTEXITCODE -ne 0) { throw 'Offline self-check failed' }
+            $j = Get-Content -Raw "$evidence/self-check.json" | ConvertFrom-Json
+            if ($j.schema -cne 'usb-audio-capture-self-check-v3' -or $j.outcome -cne 'PASS' -or $j.hardwareAccessed -isnot [bool] -or $j.hardwareAccessed -ne $false -or $j.packetTrace.outcome -cne 'PASS' -or $j.packetTrace.cases -ne 5 -or $j.packetTrace.hardwareAccessed -isnot [bool] -or $j.packetTrace.hardwareAccessed -ne $false -or $j.captureQualification.outcome -cne 'PASS') { throw 'Unexpected self-check receipt' }
+            $families = @(@{obj=$j.continuityOracle.negativeChecks; count=9}, @{obj=$j.endpointSelection; count=6}, @{obj=$j.captureQualification.negativeChecks; count=14})
+            foreach ($family in $families) {
+              $props = @($family.obj.PSObject.Properties)
+              if ($props.Count -ne $family.count) { throw 'Unexpected self-check field count' }
+              foreach ($prop in $props) { if ($prop.Value -isnot [bool] -or !$prop.Value) { throw "Self-check field refused: $($prop.Name)" } }
+            }
+            foreach ($row in $sourceRows) {
+              if ((Get-FileHash -Algorithm SHA256 -LiteralPath $row.file).Hash.ToLowerInvariant() -cne $row.sha256) { throw "Source changed during build: $($row.file)" }
+            }
+            Copy-Item -Recurse -LiteralPath $bin -Destination "$evidence/native-build"
+            @{schema='population-native-recorder-offline-v1'; outcome='PASS'; source=$pin; workflow_head=$env:GITHUB_SHA; sdk=$sdk; source_files=10; stage_outputs=8; packet_trace_cases=5; continuity_negative_checks=9; endpoint_checks=6; qualification_negative_checks=14; native_build='PASS'; physical='HOLD'; hardwareAccessed=$false; naudio_wav_interop='SEPARATE-SPEECH-GATE'} | ConvertTo-Json | Set-Content "$evidence/receipt.json"
+          } finally {
+            Set-Location $evidence
+            Get-ChildItem -File -Recurse | Where-Object Name -ne 'SHA256SUMS' | Sort-Object FullName | ForEach-Object {
+              $rel = [IO.Path]::GetRelativePath($evidence, $_.FullName).Replace('\','/')
+              "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $rel"
+            } | Set-Content SHA256SUMS
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: population-native-recorder-offline-evidence
+          path: population-native-recorder-evidence/
+          if-no-files-found: error
