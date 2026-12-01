@@ -24,15 +24,16 @@ jobs:
           git rev-parse HEAD | Set-Content "$evidence/source.txt"
           git rev-parse 'HEAD^{tree}' | Set-Content "$evidence/tree.txt"
           $d = 'delivery/TTS-STATUS-SEMANTICS-001'
-          git archive --format=tar -o "$evidence/exact-source.tar" HEAD $d delivery/TTS-CAPTURE-RECEIPT-001
+          git -c core.autocrlf=false -c core.eol=lf archive --format=tar -o "$evidence/exact-source.tar" HEAD $d delivery/TTS-CAPTURE-RECEIPT-001
           if ($LASTEXITCODE -ne 0) { throw 'archive failed' }
           $clean = Join-Path $env:RUNNER_TEMP ('tts-naudio-' + [guid]::NewGuid())
           New-Item -ItemType Directory -Path $clean | Out-Null
           tar -xf "$evidence/exact-source.tar" -C $clean
           if ($LASTEXITCODE -ne 0) { throw 'extraction failed' }
           Set-Location "$clean/$d/naudio-custody"
-          if ((git hash-object UsbAudioCapture.csproj) -ne '8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce') { throw 'project pin mismatch' }
-          if ((git hash-object packages.lock.json) -ne '7ff00eef6cccbc548c50576f90956a4122d2a038') { throw 'lock pin mismatch' }
+          if ((git hash-object --no-filters UsbAudioCapture.csproj) -ne '8bc06dc235da6ea166721e6e6463b9fb7b5ba1ce') { throw 'project pin mismatch' }
+          if ((git hash-object --no-filters packages.lock.json) -ne '7ff00eef6cccbc548c50576f90956a4122d2a038') { throw 'lock pin mismatch' }
+          if ((git hash-object --no-filters ../full-paired-consistency-custody.py) -ne '1f05a48a695bb330caacfb2a201da1bd1447501c') { throw 'fixture pin mismatch' }
           dotnet --version | Set-Content "$evidence/runtime.txt"
           if ($LASTEXITCODE -ne 0) { throw 'SDK unavailable' }
           python --version | Add-Content "$evidence/runtime.txt"
