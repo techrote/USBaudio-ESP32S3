@@ -1,0 +1,11 @@
+# Joined evaluator 003 overlay — Draft/HOLD
+
+This additive overlay extends immutable joined evaluator 002 (e5ed3d623d8451b7dbf4ae9f543f2a61f20c195d). It does not replace the 002 manifest or change its 13-suite contract. The two Speech sources and donor documentation are exact Git blobs from 0bed227311adc238976071f468ff7c30728acbe2, handed off on #38 comment 7323359174.
+
+Historical donor evidence: run 46729302729, artifact 15532481718, ZIP SHA-256 9702e870c02c693b717bfbf60ab0ff5e5c6ec15b4089905762b80d5114632a88; result.json SHA-256 ea04b19f3645c8644182090a60fa03dc47f2c574aed5fe0b2a7ff1871cd70400. Population downloaded this artifact and checked six internal hashes, 10 source blobs, 48 unique records, 12 per identity, empty stderr. This is historical donor evidence, not a new replay.
+
+The branch-scoped standard Linux workflow authenticates the original 002 external anchors, checks the immutable subtree, archives and extracts 002, the receipt verifier and this overlay, runs 002's 13 suites, and checks its returned receipt. It separately copies the authenticated package into a disposable working directory and adds the exact two overlay source files to TTS-STATUS-SEMANTICS-001, then executes the full paired fixture using the unchanged Population adapter. All 48 controls and physical HOLD are checked. No original package, firmware, or Speech path is edited. Aggregate PASS requires both replay paths. Preserve the returned logs including failures.
+
+Manual reproduction: after authenticating and extracting 002 as described in its REPLAY-002.md, run its replay and optional sibling receipt verifier. For the overlay, copy the authenticated 002 package to a fresh disposable directory and copy the two pinned .py files from this overlay into its TTS-STATUS-SEMANTICS-001 directory. Execute python -B TTS-STATUS-SEMANTICS-001/full-paired-consistency-custody.py population/normalize_trace.py from that disposable directory. The fixture authenticates its dependencies before use. Do not run verify_package.py on the modified disposable overlay as though it were the original package.
+
+No Windows native compilation, NAudio-output compatibility, physical USB, release or promotion acceptance is claimed here.

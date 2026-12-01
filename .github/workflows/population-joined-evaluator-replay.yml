@@ -1,0 +1,73 @@
+name: Population joined evaluator clean extraction
+on:
+  push:
+    branches: ['delivery/population-joint-evidence-001']
+    paths:
+      - '.github/workflows/population-joined-evaluator-replay.yml'
+      - 'delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-003-overlay/**'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate exact package and replay both scopes
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/population-replay-evidence"
+          mkdir -p "$evidence"
+          git rev-parse HEAD > "$evidence/source.txt"
+          git rev-parse HEAD^{tree} > "$evidence/tree.txt"
+          python3 --version > "$evidence/runtime.txt"
+          node --version >> "$evidence/runtime.txt"
+          p=delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-source-002
+          o=delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-003-overlay
+          v=delivery/USB-AUDIO-POPULATION-JOINT-001/joined-evaluator-receipt-check-001
+          test "$(git rev-parse HEAD:$p)" = 477ebf37cfe380dfdac256cb9d50dc4721742470
+          git archive --format=tar HEAD "$p" "$o" "$v" > "$evidence/exact-source.tar"
+          clean="$(mktemp -d)"
+          tar -xf "$evidence/exact-source.tar" -C "$clean"
+          cd "$clean"
+          printf '%s  %s\n' \
+            01e0282cbb9d570dadfa88b1d4aada41ada0306087515077825a03cab38cd9cf "$p/package-manifest.json" \
+            8b432d6b58850524a4bc594d1da47ba0f2234fd79f240b38f30ff3e572cb3a96 "$p/verify_package.py" \
+            607b45e9d7cfaa19fbcf395f43e7125612e762c5da9f48e6843c1feec1d38ded "$p/replay_package.py" | sha256sum -c -
+          test "$(git hash-object "$v/verify_replay.py")" = aac8c6163206ccfccb136cbc0cf2f93388170329
+          test "$(git hash-object "$o/full-paired-consistency-custody.py")" = 1f05a48a695bb330caacfb2a201da1bd1447501c
+          test "$(git hash-object "$o/coherent_paired_recorder.py")" = f36c02bdffe179356668d798b010cc3122a11acd
+          python3 -B "$p/verify_package.py" "$p" | tee "$evidence/package-admission.log"
+          status=0
+          python3 -B "$p/replay_package.py" "$p" "$evidence/replay-002" \
+            --manifest-sha256 01e0282cbb9d570dadfa88b1d4aada41ada0306087515077825a03cab38cd9cf \
+            --verifier-sha256 8b432d6b58850524a4bc594d1da47ba0f2234fd79f240b38f30ff3e572cb3a96 \
+            --timeout 180 > "$evidence/runner.log" 2>&1 || status=1
+          python3 -B "$v/verify_replay.py" "$evidence/replay-002" > "$evidence/receipt-verifier.log" 2>&1 || status=1
+          cp -a "$p" "$clean/overlay-working"
+          cp "$o/full-paired-consistency-custody.py" "$o/coherent_paired_recorder.py" "$clean/overlay-working/TTS-STATUS-SEMANTICS-001/"
+          cd "$clean/overlay-working"
+          python3 -B TTS-STATUS-SEMANTICS-001/full-paired-consistency-custody.py population/normalize_trace.py > "$evidence/speech-003.json" 2> "$evidence/speech-003.stderr" || status=1
+          python3 - "$evidence/speech-003.json" <<'PY' || status=1
+          import json, sys
+          from collections import Counter
+          j = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert j["result"] == "PASS" and j["physical"] == "HOLD" and j["controls"] == 48
+          assert len(j["results"]) == 48 and all(x["result"] == "PASS" for x in j["results"])
+          assert Counter(x["specimen"] for x in j["results"]) == dict.fromkeys(("TTS-01-microvox", "TTS-02-lpc-speak", "TTS-03-neurovox", "TTS-04-polyglot"), 12)
+          assert len({(x["specimen"],x["case"],x.get("position")) for x in j["results"]}) == 48
+          PY
+          cd "$clean"
+          python3 -B "$p/verify_package.py" "$p" > "$evidence/package-final.log" || status=1
+          cd "$evidence"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: population-joined-replay-evidence
+          path: population-replay-evidence/
+          if-no-files-found: error
