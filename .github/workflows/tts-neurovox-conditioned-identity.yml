@@ -1,0 +1,61 @@
+name: NEUROVOX conditioned USB identity
+on:
+  pull_request:
+    paths:
+      - 'delivery/TTS-NEUROVOX-CONDITIONED-IDENTITY-001/**'
+      - '.github/workflows/tts-neurovox-conditioned-identity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tts-neurovox-conditioned-identity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  target:
+    name: Descriptor successor / ${{ matrix.specimen }}
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {specimen: TTS-03-neurovox, pin: 2000f4209cae74401e2f833df6547ef75ee58357}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.pin }}
+          path: source
+          persist-credentials: false
+      - name: Verify exact source overlay, build and audit compiled descriptor
+        shell: bash
+        env:
+          SPECIMEN: ${{ matrix.specimen }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/source"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/candidate"
+          source "$IDF_PATH/export.sh"
+          test "$(git -C "$IDF_PATH" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          mkdir -p out
+          TOOL="$GITHUB_WORKSPACE/candidate/delivery/TTS-NEUROVOX-CONDITIONED-IDENTITY-001/identity.py"
+          python3 "$TOOL" selftest | tee out/regression.txt
+          git -C candidate rev-parse HEAD > out/candidate-commit.txt
+          git -C "$IDF_PATH" rev-parse HEAD > out/idf-commit.txt
+          xtensa-esp32s3-elf-gcc --version > out/compiler.txt
+          python3 "$TOOL" prepare --specimen "$SPECIMEN" --root source --out out
+          bash "source/specimens/tts/$SPECIMEN/firmware/build.sh"
+          idf.py -C "source/specimens/tts/$SPECIMEN/firmware" size | tee out/size.txt
+          python3 source/tools/tts/target_receipt.py --specimen "$SPECIMEN" --source "$(git -C source rev-parse HEAD)" --out out
+          python3 "$TOOL" audit --specimen "$SPECIMEN" --out out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tts-conditioned-identity-${{ matrix.specimen }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30

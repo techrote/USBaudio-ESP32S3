@@ -1,0 +1,16 @@
+# TTS-NEUROVOX-CONDITIONED-IDENTITY-001 — Draft/HOLD
+
+Refs #31 #35 #39 #38. Population allocation agreement: #38 comment 7334066959. Speech claim: #31 comment 7334231010.
+
+This staged successor combines the already-qualified conditioned NEUROVOX source 2000f4209cae74401e2f833df6547ef75ee58357 with the two-file USB identity correction from frozen #39. It does not supersede #39 or the joint evaluator; no automatic repin. Only NEUROVOX is built. All other rows in identity.py are retained solely for allocation regression controls; its CLI admits only NEUROVOX.
+
+- Donor target artifact: [15421127860](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46506949573/artifacts/15421127860), archive SHA256 879cc0e037c7fa701d163d0034cfadeae3ec76ce1617cc0bee4a1fc226196716 (GitHub metadata).
+- Existing donor evidence: [research 46506949573](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46506949573) and [foundry 46506949484](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46506949484), completed success. Original synthetic training/weights, predictor, DC blocker, smooth knee and qualification remain unchanged. Native donor is already qualified; no native campaign rerun for descriptor-only changes.
+- The overlay tool derives from #39 749df2948312c275be0d911df18d62a3a3a61b3e, original blob 6bee9d3b1ef57b26d9befe059eeb6c2b2196a158. Only the NEUROVOX source/artifact tuple and allowed CLI specimen are changed. Both exact donor source blob preimages and single substitution sites were verified before staging.
+- VID 303A, old PID 80B3, new PID 80C3. Repository-local reservation only, not external vendor allocation. Prior NEUROVOX 80C3 firmware is an alternative, not a simultaneous distinct profile. Never install both as distinct identities in the same collection.
+
+## Build and evidence
+
+Run the dedicated workflow or replicate its steps: exact clean donor checkout, pinned ESP-IDF 5.5.6 commit 880a203ae603d08a94d06aa01e0d6761958e5e9e, original dependencies and no-PSRAM target. Run identity.py selftest, then prepare --specimen TTS-03-neurovox --root SOURCE --out OUT, build the donor firmware using its original build.sh, use its original target_receipt.py with the local overlay SHA, and run identity.py audit --specimen TTS-03-neurovox --out OUT. The two-file overlay uses exact source blobs, rejects wrong/dirty checkouts, records the deterministic local tree and commit, and checks the unique corrected compiled device descriptor and unchanged 211-byte configuration, target identity/no-PSRAM and all three flash image hashes. No source/model/transport/dependency change beyond PID and required macro. Target qualification pending actual workflow and artifact review; physical enumeration, capture/CDC, timing, intelligibility, installation and release NOT-RUN/HOLD. Use existing owner physical procedure on separately authorized identified board, with low gain and no automatic flash, driver changes or device mutation.
+
+Preserve original and conditioned audition A/B evidence, previous four-engine collection, adverse evidence and independent acceptance requirement. Handoff to Population only after exact target artifact adjudication, not an authorization to promote. POLYGLOT remains separate.
