@@ -1,0 +1,29 @@
+{
+  "outcome": "OFFLINE-EVIDENCE-CONSISTENT",
+  "historical_hosted_run": 46771258230,
+  "historical_conclusion": "failure",
+  "workflow_head": "93fe70f2f44851d2a4d6a4a8fcb8ff4901ebd028",
+  "artifact_sha256": "f7d6c4a1e5b359db0e72e9241466bfe5b4c8967500c4bac3c116cdffb8aab3e1",
+  "original_zip_sha256": "eb336c0b93876afdba08a0952797bb2b8fd151bab49b24728eb37d86773bfc1b",
+  "windows_zip_sha256": "40ceb559a30b8032dc3f8e9e24ce279943817445591c498134945109431be107",
+  "exact_payload_files": 83,
+  "returned_evidence_hashes": 35,
+  "native_self_check": "PASS",
+  "replay_suites": 13,
+  "replay_steps": 16,
+  "speech_controls": 48,
+  "runtime": {
+    "python": {
+      "actual": "3.12.10",
+      "reference": "3.14.4"
+    },
+    "node": {
+      "actual": "v22.23.5",
+      "reference": "v24.22.3"
+    }
+  },
+  "gallery_included": false,
+  "independent_acceptance": "HOLD",
+  "physical": "HOLD",
+  "release": "HOLD"
+}
