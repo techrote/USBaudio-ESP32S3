@@ -20,14 +20,20 @@ uint32_t tud_cdc_write(const void *p,uint32_t n){
 }
 uint32_t tud_cdc_write_flush(void){return 0;}
 uint32_t tud_cdc_available(void){return rx&&*rx;}
-int32_t tud_cdc_read_char(void){return rx&&*rx?(unsigned char)*rx++:-1;}
+int32_t tud_cdc_read_char(void){
+    if(!rx||!*rx)return -1;
+    int32_t byte=(unsigned char)*rx++;
+    if(!*rx)rx=NULL; /* release borrowed command buffer at complete consumption */
+    return byte;
+}
 uint16_t tud_audio_write(const void *p,uint16_t n){
     assert(n==sizeof captured);memcpy(captured,p,n);return n;
 }
 static void pump(void){for(unsigned i=0;i<100;++i)usb_service();}
 static void step(void){synth_step();pump();}
 static void send(const char *s){
-    assert(!rx||!*rx);used=0;tx[0]=0;rx=s;pump();assert(!rx||!*rx);step();
+    assert(!rx);assert(s&&*s);used=0;tx[0]=0;rx=s;
+    printf("sending=%s",s);pump();assert(!rx);step();
     assert(strstr(tx,"ACK id="));printf("command=%sresponse=%s",s,tx);
 }
 static unsigned receive(void){
@@ -111,6 +117,7 @@ static void upload(bool corrupt){
     control("PGSTATUS\n",expected);
 }
 int main(int argc,char **argv){
+    assert(setvbuf(stdout,NULL,_IONBF,0)==0);
     assert(argc==2);
     const bool phon=!strcmp(argv[1],"phon");
     assert(phon||!strcmp(argv[1],"text"));

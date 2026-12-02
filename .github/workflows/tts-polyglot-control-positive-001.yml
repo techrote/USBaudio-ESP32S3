@@ -12,15 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - name: Authenticate frozen inputs and execute proposed correction
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = cd5857997751742be3bf857c2891b9ab6c429066
-          test "$(git rev-parse HEAD^^)" = 10ae10fcf0f9be9714c8fabb9a289f5cb16968c1
-          test -z "$(git diff HEAD^^ HEAD -- specimens support tests)"
+          test "$(git rev-parse HEAD^)" = 70ce7ae03f1b846b9635a2ebb48b667cce40b955
+          test "$(git rev-parse HEAD^^)" = cd5857997751742be3bf857c2891b9ab6c429066
+          test "$(git rev-parse HEAD^^^)" = 10ae10fcf0f9be9714c8fabb9a289f5cb16968c1
+          test -z "$(git diff HEAD^^^ HEAD -- specimens support tests)"
+          test "$(git rev-parse HEAD:delivery/tts-polyglot-control-positive-001/apply.py)" = ee3c47eca3bbcb2021463b7cd71ffddcb4049b94
           python delivery/tts-polyglot-control-positive-001/apply.py
           mkdir -p out/polyglot-control-witness
           git rev-parse HEAD > out/polyglot-control-witness/head.txt
@@ -32,8 +34,10 @@ jobs:
             support/tts-uac-cdc/audio_queue.c support/tts-uac-cdc/transport_core.c support/tts-frontend/tts_frontend.c \
             "$pg/polyglot.c" "$pg/firmware/main/engine_binding.c" delivery/tts-polyglot-control-positive-001/witness.c \
             -lm -o out/polyglot-control-witness/witness
-          out/polyglot-control-witness/witness phon | tee out/polyglot-control-witness/phon.log
-          out/polyglot-control-witness/witness text | tee out/polyglot-control-witness/text.log
+          status=0
+          out/polyglot-control-witness/witness phon 2>&1 | tee out/polyglot-control-witness/phon.log || status=1
+          out/polyglot-control-witness/witness text 2>&1 | tee out/polyglot-control-witness/text.log || status=1
+          exit "$status"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
