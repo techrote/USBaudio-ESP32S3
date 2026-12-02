@@ -42,6 +42,8 @@ class Audition(HTMLParser):
         self.links = []
 
     def handle_starttag(self, tag, attrs):
+        if tag == 'audio':
+            require(len(attrs) == len({name for name, _ in attrs}), 'duplicate audio attributes')
         attrs = dict(attrs)
         if tag == 'audio':
             require('controls' in attrs and 'autoplay' not in attrs, 'unsafe audition control')

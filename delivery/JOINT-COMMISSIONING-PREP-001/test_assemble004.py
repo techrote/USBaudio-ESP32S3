@@ -77,7 +77,7 @@ class Assembly(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'handoff pin digest'):a.assemble(bp,sp,stage,pin,'0'*64,root/'refused.zip')
 
     def test_ordinary_speech_gallery(self):
-        for kind in ('original-download', 'full-level', 'duplicate', 'encoded-duplicate'):
+        for kind in ('original-download', 'full-level', 'duplicate', 'encoded-duplicate', 'duplicate-src-attribute'):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 bp, sp, stage, pins, base, speech = prepare(root)
@@ -93,6 +93,8 @@ class Assembly(unittest.TestCase):
                     page = page.replace(src(first), src(original), 1)
                 elif kind == 'duplicate':
                     page = page.replace(src(second), src(first), 1)
+                elif kind == 'duplicate-src-attribute':
+                    page = page.replace(src(first), src(original)+b' '+src(first), 1)
                 else:
                     page = page.replace(src(second), src(first.replace('audio-preview', '%61udio-preview')), 1)
                 speech['index.html'] = page
@@ -107,7 +109,9 @@ class Assembly(unittest.TestCase):
                         with zipfile.ZipFile(out) as z:
                             self.assertIn(('href="'+original+'" download').encode(), z.read('speech/index.html'))
                     else:
-                        with self.assertRaisesRegex(ValueError, 'speech gallery must reference each attenuated preview exactly once'):
+                        error = ('duplicate audio attributes' if kind == 'duplicate-src-attribute' else
+                                 'speech gallery must reference each attenuated preview exactly once')
+                        with self.assertRaisesRegex(ValueError, error):
                             a.assemble(bp, sp, stage, pin, a.digest(pin), out)
                         self.assertFalse(out.exists())
 
