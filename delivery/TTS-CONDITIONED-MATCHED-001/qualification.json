@@ -1,0 +1,16 @@
+{
+  "input_sha256": "83ba31a110740296c90d54cf88a43cb3ef76398afaf88a2ce45d0ed27558d795",
+  "html_sha256": "1d0130e2273d3c40fee34e8c309f2a87d7b8147d42bde585e99c58bb6a6bf796",
+  "generator_sha256": "3fe0fc456875c9bdb29998dbbbd9ec794a22b9bdeaff30d76cf727271eaf5b83",
+  "matched_stimuli": 17,
+  "primary": 68,
+  "research_controls": 51,
+  "unique_preview_links_and_pcm_reads": 119,
+  "bad_input_refusals": 3,
+  "no_autoplay": true,
+  "browser_file_navigation": "BLOCKED: Chromium ERR_BLOCKED_BY_ADMINISTRATOR",
+  "browser_playback": "NOT-RUN",
+  "windows": "NOT-RUN",
+  "physical": "NOT-RUN",
+  "human_audition": "NOT-RUN"
+}
