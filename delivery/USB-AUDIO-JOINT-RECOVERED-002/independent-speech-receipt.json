@@ -1,0 +1,33 @@
+{
+  "assembler_sha256": "a540c6dc84ffc1676b072d9e2e834514a583c5d6145fb1be84dff344ab55685f",
+  "browser_playback": "NOT-RUN",
+  "bytes": 424551992,
+  "clean_extraction": "PASS",
+  "direct_donor_member_matches": {
+    "population": 1120,
+    "speech": 359,
+    "windows": 83
+  },
+  "execution_note": "Initial invocation timed out after authenticated staging; resumed manifest, exact deterministic ZIP serialization, then unchanged verifier in separate bounded calls.",
+  "files": 1669,
+  "gallery_links": 211,
+  "manifest_entries": 1668,
+  "max_relative_path": 149,
+  "original_combined_sha256_match": true,
+  "physical": "NOT-RUN",
+  "release": "HOLD",
+  "sha256": "fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c",
+  "speech_formats": [
+    [
+      1,
+      48000,
+      2
+    ]
+  ],
+  "speech_frames": 25491036,
+  "speech_gallery_links": 302,
+  "speech_gallery_manual_audio_controls": 150,
+  "speech_pcm_pairs_exact": 150,
+  "speech_preview_max_abs_pcm16": 3891,
+  "windows_combined_extraction": "NOT-RUN"
+}

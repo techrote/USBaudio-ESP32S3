@@ -1,0 +1,46 @@
+{
+  "candidate": "USB-AUDIO-JOINT-RECOVERED-002",
+  "historical_joint_recovery": "NOT-CLAIMED",
+  "historical_unmodified_pins": {
+    "joint": "536a9952b7c37813bca82861b1429a6a5f44515d47f55b6a3a836b246a964955",
+    "population": "beba2ec29bf2f75518e4585b80cbf94a408630b31a5a1ebd8f6f99648b9cc476"
+  },
+  "independent_acceptance": "HOLD",
+  "inputs": {
+    "population": {
+      "archive_sha256": "ca23ab2431bd5979892a3f83df8ea101220bcfad2daaf0dea6e8c5f4d7c921c7",
+      "files": 1120,
+      "manifest_sha256": "753fc0d93442172346ad33168194b27d36b11db1f00a8d0ece2b4cc8584dadb7"
+    },
+    "speech": {
+      "archive_sha256": "17c330d2b4bb92c768b234131be7769d2ee5ec9d6e33d3b07c707ac12ddb3994",
+      "files": 359,
+      "manifest_sha256": "1bfc3a6ac5f73029b776d202c81a56c4ae64eb242fa98b1b6ea9cc2926fb22fb"
+    },
+    "windows": {
+      "archive_sha256": "eb336c0b93876afdba08a0952797bb2b8fd151bab49b24728eb37d86773bfc1b",
+      "files": 83,
+      "manifest_sha256": "62225bbfad0301475adc73e9d344fac546860f0886667c37c8e59af06b32cfd8"
+    }
+  },
+  "physical_streaming": "NOT-RUN",
+  "population_preview_peak_pcm16": 2617,
+  "population_previews": 103,
+  "release": "HOLD",
+  "source_candidates": {
+    "population": "a2a1e172adaf7cc57eb27d408bbe761743f9bc58",
+    "speech_identity": "749df2948312c275be0d911df18d62a3a3a61b3e",
+    "windows_adjudication": "4b989e0627b2325f84ddbf8da7f8e3b1e038ec4a"
+  },
+  "speech_originals": 150,
+  "speech_previews": 150,
+  "verification": {
+    "bytes": 424551992,
+    "clean_extraction": "PASS",
+    "files": 1669,
+    "gallery_links": 211,
+    "manifest_entries": 1668,
+    "max_relative_path": 149,
+    "sha256": "fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c"
+  }
+}
