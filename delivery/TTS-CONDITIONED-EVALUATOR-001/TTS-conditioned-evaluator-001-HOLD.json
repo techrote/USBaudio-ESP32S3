@@ -1,0 +1,21 @@
+{
+  "candidate": "TTS-CONDITIONED-EVALUATOR-001",
+  "archive_sha256": "83ba31a110740296c90d54cf88a43cb3ef76398afaf88a2ce45d0ed27558d795",
+  "archive_bytes": 104986702,
+  "source_joint_sha256": "fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c",
+  "inputs": {
+    "15421127860": "879cc0e037c7fa701d163d0034cfadeae3ec76ce1617cc0bee4a1fc226196716",
+    "15419174674": "1738eac82da938525d14518c7647374fede400577660204f71e3e3d683dd1e14",
+    "15569085250": "fdcf315129f9c72e904cc3d98c10f8ee43624892e3710130dfaefe497adf30ac"
+  },
+  "unchanged_non_neurovox_files": 189,
+  "unchanged_non_neurovox_wav_pairs": 74,
+  "conditioned_wav_pairs": 76,
+  "firmware_profiles": 4,
+  "manifest_entries": 358,
+  "extracted_files": 359,
+  "gallery_links": 302,
+  "outcome": "PASS",
+  "physical": "NOT-RUN",
+  "independent_package_acceptance": "HOLD"
+}
