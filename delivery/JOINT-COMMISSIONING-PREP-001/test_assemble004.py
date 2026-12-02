@@ -76,6 +76,41 @@ class Assembly(unittest.TestCase):
                     self.assertFalse(dest.exists())
                 with self.assertRaisesRegex(ValueError,'handoff pin digest'):a.assemble(bp,sp,stage,pin,'0'*64,root/'refused.zip')
 
+    def test_ordinary_speech_gallery(self):
+        for kind in ('original-download', 'full-level', 'duplicate', 'encoded-duplicate'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                bp, sp, stage, pins, base, speech = prepare(root)
+                rows = json.loads(speech['receipt.json'])['native_wavs']
+                first, second = rows[0]['preview'], rows[1]['preview']
+                original = rows[0]['original']
+                def src(path):
+                    return ('src="'+path+'"').encode()
+                page = speech['index.html']
+                if kind == 'original-download':
+                    page += ('<a href="'+original+'" download>Original WAV</a>').encode()
+                elif kind == 'full-level':
+                    page = page.replace(src(first), src(original), 1)
+                elif kind == 'duplicate':
+                    page = page.replace(src(second), src(first), 1)
+                else:
+                    page = page.replace(src(second), src(first.replace('audio-preview', '%61udio-preview')), 1)
+                speech['index.html'] = page
+                speech['SHA256SUMS.txt'] = a.manifest({k:v for k,v in speech.items() if k != 'SHA256SUMS.txt'})
+                old = {k[7:]:v for k,v in base.items() if k.startswith('speech/')}
+                pins['speech_changes'] = {k:[a.sha(old[k]) if k in old else None, a.sha(speech[k]) if k in speech else None] for k in old.keys() | speech.keys() if old.get(k) != speech.get(k)}
+                sp.unlink(); zipmap(sp, speech); pins['speech_sha256'] = a.digest(sp)
+                pin = root/'pins.json'; pin.write_text(json.dumps(pins)); out = root/'out.zip'
+                with patch.multiple(a, BASE_SHA=a.digest(bp), BASE_COUNT=len(base)):
+                    if kind == 'original-download':
+                        a.assemble(bp, sp, stage, pin, a.digest(pin), out)
+                        with zipfile.ZipFile(out) as z:
+                            self.assertIn(('href="'+original+'" download').encode(), z.read('speech/index.html'))
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'speech gallery must reference each attenuated preview exactly once'):
+                            a.assemble(bp, sp, stage, pin, a.digest(pin), out)
+                        self.assertFalse(out.exists())
+
     def test_windows_path_aliases(self):
         for names in [['A/x','a/y'],['x/y','x'],['x','x/y'],['COM¹.bin'],['../bad']]:
             with self.subTest(names=names),self.assertRaises(ValueError):a.namesafe(names)

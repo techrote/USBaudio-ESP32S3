@@ -102,6 +102,13 @@ def replace_speech(base, speech, pins):
         pp,a = pcm(speech[k]); pq,b = pcm(speech[v]); require(pp == pq and len(a) == r['frames'] and 0 < max(map(abs,a), default=0) < 32767, 'WAV shape/level')
         require(all((x//8 if x >= 0 else -((-x)//8)) == y for x,y in zip(a,b)), 'preview attenuation')
     gallery(speech, 'index.html', len(rows))
+    page = overlay.Audition()
+    page.feed(speech['index.html'].decode())
+    page.close()
+    expected = {r['preview'] for r in rows}
+    actual = [unquote(p) if isinstance(p, str) else None for p in page.audio]
+    require(len(actual) == len(expected) and set(actual) == expected,
+            'speech gallery must reference each attenuated preview exactly once')
     result = {k:v for k,v in base.items() if not k.startswith('speech/') and k != 'SHA256SUMS'}
     result.update({'speech/'+k:v for k,v in speech.items()}); result['SHA256SUMS'] = manifest(result)
     return result
