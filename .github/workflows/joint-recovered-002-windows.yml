@@ -46,7 +46,7 @@ jobs:
           for f in assemble_windows_evaluator.py START-HERE.md; do git show "$W:$p/windows-evaluator-001/$f" > "$D/windows/$f"; done
           echo "7c9646fabca4a27aae4ceee202d8260cf769595ea885d48ecfab634e2d431e81  $D/pop/population_assembler.py" | sha256sum -c -
           echo "88428dd387576dafbd6baecaf6a007de5d2f602a61d88f1407dc9f1e4aa1901c  $D/pop/population.json" | sha256sum -c -
-          echo "7e64d50fb7bdb703768748fd1354feddcd84738abec5a78422b82c5d46b80dc9  $D/speech/assemble-recovery.py" | sha256sum -c -
+          echo "7e64d50fb7bdb703768748fd1354feddcd84738abec5a78422b82c5e46b80dc9  $D/speech/assemble-recovery.py" | sha256sum -c -
           echo "ddc09ecd3997a5c9db59512cf0ddfbe685b9feb798b46459f20bb11aff0c9cf3  $D/speech/recovered-tts-input.json" | sha256sum -c -
           test "$(git hash-object --no-filters "$D/windows/assemble_windows_evaluator.py")" = 7419a6276f2a87cf485f8da65962d259c1d6a375
           test "$(git hash-object --no-filters "$D/windows/START-HERE.md")" = bae641e9cfd247aff732f2dd06e9613f2a5095c2
