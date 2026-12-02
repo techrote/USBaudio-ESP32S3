@@ -1,0 +1,150 @@
+name: Exact joint 002 Windows admission
+on:
+  pull_request:
+    branches: ['delivery/joint-recovered-002']
+    paths:
+      - '.github/workflows/joint-recovered-002-windows.yml'
+      - 'delivery/USB-AUDIO-JOINT-RECOVERED-002/windows-admission/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-input:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Retrieve pinned original wrappers and construct exact joint archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: UTC
+        run: |
+          set -euo pipefail
+          umask 022
+          python -c 'import sys,zlib; print(sys.version, zlib.ZLIB_VERSION,zlib.ZLIB_RUNTIME_VERSION)'
+          D="$RUNNER_TEMP/joint"
+          mkdir -p "$D"/{inputs,pop,speech,windows,out} evidence
+          P=59696b1f61d4b6cbe09f21dd434c0b047be05d3e
+          S=bc4dc33d0f563f99bb5a1868cf4a18cecc4587d5
+          W=42544fb700c1ee44ce72b3989c64e70f39767061
+          for ref in "$P" "$S" "$W"; do
+            git cat-file -e "$ref^{commit}" || git fetch --depth=1 origin "$ref"
+          done
+          p=delivery/USB-AUDIO-POPULATION-JOINT-001
+          s=delivery/TTS-CORRECTED-RECONSTRUCTION-001
+          git show "$P:$p/population_assembler.py" > "$D/pop/population_assembler.py"
+          git show "$P:$p/cumulative-receipt.json" > "$D/pop/population.json"
+          for f in assemble-recovery.py recovered-tts-input.json; do git show "$S:$s/$f" > "$D/speech/$f"; done
+          for f in assemble_windows_evaluator.py START-HERE.md; do git show "$W:$p/windows-evaluator-001/$f" > "$D/windows/$f"; done
+          echo "7c9646fabca4a27aae4ceee202d8260cf769595ea885d48ecfab634e2d431e81  $D/pop/population_assembler.py" | sha256sum -c -
+          echo "88428dd387576dafbd6baecaf6a007de5d2f602a61d88f1407dc9f1e4aa1901c  $D/pop/population.json" | sha256sum -c -
+          echo "7e64d50fb7bdb703768748fd1354feddcd84738abec5a78422b82c5d46b80dc9  $D/speech/assemble-recovery.py" | sha256sum -c -
+          echo "ddc09ecd3997a5c9db59512cf0ddfbe685b9feb798b46459f20bb11aff0c9cf3  $D/speech/recovered-tts-input.json" | sha256sum -c -
+          test "$(git hash-object --no-filters "$D/windows/assemble_windows_evaluator.py")" = 7419a6276f2a87cf485f8da65962d259c1d6a375
+          test "$(git hash-object --no-filters "$D/windows/START-HERE.md")" = bae641e9cfd247aff732f2dd06e9613f2a5095c2
+          A=delivery/USB-AUDIO-JOINT-RECOVERED-002
+          echo "a540c6dc84ffc1676b072d9e2e834514a583c5d6145fb1be84dff344ab55685f  $A/assemble.py" | sha256sum -c -
+          fetch() {
+            curl --fail --silent --show-error --location --retry 2 --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' --output "$2" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip"
+            sha256sum "$2" >> evidence/wrapper-hashes.txt
+          }
+          mapfile -t popids < <(python -c 'import json,sys; print("\n".join(str(a["id"]) for a in json.load(open(sys.argv[1]))["artifacts"]))' "$D/pop/population.json")
+          test "${#popids[@]}" = 23
+          for id in "${popids[@]}"; do fetch "$id" "$D/inputs/population-$id.zip"; done
+          for id in 15310607513 15310722092 15310697923 15316805976 15316221122 15316641474 15316346674 15375585996 15374352385 15374292590 15375211324 15536399605 15541714030 15539192475; do
+            fetch "$id" "$D/inputs/github-actions-artifact-$id.zip"
+          done
+          python -B "$D/pop/population_assembler.py" "$D/inputs" "$D/fresh-pop.zip" "$D/fresh-pop.json"
+          python -B "$A/windows-admission/restore_population_zip.py" "$D/fresh-pop.zip" "$D/recovered-pop.zip"
+          python -B "$D/speech/assemble-recovery.py" "$D/inputs" "$D/speech/recovered-tts-input.json" "$D/pop/population.json" "$D/speech/TTS-corrected-HOLD.zip"
+          python -B "$D/windows/assemble_windows_evaluator.py" "$D/inputs" "$D/windows/USBaudio-Windows-evaluator-001-HOLD.zip"
+          python -B "$A/assemble.py" --population "$D/recovered-pop.zip" --speech "$D/speech/TTS-corrected-HOLD.zip" --windows "$D/windows/USBaudio-Windows-evaluator-001-HOLD.zip" --out "$D/out/USBaudio-joint-recovered-002-HOLD.zip" | tee evidence/assembly.json
+          echo "fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c  $D/out/USBaudio-joint-recovered-002-HOLD.zip" | sha256sum -c -
+          git rev-parse HEAD > evidence/candidate.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: joint-002-reconstruction-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-joint-002-windows-input
+          path: ${{ runner.temp }}/joint/out/USBaudio-joint-recovered-002-HOLD.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  windows:
+    needs: exact-input
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: exact-joint-002-windows-input
+          path: ${{ runner.temp }}/joint-input
+      - name: Native Windows extraction and unchanged offline recorder
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ev = Join-Path $env:GITHUB_WORKSPACE 'joint-windows-evidence'
+          New-Item -ItemType Directory -Path $ev | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'joint-input/USBaudio-joint-recovered-002-HOLD.zip'
+          $clean = Join-Path $env:RUNNER_TEMP 'joint 002 clean'
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c') { throw 'Wrong archive' }
+          if (Test-Path -LiteralPath $clean) { throw 'Destination must be fresh' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $clean -ErrorAction Stop
+          function Verify-Extraction {
+            $manifest = Join-Path $clean 'SHA256SUMS'
+            $rows = @(Get-Content -LiteralPath $manifest -Encoding UTF8)
+            if ($rows.Count -ne 1668) { throw 'Wrong manifest count' }
+            $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($row in $rows) {
+              if ($row -cnotmatch '^([0-9a-f]{64})  (.+)$') { throw 'Malformed manifest' }
+              $hash = $Matches[1]; $rel = $Matches[2]
+              if (-not $seen.Add($rel)) { throw "Duplicate entry: $rel" }
+              $file = Join-Path $clean $rel
+              if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw "Mismatch: $rel" }
+            }
+            if (@(Get-ChildItem -LiteralPath $clean -Recurse -Force -File).Count -ne 1669) { throw 'Wrong inventory' }
+            foreach ($rel in @('index.html','speech/index.html','population/index.html','windows/START-HERE.md','windows/recorder/UsbAudioCapture.dll')) {
+              if (-not (Test-Path -LiteralPath (Join-Path $clean $rel) -PathType Leaf)) { throw "Missing entry: $rel" }
+            }
+          }
+          Verify-Extraction
+          $manifestHash = (Get-FileHash -LiteralPath (Join-Path $clean 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{ archive_sha256='fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c'; manifest_sha256=$manifestHash; files=1669; manifest_entries=1668; outcome='PASS'; physical='HOLD' } | ConvertTo-Json | Set-Content "$ev/extraction.json"
+          dotnet --list-runtimes | Set-Content "$ev/dotnet-runtimes.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime inventory failed' }
+          Push-Location (Join-Path $clean 'windows')
+          try {
+            dotnet .\recorder\UsbAudioCapture.dll --self-check 1> "$ev/self-check.json" 2> "$ev/self-check.stderr"
+            if ($LASTEXITCODE -ne 0) { throw 'Native self-check failed' }
+          } finally { Pop-Location }
+          if ((Get-Item "$ev/self-check.stderr").Length -ne 0) { throw 'Native self-check stderr not empty' }
+          python -B -c "import json,sys; from pathlib import Path; a,b=(json.loads(Path(p).read_text(encoding='utf-8-sig')) for p in sys.argv[1:]); assert a==b and a['outcome']=='PASS' and a['hardwareAccessed'] is False and a['packetTrace']['cases']==5, 'native receipt mismatch'" "$ev/self-check.json" "$clean/windows/evidence/recorder-self-check.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Native receipt comparison failed' }
+          Verify-Extraction
+          if ((Get-FileHash -LiteralPath (Join-Path $clean 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $manifestHash) { throw 'Manifest changed' }
+          'PASS' | Set-Content "$ev/extraction-after-native.txt"
+          git rev-parse HEAD | Set-Content "$ev/candidate.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-joint-002-windows-evidence
+          path: joint-windows-evidence/
+          if-no-files-found: warn
+          retention-days: 30
