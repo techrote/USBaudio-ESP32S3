@@ -63,3 +63,213 @@ jobs:
             ${{ runner.temp }}/tts-target-optimization-001/audio/*.wav
           if-no-files-found: error
           retention-days: 30
+
+  esp-idf-firmware:
+    name: ${{ matrix.engine }}-${{ matrix.mode }} ESP-IDF firmware
+    runs-on: ubuntu-24.04
+    container:
+      image: espressif/idf:v5.5.6
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [microvox, lpc-speak]
+        mode: [float, q15]
+    env:
+      TTS_ENGINE: ${{ matrix.engine }}
+      TTS_MODE: ${{ matrix.mode }}
+      TTS_USE_Q15_TANH: ${{ matrix.mode == 'q15' && 'ON' || 'OFF' }}
+    steps:
+      - name: Check out candidate profile
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Check out exact PR #30 reference
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: techrote/USBaudio-ESP32S3
+          ref: beb2ec2848fc8a38d6114e6a23272c74b08365f1
+          path: pr30-reference
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Build, inspect, and package target firmware
+        shell: bash
+        run: |
+          set -eo pipefail
+          : "${IDF_PATH:?IDF_PATH is not set by the ESP-IDF container}"
+          export IDF_TARGET=esp32s3
+          export TTS_REFERENCE_ROOT="$GITHUB_WORKSPACE/pr30-reference"
+
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$TTS_REFERENCE_ROOT"
+          git config --global --add safe.directory "$IDF_PATH"
+          source "$IDF_PATH/export.sh" >/dev/null
+          set -u
+
+          profile="${TTS_ENGINE}-${TTS_MODE}"
+          profile_temp="$RUNNER_TEMP/tts-target-optimization-001/$profile"
+          build_dir="$profile_temp/build"
+          sdkconfig_path="$profile_temp/sdkconfig"
+          evidence_dir="$GITHUB_WORKSPACE/target-evidence/$profile"
+          mkdir -p "$profile_temp" "$evidence_dir"
+
+          candidate_commit="$(git rev-parse HEAD)"
+          reference_commit="$(git -C "$TTS_REFERENCE_ROOT" rev-parse HEAD)"
+          idf_commit="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          idf_version="$(idf.py --version)"
+          compiler_identity="$(xtensa-esp32s3-elf-gcc --version | head -n 1)"
+          printf '%s\n' "$candidate_commit" > "$evidence_dir/candidate-commit.txt"
+          printf '%s\n' "$reference_commit" > "$evidence_dir/reference-commit.txt"
+          printf '%s\n' "$idf_commit" > "$evidence_dir/idf-commit.txt"
+          printf '%s\n' "$idf_version" > "$evidence_dir/idf-version.txt"
+          printf '%s\n' "$compiler_identity" > "$evidence_dir/compiler.txt"
+          git -C "$TTS_REFERENCE_ROOT" status --porcelain > "$evidence_dir/reference-status.txt"
+          test "$reference_commit" = beb2ec2848fc8a38d6114e6a23272c74b08365f1
+          test ! -s "$evidence_dir/reference-status.txt"
+          test "$idf_commit" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          test "$idf_version" = 'ESP-IDF v5.5.6'
+
+          firmware="$GITHUB_WORKSPACE/research/tts-target-optimization-001/firmware"
+          idf.py -C "$firmware" -B "$build_dir" -D "SDKCONFIG=$sdkconfig_path" build 2>&1 | tee "$evidence_dir/build.log"
+          idf.py -C "$firmware" -B "$build_dir" size 2>&1 | tee "$evidence_dir/size.txt"
+          idf.py -C "$firmware" -B "$build_dir" size-components 2>&1 | tee "$evidence_dir/size-components.txt"
+
+          app="tts_target_optimization_${TTS_MODE}"
+          elf="$build_dir/$app.elf"
+          test -f "$elf"
+          cp "$elf" "$evidence_dir/$app.elf"
+          cp "$build_dir/$app.bin" "$evidence_dir/$app.bin"
+          cp "$build_dir/$app.map" "$evidence_dir/$app.map"
+          cp "$build_dir/bootloader/bootloader.bin" "$evidence_dir/bootloader.bin"
+          cp "$build_dir/partition_table/partition-table.bin" "$evidence_dir/partition-table.bin"
+          cp "$sdkconfig_path" "$evidence_dir/sdkconfig"
+          cp "$build_dir/config/sdkconfig.h" "$evidence_dir/sdkconfig.h"
+          cp "$build_dir/build.ninja" "$evidence_dir/build.ninja"
+
+          xtensa-esp32s3-elf-nm -a -S "$elf" > "$evidence_dir/elf-symbols.txt"
+          if [ "$TTS_ENGINE" = microvox ]; then
+            engine_object_name=microvox.c.obj
+          else
+            engine_object_name=lpc_speak.c.obj
+          fi
+          engine_object="$(find "$build_dir/esp-idf/main" -type f -name "$engine_object_name" -print -quit)"
+          test -n "$engine_object"
+          xtensa-esp32s3-elf-objdump -r "$engine_object" > "$evidence_dir/engine-relocations.txt"
+
+          if [ "$TTS_MODE" = q15 ]; then
+            q15_object="$(find "$build_dir/esp-idf/main" -type f -name 'tanh_q15.c.obj' -print -quit)"
+            test -n "$q15_object"
+            xtensa-esp32s3-elf-objdump -d -C --disassemble=__wrap_tanhf "$elf" > "$evidence_dir/wrapper-disassembly.txt"
+            xtensa-esp32s3-elf-objdump -dr -C "$q15_object" > "$evidence_dir/q15-wrapper-relocation-disassembly.txt"
+            xtensa-esp32s3-elf-objdump -D -C "$q15_object" > "$evidence_dir/q15-wrapper-table-disassembly.txt"
+            xtensa-esp32s3-elf-objdump -r "$q15_object" > "$evidence_dir/q15-relocations.txt"
+            xtensa-esp32s3-elf-nm -a -S "$q15_object" > "$evidence_dir/q15-symbols.txt"
+          fi
+
+          python3 - "$evidence_dir" "$TTS_ENGINE" "$TTS_MODE" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          evidence = Path(sys.argv[1])
+          engine, mode = sys.argv[2:]
+          ninja = (evidence / "build.ninja").read_text(encoding="utf-8")
+          symbols = (evidence / "elf-symbols.txt").read_text(encoding="utf-8")
+          engine_relocations = (evidence / "engine-relocations.txt").read_text(encoding="utf-8")
+          assert re.search(r"\btanhf\b", engine_relocations), f"{engine} object lacks tanhf relocation"
+
+          proof = {
+              "engineTanhRelocation": True,
+              "wrapLinkOption": "--wrap=tanhf" in ninja,
+              "wrapperSymbol": bool(re.search(r"\s__wrap_tanhf$", symbols, re.M)),
+              "q15TableSymbol": bool(re.search(r"\sq15_table$", symbols, re.M)),
+              "wrapperDisassemblyPresent": False,
+              "wrapperUsesQ15Table": False,
+          }
+          q15_names = ("__wrap_tanhf", "q15_table", "tts_target_tanh_q15")
+          if mode == "q15":
+              assert proof["wrapLinkOption"], "Q15 link command lacks --wrap=tanhf"
+              assert proof["wrapperSymbol"], "Q15 ELF lacks __wrap_tanhf"
+              assert proof["q15TableSymbol"], "Q15 ELF lacks q15_table"
+              assert re.search(r"\s+00000402\s+[a-zA-Z]\s+q15_table$", symbols, re.M), "linked Q15 table is not 1,026 bytes"
+
+              wrapper = (evidence / "wrapper-disassembly.txt").read_text(encoding="utf-8")
+              object_disassembly = (evidence / "q15-wrapper-relocation-disassembly.txt").read_text(encoding="utf-8")
+              object_full_disassembly = (evidence / "q15-wrapper-table-disassembly.txt").read_text(encoding="utf-8")
+              object_relocations = (evidence / "q15-relocations.txt").read_text(encoding="utf-8")
+              object_symbols = (evidence / "q15-symbols.txt").read_text(encoding="utf-8")
+              wrapper_body_match = re.search(
+                  r"(?ms)^[0-9a-fA-F]+\s+<__wrap_tanhf>:\s*$"
+                  r"(.*?)(?=^[0-9a-fA-F]+\s+<[^>]+>:\s*$|\Z)",
+                  object_disassembly,
+              )
+              assert "<__wrap_tanhf>:" in wrapper, "final ELF wrapper disassembly is empty"
+              assert "q15_table" in wrapper, "final __wrap_tanhf disassembly does not reference q15_table"
+              assert wrapper_body_match, "Q15 object lacks wrapper disassembly"
+              assert "R_XTENSA_SLOT0_OP" in wrapper_body_match.group(1) and ".literal" in wrapper_body_match.group(1), "wrapper code does not reference its literal pool"
+              assert "<q15_table>:" in object_full_disassembly, "Q15 object disassembly lacks q15_table"
+              assert re.search(r"R_XTENSA_32\s+\.rodata", object_relocations), "Q15 literal pool does not relocate to read-only table data"
+              assert re.search(r"\s+00000402\s+[a-zA-Z]\s+q15_table$", object_symbols, re.M), "Q15 object table is not 1,026 bytes"
+              proof["wrapperDisassemblyPresent"] = True
+              proof["wrapperUsesQ15Table"] = True
+          else:
+              assert not proof["wrapLinkOption"], "float profile unexpectedly links --wrap=tanhf"
+              assert not any(re.search(rf"\s{name}$", symbols, re.M) for name in q15_names), "float ELF unexpectedly contains Q15 symbols"
+
+          (evidence / "link-proof.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+
+          python3 - "$evidence_dir" "$profile" "$TTS_ENGINE" "$TTS_MODE" "$candidate_commit" "$reference_commit" "$idf_commit" "$idf_version" "$compiler_identity" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          evidence = Path(sys.argv[1])
+          profile, engine, mode, candidate_commit, reference_commit, idf_commit, idf_version, compiler = sys.argv[2:]
+          artifacts = (
+              "size.txt", "size-components.txt", "build.log", "build.ninja", "sdkconfig",
+              "sdkconfig.h", "bootloader.bin", "partition-table.bin",
+              f"tts_target_optimization_{mode}.elf", f"tts_target_optimization_{mode}.bin",
+              f"tts_target_optimization_{mode}.map",
+          )
+          artifact_hashes = {}
+          for filename in artifacts:
+              path = evidence / filename
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              artifact_hashes[filename] = {"bytes": path.stat().st_size, "sha256": digest}
+          receipt = {
+              "schema": "techrote.tts-target-ci-receipt/v1",
+              "status": "PASS_BUILD_ONLY",
+              "physicalExecution": "NOT-RUN",
+              "profile": profile,
+              "engine": engine,
+              "tanhImplementation": mode,
+              "source": {
+                  "candidateCommit": candidate_commit,
+                  "referenceCommit": reference_commit,
+              },
+              "toolchain": {
+                  "espIdfVersion": idf_version,
+                  "espIdfCommit": idf_commit,
+                  "xtensaCompiler": compiler,
+              },
+              "linkProof": json.loads((evidence / "link-proof.json").read_text(encoding="utf-8")),
+              "artifacts": artifact_hashes,
+          }
+          (evidence / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+
+          (cd "$evidence_dir" && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+
+      - name: Upload target build evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tts-target-firmware-${{ matrix.engine }}-${{ matrix.mode }}
+          path: target-evidence/${{ matrix.engine }}-${{ matrix.mode }}/
+          if-no-files-found: warn
+          retention-days: 30
