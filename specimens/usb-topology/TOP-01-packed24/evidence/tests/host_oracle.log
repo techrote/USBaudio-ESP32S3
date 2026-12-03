@@ -21,6 +21,6 @@ test_padded_low_byte_padding_corruption_is_detected (test_packed24_oracle.Padded
 test_padded_sequence_has_low_byte_padding_and_left_justified_samples (test_packed24_oracle.Padded24Tests.test_padded_sequence_has_low_byte_padding_and_left_justified_samples) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.321s
+Ran 21 tests in 0.391s
 
 OK

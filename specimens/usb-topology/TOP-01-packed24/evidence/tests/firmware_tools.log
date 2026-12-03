@@ -16,6 +16,6 @@ test_project_aggregate_packet_guard_rejects_otherwise_valid_endpoints (test_tran
 test_sequence_setting_must_match_profile (test_transport_budget.TransportBudgetTests.test_sequence_setting_must_match_profile) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.013s
+Ran 16 tests in 0.016s
 
 OK
