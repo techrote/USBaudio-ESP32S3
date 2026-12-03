@@ -130,18 +130,54 @@ def expected_memory_workloads():
     }
 
 
+EXPECTED_QUALITY = {
+    # Ordered per-report sample counts, followed by the Stats::report tolerance.
+    "dot_float": ((10,), 2e-5),
+    "dot_unroll4": ((10,), 2e-5),
+    "dot_q15_quantized_inputs": ((10,), 0.0),
+    "aes3_dot": ((5,), 2e-5),
+    "osc_float_linear": ((48000,), 6e-6),
+    "osc_q15_linear": ((48000,), 5e-5),
+    "pm_table": ((48000,), 2e-5),
+    "pm_direct_float": ((48000,), 3e-6),
+    "biquad_df2": ((48000,), 2e-6),
+    "biquad_df1": ((48000,), 2e-6),
+    "biquad_tdf2": ((48000,), 2e-6),
+    "svf_tpt": ((48000,), 2e-6),
+    "ladder_linear_control": ((48000,), 2e-6),
+    "aes3_biquad_vs_df2": ((4096,), 3e-6),
+    "modal_aos": ((8192,), 2e-5),
+    "modal_soa": ((8192,), 2e-5),
+    "fir_scalar": ((512,), 2e-6),
+    "fir_unroll": ((512,), 2e-6),
+    "fir_decimate2": ((512,), 2e-6),
+    "fft_vs_direct_dft": ((64, 128, 256, 512, 1024), 1e-4),
+    "aes3_fft_vs_direct_dft": ((64, 128, 256, 512, 1024), 1e-4),
+    "fractional_delay_modulo": ((8192,), 1e-7),
+    "fractional_delay_mask": ((8192,), 1e-7),
+    "linear_interp": ((8192,), 1e-7),
+    "envelope": ((8192,), 1e-6),
+    "compressor": ((8192,), 1e-6),
+    "softclip": ((8192,), 1e-7),
+    "rational_tanh_approx": ((8192,), 0.025),
+    "particle_aos": ((1024,), 1e-7),
+    "particle_soa": ((1024,), 1e-7),
+}
+
+
 def expected_quality_counts():
-    """Return the per-ID QUALITY multiplicity emitted by target numerical()."""
-    repeated = {"fft_vs_direct_dft": 5, "aes3_fft_vs_direct_dft": 5}
-    single = (
-        "dot_float", "dot_unroll4", "dot_q15_quantized_inputs", "aes3_dot",
-        "osc_float_linear", "osc_q15_linear", "pm_table", "pm_direct_float",
-        "biquad_df2", "biquad_df1", "biquad_tdf2", "svf_tpt", "ladder_linear_control",
-        "aes3_biquad_vs_df2", "modal_aos", "modal_soa", "fir_scalar", "fir_unroll",
-        "fir_decimate2", "fractional_delay_modulo", "fractional_delay_mask", "linear_interp",
-        "envelope", "compressor", "softclip", "rational_tanh_approx", "particle_aos", "particle_soa",
-    )
-    return {**{quality_id: 1 for quality_id in single}, **repeated}
+    """Return the per-ID QUALITY row multiplicity emitted by numerical()."""
+    return {quality_id: len(samples) for quality_id, (samples, _limit) in EXPECTED_QUALITY.items()}
+
+
+def expected_quality_sample_counts():
+    """Return ordered per-report sample counts emitted by numerical()."""
+    return {quality_id: samples for quality_id, (samples, _limit) in EXPECTED_QUALITY.items()}
+
+
+def expected_quality_limits():
+    """Return authoritative Stats::report tolerances for QUALITY IDs."""
+    return {quality_id: limit for quality_id, (_samples, limit) in EXPECTED_QUALITY.items()}
 
 
 # Non-QUALITY gates in the pinned ESP32-S3 qualify.cpp profile. Loop
@@ -168,6 +204,23 @@ EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS = {
     "life_seeded_equivalence": 1,
     "life_blinker": 1,
 }
+
+EXPECTED_TARGET_NON_QUALITY_CHECK_LIMITS = {
+    **{check_id: 0.0 for check_id in EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS},
+    "memory_dot_numeric": 0.0,
+    "decimator_dc": 1e-6,
+    "decimator_nyquist": 1e-6,
+    "spectral_centroid_bin": 1e-4,
+    "spectral_parseval": 1e-6,
+}
+
+
+def expected_check_limits():
+    """Return target-pinned limits for every CHECK ID."""
+    return {
+        **expected_quality_limits(),
+        **EXPECTED_TARGET_NON_QUALITY_CHECK_LIMITS,
+    }
 
 
 def expected_check_counts(skipped_memory_pairs=0):
@@ -261,7 +314,8 @@ def validate_text(text):
         elif row[0] == "QUALITY":
             if not row[1]:
                 raise ValueError("Empty QUALITY id")
-            if _uint(row[2], f"QUALITY {row[1]} count") == 0:
+            sample_count = _uint(row[2], f"QUALITY {row[1]} count")
+            if sample_count == 0:
                 raise ValueError(f"QUALITY {row[1]} has no samples")
             for field, value in zip(("max abs", "RMSE", "bias"), row[3:6]):
                 number = _finite(value, f"QUALITY {row[1]} {field}")
@@ -388,6 +442,13 @@ def validate_text(text):
             f"missing={sorted(missing_checks)}, unexpected={sorted(unexpected_checks)}"
         )
 
+    expected_limits = expected_check_limits()
+    for check in checks:
+        expected_limit = expected_limits[check[1]]
+        actual_limit = _finite(check[4], f"CHECK {check[1]} limit")
+        if actual_limit != expected_limit:
+            raise ValueError(f"CHECK {check[1]} limit differs from target qualification threshold")
+
     results = {}
     for key, samples in raw.items():
         if len(samples) != REPETITIONS or set(samples) != set(range(REPETITIONS)):
@@ -419,6 +480,10 @@ def validate_text(text):
         raise ValueError("SUMMARY counters do not agree with CHECK rows")
 
     for quality_id, quality_rows in quality_by_id.items():
+        expected_samples = expected_quality_sample_counts()[quality_id]
+        actual_samples = tuple(_uint(row[2], f"QUALITY {quality_id} count") for row in quality_rows)
+        if actual_samples != expected_samples:
+            raise ValueError(f"QUALITY sample counts do not match target numerical checks for {quality_id}")
         matching_checks = checks_by_id.get(quality_id, [])
         if len(matching_checks) != len(quality_rows):
             raise ValueError(f"QUALITY/CHECK row counts do not match for {quality_id}")

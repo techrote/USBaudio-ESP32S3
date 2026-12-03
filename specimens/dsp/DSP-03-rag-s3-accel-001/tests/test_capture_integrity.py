@@ -44,21 +44,20 @@ def valid_capture_lines():
         "HEAP,internal_free,180000,largest,120000,spiram_free,2000000",
         *SCHEMAS,
     ]
-    quality_pairs = [
-        (quality_id, 0, 0)
-        for quality_id, count in budget.expected_quality_counts().items()
-        for _ in range(count)
-    ]
-    for quality_id, maximum, limit in quality_pairs:
-        status = "PASS" if maximum <= limit else "FAIL"
-        lines.append(f"CHECK,{quality_id},{status},{maximum},{limit}")
-        lines.append(f"QUALITY,{quality_id},512,{maximum},0,0,inf")
+    for quality_id, sample_counts in budget.expected_quality_sample_counts().items():
+        limit = budget.expected_quality_limits()[quality_id]
+        for sample_count in sample_counts:
+            maximum = 0
+            status = "PASS"
+            lines.append(f"CHECK,{quality_id},{status},{maximum},{limit}")
+            lines.append(f"QUALITY,{quality_id},{sample_count},{maximum},0,0,inf")
     non_quality_checks = {
         **budget.EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS,
         "memory_dot_numeric": len(budget.expected_memory_workloads()) - 1,
     }
     for check_id, count in non_quality_checks.items():
-        lines.extend(f"CHECK,{check_id},PASS,0,0" for _ in range(count))
+        limit = budget.expected_check_limits()[check_id]
+        lines.extend(f"CHECK,{check_id},PASS,0,{limit}" for _ in range(count))
 
     workloads = budget.expected_workloads() | set().union(*budget.expected_memory_workloads().values())
     skipped_memory = ("memory_psram", 32768)
@@ -80,18 +79,401 @@ def capture_text(lines=None):
     return "\n".join(valid_capture_lines() if lines is None else lines) + "\n"
 
 
+def strip_cpp_comments(source):
+    """Blank C++ comments while leaving quoted strings and line positions intact."""
+    chars = list(source)
+    state = None
+    escaped = False
+    index = 0
+    while index < len(chars):
+        char = chars[index]
+        next_pair = "".join(chars[index:index + 2])
+        if state == "line_comment":
+            if char == "\n":
+                state = None
+            else:
+                chars[index] = " "
+        elif state == "block_comment":
+            if char != "\n":
+                chars[index] = " "
+            if next_pair == "*/":
+                chars[index + 1] = " "
+                state = None
+                index += 1
+        elif state in ("string", "char"):
+            terminator = '"' if state == "string" else "'"
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == terminator:
+                state = None
+        elif next_pair == "//":
+            chars[index] = chars[index + 1] = " "
+            state = "line_comment"
+            index += 1
+        elif next_pair == "/*":
+            chars[index] = chars[index + 1] = " "
+            state = "block_comment"
+            index += 1
+        elif char == '"':
+            state = "string"
+        elif char == "'":
+            state = "char"
+        index += 1
+    return "".join(chars)
+
+
+def matching_delimiter(source, open_index, opener, closer):
+    depth = 0
+    state = None
+    escaped = False
+    index = open_index
+    while index < len(source):
+        char = source[index]
+        next_pair = source[index:index + 2]
+        if state == "line_comment":
+            if char == "\n":
+                state = None
+        elif state == "block_comment":
+            if next_pair == "*/":
+                state = None
+                index += 1
+        elif state in ("string", "char"):
+            terminator = '"' if state == "string" else "'"
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == terminator:
+                state = None
+        elif next_pair == "//":
+            state = "line_comment"
+            index += 1
+        elif next_pair == "/*":
+            state = "block_comment"
+            index += 1
+        elif char == '"':
+            state = "string"
+        elif char == "'":
+            state = "char"
+        elif char == opener:
+            depth += 1
+        elif char == closer:
+            depth -= 1
+            if depth == 0:
+                return index
+        index += 1
+    raise ValueError("Unmatched C++ delimiter while inspecting qualification source")
+
+
+def matching_brace(source, open_index):
+    return matching_delimiter(source, open_index, "{", "}")
+
+
+def statement_end(source, start):
+    depth = {"(": 0, "{": 0, "[": 0}
+    closing = {")": "(", "}": "{", "]": "["}
+    state = None
+    escaped = False
+    index = start
+    while index < len(source):
+        char = source[index]
+        pair = source[index:index + 2]
+        if state == "line_comment":
+            if char == "\n":
+                state = None
+        elif state == "block_comment":
+            if pair == "*/":
+                state = None
+                index += 1
+        elif state in ("string", "char"):
+            terminator = '"' if state == "string" else "'"
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == terminator:
+                state = None
+        elif pair == "//":
+            state = "line_comment"
+            index += 1
+        elif pair == "/*":
+            state = "block_comment"
+            index += 1
+        elif char == '"':
+            state = "string"
+        elif char == "'":
+            state = "char"
+        elif char in depth:
+            depth[char] += 1
+        elif char in closing:
+            depth[closing[char]] -= 1
+        elif char == ";" and not any(depth.values()):
+            return index
+        index += 1
+    raise ValueError("Unterminated unbraced C++ loop body while inspecting qualification source")
+
+
+def split_call_arguments(source, open_index, close_index):
+    arguments = []
+    start = open_index + 1
+    depth = 0
+    state = None
+    escaped = False
+    index = start
+    while index < close_index:
+        char = source[index]
+        next_pair = source[index:index + 2]
+        if state == "line_comment":
+            if char == "\n":
+                state = None
+        elif state == "block_comment":
+            if next_pair == "*/":
+                state = None
+                index += 1
+        elif state in ("string", "char"):
+            terminator = '"' if state == "string" else "'"
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == terminator:
+                state = None
+        elif next_pair == "//":
+            state = "line_comment"
+            index += 1
+        elif next_pair == "/*":
+            state = "block_comment"
+            index += 1
+        elif char == '"':
+            state = "string"
+        elif char == "'":
+            state = "char"
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        elif char == "," and depth == 0:
+            arguments.append(source[start:index].strip())
+            start = index + 1
+        index += 1
+    arguments.append(source[start:close_index].strip())
+    return arguments
+
+
+def source_loop_bodies(source):
+    source = strip_cpp_comments(source)
+    for match in re.finditer(r"\bfor\s*\(", source):
+        open_paren = source.index("(", match.start())
+        close_paren = matching_delimiter(source, open_paren, "(", ")")
+        header = source[open_paren + 1:close_paren]
+        body_start = close_paren + 1
+        while body_start < len(source) and source[body_start].isspace():
+            body_start += 1
+        if body_start >= len(source):
+            continue
+        if source[body_start] == "{":
+            body_end = matching_brace(source, body_start)
+            body = source[body_start + 1:body_end]
+        else:
+            body_end = statement_end(source, body_start)
+            body = source[body_start:body_end + 1]
+        yield header, body_start, body_end, body
+
+
+def source_loop_iterations(source, header):
+    range_values = re.search(r":\s*\{([^{}]*)\}", header)
+    if range_values:
+        return len([value for value in range_values.group(1).split(",") if value.strip()])
+    bounded = re.search(r"=\s*(\d+)\s*;\s*(\w+)\s*<\s*([A-Za-z_]\w*|\d+)\s*;", header)
+    if not bounded:
+        raise ValueError(f"Unsupported qualification loop while counting calls: {header}")
+    start = int(bounded.group(1))
+    stop_token = bounded.group(3)
+    constants = {name: int(value) for name, value in re.findall(r"constexpr\s+unsigned\s+(\w+)\s*=\s*(\d+)", source)}
+    if stop_token.isdigit():
+        stop = int(stop_token)
+    elif stop_token in constants:
+        stop = constants[stop_token]
+    else:
+        raise ValueError(f"Unsupported variable loop bound while counting calls: {header}")
+    increment = header.split(";", 2)[-1].strip()
+    variable = bounded.group(2)
+    if increment in (f"++{variable}", f"{variable}++"):
+        step = 1
+    else:
+        step_match = re.fullmatch(rf"{variable}\s*\+=\s*([A-Za-z_]\w*|\d+)", increment)
+        if not step_match:
+            raise ValueError(f"Unsupported qualification loop increment while counting calls: {header}")
+        step_token = step_match.group(1)
+        step = int(step_token) if step_token.isdigit() else constants.get(step_token, 0)
+    if step <= 0:
+        raise ValueError(f"Unsupported qualification loop step while counting calls: {header}")
+    return (stop - start + step - 1) // step
+
+
+def source_call_counts(source, call_pattern):
+    """Count literal CHECK/report calls after unrolling the simple source loops."""
+    source = strip_cpp_comments(source)
+    loops = []
+    for header, start, end, body in source_loop_bodies(source):
+        if re.search(call_pattern, body):
+            loops.append((start, end, source_loop_iterations(source, header)))
+
+    counts = {}
+    for call in re.finditer(call_pattern, source):
+        call_id = call.group(1)
+        multiplicity = 1
+        for start, end, iterations in loops:
+            if start <= call.start() < end:
+                multiplicity *= iterations
+        counts[call_id] = counts.get(call_id, 0) + multiplicity
+    return counts
+
+
+def source_quality_sample_counts(source):
+    """Tie pinned QUALITY observations to the qualify.cpp Stats::add loops."""
+    source = strip_cpp_comments(source)
+    report_variables = {
+        quality_id: variable
+        for variable, quality_id in re.findall(r'\b(\w+)\.report\("([^"]+)"', source)
+    }
+    samples = {}
+
+    # These four accumulators share one nested block loop. Its final partial
+    # block is included by the source's min(N, remaining) count expression.
+    oscillator_ids = {
+        "osc_float_linear": "osc",
+        "osc_q15_linear": "oq",
+        "pm_table": "pm",
+        "pm_direct_float": "pm0",
+    }
+    constants = {name: int(value) for name, value in re.findall(r"constexpr\s+unsigned\s+(\w+)\s*=\s*(\d+)", source)}
+    for quality_id, variable in oscillator_ids.items():
+        outer = next((loop for loop in source_loop_bodies(source) if re.search(rf"\b{variable}\.add\(", loop[3])), None)
+        if outer is None:
+            raise ValueError(f"Missing Stats::add loop for {quality_id}")
+        header, _start, _end, body = outer
+        outer_loop = re.search(r"=\s*(\d+)\s*;\s*(\w+)\s*<\s*(\d+)\s*;\s*\w+\s*\+=\s*([A-Za-z_]\w*)", header)
+        if not outer_loop:
+            raise ValueError(f"Unsupported oscillator sample loop for {quality_id}: {header}")
+        first, index_name, stop, step_name = outer_loop.groups()
+        first, stop = int(first), int(stop)
+        step = constants.get(step_name)
+        if step is None or step <= 0:
+            raise ValueError(f"Unsupported oscillator sample step for {quality_id}: {header}")
+        count_match = re.search(r"const unsigned count=std::min\(N,48000-" + re.escape(index_name) + r"\)", body)
+        if not count_match or constants.get("N") != step:
+            raise ValueError(f"Oscillator count expression changed for {quality_id}")
+        inner = next((loop for loop in source_loop_bodies(body) if re.search(rf"\b{variable}\.add\(", loop[3])), None)
+        if inner is None or not re.search(r"=\s*0\s*;\s*\w+\s*<\s*count\s*;", inner[0]):
+            raise ValueError(f"Unsupported oscillator inner sample loop for {quality_id}")
+        total = sum(min(step, stop - index) for index in range(first, stop, step))
+        samples[quality_id] = (total,)
+
+    fft_sizes = None
+    fft_ids = {"fft_vs_direct_dft": "ff", "aes3_fft_vs_direct_dft": "eff"}
+    for quality_id, variable in fft_ids.items():
+        outer = next((loop for loop in source_loop_bodies(source) if re.search(rf"\b{variable}\.report\(\"{quality_id}\"", loop[3])), None)
+        if outer is None:
+            raise ValueError(f"Missing FFT report loop for {quality_id}")
+        values = re.search(r":\s*\{([^{}]*)\}", outer[0])
+        if not values:
+            raise ValueError(f"Unsupported FFT size loop for {quality_id}: {outer[0]}")
+        sizes = tuple(int(value.strip().rstrip("uU")) for value in values.group(1).split(","))
+        if fft_sizes is not None and sizes != fft_sizes:
+            raise ValueError("FFT report loops use different size inventories")
+        fft_sizes = sizes
+        add_loop = next((loop for loop in source_loop_bodies(outer[3]) if re.search(rf"\b{variable}\.add\(", loop[3])), None)
+        if add_loop is None or not re.search(r"<\s*n\s*;", add_loop[0]):
+            raise ValueError(f"Unsupported FFT Stats::add loop for {quality_id}")
+        adds_per_vector = len(re.findall(rf"\b{variable}\.add\(", add_loop[3]))
+        if adds_per_vector != 2:
+            raise ValueError(f"Expected real and imaginary Stats::add calls for {quality_id}")
+        samples[quality_id] = tuple(size * adds_per_vector for size in sizes)
+
+    for quality_id, variable in report_variables.items():
+        if quality_id in oscillator_ids or quality_id in fft_ids:
+            continue
+        count = source_call_counts(source, rf"\b({re.escape(variable)})\.add\(").get(variable, 0)
+        if count == 0:
+            raise ValueError(f"Missing Stats::add samples for {quality_id}")
+        samples[quality_id] = (count,)
+    return samples
+
+
+def source_gate_counts(source):
+    counts = source_call_counts(source, r'\bgate\("([^"]+)"')
+    # The allocation success and failure branches each call this helper ID;
+    # exactly one branch runs per region/size pair.
+    memory_branch_calls = counts.pop("memory_dot_numeric")
+    memory_pair_count = len(budget.expected_memory_workloads())
+    if memory_branch_calls != 2 * memory_pair_count:
+        raise ValueError("memory_dot_numeric source branches do not cover each target allocation pair")
+    counts["memory_dot_numeric"] = memory_pair_count
+    return counts
+
+
+def source_report_limits(source):
+    source = strip_cpp_comments(source)
+    limits = {}
+    for match in re.finditer(r'\.report\("([^"]+)"\s*,\s*([0-9.eE+-]+)\s*\)', source):
+        quality_id, literal = match.groups()
+        value = float(literal)
+        if quality_id in limits and limits[quality_id] != value:
+            raise ValueError(f"qualify.cpp uses inconsistent tolerances for {quality_id}")
+        limits[quality_id] = value
+    return limits
+
+
+def source_gate_limits(source):
+    source = strip_cpp_comments(source)
+    limits = {}
+    calls = re.finditer(r'\bgate\("([^"]+)"\s*,', source)
+    for match in calls:
+        check_id = match.group(1)
+        open_index = source.index("(", match.start())
+        close_index = matching_delimiter(source, open_index, "(", ")")
+        arguments = split_call_arguments(source, open_index, close_index)
+        if len(arguments) == 2:
+            limit = 0.0
+        elif len(arguments) == 4:
+            try:
+                limit = float(arguments[3])
+            except ValueError as exc:
+                raise ValueError(f"Non-literal CHECK limit for {check_id} requires explicit review") from exc
+        else:
+            raise ValueError(f"Unexpected gate() argument count for {check_id}: {len(arguments)}")
+        if check_id in limits and limits[check_id] != limit:
+            raise ValueError(f"qualify.cpp uses inconsistent limits for {check_id}")
+        limits[check_id] = limit
+    return limits
+
+
 class CaptureIntegrityTests(unittest.TestCase):
     def test_validator_inventory_tracks_qualifier_source_ids(self):
         source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
-        reported_ids = set(re.findall(r'\.report\("([^"]+)"', source))
+        reported_counts = source_call_counts(source, r'\.report\("([^"]+)"')
         benchmark_ids = set(re.findall(r'bench\("([^"]+)"', source))
         benchmark_ids.update(re.findall(r'"(memory_(?:internal|psram)_(?:dot|aes3))"', source))
-        self.assertEqual(reported_ids, set(budget.expected_quality_counts()))
+        self.assertEqual(reported_counts, budget.expected_quality_counts())
         self.assertEqual(benchmark_ids, {workload[0] for workload in budget.expected_workloads()} | {
             workload[0]
             for workloads in budget.expected_memory_workloads().values()
             for workload in workloads
         })
+
+    def test_quality_sample_counts_match_source_stats_add_multiplicities(self):
+        source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
+        self.assertEqual(source_quality_sample_counts(source), budget.expected_quality_sample_counts())
+
+    def test_source_scanner_ignores_commented_out_gate_and_report_calls(self):
+        source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
+        without_gate = source.replace('gate("life_blinker"', '// gate("life_blinker"', 1)
+        without_report = source.replace('d.report("dot_float"', '// d.report("dot_float"', 1)
+        self.assertNotIn("life_blinker", source_gate_counts(without_gate))
+        self.assertNotIn("dot_float", source_call_counts(without_report, r'\.report\("([^"]+)"'))
 
     def test_target_workload_inventory_matches_pinned_profile(self):
         expected_ids = set(
@@ -157,7 +539,6 @@ class CaptureIntegrityTests(unittest.TestCase):
 
     def test_target_check_inventory_matches_pinned_qualifier(self):
         source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
-        source_gate_ids = set(re.findall(r'\bgate\("([^"]+)"', source))
         expected_non_quality_counts = {
             "q15_fullscale": 1,
             "q15_limits": 1,
@@ -181,13 +562,33 @@ class CaptureIntegrityTests(unittest.TestCase):
         }
         self.assertEqual(budget.EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS, expected_non_quality_counts)
         self.assertEqual(
-            source_gate_ids,
-            set(expected_non_quality_counts) | {"memory_dot_numeric"},
+            source_gate_counts(source),
+            {**expected_non_quality_counts, "memory_dot_numeric": len(budget.expected_memory_workloads())},
         )
         self.assertEqual(budget.expected_check_counts(skipped_memory_pairs=0)["memory_dot_numeric"], 8)
         self.assertEqual(budget.expected_check_counts(skipped_memory_pairs=1)["memory_dot_numeric"], 7)
         self.assertNotIn("memory_dot_numeric", budget.expected_check_counts(skipped_memory_pairs=8))
         self.assertEqual(synthetic_check_count(), 83)
+        self.assertEqual(source_report_limits(source), budget.expected_quality_limits())
+        self.assertEqual(source_gate_limits(source), budget.EXPECTED_TARGET_NON_QUALITY_CHECK_LIMITS)
+        self.assertRegex(source, r"void gate\(const char\* id,bool pass,double metric=0,double limit=0\)")
+
+    def test_source_inventory_counting_detects_repeated_gate_loop_changes(self):
+        source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
+        changed = source.replace("for(unsigned j=0;j<8;++j)", "for(unsigned j=0;j<7;++j)", 1)
+        self.assertNotEqual(source_gate_counts(source), source_gate_counts(changed))
+        self.assertEqual(source_gate_counts(changed)["aes3_biquad_dispatch"], 7)
+        fft_start = source.index('gate("decimator_nyquist"')
+        old_loop = "for(unsigned n:{32u,64u,128u,256u,512u}){"
+        loop_offset = source.index(old_loop, fft_start)
+        changed_fft = source[:loop_offset] + source[loop_offset:].replace(
+            old_loop,
+            "for(unsigned n:{32u,64u,128u,256u}){",
+            1,
+        )
+        changed_report_counts = source_call_counts(changed_fft, r'\.report\("([^"]+)"')
+        self.assertEqual(changed_report_counts["fft_vs_direct_dft"], 4)
+        self.assertNotEqual(changed_report_counts, budget.expected_quality_counts())
 
     def test_rejects_missing_target_check_replaced_by_arbitrary_pass(self):
         lines = valid_capture_lines()
@@ -223,6 +624,41 @@ class CaptureIntegrityTests(unittest.TestCase):
         fields[3] = "0.25"
         lines[index] = ",".join(fields)
         self.assertRaisesRegex(ValueError, "CHECK metric and QUALITY max_abs disagree", budget.validate_text, capture_text(lines))
+
+    def test_rejects_looser_quality_limit_even_when_rows_agree(self):
+        lines = valid_capture_lines()
+        check_index = next(i for i, line in enumerate(lines) if line.startswith("CHECK,dot_float,"))
+        quality_index = next(i for i, line in enumerate(lines) if line.startswith("QUALITY,dot_float,"))
+        lines[check_index] = "CHECK,dot_float,PASS,1,1"
+        lines[quality_index] = f"QUALITY,dot_float,{budget.expected_quality_sample_counts()['dot_float'][0]},1,0,0,inf"
+        self.assertRaisesRegex(
+            ValueError,
+            "CHECK dot_float limit differs from target qualification threshold",
+            budget.validate_text,
+            capture_text(lines),
+        )
+
+    def test_rejects_wrong_quality_sample_count(self):
+        lines = valid_capture_lines()
+        quality_index = next(i for i, line in enumerate(lines) if line.startswith("QUALITY,dot_float,"))
+        lines[quality_index] = "QUALITY,dot_float,1,0,0,0,inf"
+        self.assertRaisesRegex(
+            ValueError,
+            "QUALITY sample counts do not match target numerical checks",
+            budget.validate_text,
+            capture_text(lines),
+        )
+
+    def test_rejects_looser_numeric_gate_limit(self):
+        lines = valid_capture_lines()
+        check_index = next(i for i, line in enumerate(lines) if line.startswith("CHECK,decimator_dc,"))
+        lines[check_index] = "CHECK,decimator_dc,PASS,0.00001,0.00001"
+        self.assertRaisesRegex(
+            ValueError,
+            "CHECK decimator_dc limit differs from target qualification threshold",
+            budget.validate_text,
+            capture_text(lines),
+        )
 
     def test_rejects_missing_quality_and_matching_check_pair(self):
         lines = valid_capture_lines()
@@ -338,8 +774,8 @@ class CaptureIntegrityTests(unittest.TestCase):
         lines = valid_capture_lines()
         check_index = next(i for i, line in enumerate(lines) if line.startswith("CHECK,dot_float,"))
         quality_index = next(i for i, line in enumerate(lines) if line.startswith("QUALITY,dot_float,"))
-        lines[check_index] = "CHECK,dot_float,FAIL,1,0"
-        lines[quality_index] = "QUALITY,dot_float,512,1,0,0,inf"
+        lines[check_index] = f"CHECK,dot_float,FAIL,1,{budget.expected_quality_limits()['dot_float']}"
+        lines[quality_index] = f"QUALITY,dot_float,{budget.expected_quality_sample_counts()['dot_float'][0]},1,0,0,inf"
         lines[next(i for i, line in enumerate(lines) if line.startswith("SUMMARY,"))] = f"SUMMARY,{synthetic_check_count()},1"
         self.assertRaisesRegex(ValueError, "failed qualification checks", budget.validate_text, capture_text(lines))
 
