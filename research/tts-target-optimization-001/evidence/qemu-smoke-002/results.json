@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "TTS-QEMU-SMOKE-002",
+  "disposition": "PASS_FUNCTIONAL_QEMU_ONLY",
+  "executedUtcDate": "2026-12-03",
+  "candidate": {
+    "repository": "techrote/USBaudio-ESP32S3",
+    "commit": "691733f39071a708abb9907e31c5a79144c3935b",
+    "workingTreeSourceChanges": false,
+    "note": "The QEMU profiles all use source code and build inputs from this commit. During the later QEMU profile builds the worktree held documentation and evidence-only changes; no firmware, harness, manifest, or build configuration source changed."
+  },
+  "reference": {
+    "pullRequest": 30,
+    "commit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3",
+    "workingTreeClean": true
+  },
+  "environment": {
+    "target": "esp32s3",
+    "host": "Windows 11",
+    "espIdfVersion": "v5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "crosstool-NG esp-14.2.0_20260121 GCC 14.2.0",
+    "qemuVersion": "9.2.2 (esp_develop_9.2.2_20260417)",
+    "execution": "idf.py qemu",
+    "physicalHardwareTested": false
+  },
+  "test": {
+    "sampleRateHz": 48000,
+    "renderedSamples": 50304,
+    "blockPatterns": [
+      "48-sample blocks",
+      "irregular render chunks"
+    ],
+    "assertions": [
+      "text parses to a non-empty render plan",
+      "exact duration-derived sample count is rendered",
+      "engine state remains active until planned samples are consumed and becomes inactive after the zero tail sample",
+      "all samples are finite and absolute value is at or below 0.83",
+      "output is nonzero",
+      "per-profile IEEE-754 output hash is identical across block patterns"
+    ],
+    "usbAudioTested": false,
+    "i2sTested": false,
+    "targetPerformanceMeasured": false
+  },
+  "profiles": [
+    {
+      "profile": "microvox-float",
+      "result": "PASS",
+      "nonzeroSamples": 48949,
+      "peak": 0.4100573,
+      "outputHashFNV1a32": "554b5c73",
+      "chunkInvariant": true,
+      "engineStateBytes": 1648,
+      "applicationBinBytes": 194656,
+      "applicationBinSha256": "346e60fedfccb3aeaf22f72a7265586aa9b420f9c69b52c0b296fa6e992aec93",
+      "qemuFlashBinBytes": 4194304,
+      "qemuFlashBinSha256": "9a2b8d014af05274b159b75f13829f859143fa40a36620704d59d8319c96b3ee",
+      "uartResult": "QEMU_TTS_SMOKE PASS engine=MICROVOX frames=50304 blocks48=1048 blocks_irregular=1727 nonzero=48949 peak=0.4100573 hash=554b5c73 chunk_invariance=1 state_bytes=1648"
+    },
+    {
+      "profile": "microvox-q15",
+      "result": "PASS",
+      "nonzeroSamples": 48949,
+      "peak": 0.4100501,
+      "outputHashFNV1a32": "ce72da53",
+      "chunkInvariant": true,
+      "engineStateBytes": 1648,
+      "applicationBinBytes": 194752,
+      "applicationBinSha256": "42fe49400fb884986a12971da8e2801c8a199edb6cd273d02039ea280001bded",
+      "qemuFlashBinBytes": 4194304,
+      "qemuFlashBinSha256": "b6e0893463c691574bf5d0b76fbbabdb7ffabe6d9b2cf5f70388d101dd748816",
+      "uartResult": "QEMU_TTS_SMOKE PASS engine=MICROVOX frames=50304 blocks48=1048 blocks_irregular=1727 nonzero=48949 peak=0.4100501 hash=ce72da53 chunk_invariance=1 state_bytes=1648"
+    },
+    {
+      "profile": "lpc-speak-float",
+      "result": "PASS",
+      "nonzeroSamples": 48949,
+      "peak": 0.3007339,
+      "outputHashFNV1a32": "0b3ae3e9",
+      "chunkInvariant": true,
+      "engineStateBytes": 1656,
+      "applicationBinBytes": 190944,
+      "applicationBinSha256": "8a0cbb230244019f0aaeeaa9aab4d41b99805fc7b4f18a2c23b9c90a0f4992b7",
+      "qemuFlashBinBytes": 4194304,
+      "qemuFlashBinSha256": "c8a28afbb18ed93443ee2fe6354d2051a06ba76699bff8721c8b9a8486eaf5e6",
+      "uartResult": "QEMU_TTS_SMOKE PASS engine=LPC-SPEAK frames=50304 blocks48=1048 blocks_irregular=1727 nonzero=48949 peak=0.3007339 hash=0b3ae3e9 chunk_invariance=1 state_bytes=1656"
+    },
+    {
+      "profile": "lpc-speak-q15",
+      "result": "PASS",
+      "nonzeroSamples": 48948,
+      "peak": 0.3006989,
+      "outputHashFNV1a32": "990253e9",
+      "chunkInvariant": true,
+      "engineStateBytes": 1656,
+      "applicationBinBytes": 190976,
+      "applicationBinSha256": "9d9d9dc1c0c215633cd464fd1cab5ffe478f6e73b673064df260b8db09fa2f94",
+      "qemuFlashBinBytes": 4194304,
+      "qemuFlashBinSha256": "2156a15ce2686edd8699812fde1511aeaad932d6a3e76fd54f2904d8b133247b",
+      "uartResult": "QEMU_TTS_SMOKE PASS engine=LPC-SPEAK frames=50304 blocks48=1048 blocks_irregular=1727 nonzero=48948 peak=0.3006989 hash=990253e9 chunk_invariance=1 state_bytes=1656"
+    }
+  ],
+  "limitations": [
+    "Espressif's ESP32-S3 QEMU model cannot qualify UAC enumeration or USB streaming; USB and I2S are unsupported.",
+    "QEMU does not provide cycle-accurate target render timing or deadline measurements.",
+    "This checks a deterministic engine render invocation, not subjective speech quality or a complete device interaction.",
+    "Float and Q1.15 output hashes are expected to differ; this test does not quantify cross-mode approximation error.",
+    "No physical image was installed or tested."
+  ]
+}

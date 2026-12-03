@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "TTS-HOST-RENDER-002",
+  "disposition": "PASS_HOST_COMPARISON_ONLY",
+  "candidate": {
+    "repository": "techrote/USBaudio-ESP32S3",
+    "commit": "691733f39071a708abb9907e31c5a79144c3935b"
+  },
+  "reference": {
+    "pullRequest": 30,
+    "commit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3"
+  },
+  "hostedRun": {
+    "runId": 47121687207,
+    "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47121687207",
+    "conclusion": "success",
+    "profiles": ["Linux GCC", "Windows QPC"]
+  },
+  "measurement": {
+    "renderBlockSamples": 48,
+    "sampleRateHz": 48000,
+    "corpusCases": 25,
+    "pairedRounds": 7,
+    "renderCallsPerEngineModeAggregate": 653457,
+    "percentileMethod": "nearest rank",
+    "metrics": ["p50", "p95", "p99"],
+    "hostOnly": true
+  },
+  "profiles": [
+    {
+      "host": "linux-gcc",
+      "engine": "microvox",
+      "floatNs": {"p50": 1275, "p95": 1654, "p99": 1988},
+      "q15Ns": {"p50": 705, "p95": 970, "p99": 1096},
+      "q15P50ReductionPercent": 44.7
+    },
+    {
+      "host": "linux-gcc",
+      "engine": "lpc-speak",
+      "floatNs": {"p50": 1606, "p95": 1733, "p99": 1985},
+      "q15Ns": {"p50": 1183, "p95": 1257, "p99": 1380},
+      "q15P50ReductionPercent": 26.3
+    },
+    {
+      "host": "windows-qpc",
+      "engine": "microvox",
+      "floatNs": {"p50": 1600, "p95": 2300, "p99": 2700},
+      "q15Ns": {"p50": 1200, "p95": 1800, "p99": 2100},
+      "q15P50ReductionPercent": 25.0
+    },
+    {
+      "host": "windows-qpc",
+      "engine": "lpc-speak",
+      "floatNs": {"p50": 2000, "p95": 2400, "p99": 2500},
+      "q15Ns": {"p50": 1700, "p95": 2100, "p99": 2300},
+      "q15P50ReductionPercent": 15.0
+    }
+  ],
+  "audioComparison": {
+    "status": "PASS_CONFIGURED_GATES",
+    "maxAbsoluteErrorFullScaleAtMost": 0.002,
+    "finiteSnrDbAtLeast": 40,
+    "denseTanhTableMaxErrorLessThan": 0.00015,
+    "exactAchievedPerCaseErrorsRetained": false,
+    "note": "CI passed all configured case gates. Exact achieved RMS/SNR/max-error values and changed PCM counts are not in the run logs; the full artifacts remain available in the hosted run bundle for its 30-day retention period."
+  },
+  "interpretation": {
+    "withinBlockSamplesAreIndependent": false,
+    "confidenceIntervalsReported": false,
+    "hostSchedulingOutliersPresent": true,
+    "targetCyclePerformanceEstablished": false,
+    "targetDeadlinesOrUsbContinuityEstablished": false
+  },
+  "limitations": [
+    "These values time a 48-sample render function on desktop hosts, including timer/call overhead; they do not measure ESP32-S3 performance.",
+    "Seven paired rounds and correlated calls do not produce independent-sample confidence intervals.",
+    "The trend is descriptive evidence for Q1.15 on these hosts and must be confirmed on target under the production audio transport.",
+    "This result does not establish subjective audio quality or physical speech audition."
+  ]
+}

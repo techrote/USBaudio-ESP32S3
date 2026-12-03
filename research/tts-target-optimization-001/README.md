@@ -66,6 +66,19 @@ The raw CSV traces were reanalyzed using each **case / engine / round** as the p
 
 The block p50 favors Q1.15 in nearly every pair, and p50 medians match when split by which variant ran first. p95/p99 distributions contain individual reversals and large outliers; the complete IQRs, ranges, per-case summaries, and source hashes are in the [paired-block receipt](evidence/host-windows-qpc/20261203-paired-block-reanalysis.json). Reproduce it from downloaded workflow bundles with `analyze_qpc_paired_blocks.py --run RUN_ID ARTIFACT_ID ZIP REPORT_JSON TIMINGS_CSV_GZ` (repeat `--run` for each bundle). Both runs report a 100 ns QPC call-pair median while the render calls are sub-microsecond to low-microsecond, so timer/call overhead and quantization materially affect absolute values. This strengthens only the comparative Windows-host result; it does not establish target speed or an ESP32-S3 real-time budget.
 
+### Exact PR #46 candidate host run
+
+The current candidate `691733f39071a708abb9907e31c5a79144c3935b` was compared against PR #30 reference `56f01b9a0a1a11b73469cc58bc196d736e70adf3` in [hosted run 47121687207](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47121687207). Each engine/mode aggregate measured 653,457 calls of the same 48-frame render function, across 25 corpus cases and seven alternating paired rounds. The compact machine-readable summary is in [host-render-002/results.json](evidence/host-render-002/results.json).
+
+| Hosted runner / engine | Float p50 / p95 / p99 (ns) | Q1.15 p50 / p95 / p99 (ns) | Q1.15 p50 reduction |
+|---|---:|---:|---:|
+| Linux GCC / MICROVOX | 1,275 / 1,654 / 1,988 | 705 / 970 / 1,096 | 44.7% |
+| Linux GCC / LPC-SPEAK | 1,606 / 1,733 / 1,985 | 1,183 / 1,257 / 1,380 | 26.3% |
+| Windows QPC / MICROVOX | 1,600 / 2,300 / 2,700 | 1,200 / 1,800 / 2,100 | 25.0% |
+| Windows QPC / LPC-SPEAK | 2,000 / 2,400 / 2,500 | 1,700 / 2,100 / 2,300 | 15.0% |
+
+Every exercised audio-comparison case passed the configured `max_abs_error <= 0.002 FS` and finite SNR `>= 40 dB` gates. The dense independent table test also passed its `< 0.00015` tanh approximation bound. Exact achieved RMS/SNR/error values and changed-PCM counts are not preserved in the run logs; the raw artifact bundle is retained by GitHub for 30 days. The report uses seven alternating rounds, and measurements within a render block are correlated. These descriptive percentiles are not independent-sample confidence bounds. Large maximum outliers include host scheduling noise. This hosted result supports a Q1.15 host render-time reduction with the configured audio gates; it does **not** predict ESP32-S3 cycles, deadlines, streaming headroom, or physical sound quality.
+
 ## Reproduce
 
 From the repository root, check out the harness branch and create a separate, clean PR #30 reference checkout:
@@ -116,4 +129,4 @@ The script uses separate output directories under `%TEMP%` by default and writes
 
 The firmware defaults are the PR #30 lab profile: ESP32-S3, 240 MHz, 4 MiB flash layout, no PSRAM, and stereo PCM16 UAC at 48 kHz. Confirm board flash capacity and configuration before any future installation. A successful receipt is `PASS_BUILD_ONLY`; it does not establish target execution speed, first-audio latency, USB continuity, or physical audio. Those remain **NOT-RUN** until the image is run on an authorized target and measured with a host capture.
 
-The first local build-only results are in [firmware-build evidence 001](evidence/firmware-build-001/README.md). The later exact-head rebuild, float/Q1.15 size comparison, per-file map attribution, and stack-unit provenance are in [firmware-build evidence 002](evidence/firmware-build-002/README.md); both remain bound to PR #30 `beb2ec2` and are historical. Build results for the telemetry revision are recorded separately under evidence 003. The original [QEMU render smoke evidence](evidence/qemu-smoke-001/README.md) remains bound to `beb2ec2`; a separate current-head run is recorded under `qemu-smoke-002`. These are build/emulator evidence only; none establishes physical USB behavior or target performance.
+The first local build-only results are in [firmware-build evidence 001](evidence/firmware-build-001/README.md). The later exact-head rebuild, float/Q1.15 size comparison, per-file map attribution, and stack-unit provenance are in [firmware-build evidence 002](evidence/firmware-build-002/README.md); both remain bound to PR #30 `beb2ec2` and are historical. [Firmware-build evidence 003](evidence/firmware-build-003/README.md) contains the exact PR #46 candidate `691733f` hosted receipts for all four integrated target images. The original [QEMU render smoke evidence](evidence/qemu-smoke-001/README.md) remains bound to `beb2ec2`; the four-profile current-reference run is recorded in [qemu-smoke-002](evidence/qemu-smoke-002/README.md). These are build/emulator evidence only; none establishes physical USB behavior, S3 execution speed, runtime memory headroom, or target performance.

@@ -1,0 +1,77 @@
+{
+  "artifacts": {
+    "bootloader.bin": {
+      "bytes": 20416,
+      "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+    },
+    "build.log": {
+      "bytes": 140388,
+      "sha256": "cf031ae94e3b8a329e810362002c4b72c9dcb8e035d1a9d05e9a39a9e088cc96"
+    },
+    "build.ninja": {
+      "bytes": 14838694,
+      "sha256": "8c746d235ce56272e36a912c832e0889074eb9593a53ca4a8e8bf88a3094885b"
+    },
+    "partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "bytes": 73927,
+      "sha256": "e0a024e58defdf7f00ad00af21aa5213c433be8f279076251322073ba1559b09"
+    },
+    "sdkconfig.h": {
+      "bytes": 49451,
+      "sha256": "c271e2f82a3e33af87a60e25eef0294d1ad7b204f4796fae7b2fe6e17a3c0beb"
+    },
+    "size-components.txt": {
+      "bytes": 13013,
+      "sha256": "2b67955be663951c4f006426582097771f2a2823b0e6944d924af092092dec90"
+    },
+    "size.txt": {
+      "bytes": 4499,
+      "sha256": "f19d1bc9121cc59a975877a159420530edb927d6d0d8b3b49b7798be13df5970"
+    },
+    "tts_target_optimization_q15.bin": {
+      "bytes": 241536,
+      "sha256": "d7d5bb19e43042ec660ff0d7064778c72e01cb57e75d7c93216f2d4cf8db0ed5"
+    },
+    "tts_target_optimization_q15.elf": {
+      "bytes": 4505060,
+      "sha256": "40aa2df18f58ac5fed388faf4646e83c2fe7ad123047dde354b0bbf4cbc52ee6"
+    },
+    "tts_target_optimization_q15.map": {
+      "bytes": 3128821,
+      "sha256": "896ca7bba6fe9f0d87b813d7430efcdb252658c8f5892a2febc7d5918ea41991"
+    },
+    "usb-descriptor-proof.json": {
+      "bytes": 331,
+      "sha256": "91166c83ef0f20b616588360ce78765c07ad712ee826c3dc1a50e83246dc2195"
+    }
+  },
+  "engine": "microvox",
+  "linkProof": {
+    "engineTanhRelocation": true,
+    "q15TableSymbol": true,
+    "wrapLinkOption": true,
+    "wrapperDisassemblyPresent": true,
+    "wrapperSymbol": true,
+    "wrapperUsesQ15Table": true
+  },
+  "physicalExecution": "NOT-RUN",
+  "profile": "microvox-q15",
+  "schema": "techrote.tts-target-ci-receipt/v1",
+  "source": {
+    "candidateCommit": "691733f39071a708abb9907e31c5a79144c3935b",
+    "referenceCommit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3"
+  },
+  "sourceDateEpoch": 1796306379,
+  "status": "PASS_BUILD_ONLY",
+  "tanhImplementation": "q15",
+  "toolchain": {
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "espIdfVersion": "ESP-IDF v5.5.6",
+    "xtensaCompiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "xtensaCompilerSha256": "004e294577ab054218508eaba90f92f9c2d504217ba6b78ecbd1d81f58f6ae73"
+  }
+}
