@@ -10,7 +10,9 @@
 #define TTS_TRANSPORT_COMMAND_BYTES 384u
 #define TTS_TRANSPORT_COMPLETION_CAPACITY 4u
 #define TTS_TRANSPORT_TX_CAPACITY 8u
-#define TTS_TRANSPORT_RESPONSE_BYTES 1024u
+/* STATUS v2 capacity adds 3,072 B static across completion/TX slots and
+ * 256 B to synth-task response storage; target RAM headroom is NOT-RUN. */
+#define TTS_TRANSPORT_RESPONSE_BYTES 1280u
 
 typedef struct {
     uint32_t session;

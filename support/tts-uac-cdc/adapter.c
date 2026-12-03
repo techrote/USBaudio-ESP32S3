@@ -39,6 +39,13 @@ static _Atomic uint32_t render_le_250us;
 static _Atomic uint32_t render_le_500us;
 static _Atomic uint32_t render_le_750us;
 static _Atomic uint32_t render_le_1000us;
+static _Atomic uint32_t packet_build_calls;
+static _Atomic uint32_t packet_build_total_us;
+static _Atomic uint32_t packet_build_max_us;
+static _Atomic uint32_t packet_build_over_1ms;
+static _Atomic uint32_t say_phon_cmd_deq_to_first_app_enq_calls;
+static _Atomic uint32_t say_phon_cmd_deq_to_first_app_enq_total_us;
+static _Atomic uint32_t say_phon_cmd_deq_to_first_app_enq_max_us;
 static _Atomic uint32_t clip_count;
 static _Atomic uint32_t fifo_short_writes;
 static _Atomic uint32_t cancel_count;
@@ -54,8 +61,20 @@ static tts_transport_t transport;
 static tts_control_settings_t settings = {100, 0, 100, 1};
 /* These tags belong to the synth task, not the USB callback context. */
 static uint32_t engine_session, engine_generation;
+/* First-packet timing is armed and completed only by the synth task. */
+static bool first_app_packet_pending;
+static uint32_t first_app_packet_session, first_app_packet_generation;
+static uint32_t first_app_packet_stream_epoch;
+static int64_t first_app_packet_command_dequeue_us;
 static TaskHandle_t synth_task_handle;
 static TaskHandle_t usb_task_handle;
+
+/* STATUS v2 is bounded by 1,261 characters including CRLF with 32-bit
+ * decimal counters and the longest built-in engine name (16 characters). */
+/* `first_app_packet_enq` ends at audio_queue push, before TinyUSB/UAC or host. */
+#define TTS_STATUS_V2_WORST_CASE_BYTES 1262u
+_Static_assert(TTS_TRANSPORT_RESPONSE_BYTES >= TTS_STATUS_V2_WORST_CASE_BYTES,
+               "transport response buffer must fit STATUS v2");
 
 static void update_max(_Atomic uint32_t *counter, uint32_t value) {
     uint32_t old = atomic_load_explicit(counter, memory_order_relaxed);
@@ -64,6 +83,45 @@ static void update_max(_Atomic uint32_t *counter, uint32_t value) {
                                                   memory_order_relaxed,
                                                   memory_order_relaxed)) {
     }
+}
+
+static void reset_first_app_packet_event(void) {
+    first_app_packet_pending = false;
+    first_app_packet_session = 0u;
+    first_app_packet_generation = 0u;
+    first_app_packet_stream_epoch = 0u;
+    first_app_packet_command_dequeue_us = 0;
+}
+
+static void arm_first_app_packet_event(const tts_transport_command_t *cmd,
+                                       uint32_t generation,
+                                       uint32_t stream_epoch_at_dequeue,
+                                       int64_t command_dequeue_us) {
+    first_app_packet_pending = true;
+    first_app_packet_session = cmd->session;
+    first_app_packet_generation = generation;
+    first_app_packet_stream_epoch = stream_epoch_at_dequeue;
+    first_app_packet_command_dequeue_us = command_dequeue_us;
+}
+
+static void record_first_app_packet_event(uint32_t stream_epoch, uint32_t session,
+                                          uint32_t generation,
+                                          int64_t enqueue_us) {
+    if (!first_app_packet_pending) return;
+    if (stream_epoch != first_app_packet_stream_epoch ||
+        session != first_app_packet_session ||
+        generation != first_app_packet_generation) {
+        reset_first_app_packet_event();
+        return;
+    }
+
+    uint32_t elapsed = (uint32_t)(enqueue_us - first_app_packet_command_dequeue_us);
+    atomic_fetch_add_explicit(&say_phon_cmd_deq_to_first_app_enq_calls, 1u,
+                              memory_order_relaxed);
+    atomic_fetch_add_explicit(&say_phon_cmd_deq_to_first_app_enq_total_us, elapsed,
+                              memory_order_relaxed);
+    update_max(&say_phon_cmd_deq_to_first_app_enq_max_us, elapsed);
+    reset_first_app_packet_event();
 }
 
 static void stream_set(bool enabled) {
@@ -294,7 +352,9 @@ static bool start_owned_utterance(const tts_transport_command_t *cmd,
     return true;
 }
 
-static void process_command(const tts_transport_command_t *cmd) {
+static void process_command(const tts_transport_command_t *cmd,
+                            uint32_t stream_epoch_at_dequeue,
+                            int64_t command_dequeue_us) {
     if (cmd->session != tts_transport_session(&transport)) return;
 
     char response[TTS_TRANSPORT_RESPONSE_BYTES];
@@ -306,6 +366,8 @@ static void process_command(const tts_transport_command_t *cmd) {
         parsed = tts_plan_text(&plan, cmd->text + 4);
         if (parsed == TTS_PARSE_OK && start_owned_utterance(cmd, &plan, &generation)) {
             atomic_store_explicit(&cancel_silence_pending, false, memory_order_release);
+            arm_first_app_packet_event(cmd, generation, stream_epoch_at_dequeue,
+                                       command_dequeue_us);
             snprintf(response, sizeof(response), "OK id=%u SAY units=%u generation=%u\r\n",
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
@@ -322,6 +384,8 @@ static void process_command(const tts_transport_command_t *cmd) {
         parsed = tts_plan_phonemes(&plan, cmd->text + 5);
         if (parsed == TTS_PARSE_OK && start_owned_utterance(cmd, &plan, &generation)) {
             atomic_store_explicit(&cancel_silence_pending, false, memory_order_release);
+            arm_first_app_packet_event(cmd, generation, stream_epoch_at_dequeue,
+                                       command_dequeue_us);
             snprintf(response, sizeof(response), "OK id=%u PHON units=%u generation=%u\r\n",
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
@@ -368,6 +432,7 @@ static void process_command(const tts_transport_command_t *cmd) {
          * TinyUSB/USB endpoint or delivered to the host are not recalled. */
         tts_engine_binding_cancel();
         generation = tts_transport_advance_utterance(&transport);
+        reset_first_app_packet_event();
         atomic_fetch_add_explicit(&cancel_count, 1u, memory_order_relaxed);
         atomic_store_explicit(&cancel_generation, generation, memory_order_release);
         atomic_store_explicit(&cancel_start_packet,
@@ -388,9 +453,9 @@ static void process_command(const tts_transport_command_t *cmd) {
         uint32_t heap_largest = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
         unsigned synth_stack = synth_task_handle ? (unsigned)uxTaskGetStackHighWaterMark(synth_task_handle) : 0u;
         unsigned usb_stack = usb_task_handle ? (unsigned)uxTaskGetStackHighWaterMark(usb_task_handle) : 0u;
-        snprintf(
+        int status_len = snprintf(
             response, sizeof(response),
-            "OK id=%u STATUS engine=%s session=%u generation=%u active=%u rate=%d pitch=%d stress=%d voice=%d packets=%u underflows=%u stale_audio=%u busy=%u line_long=%u stale_cmd=%u stale_resp=%u stale_tx=%u tx_partial=%u tx_block=%u parse_err=%u completion_fail=%u audio_push_fail=%u render_calls=%u render_total_us=%u render_max_us=%u render_over_1ms=%u r100=%u r250=%u r500=%u r750=%u r1000=%u clips=%u fifo_short=%u cancel=%u cancel_app_max_packets=%u heap_free=%u heap_largest=%u stack_synth=%u stack_usb=%u state_bytes=%u\r\n",
+            "OK id=%u STATUS status_version=2 engine=%s session=%u generation=%u active=%u rate=%d pitch=%d stress=%d voice=%d packets=%u underflows=%u stale_audio=%u app_queue_depth_approx=%u app_queue_high_water_bound=%u busy=%u line_long=%u stale_cmd=%u stale_resp=%u stale_tx=%u tx_partial=%u tx_block=%u parse_err=%u completion_fail=%u audio_push_fail=%u render_calls=%u render_total_us=%u render_max_us=%u render_over_1ms=%u r100=%u r250=%u r500=%u r750=%u r1000=%u packet_build_calls=%u packet_build_total_us=%u packet_build_max_us=%u packet_build_over_1ms=%u clips=%u fifo_short=%u cancel=%u cancel_app_max_packets=%u say_phon_cmd_deq_to_first_app_packet_enq_calls=%u say_phon_cmd_deq_to_first_app_packet_enq_total_us=%u say_phon_cmd_deq_to_first_app_packet_enq_max_us=%u say_phon_first_packet_pending=%u heap_free=%u heap_largest=%u stack_synth=%u stack_usb=%u state_bytes=%u\r\n",
             (unsigned)cmd->id, tts_engine_binding_name(),
             (unsigned)tts_transport_session(&transport),
             (unsigned)tts_transport_utterance(&transport),
@@ -399,6 +464,8 @@ static void process_command(const tts_transport_command_t *cmd) {
             (unsigned)atomic_load_explicit(&packets, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&underflows, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&stale_audio_packets, memory_order_relaxed),
+            (unsigned)tts_audio_queue_count(&audio_queue),
+            (unsigned)tts_audio_queue_high_water_bound(&audio_queue),
             (unsigned)tts_transport_busy_rejects(&transport),
             (unsigned)tts_transport_line_rejects(&transport),
             (unsigned)tts_transport_stale_commands(&transport),
@@ -418,12 +485,23 @@ static void process_command(const tts_transport_command_t *cmd) {
             (unsigned)atomic_load_explicit(&render_le_500us, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&render_le_750us, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&render_le_1000us, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&packet_build_calls, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&packet_build_total_us, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&packet_build_max_us, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&packet_build_over_1ms, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&clip_count, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&fifo_short_writes, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&cancel_count, memory_order_relaxed),
             (unsigned)atomic_load_explicit(&cancel_app_silence_max_packets, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&say_phon_cmd_deq_to_first_app_enq_calls, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&say_phon_cmd_deq_to_first_app_enq_total_us, memory_order_relaxed),
+            (unsigned)atomic_load_explicit(&say_phon_cmd_deq_to_first_app_enq_max_us, memory_order_relaxed),
+            first_app_packet_pending ? 1u : 0u,
             (unsigned)heap_free, (unsigned)heap_largest, synth_stack, usb_stack,
             (unsigned)tts_engine_binding_state_bytes());
+        if (status_len < 0 || (size_t)status_len >= sizeof(response))
+            snprintf(response, sizeof(response), "ERR id=%u STATUS_TOO_LARGE\r\n",
+                     (unsigned)cmd->id);
         complete(cmd, response);
         return;
     }
@@ -448,10 +526,23 @@ static void synth_step(void) {
     if (cancel_request && cancel_request == tts_transport_utterance(&transport))
         tts_engine_binding_cancel();
 
+    if (first_app_packet_pending &&
+        (first_app_packet_stream_epoch !=
+             atomic_load_explicit(&stream_epoch, memory_order_acquire) ||
+         first_app_packet_session != tts_transport_session(&transport) ||
+         first_app_packet_generation != tts_transport_utterance(&transport)))
+        reset_first_app_packet_event();
+
     if (tts_transport_completion_space(&transport)) {
         tts_transport_command_t command;
-        if (tts_transport_command_pop(&transport, &command))
-            process_command(&command);
+        if (tts_transport_command_pop(&transport, &command)) {
+            uint32_t command_stream_epoch =
+                atomic_load_explicit(&stream_epoch, memory_order_acquire);
+            int64_t command_dequeue_us = 0;
+            if (!strncmp(command.text, "SAY ", 4) || !strncmp(command.text, "PHON ", 5))
+                command_dequeue_us = esp_timer_get_time();
+            process_command(&command, command_stream_epoch, command_dequeue_us);
+        }
     }
 
     if (!atomic_load_explicit(&stream_active, memory_order_acquire)) {
@@ -471,9 +562,10 @@ static void synth_step(void) {
     if (tts_engine_binding_active() &&
         (engine_session != session || engine_generation != u))
         tts_engine_binding_cancel();
-    int64_t start = esp_timer_get_time();
+    int64_t packet_build_start_us = esp_timer_get_time();
     (void)tts_engine_binding_render(mono, TTS_AUDIO_PACKET_FRAMES);
-    uint32_t elapsed = (uint32_t)(esp_timer_get_time() - start);
+    int64_t render_end_us = esp_timer_get_time();
+    uint32_t elapsed = (uint32_t)(render_end_us - packet_build_start_us);
 
     atomic_fetch_add_explicit(&render_calls, 1u, memory_order_relaxed);
     atomic_fetch_add_explicit(&render_total_us, elapsed, memory_order_relaxed);
@@ -516,8 +608,38 @@ static void synth_step(void) {
         packet.pcm[2u * i] = q;
         packet.pcm[2u * i + 1u] = q;
     }
-    if (!tts_audio_queue_push(&audio_queue, &packet))
+    bool enqueued = tts_audio_queue_push(&audio_queue, &packet);
+    int64_t packet_build_end_us = esp_timer_get_time();
+    uint32_t packet_build_elapsed_us =
+        (uint32_t)(packet_build_end_us - packet_build_start_us);
+    atomic_fetch_add_explicit(&packet_build_calls, 1u, memory_order_relaxed);
+    atomic_fetch_add_explicit(&packet_build_total_us, packet_build_elapsed_us,
+                              memory_order_relaxed);
+    update_max(&packet_build_max_us, packet_build_elapsed_us);
+    if (packet_build_elapsed_us > 1000u)
+        atomic_fetch_add_explicit(&packet_build_over_1ms, 1u, memory_order_relaxed);
+
+    if (!enqueued)
         atomic_fetch_add_explicit(&audio_push_failures, 1u, memory_order_relaxed);
+    if (first_app_packet_pending) {
+        uint32_t live_epoch_before =
+            atomic_load_explicit(&stream_epoch, memory_order_acquire);
+        uint32_t live_session = tts_transport_session(&transport);
+        uint32_t live_generation = tts_transport_utterance(&transport);
+        bool stream_running = atomic_load_explicit(&stream_active, memory_order_acquire);
+        uint32_t live_epoch_after =
+            atomic_load_explicit(&stream_epoch, memory_order_acquire);
+        if (!stream_running || live_epoch_before != e || live_epoch_after != e ||
+            live_epoch_before != first_app_packet_stream_epoch ||
+            live_epoch_after != first_app_packet_stream_epoch ||
+            live_session != session || live_session != first_app_packet_session ||
+            live_generation != u || live_generation != first_app_packet_generation) {
+            reset_first_app_packet_event();
+        } else if (enqueued) {
+            record_first_app_packet_event(live_epoch_after, live_session, live_generation,
+                                          packet_build_end_us);
+        }
+    }
 }
 
 static void synth_task(void *arg) {

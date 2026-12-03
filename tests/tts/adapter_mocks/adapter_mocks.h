@@ -32,7 +32,10 @@ static inline void vTaskDelay(unsigned ticks){(void)ticks;}
 static inline unsigned uxTaskGetStackHighWaterMark(TaskHandle_t h){(void)h;return 1024u;}
 static inline size_t heap_caps_get_free_size(unsigned c){(void)c;return 100000u;}
 static inline size_t heap_caps_get_largest_free_block(unsigned c){(void)c;return 50000u;}
-static inline int64_t esp_timer_get_time(void){static int64_t t;return ++t;}
+static int64_t tts_test_timer_us;
+static void (*tts_test_timer_hook)(void);
+static unsigned tts_test_timer_hook_countdown;
+static inline int64_t esp_timer_get_time(void){int64_t now=++tts_test_timer_us;if(tts_test_timer_hook&&tts_test_timer_hook_countdown&&!--tts_test_timer_hook_countdown){void(*hook)(void)=tts_test_timer_hook;tts_test_timer_hook=NULL;hook();}return now;}
 static inline bool tud_audio_buffer_and_schedule_control_xfer(uint8_t p,const tusb_control_request_t*r,const void*d,uint16_t n){(void)p;(void)r;(void)d;(void)n;return true;}
 uint16_t tud_audio_write(const void *data,uint16_t size);
 void tud_cdc_read_flush(void);
