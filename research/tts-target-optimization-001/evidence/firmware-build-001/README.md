@@ -2,9 +2,28 @@
 
 **Disposition:** `PASS_BUILD_ONLY` for four firmware images. Device execution, target cycle timing, first-audio latency, USB continuity, and physical audio are `NOT-RUN`.
 
+## Post-hardening matrix (current candidate)
+
+All six hosted jobs passed on [run 47060367889](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889), source commit `343375251dc605d4fc527912da8806b64bfb0a36`: GCC and Clang host comparisons plus all four ESP-IDF target profiles. The firmware jobs checked out the PR head SHA, removed any prior `sdkconfig`, verified all four reproducibility settings in the generated configuration, and recorded `SOURCE_DATE_EPOCH` and the Xtensa GCC executable hash. SHA256 manifests for all four downloaded target bundles were verified.
+
+| Engine | Tanh path | Application `.bin` bytes | IDF image bytes | Flash code bytes | Flash data bytes | DIRAM used / total |
+|---|---|---:|---:|---:|---:|---:|
+| MICROVOX | float reference | 239,920 | 239,811 | 125,728 | 47,224 | 73,787 / 341,760 |
+| MICROVOX | Q1.15 table | 240,016 | 239,903 | 124,812 | 48,232 | 73,787 / 341,760 |
+| LPC-SPEAK | float reference | 236,208 | 236,091 | 122,832 | 46,400 | 73,795 / 341,760 |
+| LPC-SPEAK | Q1.15 table | 236,240 | 236,131 | 121,864 | 47,408 | 73,795 / 341,760 |
+
+For these current profiles, Q1.15 reduces IDF-reported Flash Code by 916 bytes for MICROVOX and 968 bytes for LPC-SPEAK. The 1,026-byte table increases Flash Data by 1,008 bytes in both profiles. IDF image growth is 92 bytes for MICROVOX and 40 bytes for LPC-SPEAK; raw `.bin` growth is 96 and 32 bytes. These are static build figures, not target cycle-time or runtime-memory measurements.
+
+Hosted bundles (30-day Actions retention): [MICROVOX float](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15697630418), [MICROVOX Q1.15](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15696412821), [LPC-SPEAK float](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15696722476), and [LPC-SPEAK Q1.15](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15697288132). Host reports: [GCC](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15696167802) and [Clang](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47060367889/artifacts/15696709440).
+
+The committed LPC-SPEAK float profile was rebuilt in two clean Windows directories with the same source commit, configuration, ESP-IDF, compiler, and `SOURCE_DATE_EPOCH`. The application BIN, bootloader, partition table, ELF, map, `sdkconfig`, and generated `sdkconfig.h` hashes match exactly; only size reports differ because they print the temporary output paths. See the [committed-source repeated-build receipt](reproducibility-pilot-lpc-speak-float-3433752.json).
+
+The hosted Linux LPC-SPEAK float application BIN is not byte-identical to the Windows BIN, but the difference is limited to 65 bytes: the 32-byte `esp_app_desc_t.app_elf_sha256` field, the dependent one-byte image checksum, and the trailing 32-byte image SHA-256. Both embedded ELF hashes and both trailing image hashes were verified; every other application BIN byte is identical. Bootloader and partition-table binaries are identical across platforms, and normalized `sdkconfig` and `sdkconfig.h` contents match. ELF and map hashes differ; the ELF `.debug_line` section differs in size by 56 bytes. The exact comparison is in [cross-platform comparison evidence](cross-platform-build-comparison-lpc-speak-float.json). This comparison covers LPC-SPEAK float only; the other three profiles remain uncompared across operating systems. Physical execution remains `NOT-RUN`.
+
 The first matrix was built on Windows from candidate commit `40626e2adf9e8c58db4c3e81929655ced5bfd1eb` using ESP-IDF 5.5.6 at `880a203ae603d08a94d06aa01e0d6761958e5e9e`, Xtensa GCC 14.2.0 (`esp-14.2.0_20260121`), and the clean PR #30 reference at `beb2ec2848fc8a38d6114e6a23272c74b08365f1`. The component lock pins TinyUSB `0.19.0~3` with its exact component hash. Each profile used its own build directory and `sdkconfig`.
 
-## Build and static size results
+## Initial Windows build and static size results (historical)
 
 | Engine | Tanh path | Application `.bin` bytes | IDF image bytes | Flash code bytes | Flash data bytes | DIRAM used / total |
 |---|---|---:|---:|---:|---:|---:|
@@ -17,7 +36,7 @@ The matched Q1.15 images reduce IDF-reported flash code by 916 bytes for MICROVO
 
 All four application images fit the configured 1 MiB app partition; the build reports 77% partition space free. The profile uses the PR #30 no-PSRAM, 240 MHz, 48 kHz UAC configuration.
 
-## Hosted Linux matrix
+## Initial hosted Linux matrix (historical)
 
 The hosted ESP-IDF workflow passed all four profiles on run [47051745717](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47051745717), at candidate commit `bbb578e774183358f328c1800c972f85bd7fa567`. It used the same pinned IDF, Xtensa compiler, TinyUSB lock and PR #30 source revision.
 
@@ -38,7 +57,7 @@ The bootloader images have the same size. Their differing bytes are isolated to 
 
 The target profiles enable ESP-IDF 5.5.6 `CONFIG_APP_REPRODUCIBLE_BUILD`, which disables the app and bootloader build-time fields and enables IDF's path mappings. A stable app version (`CONFIG_APP_PROJECT_VER_FROM_CONFIG=y`, `CONFIG_APP_PROJECT_VER="1"`) preserves a meaningful version field while the app name and USB product identity continue to identify the profile and engine. The external PR #30 source root maps to `/PR30_REFERENCE`; the candidate Q15 research tree maps to `/TTS_RESEARCH`. Both build entrypoints set `SOURCE_DATE_EPOCH` from the candidate commit timestamp, and receipts record that value and the Xtensa compiler binary hash.
 
-A **same-host reproducibility pilot passed** for LPC-SPEAK float: two clean builds in separate directories, with identical source hashes, IDF, compiler and `SOURCE_DATE_EPOCH`, produced identical application BIN, bootloader, partition table, ELF, map, `sdkconfig`, and generated `sdkconfig.h` hashes. The size and component-size text reports differed because they include their different temporary build paths. The machine-readable [pilot receipt](reproducibility-pilot-lpc-speak-float.json) records both builds and exact hashes. Cross-platform identity with these settings and the other three profile identities are still unverified; physical execution remains `NOT-RUN`.
+The initial same-host pilot is retained in [reproducibility-pilot-lpc-speak-float.json](reproducibility-pilot-lpc-speak-float.json) with the exact uncommitted input hashes from that run. The committed-source repeat and the one-profile cross-platform result are recorded separately above. Physical execution remains `NOT-RUN`.
 
 ## Link and provenance checks
 

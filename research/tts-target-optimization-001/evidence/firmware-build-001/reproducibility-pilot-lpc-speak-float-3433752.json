@@ -1,0 +1,76 @@
+{
+  "schema": "techrote.tts-target-reproducibility-pilot/v2",
+  "status": "PASS_REPEATED_BUILD_IDENTICAL",
+  "firmwareBuildDisposition": "PASS_BUILD_ONLY",
+  "physicalExecution": "NOT-RUN",
+  "profile": "lpc-speak-float",
+  "generatedUtc": "2026-12-03T08:01:48Z",
+  "purpose": "Compare two clean Windows builds from the committed candidate source.",
+  "source": {
+    "candidateCommit": "343375251dc605d4fc527912da8806b64bfb0a36",
+    "workingTreeClean": true,
+    "referenceCommit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+    "sourceDateEpoch": 1796283834
+  },
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "xtensaCompilerSha256": "ac8d55c45dbcaefe082299357245d7f12786c61a4e3c06a8e21f31d6890fb29e",
+    "tinyusbVersion": "0.19.0~3",
+    "tinyusbComponentHash": "a40b7f67df6ac254a4afd96c6401cc56f2059ae747d6d7e66b568bca53ad0edc"
+  },
+  "effectiveSettingsVerified": [
+    "CONFIG_APP_REPRODUCIBLE_BUILD=y",
+    "CONFIG_COMPILER_HIDE_PATHS_MACROS=y",
+    "CONFIG_APP_PROJECT_VER_FROM_CONFIG=y",
+    "CONFIG_APP_PROJECT_VER=\"1\""
+  ],
+  "builds": [
+    {
+      "label": "windows-clean-build-c",
+      "application": { "bytes": 236208, "sha256": "59864eebecd5a0cc905bdb286557600f1bc1d1c82adc37ccc5875f110be0eb86" },
+      "bootloader": { "bytes": 20416, "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9" },
+      "partitionTable": { "bytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820" },
+      "elf": { "bytes": 4471408, "sha256": "06b30536b79d68043e69f7c45ad6accba224f7d812deef2f54f8f38bb132394a" },
+      "map": { "bytes": 3150845, "sha256": "0d3779dafb2726d8f36a7b84b1a6a99873ec121ece83d800c519e8f435c2fc82" },
+      "sdkconfig": { "bytes": 76416, "sha256": "40ab0579b4d6f4785b3527ac43a78ca7712b2bf3eec4ba63debd44c82ee0efb2" },
+      "sdkconfigHeader": { "bytes": 50529, "sha256": "acbdee6f5d3cc4d4c3c8b7fa3e0bc7fd7ad8a4a8c9413c1f4094d23cf0671bcb" },
+      "sizeReportSha256": "1b54c0d920bf9fed7fc2dd04d6a7cccb49344393d61ce117d9413f067d4e2b4d",
+      "componentSizeReportSha256": "84a36a21687dd30752b4937343f381b1acd59c25d2e15d7f0ac7d006e8ec7871"
+    },
+    {
+      "label": "windows-clean-build-d",
+      "application": { "bytes": 236208, "sha256": "59864eebecd5a0cc905bdb286557600f1bc1d1c82adc37ccc5875f110be0eb86" },
+      "bootloader": { "bytes": 20416, "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9" },
+      "partitionTable": { "bytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820" },
+      "elf": { "bytes": 4471408, "sha256": "06b30536b79d68043e69f7c45ad6accba224f7d812deef2f54f8f38bb132394a" },
+      "map": { "bytes": 3150845, "sha256": "0d3779dafb2726d8f36a7b84b1a6a99873ec121ece83d800c519e8f435c2fc82" },
+      "sdkconfig": { "bytes": 76416, "sha256": "40ab0579b4d6f4785b3527ac43a78ca7712b2bf3eec4ba63debd44c82ee0efb2" },
+      "sdkconfigHeader": { "bytes": 50529, "sha256": "acbdee6f5d3cc4d4c3c8b7fa3e0bc7fd7ad8a4a8c9413c1f4094d23cf0671bcb" },
+      "sizeReportSha256": "a999e3889bf2044620d241f56a8c7b91ffb4fe23c0938715425cbf4adffc522d",
+      "componentSizeReportSha256": "aad5946ec931b439303619baf8d96713d601f4a602ba579fc67251d3a69bd499"
+    }
+  ],
+  "comparison": {
+    "identicalArtifacts": [
+      "application",
+      "bootloader",
+      "partitionTable",
+      "elf",
+      "map",
+      "sdkconfig",
+      "sdkconfigHeader"
+    ],
+    "differentPathBearingReports": [
+      "sizeReport",
+      "componentSizeReport"
+    ]
+  },
+  "limits": [
+    "This repeated-build result covers one float profile on one Windows host.",
+    "Cross-platform comparison is limited to LPC-SPEAK float and is recorded separately.",
+    "The other three profile pairs have not been compared across operating systems.",
+    "Physical execution remains NOT-RUN."
+  ]
+}
