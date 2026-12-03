@@ -1,0 +1,66 @@
+name: TTS target optimization portable comparison
+
+on:
+  push:
+    branches:
+      - codex/tts-target-optimization-001
+    paths:
+      - .github/workflows/tts-target-optimization.yml
+      - research/tts-target-optimization-001/**
+  pull_request:
+    paths:
+      - .github/workflows/tts-target-optimization.yml
+      - research/tts-target-optimization-001/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-host:
+    name: ${{ matrix.compiler }} host comparison
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler }}
+      OUT_DIR: ${{ runner.temp }}/tts-target-optimization-001
+    steps:
+      - name: Check out research harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Check out exact PR #30 reference
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: techrote/USBaudio-ESP32S3
+          ref: beb2ec2848fc8a38d6114e6a23272c74b08365f1
+          path: pr30-reference
+          fetch-depth: 1
+
+      - name: Check deterministic table and Python metrics
+        run: |
+          python3 research/tts-target-optimization-001/generate_tanh_q15_table.py --check
+          python3 -m unittest discover -s research/tts-target-optimization-001/tests -v
+
+      - name: Build exact reference and run packet comparison
+        run: |
+          python3 research/tts-target-optimization-001/run.py \
+            --reference pr30-reference \
+            --out "$OUT_DIR" \
+            --compiler "$CC" \
+            --rounds 7
+
+      - name: Upload host-only report and audio evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tts-target-optimization-001-${{ matrix.compiler }}
+          path: |
+            ${{ runner.temp }}/tts-target-optimization-001/report.json
+            ${{ runner.temp }}/tts-target-optimization-001/report.md
+            ${{ runner.temp }}/tts-target-optimization-001/packet-timings.csv.gz
+            ${{ runner.temp }}/tts-target-optimization-001/audio/*.wav
+          if-no-files-found: error
+          retention-days: 30
