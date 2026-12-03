@@ -2,8 +2,8 @@
   "schema": "trn01-performance-profile-build-receipt-v1",
   "evidenceClass": "LOCAL-SOFTWARE-BUILD",
   "physicalQualification": "NOT_RUN",
-  "physicalQualificationNote": "Neither profile was flashed or exercised on hardware in this run.",
-  "generatedAtUtc": "2026-12-03T17:17:39Z",
+  "physicalQualificationNote": "Neither profile was flashed or exercised. The current host inventory had no TRN-01 UAC/HID endpoints, and COM16/COM27 were occupied by another agent; no serial port was accessed.",
+  "generatedAtUtc": "2026-12-03T17:51:24Z",
   "sourceCommit": "1c1736613d7b99b2004e59dc8714c42cb25f725a",
   "sourceWorktreeCleanAtBuild": true,
   "target": "esp32s3",
@@ -75,7 +75,10 @@
     "appImageSizeDifferenceBytes": 1056,
     "appImageHashIdentical": false,
     "bootloaderHashIdentical": true,
-    "partitionTableHashIdentical": true
+    "partitionTableHashIdentical": true,
+    "hostedAppImageHashesIdenticalToLocal": false,
+    "normalizedSdkconfigIdentical": true,
+    "hostedAppImageComparison": "Both hosted profile images have 65 differing bytes versus the local images: the embedded ELF SHA-256 field and the final 33-byte checksum/hash trailer. Bytes elsewhere match."
   },
   "checks": {
     "firmwareBuilds": "PASS",
@@ -84,11 +87,237 @@
     "windowsUtilityBuild": "PASS",
     "windowsUtilityOfflineSelfCheck": "PASS",
     "descriptorParserOfflineTest": "PASS",
-    "hostedCi": "NOT_RUN",
+    "hostedCi": "PASS",
     "physicalStreaming": "NOT_RUN"
   },
   "limitations": [
     "The service-budget histogram is a partial lower-bound estimate: PCM-processing elapsed cycles plus callback-to-metrics-lock-entry delay; later metric updates, critical-section exit, callback return, USB bus delivery, host scheduling, and callback interarrival jitter are not measured.",
-    "Physical qualification is outstanding."
-  ]
+    "Local and hosted application images have different raw hashes; the exact byte comparison, embedded ELF hashes, image trailers, normalized configuration hashes, and hosted image inspection are recorded above. The hosted images are the canonical artifacts for any physical qualification.",
+    "Physical qualification is outstanding. COM16 and COM27 were occupied and no TRN-01 UAC/HID endpoint was available in this run; no hardware port was accessed."
+  ],
+  "hostedQualification": {
+    "workflow": "TRN-01 hosted USB audio qualification",
+    "runId": 47164104173,
+    "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47164104173",
+    "event": "pull_request",
+    "candidateHeadCommit": "b2fd9664378a8f4ddb467d3a8e19de7cf4f1fbf4",
+    "conclusion": "success",
+    "completedQualificationJobs": 10,
+    "requiredProfiles": {
+      "perf": "PASS",
+      "perf-control": "PASS"
+    },
+    "ragConvergenceRun": {
+      "runId": 47164104270,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47164104270",
+      "conclusion": "success"
+    },
+    "profiles": {
+      "perf": {
+        "hostedArtifactName": "trn01-hosted-firmware-perf-47164104173",
+        "hostedArtifactRunUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47164104173",
+        "hostedSourceCommit": "b2fd9664378a8f4ddb467d3a8e19de7cf4f1fbf4",
+        "target": "esp32s3",
+        "espIdfVersion": "ESP-IDF v5.5.6",
+        "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+        "local": {
+          "sourceCommit": "1c1736613d7b99b2004e59dc8714c42cb25f725a",
+          "app": {
+            "sizeBytes": 245360,
+            "sha256": "0648b3bf6eb6c581697cd5c7f1fe09bc5d735cb64f282de7953cb126b5201a51"
+          },
+          "elf": {
+            "sizeBytes": 4225960,
+            "sha256": "6a9587b6676115f85e27497726b22727a8e2468675741f6e423b13b8113a403a"
+          },
+          "sdkconfigRawSha256": "e917e3d8f26564eb4a61a8cf695c77fa7b41f027157171fabda6093ddc04e7f6",
+          "sdkconfigNormalizedSha256": "39d78ba2fdaaa55ebe8ad096b6775baf0e0979764538fff5d4d1cc6b04520f80",
+          "xtensaToolchain": "xtensa-esp-elf 14.2.0_20260121",
+          "esptoolVersion": "4.14.0"
+        },
+        "hosted": {
+          "app": {
+            "sizeBytes": 245360,
+            "sha256": "2d2a1396264f342335e4a588a2a36682cb4769ea28d665b161d9b0272d78066a"
+          },
+          "elf": {
+            "sizeBytes": 4226100,
+            "sha256": "d0054af925f54e8ae0691ae9cb7050d8bf470acfd0e16ec476d858b0cafbd848"
+          },
+          "sdkconfigRawSha256": "39d78ba2fdaaa55ebe8ad096b6775baf0e0979764538fff5d4d1cc6b04520f80",
+          "sdkconfigNormalizedSha256": "39d78ba2fdaaa55ebe8ad096b6775baf0e0979764538fff5d4d1cc6b04520f80",
+          "xtensaToolchain": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+          "esptoolVersion": "4.12.0"
+        },
+        "normalizedSdkconfigIdentical": true,
+        "appImage": {
+          "sameSize": true,
+          "rawSha256Identical": false,
+          "differingByteCount": 65,
+          "differingRanges": [
+            {
+              "offsetHex": "0xb0",
+              "lengthBytes": 32
+            },
+            {
+              "offsetHex": "0x3be4f",
+              "lengthBytes": 33
+            }
+          ],
+          "embeddedElfSha256MatchesEachElf": true,
+          "bytesOutsideDifferingRangesIdentical": true,
+          "interpretation": "The first range is the embedded ELF SHA-256. The final 33 bytes are the derived image checksum and validation-hash trailer. Local and hosted ELF loadable sections were independently compared and matched; debug metadata accounts for the 140-byte ELF size difference."
+        },
+        "bootloader": {
+          "sizeBytes": 20416,
+          "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9",
+          "localHostedIdentical": true
+        },
+        "partitionTable": {
+          "sizeBytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "localHostedIdentical": true
+        },
+        "hostedImageInspection": {
+          "tool": "esptool.py v4.14.0 image_info",
+          "result": "PASS",
+          "imageType": "ESP32-S3",
+          "segments": 6,
+          "checksum": "valid",
+          "validationHash": "valid"
+        },
+        "elfLoadableComparison": {
+          "allocSectionsLocal": 14,
+          "allocSectionsHosted": 14,
+          "allocSectionsIdentical": true,
+          "loadSegmentsLocal": 8,
+          "loadSegmentsHosted": 8,
+          "loadSegmentsIdentical": true,
+          "debugSectionSizesBytes": {
+            "local": {
+              ".debug_line": 976855,
+              ".debug_line_str": 6801
+            },
+            "hosted": {
+              ".debug_line": 976911,
+              ".debug_line_str": 6885
+            }
+          },
+          "debugSizeIncreaseBytes": 140,
+          "inspection": "Independent read-only pyelftools comparison verified all PT_LOAD headers (including offsets) and payloads, plus every SHF_ALLOC section (name, type, address, size, flags and contents).",
+          "loadSegmentHeadersIncludingOffsetsIdentical": true,
+          "loadSegmentPayloadsIdentical": true,
+          "rawElfSha256Identical": false
+        }
+      },
+      "perf-control": {
+        "hostedArtifactName": "trn01-hosted-firmware-perf-control-47164104173",
+        "hostedArtifactRunUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47164104173",
+        "hostedSourceCommit": "b2fd9664378a8f4ddb467d3a8e19de7cf4f1fbf4",
+        "target": "esp32s3",
+        "espIdfVersion": "ESP-IDF v5.5.6",
+        "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+        "local": {
+          "sourceCommit": "1c1736613d7b99b2004e59dc8714c42cb25f725a",
+          "app": {
+            "sizeBytes": 244304,
+            "sha256": "f52283057e55726014c14d54be23c03c0d50a53b2fff9d10aeded94923f04e40"
+          },
+          "elf": {
+            "sizeBytes": 4211176,
+            "sha256": "182ccb9e3996314a7ab82cbddc846fbca5e9a4180eb61a0ed6ca70ba808cc6f5"
+          },
+          "sdkconfigRawSha256": "d58a1c8a36f5a635da974850b5aeaa07a06fe380e940725d36e0d21b3f1a755e",
+          "sdkconfigNormalizedSha256": "bbc3dad4fc74d6ddc9a11048f4df84199c005b40e3ff89165ffa4dcd204a76c6",
+          "xtensaToolchain": "xtensa-esp-elf 14.2.0_20260121",
+          "esptoolVersion": "4.14.0"
+        },
+        "hosted": {
+          "app": {
+            "sizeBytes": 244304,
+            "sha256": "4116d82c36e61eec9a0dda530bfeabea98a42fa648a1ff7684a7657351a33b79"
+          },
+          "elf": {
+            "sizeBytes": 4211316,
+            "sha256": "61ca8c40ea3c20a0c126b529a5165a6a458c848aea1b8f3f93316d2762b3ed8a"
+          },
+          "sdkconfigRawSha256": "bbc3dad4fc74d6ddc9a11048f4df84199c005b40e3ff89165ffa4dcd204a76c6",
+          "sdkconfigNormalizedSha256": "bbc3dad4fc74d6ddc9a11048f4df84199c005b40e3ff89165ffa4dcd204a76c6",
+          "xtensaToolchain": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+          "esptoolVersion": "4.12.0"
+        },
+        "normalizedSdkconfigIdentical": true,
+        "appImage": {
+          "sameSize": true,
+          "rawSha256Identical": false,
+          "differingByteCount": 65,
+          "differingRanges": [
+            {
+              "offsetHex": "0xb0",
+              "lengthBytes": 32
+            },
+            {
+              "offsetHex": "0x3ba2f",
+              "lengthBytes": 33
+            }
+          ],
+          "embeddedElfSha256MatchesEachElf": true,
+          "bytesOutsideDifferingRangesIdentical": true,
+          "interpretation": "The first range is the embedded ELF SHA-256. The final 33 bytes are the derived image checksum and validation-hash trailer. Local and hosted ELF loadable sections were independently compared and matched; debug metadata accounts for the 140-byte ELF size difference."
+        },
+        "bootloader": {
+          "sizeBytes": 20416,
+          "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9",
+          "localHostedIdentical": true
+        },
+        "partitionTable": {
+          "sizeBytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+          "localHostedIdentical": true
+        },
+        "hostedImageInspection": {
+          "tool": "esptool.py v4.14.0 image_info",
+          "result": "PASS",
+          "imageType": "ESP32-S3",
+          "segments": 6,
+          "checksum": "valid",
+          "validationHash": "valid"
+        },
+        "elfLoadableComparison": {
+          "allocSectionsLocal": 14,
+          "allocSectionsHosted": 14,
+          "allocSectionsIdentical": true,
+          "loadSegmentsLocal": 8,
+          "loadSegmentsHosted": 8,
+          "loadSegmentsIdentical": true,
+          "debugSectionSizesBytes": {
+            "local": {
+              ".debug_line": 973506,
+              ".debug_line_str": 6801
+            },
+            "hosted": {
+              ".debug_line": 973562,
+              ".debug_line_str": 6885
+            }
+          },
+          "debugSizeIncreaseBytes": 140,
+          "inspection": "Independent read-only pyelftools comparison verified all PT_LOAD headers (including offsets) and payloads, plus every SHF_ALLOC section (name, type, address, size, flags and contents).",
+          "loadSegmentHeadersIncludingOffsetsIdentical": true,
+          "loadSegmentPayloadsIdentical": true,
+          "rawElfSha256Identical": false
+        }
+      }
+    },
+    "compilerReleaseMatched": true,
+    "firmwareSourceFilesUnchangedBetweenLocalAndHostedCommits": true,
+    "interveningChangesSinceLocalBuild": [
+      ".github/workflows/usb-uac-qualification.yml",
+      "specimens/usb-transport/TRN-01-espressif-uac/README.md",
+      "specimens/usb-transport/TRN-01-espressif-uac/evidence/extract-descriptors.py",
+      "specimens/usb-transport/TRN-01-espressif-uac/evidence/perf-control-descriptor-evidence.json",
+      "specimens/usb-transport/TRN-01-espressif-uac/evidence/perf-descriptor-evidence.json",
+      "specimens/usb-transport/TRN-01-espressif-uac/evidence/perf-profile-build-receipt.json",
+      "specimens/usb-transport/TRN-01-espressif-uac/evidence/test-extract-descriptors.py"
+    ]
+  }
 }
