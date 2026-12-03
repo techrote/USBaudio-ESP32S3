@@ -1,6 +1,6 @@
 # TTS target optimization 001 — portable kernel comparison
 
-**Status:** research candidate / host numerical comparison and integrated firmware build only / Draft-HOLD. Target firmware execution, USB streaming, physical audio, and board resource measurements are **NOT-RUN**.
+**Status:** research candidate / GCC, Clang, and native Windows host comparisons plus integrated firmware builds / Draft-HOLD. Target firmware execution, USB streaming, physical audio, and board resource measurements are **NOT-RUN**.
 
 This issue-scoped harness answers one narrow optimization question before any firmware change: can replacing the per-sample `tanhf` calls in MICROVOX and LPC-SPEAK with a small, linearly interpolated Q1.15 table reduce render time while keeping the generated audio close to the exact PR #30 float implementation?
 
@@ -32,6 +32,17 @@ This is a research substitution for the nonlinear saturation primitive. It does 
 - The output artifact includes rendered WAV pairs, compressed per-packet timing records, a JSON report, and a Markdown summary. The order schedule reduces systematic first-versus-second run bias; packet timings within one block remain temporally correlated. Timing is **host-only** and includes the call boundary and host monotonic-clock reads; it excludes USB and target scheduling.
 - The candidate test covers a deterministic dense input sweep, monotonicity, odd symmetry, finite range, infinities, NaN, and saturation. The runner also verifies malformed-input rejection by the pinned reference frontend.
 
+### Native Windows QPC run
+
+The hosted [Windows QPC job in run 47084716061](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) ran the harness on Windows Server 2022 with native `x86_64-w64-mingw32` UCRT64 GCC and GNU ld. The job verified that the float renderer imports `QueryPerformanceCounter` and `QueryPerformanceFrequency`, that the Q1.15 executable links the `tanhf` wrapper, and that the JSON report names the QPC clock. It measured 25 corpus cases and 653,457 48-frame render calls for each engine/variant aggregate.
+
+| Engine | Float p50 / p95 / p99 / max (µs) | Q1.15 p50 / p95 / p99 / max (µs) | p50 ratio |
+|---|---:|---:|---:|
+| MICROVOX | 0.9 / 1.4 / 1.6 / 182.8 | 0.7 / 1.1 / 1.3 / 193.8 | 1.29× |
+| LPC-SPEAK | 1.1 / 1.3 / 1.5 / 179.9 | 1.0 / 1.2 / 1.3 / 261.4 | 1.10× |
+
+These pooled percentiles are descriptive; the per-render values include host timer/call overhead and samples within blocks are correlated. The observed upper percentiles improved, but the maximum host scheduling outlier increased for both engines. This supports only a Windows-host timing comparison, not ESP32-S3 execution speed, audio deadline capacity, USB continuity, or real-time behavior. The compact permanent result is [the Windows QPC receipt](evidence/host-windows-qpc/20261203-run-47084716061.json). The 30-day [workflow artifact bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) contains the host report, toolchain record, raw compressed timings, audio comparisons, and has artifact SHA-256 `2288b99db5ab9c4799ed976a1272cd643cc488013cb010d38548e0fe04961251`.
+
 ## Reproduce
 
 From the repository root, check out the harness branch and create a separate, clean PR #30 reference checkout:
@@ -45,7 +56,9 @@ CC=gcc python3 research/tts-target-optimization-001/run.py \
   --reference pr30-reference --out build/tts-target-optimization-001 --rounds 7
 ```
 
-The hosted workflow repeats the deterministic tests and comparison with GCC and Clang. Inspect the report's scope labels before interpreting timings: embedded render time, first-audio latency, USB continuity, heap, stack, and flash execution all remain **NOT-RUN** until separately authorized physical evaluation.
+The hosted workflow repeats the deterministic tests and comparison with GCC and Clang, and also qualifies the native Windows QPC path with UCRT64 GCC/GNU ld. Inspect the report's scope labels before interpreting timings: embedded render time, first-audio latency, USB continuity, heap, stack, and flash execution all remain **NOT-RUN** until separately authorized physical evaluation.
+
+For a local Windows run, use native x64 UCRT64 MinGW GCC with GNU ld, set `PATH` to include its `bin` directory, and pass that `gcc.exe` path with `--compiler`. WSL and POSIX builds do not qualify the Windows QPC branch. The hosted artifact's `windows-toolchain.json` records the exact compiler/linker hashes and versions for that run.
 
 ## Xtensa kernel object receipt
 
