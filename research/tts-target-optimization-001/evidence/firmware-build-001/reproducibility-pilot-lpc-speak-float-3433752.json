@@ -48,8 +48,8 @@
       "map": { "bytes": 3150845, "sha256": "0d3779dafb2726d8f36a7b84b1a6a99873ec121ece83d800c519e8f435c2fc82" },
       "sdkconfig": { "bytes": 76416, "sha256": "40ab0579b4d6f4785b3527ac43a78ca7712b2bf3eec4ba63debd44c82ee0efb2" },
       "sdkconfigHeader": { "bytes": 50529, "sha256": "acbdee6f5d3cc4d4c3c8b7fa3e0bc7fd7ad8a4a8c9413c1f4094d23cf0671bcb" },
-      "sizeReportSha256": "a999e3889bf2044620d241f56a8c7b91ffb4fe23c0938715425cbf4adffc522d",
-      "componentSizeReportSha256": "aad5946ec931b439303619baf8d96713d601f4a602ba579fc67251d3a69bd499"
+      "sizeReportSha256": "cdaff24b8dc0c9c6f02d7e7af42c9028f339239119d52942eaf63e5e2b68ab33",
+      "componentSizeReportSha256": "d1ddac6e80d8cc03e1097718b6d514af7aeefbce422f4c69edd8aaf768494e86"
     }
   ],
   "comparison": {
