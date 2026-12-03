@@ -1,2 +1,6 @@
 __pycache__/
 *.py[cod]
+firmware/managed_components/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old

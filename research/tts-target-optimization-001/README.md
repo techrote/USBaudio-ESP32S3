@@ -1,6 +1,6 @@
 # TTS target optimization 001 — portable kernel comparison
 
-**Status:** research candidate / HOST-ONLY / Draft-HOLD. Target firmware execution, USB streaming, physical audio, and board resource measurements are **NOT-RUN**.
+**Status:** research candidate / host numerical comparison and integrated firmware build only / Draft-HOLD. Target firmware execution, USB streaming, physical audio, and board resource measurements are **NOT-RUN**.
 
 This issue-scoped harness answers one narrow optimization question before any firmware change: can replacing the per-sample `tanhf` calls in MICROVOX and LPC-SPEAK with a small, linearly interpolated Q1.15 table reduce render time while keeping the generated audio close to the exact PR #30 float implementation?
 
@@ -62,3 +62,20 @@ python research/tts-target-optimization-001/tools/build_xtensa_tanh.py `
 ```
 
 The receipt records the harness commit, build-script and kernel-input hashes, compiler identity, object hash, section sizes and relocation check. It fails if the object still references the Xtensa software float division helper `__divsf3`. Current receipt v2 includes an upper-edge bounds fix for the float immediately below +8; it compiles to 256 bytes of `.text` and 1,026 bytes of `.rodata`. The parent revision compiled with the same toolchain and flags was 288 bytes of `.text`. Historical receipt v1 is retained, but predates the edge fix; use the [v2 receipt](evidence/xtensa/reciprocal-q15-v2/receipt.json) and [v2 object](evidence/xtensa/reciprocal-q15-v2/tanh_q15_esp32s3.o) for the current source. A `PASS_BUILD_ONLY` result is build evidence only; target execution, firmware integration, USB streaming and physical audio remain **NOT-RUN**.
+
+## Integrated ESP32-S3 firmware profiles (build-only)
+
+The `firmware` directory builds the pinned PR #30 transport and either TTS engine with the float reference or Q1.15 `tanhf` wrapper. It keeps the PR #30 checkout read-only and requires its exact clean commit `beb2ec2848fc8a38d6114e6a23272c74b08365f1`. ESP-IDF 5.5.6 is pinned at `880a203ae603d08a94d06aa01e0d6761958e5e9e`; TinyUSB is locked to component `0.19.0~3` and its component hash.
+
+From PowerShell in the repository root, build the matched float/Q15 images for both engines:
+
+```powershell
+$referenceRoot = 'C:\path\to\clean\PR30-reference'
+$idfPath = 'C:\Espressif\frameworks\esp-idf-v5.5.6'
+$buildProfiles = 'research\tts-target-optimization-001\firmware\tools\build_target_profiles.ps1'
+& $buildProfiles -ReferenceRoot $referenceRoot -IdfPath $idfPath
+```
+
+The script uses separate output directories under `%TEMP%` by default and writes one JSON receipt per profile. Receipts contain source input hashes, IDF/compiler/component identity, image/bootloader/partition/ELF/map hashes and sizes, static `idf.py size` reports, and a link check that confirms the selected engine has `tanhf` relocations resolved through the Q15 wrapper. Use `-Engines microvox` or `-Modes q15` to select a subset. No command in this build script flashes a board.
+
+The firmware defaults are the PR #30 lab profile: ESP32-S3, 240 MHz, 4 MiB flash layout, no PSRAM, and stereo PCM16 UAC at 48 kHz. Confirm board flash capacity and configuration before any future installation. A successful receipt is `PASS_BUILD_ONLY`; it does not establish target execution speed, first-audio latency, USB continuity, or physical audio. Those remain **NOT-RUN** until the image is run on an authorized target and measured with a host capture.
