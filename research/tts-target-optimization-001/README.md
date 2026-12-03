@@ -26,10 +26,10 @@ This is a research substitution for the nonlinear saturation primitive. It does 
 ## Method and evidence
 
 - Each render call processes exactly 48 mono frames at 48 kHz, the 1 ms engine packet quantum.
-- A warmup pass is excluded. Seven measured passes are the default; raw per-packet host timing samples are retained.
+- Each measured pass runs as a one-round block. The runner alternates reference/candidate order AB/BA within each case and engine, and alternates which variant starts across case/engine pairs. Each block performs the configured warmup passes before its measured pass. Seven measured blocks per variant are the default; raw per-packet host timings retain the block index and execution order.
 - The report contains p50, p95, p99, and maximum render-call time in nanoseconds for each engine/variant and each input case. Percentiles use nearest-rank (`ceil(p*n)-1`).
 - Float PCM is compared sample by sample. The report includes maximum absolute error, RMS error, SNR relative to the reference, reference/candidate RMS and peak, and the count of changed PCM16 output samples after the PR #30 clamp/rounding rule.
-- The output artifact includes rendered WAV pairs, compressed per-packet timing records, a JSON report, and a Markdown summary. Timing is **host-only** and includes the call boundary and host monotonic-clock reads; it excludes USB and target scheduling.
+- The output artifact includes rendered WAV pairs, compressed per-packet timing records, a JSON report, and a Markdown summary. The order schedule reduces systematic first-versus-second run bias; packet timings within one block remain temporally correlated. Timing is **host-only** and includes the call boundary and host monotonic-clock reads; it excludes USB and target scheduling.
 - The candidate test covers a deterministic dense input sweep, monotonicity, odd symmetry, finite range, infinities, NaN, and saturation. The runner also verifies malformed-input rejection by the pinned reference frontend.
 
 ## Reproduce

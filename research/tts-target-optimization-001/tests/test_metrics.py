@@ -5,6 +5,7 @@ import math
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parents[1]
@@ -31,6 +32,95 @@ class MetricsTests(unittest.TestCase):
             run.nearest_rank([1], 0.0)
         with self.assertRaises(ValueError):
             run.nearest_rank([1], 1.1)
+
+    def test_paired_measurement_order_alternates_and_balances_even_rounds(self) -> None:
+        order = run.paired_measurement_order(4, "float_reference")
+        self.assertEqual(order, [
+            ("float_reference", "q15_tanh_lut"),
+            ("q15_tanh_lut", "float_reference"),
+            ("float_reference", "q15_tanh_lut"),
+            ("q15_tanh_lut", "float_reference"),
+        ])
+        self.assertEqual(
+            sum(pair[0] == "float_reference" for pair in order),
+            sum(pair[0] == "q15_tanh_lut" for pair in order),
+        )
+
+    def test_paired_measurement_order_is_reproducible_for_odd_rounds(self) -> None:
+        expected = [
+            ("q15_tanh_lut", "float_reference"),
+            ("float_reference", "q15_tanh_lut"),
+            ("q15_tanh_lut", "float_reference"),
+        ]
+        self.assertEqual(run.paired_measurement_order(3, "q15_tanh_lut"), expected)
+        self.assertEqual(run.paired_measurement_order(3, "q15_tanh_lut"), expected)
+
+    def test_paired_measurement_order_rejects_invalid_schedule(self) -> None:
+        with self.assertRaises(ValueError):
+            run.paired_measurement_order(0, "float_reference")
+        with self.assertRaises(ValueError):
+            run.paired_measurement_order(1, "unknown")
+
+    def test_paired_renderer_retains_alternating_block_order(self) -> None:
+        call_order: list[str] = []
+
+        def fake_renderer(exe, case, engine, rounds, warmups, work):
+            variant = "float_reference" if exe.name == "reference" else "q15_tanh_lut"
+            call_order.append(variant)
+            value = 10 if variant == "float_reference" else 20
+            return {
+                "frame_count": 48,
+                "float_samples": (0.25,),
+                "pcm_samples": (8192,),
+                "timings_ns": [value],
+                "timing_rows": [{"round": 0, "packet": 0, "render_ns": value}],
+                "wav_bytes": b"\x00\x20",
+            }
+
+        with patch.object(run, "run_renderer", side_effect=fake_renderer):
+            paired = run.run_renderer_pair(
+                Path("reference"), Path("candidate"), {"id": "fixture"}, "microvox",
+                rounds=4, warmups=1, work=Path("."), first_variant="float_reference",
+            )
+
+        self.assertEqual(call_order, [
+            "float_reference", "q15_tanh_lut",
+            "q15_tanh_lut", "float_reference",
+            "float_reference", "q15_tanh_lut",
+            "q15_tanh_lut", "float_reference",
+        ])
+        self.assertEqual(paired["float_reference"]["timings_ns"], [10, 10, 10, 10])
+        self.assertEqual(paired["q15_tanh_lut"]["timings_ns"], [20, 20, 20, 20])
+        self.assertEqual(
+            [block["variant"] for block in paired["execution_blocks"]], call_order
+        )
+        self.assertEqual(
+            [row["round"] for row in paired["float_reference"]["timing_rows"]],
+            [0, 1, 2, 3],
+        )
+
+    def test_paired_renderer_rejects_nondeterministic_audio_between_blocks(self) -> None:
+        calls = {"float_reference": 0, "q15_tanh_lut": 0}
+
+        def changing_renderer(exe, case, engine, rounds, warmups, work):
+            variant = "float_reference" if exe.name == "reference" else "q15_tanh_lut"
+            calls[variant] += 1
+            value = calls[variant]
+            return {
+                "frame_count": 48,
+                "float_samples": (float(value),),
+                "pcm_samples": (value,),
+                "timings_ns": [1],
+                "timing_rows": [{"round": 0, "packet": 0, "render_ns": 1}],
+                "wav_bytes": bytes([value]),
+            }
+
+        with patch.object(run, "run_renderer", side_effect=changing_renderer):
+            with self.assertRaisesRegex(ValueError, "non-deterministic float_samples"):
+                run.run_renderer_pair(
+                    Path("reference"), Path("candidate"), {"id": "fixture"}, "microvox",
+                    rounds=2, warmups=1, work=Path("."), first_variant="float_reference",
+                )
 
     def test_identical_audio_has_zero_error_and_infinite_snr(self) -> None:
         metrics = run.audio_metrics([0.0, 0.5, -0.5], [0.0, 0.5, -0.5])

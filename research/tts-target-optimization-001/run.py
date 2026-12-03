@@ -94,6 +94,19 @@ def distribution(values: Iterable[int]) -> dict[str, int]:
     }
 
 
+def paired_measurement_order(rounds: int, first_variant: str) -> list[tuple[str, str]]:
+    """Alternate variant order by one-round block, starting as assigned per pair."""
+    if rounds < 1:
+        raise ValueError("paired measurement rounds must be positive")
+    if first_variant not in VARIANTS:
+        raise ValueError(f"unknown starting variant: {first_variant}")
+    other_variant = next(variant for variant in VARIANTS if variant != first_variant)
+    return [
+        (first_variant, other_variant) if round_index % 2 == 0 else (other_variant, first_variant)
+        for round_index in range(rounds)
+    ]
+
+
 def audio_metrics(reference: Iterable[float], candidate: Iterable[float]) -> dict[str, Any]:
     ref = list(reference)
     cand = list(candidate)
@@ -271,6 +284,54 @@ def run_renderer(exe: Path, case: dict[str, Any], engine: str, rounds: int,
     }
 
 
+def run_renderer_pair(ref_exe: Path, cand_exe: Path, case: dict[str, Any], engine: str,
+                      rounds: int, warmups: int, work: Path,
+                      first_variant: str) -> dict[str, Any]:
+    """Run one measured block per variant and alternate which one runs first."""
+    executables = {
+        "float_reference": ref_exe,
+        "q15_tanh_lut": cand_exe,
+    }
+    order = paired_measurement_order(rounds, first_variant)
+    results: dict[str, dict[str, Any]] = {}
+    execution_blocks: list[dict[str, Any]] = []
+    for round_index, variants in enumerate(order):
+        for variant in variants:
+            block = run_renderer(
+                executables[variant], case, engine, rounds=1,
+                warmups=warmups, work=work,
+            )
+            normalized_rows = [
+                {**row, "round": round_index} for row in block["timing_rows"]
+            ]
+            execution_blocks.append({
+                "round": round_index,
+                "variant": variant,
+                "timing_rows": normalized_rows,
+            })
+            previous = results.get(variant)
+            if previous is None:
+                block["timing_rows"] = normalized_rows
+                results[variant] = block
+                continue
+
+            for key in ("frame_count", "float_samples", "pcm_samples", "wav_bytes"):
+                if previous[key] != block[key]:
+                    raise ValueError(
+                        f"non-deterministic {key} across paired blocks for "
+                        f"{case['id']} / {engine} / {variant}"
+                    )
+            previous["timings_ns"].extend(block["timings_ns"])
+            previous["timing_rows"].extend(normalized_rows)
+
+    return {
+        "float_reference": results["float_reference"],
+        "q15_tanh_lut": results["q15_tanh_lut"],
+        "measurement_order": [list(pair) for pair in order],
+        "execution_blocks": execution_blocks,
+    }
+
+
 def write_wav(path: Path, pcm_bytes: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(path), "wb") as wav:
@@ -354,6 +415,8 @@ def markdown_report(report: dict[str, Any]) -> str:
         f"- Corpus cases: {report['corpus']['case_count']}",
         f"- Corpus identity SHA-256: `{report['corpus']['combined_sha256']}`",
         f"- Timer baseline p50: {report['host']['clock_pair_p50_ns']} ns (raw packet times are not corrected)",
+        "- Execution order: one-round blocks alternate reference/candidate and candidate/reference; the starting variant alternates across case/engine pairs.",
+        "- Timing samples within a block are correlated; pooled percentiles are descriptive host measurements, not independent-sample confidence bounds.",
         "",
         "| Engine | Variant | Packets | p50 ns | p95 ns | p99 ns | max ns |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
@@ -406,13 +469,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             writer.writerow(["case_id", "engine", "variant", "round", "packet", "render_ns"])
             for case in cases:
                 for engine in ("microvox", "lpc"):
-                    ref = run_renderer(ref_exe, case, engine, args.rounds, args.warmups, temp)
-                    cand = run_renderer(cand_exe, case, engine, args.rounds, args.warmups, temp)
+                    pair_index = len(case_reports)
+                    first_variant = VARIANTS[pair_index % len(VARIANTS)]
+                    paired = run_renderer_pair(
+                        ref_exe, cand_exe, case, engine, args.rounds,
+                        args.warmups, temp, first_variant,
+                    )
+                    ref = paired["float_reference"]
+                    cand = paired["q15_tanh_lut"]
                     result = summarize_case(case["id"], engine, ref, cand, out_dir)
+                    result["measurement_order"] = paired["measurement_order"]
                     for variant, data in (("float_reference", ref), ("q15_tanh_lut", cand)):
                         aggregate.setdefault(engine, {}).setdefault(variant, []).extend(data["timings_ns"])
-                        for row in data["timing_rows"]:
-                            writer.writerow([case["id"], engine, variant, row["round"], row["packet"], row["render_ns"]])
+                    for block in paired["execution_blocks"]:
+                        for row in block["timing_rows"]:
+                            writer.writerow([
+                                case["id"], engine, block["variant"], row["round"],
+                                row["packet"], row["render_ns"],
+                            ])
                     result.pop("_timings", None)
                     case_reports.append(result)
 
@@ -453,7 +527,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "packet_frames": PACKET_FRAMES,
             "packet_quantum_ms": 1.0,
             "rounds": args.rounds,
-            "warmup_rounds": args.warmups,
+            "warmup_rounds_per_block": args.warmups,
+            "order_policy": (
+                "one measured round per variant block; order alternates AB/BA within each "
+                "case and engine, with the starting variant alternating across pairs"
+            ),
+            "samples_within_block_are_correlated": True,
+            "pooled_percentile_interpretation": "descriptive host timing only; not independent-sample confidence bounds",
             "percentile_method": "nearest-rank: ceil(p*n)-1",
             "timer_scope": "host monotonic clock around each engine render call; raw values include timer/call overhead",
             "audio_metrics": "float sample difference and PR #30-style clamped PCM16 sample changes",
