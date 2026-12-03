@@ -1,6 +1,7 @@
 ---
 id: RAG-CONVERGENCE-CLUSTER
-version: 1.0.0
+version: 1.1.0
+as_of: 2026-12-03
 status: DRAFT-HOLD
 ---
 # Autonomous USB computational clusters
@@ -12,3 +13,7 @@ DERIVED/PROPOSED: model one simultaneously open control channel per worker, one 
 
 ## CLUST-003 — Independent computation and state residency
 PROPOSED: #15 CLU-05 one host/worker, #16 CLU-06/08 hub and heterogeneous nodes, #17 CLU-07 resident state, #18 CLU-09 audio, #19 workbench. Compare matched algorithms and numerical quality, local dual-core, one worker and multiple admitted workers. Use versioned job IDs, bounded buffers, explicit epoch, reset and stale result rejection. Measure request/response bytes, host-clock submit to validated result including queue and packing, remote compute, p50/p95/p99/max and useful aggregate jobs/s. Do not add serialization to an already inclusive RTT. A state-resident asynchronous worker may increase synthesis/polyphony or analysis capacity without reducing one job's latency. Separate UART observation when OTG occupied. For audio, measure independent clock drift, resampling, underrun, sample alignment and host/remote continuity; digital counters alone do not prove analog continuity. VBUS sourcing/current limits, hub power and backfeed prevention require board-specific owner-approved electrical review. All hardware and hub admission NOT-RUN.
+
+## CLUST-004 — CLU-05 direct USB RPC specimen
+
+BUILD-REPRODUCED: issue [#15](https://github.com/techrote/USBaudio-ESP32S3/issues/15) now has a vendor-bulk host/worker specimen in Draft PR [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49). Hosted native protocol tests pass with sanitizers, and the ESP-IDF 5.5.6 host and worker firmware builds pass with artifact receipts. The candidate implements bounded framed RPC and an 8-tap Q15 FIR job; it is not USB Audio Class and has no measured compute-offload result. Direct host/worker enumeration, electrical admission, peer exchange, disconnect recovery and performance measurement remain NOT-RUN. See the [CLU-05 evidence record](CLU05-DIRECT-USB-RPC-001.md) and specimen [build and install notes](../../specimens/usb-cluster/CLU-05-direct-usb-rpc/README.md).

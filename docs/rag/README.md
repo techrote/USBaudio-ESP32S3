@@ -14,7 +14,8 @@ status: convergence-draft-hold
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
 | [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; no locally demonstrated UAC capability yet |
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
-| [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
+| [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology, channel screens and CLU-05 software RPC specimen | CLU-05 native tests/firmware builds reproduced in CI; physical connection and measurements NOT-RUN |
+| [CLU-05 direct USB RPC](CLU05-DIRECT-USB-RPC-001.md) | Pinned host/worker images, portable protocol oracle, timeout handling, performance instrumentation and physical gates | CI artifacts individually rehashed; direct peer operation NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
