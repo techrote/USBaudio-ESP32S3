@@ -1,0 +1,109 @@
+name: TOP-01 offline qualification
+on:
+  pull_request:
+    paths:
+      - 'specimens/usb-topology/TOP-01-packed24/**'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - 'docs/rag/USB-AUDIO-DSP-RESEARCH.md'
+      - '.github/workflows/top01-offline-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run oracle, descriptor and transport-budget tests
+        run: |
+          set -euxo pipefail
+          python3 --version
+          python3 specimens/usb-topology/TOP-01-packed24/firmware/tools/run_offline_tests.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: top01-offline-evidence
+          path: specimens/usb-topology/TOP-01-packed24/evidence/tests/
+  windows-capture:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.426'
+      - name: Restore, build and run offline format and evaluator checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $repoRoot = (Get-Location).Path
+          $captureDir = Join-Path $repoRoot 'specimens/usb-topology/TOP-01-packed24/host/windows_capture'
+          $project = Join-Path $captureDir 'UsbAudioCapture.csproj'
+          $evidenceDir = Join-Path $repoRoot 'specimens/usb-topology/TOP-01-packed24/evidence/tests'
+          New-Item -ItemType Directory -Force -Path $evidenceDir | Out-Null
+          Push-Location $captureDir
+          try {
+            $sdkVersion = (& dotnet --version).Trim()
+            if ($sdkVersion -ne '8.0.426') { throw "Expected .NET SDK 8.0.426, found $sdkVersion." }
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet restore $project --locked-mode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet build $project --configuration Release --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $publishDir = Join-Path $captureDir 'publish'
+            dotnet publish $project --configuration Release --no-restore --output $publishDir
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $publishedDll = Join-Path $publishDir 'UsbAudioCapture.dll'
+            $selfCheckLines = & dotnet $publishedDll --self-check
+            if ($LASTEXITCODE -ne 0) { $selfCheckLines; exit $LASTEXITCODE }
+            $selfCheckPath = Join-Path $evidenceDir 'top01-windows-capture-self-check.json'
+            $selfCheckJson = $selfCheckLines -join "`n"
+            Set-Content -LiteralPath $selfCheckPath -Value $selfCheckJson -Encoding utf8
+            $selfCheck = $selfCheckJson | ConvertFrom-Json
+            if ($selfCheck.outcome -ne 'PASS') { throw 'Offline Windows capture self-check did not PASS.' }
+            $guardOutput = Join-Path $env:TEMP 'top01-unused-capture.raw'
+            & dotnet $publishedDll --device-id unused --mode exclusive --implementation direct-client --format pcm24-packed --seconds 1 --output $guardOutput --sequence-oracle true 2>&1 | Out-Null
+            $pcm24SequenceGuardExit = $LASTEXITCODE
+            & dotnet $publishedDll --device-id unused --mode exclusive --implementation direct-client --format pcm24-in-32 --seconds 1 --output $guardOutput --strict-continuity true 2>&1 | Out-Null
+            $pcm24StrictGuardExit = $LASTEXITCODE
+            if ($pcm24SequenceGuardExit -ne 2) { throw "PCM24 with the PCM16 sequence oracle returned exit code $pcm24SequenceGuardExit, expected usage rejection 2." }
+            if ($pcm24StrictGuardExit -ne 2) { throw "PCM24 strict mode without its native oracle returned exit code $pcm24StrictGuardExit, expected usage rejection 2." }
+            # GitHub's pwsh wrapper treats a remaining native exit code as the
+            # step result even when the nonzero code was the expected rejection.
+            $global:LASTEXITCODE = 0
+            $receipt = [ordered]@{
+              schema = 'top01-windows-capture-ci-v1'
+              evidenceClass = 'HOST-BUILD-AND-OFFLINE-TEST'
+              outcome = 'PASS'
+              hardwareAccessed = $false
+              sourceCommit = $env:GITHUB_SHA
+              runner = 'windows-2022'
+              dotnetSdk = $sdkVersion
+              naudioVersion = '2.2.1'
+              packageLockSha256 = (Get-FileHash (Join-Path $captureDir 'packages.lock.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+              hostBinary = 'publish/UsbAudioCapture.dll'
+              hostBinaryBytes = (Get-Item -LiteralPath $publishedDll).Length
+              hostBinarySha256 = (Get-FileHash -LiteralPath $publishedDll -Algorithm SHA256).Hash.ToLowerInvariant()
+              selfCheck = $selfCheck
+              negativeCliChecks = [ordered]@{
+                pcm24SequenceOracleMisuseRejected = ($pcm24SequenceGuardExit -eq 2)
+                pcm24StrictWithoutSequenceOracleRejected = ($pcm24StrictGuardExit -eq 2)
+              }
+            }
+            $receipt | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath (Join-Path $evidenceDir 'top01-windows-capture-ci-receipt.json') -Encoding utf8
+          } finally {
+            Pop-Location
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: top01-windows-capture-evidence
+          path: |
+            specimens/usb-topology/TOP-01-packed24/evidence/tests/top01-windows-capture-*.json
+            specimens/usb-topology/TOP-01-packed24/host/windows_capture/publish/

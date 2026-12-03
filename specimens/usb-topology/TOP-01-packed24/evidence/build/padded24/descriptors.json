@@ -1,0 +1,166 @@
+{
+  "artifacts": {
+    "configuration": {
+      "file": "configuration_descriptor.bin",
+      "sha256": "f3ede8c59a76addb5f8d5e0dbd553d08d96eb2364978b45ea2dc9339116cbf44",
+      "size_bytes": 236
+    },
+    "device": {
+      "file": "device_descriptor.bin",
+      "sha256": "72d449a94718c1733f355de73e3cac9362947b4aae3a9bb32b0f43c338a19307",
+      "size_bytes": 18
+    }
+  },
+  "elf": "top01_packed24.elf",
+  "parsed": {
+    "configuration": {
+      "audio_control": {
+        "class_specific_total_length": 93,
+        "input_terminals": [
+          {
+            "channel_config": "0x00000003",
+            "channels": 2,
+            "clock_source_id": 4,
+            "id": 1,
+            "terminal_type": "0x0101"
+          },
+          {
+            "channel_config": "0x00000003",
+            "channels": 2,
+            "clock_source_id": 4,
+            "id": 17,
+            "terminal_type": "0x0201"
+          }
+        ]
+      },
+      "clock_source": {
+        "attributes": "0x01",
+        "id": 4,
+        "kind": "internal fixed",
+        "nominal_rate_hz_in_descriptor": null,
+        "packet_budget_implied_design_rate_hz": 48000,
+        "rate_evidence": "The static UAC2 clock-source descriptor carries no nominal frequency. The endpoint max packet encodes a 48 kHz design budget plus one stereo frame; verify the runtime clock-source GET_CUR response separately."
+      },
+      "endpoints": {
+        "capture_in": {
+          "address": "0x82",
+          "interval": 1,
+          "max_packet_bytes": 392,
+          "synchronization": "asynchronous",
+          "transfer_type": "isochronous",
+          "usage": "data"
+        },
+        "playback_explicit_feedback": {
+          "address": "0x81",
+          "interval": 1,
+          "max_packet_bytes": 4,
+          "transfer_type": "isochronous",
+          "usage": "explicit feedback"
+        },
+        "playback_out": {
+          "address": "0x01",
+          "interval": 1,
+          "max_packet_bytes": 392,
+          "synchronization": "asynchronous",
+          "transfer_type": "isochronous",
+          "usage": "data"
+        }
+      },
+      "iad": {
+        "first_interface": 0,
+        "function_class": "0x01",
+        "function_protocol": "0x20",
+        "interface_count": 3
+      },
+      "interface_alternates": [
+        {
+          "alternate_setting": 0,
+          "class_code": 1,
+          "declared_endpoint_count": 0,
+          "interface_number": 0,
+          "parsed_endpoint_count": 0,
+          "protocol": 32,
+          "subclass_code": 1
+        },
+        {
+          "alternate_setting": 0,
+          "class_code": 1,
+          "declared_endpoint_count": 0,
+          "interface_number": 1,
+          "parsed_endpoint_count": 0,
+          "protocol": 32,
+          "subclass_code": 2
+        },
+        {
+          "alternate_setting": 1,
+          "class_code": 1,
+          "declared_endpoint_count": 2,
+          "interface_number": 1,
+          "parsed_endpoint_count": 2,
+          "protocol": 32,
+          "subclass_code": 2
+        },
+        {
+          "alternate_setting": 0,
+          "class_code": 1,
+          "declared_endpoint_count": 0,
+          "interface_number": 2,
+          "parsed_endpoint_count": 0,
+          "protocol": 32,
+          "subclass_code": 2
+        },
+        {
+          "alternate_setting": 1,
+          "class_code": 1,
+          "declared_endpoint_count": 1,
+          "interface_number": 2,
+          "parsed_endpoint_count": 1,
+          "protocol": 32,
+          "subclass_code": 2
+        }
+      ],
+      "interface_count": 3,
+      "packet_budget": {
+        "channels": 2,
+        "design_rate_hz_inferred": 48000,
+        "full_speed_limit_bytes": 1023,
+        "max_packet_bytes_per_direction": 392,
+        "one_frame_tolerance": true,
+        "speed_assumption": "full-speed, one isochronous service interval per 1 ms frame",
+        "stereo_frame_bytes": 8,
+        "subslot_bytes": 4,
+        "valid_bits": 24
+      },
+      "streams": {
+        "capture": {
+          "alternate_setting": 1,
+          "channel_config": "0x00000003",
+          "channels": 2,
+          "format": "PCM Type I",
+          "interface_number": 2,
+          "subslot_bytes": 4,
+          "valid_bits": 24
+        },
+        "playback": {
+          "alternate_setting": 1,
+          "channel_config": "0x00000003",
+          "channels": 2,
+          "format": "PCM Type I",
+          "interface_number": 1,
+          "subslot_bytes": 4,
+          "valid_bits": 24
+        }
+      },
+      "total_length": 236,
+      "uac_version": "2.0"
+    },
+    "device": {
+      "configuration_count": 1,
+      "product_id": "0x80a1",
+      "usb_version_bcd": "0x0200",
+      "vendor_id": "0x303a"
+    }
+  },
+  "profile": "padded24",
+  "schema_version": 1
+}
