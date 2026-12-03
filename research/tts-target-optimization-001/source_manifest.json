@@ -14,5 +14,5 @@
     "tools/tts/corpus.txt": "dc36cc51256a9a0c0bb94db67bf86f19bd4546cb",
     "tools/tts/comparative_corpus.json": "6148846e3682acaea86df306d147e44e06832924"
   },
-  "implementation_rule": "Compile the exact pinned production translation units directly. The candidate build only substitutes tanhf at preprocessing time; no transport or production source is copied or modified."
+  "implementation_rule": "Compile the exact pinned production translation units directly. The candidate build redirects tanhf calls at link time with GNU ld --wrap=tanhf; no transport or production source is copied or modified."
 }

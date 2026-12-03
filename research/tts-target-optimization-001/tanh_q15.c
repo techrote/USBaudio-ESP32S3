@@ -25,6 +25,11 @@ float tts_target_tanh_q15(float value) {
     return left + fraction * (right - left);
 }
 
+/* GNU ld --wrap=tanhf redirects only PR #30 engine calls at link time. */
+float __wrap_tanhf(float value) {
+    return tts_target_tanh_q15(value);
+}
+
 size_t tts_target_tanh_q15_table_bytes(void) {
     return sizeof(q15_table);
 }

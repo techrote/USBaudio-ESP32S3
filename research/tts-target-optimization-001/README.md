@@ -15,7 +15,7 @@ The production sources are checked out by commit, not copied into this research 
 | Source manifest | [`source_manifest.json`](source_manifest.json) |
 | Input vectors | `tools/tts/corpus.txt` and `tools/tts/comparative_corpus.json` from that same commit |
 
-The runner rejects a different commit or changed pinned source blobs, hashes the two corpus files, and records both per-file hashes and a combined corpus identity. The float build compiles those reference translation units unchanged. The candidate build uses the same files with only the compile-time mapping `tanhf` → `tts_target_tanh_q15`; the table and candidate function live here.
+The runner rejects a different commit or changed pinned source blobs, hashes the two corpus files, and records both per-file hashes and a combined corpus identity. The float build compiles those reference translation units unchanged. The candidate build uses the same files and redirects unresolved `tanhf` calls at link time with GNU ld `--wrap=tanhf` to the research-only `__wrap_tanhf` function; no preprocessor substitution changes system or production declarations.
 
 ## Candidate
 

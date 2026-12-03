@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-/* Research-only substitute used with -Dtanhf=tts_target_tanh_q15. */
+/* Research-only candidate. The harness links engine tanhf calls to __wrap_tanhf. */
 float tts_target_tanh_q15(float value);
 size_t tts_target_tanh_q15_table_bytes(void);
 

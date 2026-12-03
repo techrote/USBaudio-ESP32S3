@@ -195,9 +195,12 @@ def compile_command(compiler: list[str], reference: Path, output: Path, candidat
     renderer = HERE / "renderer.c"
     argv.extend(str(reference / path) for path in ENGINE_FILES)
     if candidate:
-        argv.extend(["-DTTS_CANDIDATE_TANH=1", "-Dtanhf=tts_target_tanh_q15", "-include", str(HERE / "tanh_q15.h")])
+        argv.extend(["-DTTS_CANDIDATE_TANH=1"])
         argv.append(str(HERE / "tanh_q15.c"))
-    argv.extend([str(renderer), "-lm", "-o", str(output)])
+    argv.append(str(renderer))
+    if candidate:
+        argv.append("-Wl,--wrap=tanhf")
+    argv.extend(["-lm", "-o", str(output)])
     return argv
 
 
@@ -440,7 +443,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "step": "1/32",
             "entries": 513,
             "table_bytes": 513 * 2,
-            "input_substitution": "-Dtanhf=tts_target_tanh_q15",
+            "linker_wrap": "GNU ld --wrap=tanhf -> __wrap_tanhf",
             "audio_gate": {"max_abs_error_fs_at_most": 0.002, "finite_snr_db_at_least": 40.0},
             "function_test": tanh_test_stdout,
         },
