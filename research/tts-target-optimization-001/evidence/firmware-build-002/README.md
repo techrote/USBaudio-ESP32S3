@@ -1,6 +1,6 @@
 # TTS integrated ESP32-S3 build evidence 002
 
-**Disposition:** `PASS_BUILD_ONLY` for four firmware images rebuilt from the current PR #46 head. Physical execution, target render timing, first-audio latency, USB continuity, and target runtime heap/stack measurements remain `NOT-RUN`.
+**Disposition:** `PASS_BUILD_ONLY` for four firmware images built from candidate commit `80f4943e990138e98be3a89d5d8980da39f9ec30`. Current PR #46 head `757f30b3a344692e330c388526242b720477250c` changes only host telemetry parsing, tests, and evidence documentation; the firmware inputs listed in the receipts are unchanged. Physical execution, target render timing, first-audio latency, USB continuity, and target runtime heap/stack measurements remain `NOT-RUN`.
 
 ## Exact source and toolchain
 
