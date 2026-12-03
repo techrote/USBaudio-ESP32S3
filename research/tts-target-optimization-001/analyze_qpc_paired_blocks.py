@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 from typing import Any
+import zipfile
 
 
 REFERENCE_COMMIT = "beb2ec2848fc8a38d6114e6a23272c74b08365f1"
@@ -48,6 +49,13 @@ def analyze_run(run_id: str, artifact_id: str, archive_path: Path,
     archive_bytes = archive_path.read_bytes()
     report_bytes = report_path.read_bytes()
     trace_bytes = trace_path.read_bytes()
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        members = archive.namelist()
+        for name, expected in (("report.json", report_bytes), ("packet-timings.csv.gz", trace_bytes)):
+            if members.count(name) != 1:
+                raise ValueError(f"run {run_id}: artifact ZIP must contain one {name}")
+            if archive.read(name) != expected:
+                raise ValueError(f"run {run_id}: supplied {name} does not match artifact ZIP member")
     report = json.loads(report_bytes.decode("utf-8"))
     if report["reference"]["commit"] != REFERENCE_COMMIT:
         raise ValueError(f"run {run_id}: wrong PR #30 reference commit")
@@ -89,7 +97,7 @@ def analyze_run(run_id: str, artifact_id: str, archive_path: Path,
                 raise ValueError(f"run {run_id}: round out of range at row {row_count}")
             key = (case_id, engine, round_index)
             block = blocks.setdefault(key, {"order": [], "times": {FLOAT: [], Q15: []}})
-            if variant not in block["order"]:
+            if not block["order"] or block["order"][-1] != variant:
                 block["order"].append(variant)
             if packet != len(block["times"][variant]):
                 raise ValueError(f"run {run_id}: missing or reordered packet at row {row_count}")

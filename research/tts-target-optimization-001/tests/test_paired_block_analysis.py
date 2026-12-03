@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,14 @@ def timing_gzip(rows: list[list[str]]) -> bytes:
     return gzip.compress(stream.getvalue().encode("utf-8"), mtime=0)
 
 
+def artifact_zip(report_bytes: bytes, trace_bytes: bytes) -> bytes:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("report.json", report_bytes)
+        archive.writestr("packet-timings.csv.gz", trace_bytes)
+    return stream.getvalue()
+
+
 class PairedBlockAnalysisTests(unittest.TestCase):
     def test_nearest_rank_and_ratio_summary_use_block_units(self) -> None:
         self.assertEqual(analysis.nearest_rank([9, 1, 4, 2], 0.50), 2)
@@ -66,12 +75,13 @@ class PairedBlockAnalysisTests(unittest.TestCase):
             ["fixture", "microvox", analysis.Q15, "0", "0", "50"],
             ["fixture", "microvox", analysis.Q15, "0", "1", "100"],
         ])
+        archive_bytes = artifact_zip(report_bytes, trace)
         with tempfile.TemporaryDirectory(prefix="tts-qpc-block-test-") as temp_name:
             folder = Path(temp_name)
             archive = folder / "archive.zip"
             report_file = folder / "report.json"
             trace_file = folder / "timings.csv.gz"
-            archive.write_bytes(b"fixture archive")
+            archive.write_bytes(archive_bytes)
             report_file.write_bytes(report_bytes)
             trace_file.write_bytes(trace)
             result = analysis.analyze_run(
@@ -83,6 +93,7 @@ class PairedBlockAnalysisTests(unittest.TestCase):
         self.assertEqual(result["engine_summary"]["microvox"]["paired_call_count_range"], [2, 2])
 
     def test_analyze_run_rejects_raw_order_that_disagrees_with_receipt(self) -> None:
+        report_bytes = json.dumps(report()).encode("utf-8")
         trace = timing_gzip([
             ["fixture", "microvox", analysis.Q15, "0", "0", "50"],
             ["fixture", "microvox", analysis.FLOAT, "0", "0", "100"],
@@ -90,13 +101,14 @@ class PairedBlockAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="tts-qpc-block-test-") as temp_name:
             folder = Path(temp_name)
             archive, report_file, trace_file = folder / "a.zip", folder / "r.json", folder / "t.gz"
-            archive.write_bytes(b"fixture archive")
-            report_file.write_text(json.dumps(report()), encoding="utf-8")
+            archive.write_bytes(artifact_zip(report_bytes, trace))
+            report_file.write_bytes(report_bytes)
             trace_file.write_bytes(trace)
             with self.assertRaisesRegex(ValueError, "execution order disagrees"):
                 analysis.analyze_run("123", "456", archive, report_file, trace_file)
 
     def test_analyze_run_rejects_unequal_call_counts(self) -> None:
+        report_bytes = json.dumps(report()).encode("utf-8")
         trace = timing_gzip([
             ["fixture", "microvox", analysis.FLOAT, "0", "0", "100"],
             ["fixture", "microvox", analysis.Q15, "0", "0", "50"],
@@ -105,10 +117,41 @@ class PairedBlockAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="tts-qpc-block-test-") as temp_name:
             folder = Path(temp_name)
             archive, report_file, trace_file = folder / "a.zip", folder / "r.json", folder / "t.gz"
-            archive.write_bytes(b"fixture archive")
-            report_file.write_text(json.dumps(report()), encoding="utf-8")
+            archive.write_bytes(artifact_zip(report_bytes, trace))
+            report_file.write_bytes(report_bytes)
             trace_file.write_bytes(trace)
             with self.assertRaisesRegex(ValueError, "call counts differ"):
+                analysis.analyze_run("123", "456", archive, report_file, trace_file)
+
+    def test_analyze_run_rejects_interleaved_variant_block(self) -> None:
+        report_bytes = json.dumps(report()).encode("utf-8")
+        trace = timing_gzip([
+            ["fixture", "microvox", analysis.FLOAT, "0", "0", "100"],
+            ["fixture", "microvox", analysis.Q15, "0", "0", "50"],
+            ["fixture", "microvox", analysis.FLOAT, "0", "1", "200"],
+        ])
+        with tempfile.TemporaryDirectory(prefix="tts-qpc-block-test-") as temp_name:
+            folder = Path(temp_name)
+            archive, report_file, trace_file = folder / "a.zip", folder / "r.json", folder / "t.gz"
+            archive.write_bytes(artifact_zip(report_bytes, trace))
+            report_file.write_bytes(report_bytes)
+            trace_file.write_bytes(trace)
+            with self.assertRaisesRegex(ValueError, "execution order disagrees"):
+                analysis.analyze_run("123", "456", archive, report_file, trace_file)
+
+    def test_analyze_run_rejects_detached_input_that_differs_from_archive(self) -> None:
+        report_bytes = json.dumps(report()).encode("utf-8")
+        trace = timing_gzip([
+            ["fixture", "microvox", analysis.FLOAT, "0", "0", "100"],
+            ["fixture", "microvox", analysis.Q15, "0", "0", "50"],
+        ])
+        with tempfile.TemporaryDirectory(prefix="tts-qpc-block-test-") as temp_name:
+            folder = Path(temp_name)
+            archive, report_file, trace_file = folder / "a.zip", folder / "r.json", folder / "t.gz"
+            archive.write_bytes(artifact_zip(report_bytes, trace))
+            report_file.write_bytes(report_bytes + b" ")
+            trace_file.write_bytes(trace)
+            with self.assertRaisesRegex(ValueError, "does not match artifact ZIP member"):
                 analysis.analyze_run("123", "456", archive, report_file, trace_file)
 
 
