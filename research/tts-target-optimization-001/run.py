@@ -22,7 +22,7 @@ from typing import Any, Iterable
 
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[2]
+REPO_ROOT = HERE.parents[1]
 MANIFEST_PATH = HERE / "source_manifest.json"
 MANIFEST = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 REFERENCE_COMMIT = MANIFEST["reference_commit"]
