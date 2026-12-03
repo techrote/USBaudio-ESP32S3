@@ -5,6 +5,7 @@
   "profile": "perf",
   "micIntervalMs": 1,
   "sdkconfigSha256": "e917e3d8f26564eb4a61a8cf695c77fa7b41f027157171fabda6093ddc04e7f6",
+  "sdkconfigNormalizedSha256": "39d78ba2fdaaa55ebe8ad096b6775baf0e0979764538fff5d4d1cc6b04520f80",
   "elf": {
     "path": "firmware/build-perf/trn01_uac.elf",
     "sizeBytes": 4225960,

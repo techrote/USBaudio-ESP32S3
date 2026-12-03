@@ -22,6 +22,16 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def hash_normalized_config_bytes(data: bytes) -> str:
+    """Hash sdkconfig bytes after normalizing platform-specific newline sequences."""
+    normalized = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(normalized).hexdigest()
+
+
+def sha256_normalized_config(path: Path) -> str:
+    return hash_normalized_config_bytes(path.read_bytes())
+
+
 def extract_symbol(elf: ELFFile, wanted: str) -> bytes:
     for section in elf.iter_sections():
         if not isinstance(section, SymbolTableSection):
@@ -177,6 +187,7 @@ def main() -> int:
         raise ValueError(f"Profile {args.profile} requires MIC_INTERVAL_MS={expected_interval_ms}, got {mic_interval_ms}")
     sdkconfig_path = args.sdkconfig.resolve() if args.sdkconfig else None
     sdkconfig_sha256 = None
+    sdkconfig_normalized_sha256 = None
     performance_profile_config_valid: bool | None = None
     if sdkconfig_path is not None:
         config_text = sdkconfig_path.read_text(encoding="utf-8")
@@ -204,6 +215,7 @@ def main() -> int:
         elif metrics_enabled:
             raise ValueError("Callback metrics must be absent from non-perf profiles")
         sdkconfig_sha256 = sha256(sdkconfig_path)
+        sdkconfig_normalized_sha256 = sha256_normalized_config(sdkconfig_path)
     elif args.profile in ("perf-control", "perf"):
         raise ValueError("Performance descriptor validation requires --sdkconfig to verify the CPU clock and power settings")
 
@@ -289,6 +301,7 @@ def main() -> int:
         "profile": args.profile,
         "micIntervalMs": mic_interval_ms,
         "sdkconfigSha256": sdkconfig_sha256,
+        "sdkconfigNormalizedSha256": sdkconfig_normalized_sha256,
         "elf": {"path": elf_path.relative_to(SPECIMEN).as_posix(), "sizeBytes": elf_path.stat().st_size, "sha256": sha256(elf_path)},
         "firmwareAppImage": ({"path": firmware_image.relative_to(SPECIMEN).as_posix(), "sizeBytes": firmware_image.stat().st_size, "sha256": sha256(firmware_image)} if firmware_image.exists() else None),
         "onWireCapture": None,

@@ -16,6 +16,11 @@ SPEC.loader.exec_module(MODULE)
 
 
 def main() -> int:
+    crlf_config = b"CONFIG_TARGET=y\r\n# CONFIG_OPTION is not set\r\n"
+    lf_config = b"CONFIG_TARGET=y\n# CONFIG_OPTION is not set\n"
+    if MODULE.hash_normalized_config_bytes(crlf_config) != MODULE.hash_normalized_config_bytes(lf_config):
+        raise AssertionError("sdkconfig newline normalization is not stable across platforms")
+
     report = bytes((
         0x85, 0x02, 0x75, 0x08, 0x96, 0x30, 0x00, 0x81, 0x02,
         0x85, 0x01, 0x95, 0x08, 0x91, 0x02,
@@ -38,7 +43,7 @@ def main() -> int:
     else:
         raise AssertionError("Truncated HID descriptor main item was accepted")
 
-    print("HID descriptor input/output/feature layout tests: PASS")
+    print("HID descriptor and normalized sdkconfig tests: PASS")
     return 0
 
 

@@ -94,6 +94,8 @@ jobs:
           source "$IDF_PATH/export.sh"
           idf.py --version | tee evidence/idf-version.txt
           git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf-commit.txt
+          xtensa-esp32s3-elf-gcc --version | tee evidence/xtensa-toolchain-version.txt
+          python -m esptool version | tee evidence/esptool-version.txt
           FIRMWARE_PATH="$GITHUB_WORKSPACE/$FIRMWARE"
           BUILD_PATH="$FIRMWARE_PATH/$BUILD_DIR_NAME"
           SDKCONFIG_PATH="$FIRMWARE_PATH/$SDKCONFIG_NAME"
@@ -175,6 +177,8 @@ jobs:
           from pathlib import Path
 
           files = sorted(p for p in Path("evidence/firmware").iterdir() if p.is_file())
+          sdkconfig = Path("evidence/firmware/sdkconfig").read_bytes()
+          sdkconfig_normalized = sdkconfig.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
           receipt = {
               "schema": "trn01-hosted-build-receipt-v1",
               "evidenceClass": "HOSTED-SOFTWARE-BUILD",
@@ -183,10 +187,13 @@ jobs:
               "profile": os.environ["PROFILE"],
               "micIntervalMs": int(os.environ["MIC_INTERVAL_MS"]),
               "sdkconfigSha256": hashlib.sha256(Path("evidence/firmware/sdkconfig").read_bytes()).hexdigest(),
+              "sdkconfigNormalizedSha256": hashlib.sha256(sdkconfig_normalized).hexdigest(),
               "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
               "target": "esp32s3",
               "espIdfVersion": Path("evidence/idf-version.txt").read_text().strip(),
               "espIdfCommit": Path("evidence/idf-commit.txt").read_text().strip(),
+              "xtensaToolchainVersion": Path("evidence/xtensa-toolchain-version.txt").read_text().splitlines()[0],
+              "esptoolVersion": Path("evidence/esptool-version.txt").read_text().strip(),
               "artifacts": {
                   p.name: {
                       "sizeBytes": p.stat().st_size,
