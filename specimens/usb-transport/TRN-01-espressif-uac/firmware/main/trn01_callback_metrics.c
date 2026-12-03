@@ -245,29 +245,35 @@ void trn01_callback_interval_metrics_record_start(trn01_callback_interval_metric
     if (had_previous && same_generation && same_core && metrics->nominal_interval_cycles != 0u) {
         // Unsigned subtraction intentionally handles one CCOUNT wrap on a core.
         const uint32_t interval_cycles = start_cycles - metrics->last_callback_start_cycles;
-        const uint32_t nominal_cycles = metrics->nominal_interval_cycles;
-        const uint32_t deviation_cycles = interval_cycles >= nominal_cycles ?
-            interval_cycles - nominal_cycles : nominal_cycles - interval_cycles;
-        if (metrics->interval_count == 0u || interval_cycles < metrics->min_interarrival_cycles) {
-            metrics->min_interarrival_cycles = interval_cycles;
-        }
-        if (interval_cycles > metrics->max_interarrival_cycles) {
-            metrics->max_interarrival_cycles = interval_cycles;
-        }
-        if (deviation_cycles > metrics->max_absolute_deviation_cycles) {
-            metrics->max_absolute_deviation_cycles = deviation_cycles;
-        }
-
-        size_t bucket = TRN01_CALLBACK_INTERVAL_BUCKETS - 1u;
-        for (size_t i = 0; i + 1u < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
-            if (interval_cycles <= metrics->interval_bucket_upper_cycles[i]) {
-                bucket = i;
-                break;
+        if (interval_cycles == 0u) {
+            // A zero modulo delta can mean a complete 32-bit CCOUNT period elapsed.
+            // Exclude it from interval statistics and expose the ambiguity explicitly.
+            metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_AMBIGUOUS_FLAG;
+        } else {
+            const uint32_t nominal_cycles = metrics->nominal_interval_cycles;
+            const uint32_t deviation_cycles = interval_cycles >= nominal_cycles ?
+                interval_cycles - nominal_cycles : nominal_cycles - interval_cycles;
+            if (metrics->interval_count == 0u || interval_cycles < metrics->min_interarrival_cycles) {
+                metrics->min_interarrival_cycles = interval_cycles;
             }
+            if (interval_cycles > metrics->max_interarrival_cycles) {
+                metrics->max_interarrival_cycles = interval_cycles;
+            }
+            if (deviation_cycles > metrics->max_absolute_deviation_cycles) {
+                metrics->max_absolute_deviation_cycles = deviation_cycles;
+            }
+
+            size_t bucket = TRN01_CALLBACK_INTERVAL_BUCKETS - 1u;
+            for (size_t i = 0; i + 1u < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+                if (interval_cycles <= metrics->interval_bucket_upper_cycles[i]) {
+                    bucket = i;
+                    break;
+                }
+            }
+            metrics->interval_histogram[bucket] = saturating_interval_add(
+                metrics, metrics->interval_histogram[bucket], 1u);
+            metrics->interval_count = saturating_interval_add(metrics, metrics->interval_count, 1u);
         }
-        metrics->interval_histogram[bucket] = saturating_interval_add(
-            metrics, metrics->interval_histogram[bucket], 1u);
-        metrics->interval_count = saturating_interval_add(metrics, metrics->interval_count, 1u);
     } else if (had_previous && same_generation && !same_core) {
         // CCOUNT is core-local: flag and rebase, never subtract across cores.
         metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG;

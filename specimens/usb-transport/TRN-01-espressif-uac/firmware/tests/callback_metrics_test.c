@@ -16,6 +16,149 @@ static uint32_t read_u32_le(const uint8_t *bytes)
            ((uint32_t)bytes[2] << 16) | ((uint32_t)bytes[3] << 24);
 }
 
+#define CALLBACK_INTERVAL_GOLDEN_FILE "callback-interarrival-golden.txt"
+
+static bool build_callback_interval_golden(const char *name,
+                                           trn01_callback_interval_metrics_t *metrics)
+{
+    trn01_callback_interval_metrics_init(metrics, 48000u, 240u, 1000u);
+    if (strcmp(name, "measured") == 0) {
+        static const uint32_t intervals[TRN01_CALLBACK_INTERVAL_BUCKETS] = {
+            180000u, 216000u, 234000u, 240000u, 264000u, 360000u, 480000u, 540000u,
+        };
+        static const uint32_t samples[TRN01_CALLBACK_INTERVAL_BUCKETS] = {
+            100u, 100u, 200u, 300u, 100u, 100u, 80u, 20u,
+        };
+        uint32_t start_cycles = 1000u;
+        trn01_callback_interval_metrics_record_start(metrics, start_cycles, 1u, 1u, 0u, 0u);
+        for (size_t bucket = 0; bucket < TRN01_CALLBACK_INTERVAL_BUCKETS; ++bucket) {
+            for (uint32_t sample = 0; sample < samples[bucket]; ++sample) {
+                start_cycles += intervals[bucket];
+                trn01_callback_interval_metrics_record_start(
+                    metrics, start_cycles, 1u, 1u, 0u, 0u);
+            }
+        }
+        return true;
+    }
+    if (strcmp(name, "reset-seed") == 0) {
+        trn01_callback_interval_metrics_record_start(metrics, 1000u, 1u, 1u, 0u, 0u);
+        trn01_callback_interval_metrics_record_start(metrics, 241000u, 1u, 1u, 0u, 0u);
+        assert(metrics->interval_count == 1u);
+        trn01_callback_interval_metrics_reset(metrics);
+        trn01_callback_interval_metrics_record_start(metrics, 481000u, 2u, 1u, 5u, 5u);
+        return true;
+    }
+    if (strcmp(name, "zero-delta") == 0) {
+        trn01_callback_interval_metrics_record_start(metrics, 1000u, 1u, 1u, 0u, 0u);
+        trn01_callback_interval_metrics_record_start(metrics, 1000u, 1u, 1u, 0u, 0u);
+        return true;
+    }
+    if (strcmp(name, "cross-core") == 0) {
+        trn01_callback_interval_metrics_record_start(metrics, 1000u, 1u, 1u, 0u, 0u);
+        trn01_callback_interval_metrics_record_start(metrics, 241000u, 1u, 0u, 0u, 0u);
+        trn01_callback_interval_metrics_record_start(metrics, 481000u, 1u, 0u, 0u, 0u);
+        return true;
+    }
+    if (strcmp(name, "saturated") == 0) {
+        trn01_callback_interval_metrics_record_start(metrics, 1000u, 1u, 1u, 0u, 0u);
+        trn01_callback_interval_metrics_record_start(metrics, 241000u, 1u, 1u, 0u, 0u);
+        metrics->interval_count = UINT32_MAX - 1u;
+        metrics->interval_histogram[3] = UINT32_MAX - 1u;
+        trn01_callback_interval_metrics_record_start(metrics, 481000u, 1u, 1u, 0u, 0u);
+        return true;
+    }
+    return false;
+}
+
+static void report_to_hex(const uint8_t report[TRN01_CALLBACK_INTERVAL_REPORT_BYTES],
+                          char hex[TRN01_CALLBACK_INTERVAL_REPORT_BYTES * 2u + 1u])
+{
+    static const char digits[] = "0123456789abcdef";
+    for (size_t i = 0; i < TRN01_CALLBACK_INTERVAL_REPORT_BYTES; ++i) {
+        hex[i * 2u] = digits[report[i] >> 4];
+        hex[i * 2u + 1u] = digits[report[i] & 0x0Fu];
+    }
+    hex[TRN01_CALLBACK_INTERVAL_REPORT_BYTES * 2u] = '\0';
+}
+
+static void assert_callback_interval_golden(const char *name,
+                                            const trn01_callback_interval_metrics_t *metrics)
+{
+    uint8_t report[TRN01_CALLBACK_INTERVAL_REPORT_BYTES];
+    char actual_hex[TRN01_CALLBACK_INTERVAL_REPORT_BYTES * 2u + 1u];
+    const size_t encoded = trn01_callback_interval_metrics_encode(metrics, report, sizeof(report));
+    assert(encoded == sizeof(report));
+    if (encoded != sizeof(report)) {
+        return;
+    }
+    report_to_hex(report, actual_hex);
+
+    FILE *fixture = fopen(CALLBACK_INTERVAL_GOLDEN_FILE, "r");
+    assert(fixture != NULL);
+    if (fixture == NULL) {
+        return;
+    }
+    const size_t name_length = strlen(name);
+    char line[256];
+    unsigned matches = 0u;
+    while (fgets(line, sizeof(line), fixture) != NULL) {
+        if (strncmp(line, name, name_length) != 0 || line[name_length] != '=') {
+            continue;
+        }
+        char *expected_hex = line + name_length + 1u;
+        expected_hex[strcspn(expected_hex, "\r\n")] = '\0';
+        assert(strlen(expected_hex) == sizeof(actual_hex) - 1u);
+        assert(strcmp(expected_hex, actual_hex) == 0);
+        ++matches;
+    }
+    const int close_result = fclose(fixture);
+    assert(close_result == 0);
+    assert(matches == 1u);
+}
+
+static int emit_callback_interval_golden_vectors(void)
+{
+    static const char *const names[] = {
+        "measured", "reset-seed", "zero-delta", "cross-core", "saturated",
+    };
+    FILE *fixture = fopen(CALLBACK_INTERVAL_GOLDEN_FILE, "w");
+    if (fixture == NULL) {
+        return 1;
+    }
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        trn01_callback_interval_metrics_t metrics;
+        uint8_t report[TRN01_CALLBACK_INTERVAL_REPORT_BYTES];
+        char hex[TRN01_CALLBACK_INTERVAL_REPORT_BYTES * 2u + 1u];
+        if (!build_callback_interval_golden(names[i], &metrics) ||
+            trn01_callback_interval_metrics_encode(&metrics, report, sizeof(report)) != sizeof(report)) {
+            (void)fclose(fixture);
+            return 1;
+        }
+        report_to_hex(report, hex);
+        if (fprintf(fixture, "%s=%s\n", names[i], hex) < 0) {
+            (void)fclose(fixture);
+            return 1;
+        }
+    }
+    return fclose(fixture) == 0 ? 0 : 1;
+}
+
+static void test_callback_interval_golden_vectors(void)
+{
+    static const char *const names[] = {
+        "measured", "reset-seed", "zero-delta", "cross-core", "saturated",
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        trn01_callback_interval_metrics_t metrics;
+        const bool built = build_callback_interval_golden(names[i], &metrics);
+        assert(built);
+        if (!built) {
+            continue;
+        }
+        assert_callback_interval_golden(names[i], &metrics);
+    }
+}
+
 static void test_utilization_bins_and_deadline(void)
 {
     trn01_callback_metrics_t metrics;
@@ -254,6 +397,19 @@ static void test_interval_wrap_cross_core_and_boundaries(void)
     assert(metrics.interval_count == 2u);
     assert(metrics.interval_histogram[3] == 1u); /* Exactly 1000‰. */
     assert(metrics.core_mask_and_flags == (0x03u | TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG));
+
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 240u, 1000u);
+    trn01_callback_interval_metrics_record_start(&metrics, 1000u, 1u, 1u, 0u, 0u);
+    trn01_callback_interval_metrics_record_start(&metrics, 1000u, 1u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 0u && metrics.min_interarrival_cycles == 0u);
+    assert(metrics.max_interarrival_cycles == 0u && metrics.interval_histogram[0] == 0u);
+    assert(metrics.core_mask_and_flags ==
+           (0x02u | TRN01_CALLBACK_INTERVAL_AMBIGUOUS_FLAG));
+    /* The zero modulo delta is rebased; later nonzero intervals remain measurable. */
+    trn01_callback_interval_metrics_record_start(&metrics, 241000u, 1u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 1u && metrics.min_interarrival_cycles == 240000u);
+    assert(metrics.max_interarrival_cycles == 240000u && metrics.interval_histogram[3] == 1u);
+    assert(metrics.core_mask_and_flags & TRN01_CALLBACK_INTERVAL_AMBIGUOUS_FLAG);
 }
 
 static void test_interval_bucket_boundaries_and_saturation(void)
@@ -327,8 +483,12 @@ static void test_interval_report_encoding(void)
     }
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "--emit-interarrival-golden") == 0) {
+        return emit_callback_interval_golden_vectors();
+    }
+    assert(argc == 1);
     test_utilization_bins_and_deadline();
     test_deadline_utilization_rounds_up();
     test_cross_core_sample_is_flagged_and_excluded();
@@ -342,6 +502,7 @@ int main(void)
     test_interval_bucket_boundaries_and_saturation();
     test_interval_thresholds_clamp_when_nominal_saturates();
     test_interval_report_encoding();
+    test_callback_interval_golden_vectors();
     puts("TRN-01 callback metric and interval tests: PASS");
     return 0;
 }

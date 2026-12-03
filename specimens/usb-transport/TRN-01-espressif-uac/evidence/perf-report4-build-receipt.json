@@ -5,6 +5,13 @@
   "generatedAtUtc": "2026-12-03T19:42:27Z",
   "sourceCommit": "fc001801b8c7274b0ac1a7931529ad0cc803b217",
   "sourceWorktreeCleanAtBuild": true,
+  "receiptCorrection": {
+    "correctedAtUtc": "2026-12-03T20:57:54Z",
+    "field": "profiles.perf-control.artifacts.elf.sizeBytes",
+    "previousValue": 4211176,
+    "correctValue": 4211184,
+    "reason": "The retained ELF with SHA-256 e477711c97c1a5357d37a9aa7d13122549fd9bb6477232a4e7c32eb123c04de5 is 4,211,184 bytes. This corrects the recorded size only; no historical artifact was replaced."
+  },
   "target": "esp32s3",
   "format": "48 kHz stereo PCM16",
   "espIdf": {
@@ -79,7 +86,7 @@
           "imageValidationHash": "8066727a2c03dd2e5fdb7f36a3697b23d6c8ed1978054c374eaf821b5e14d26a"
         },
         "elf": {
-          "sizeBytes": 4211176,
+          "sizeBytes": 4211184,
           "sha256": "e477711c97c1a5357d37a9aa7d13122549fd9bb6477232a4e7c32eb123c04de5"
         }
       },

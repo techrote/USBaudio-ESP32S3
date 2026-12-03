@@ -69,26 +69,30 @@ Report ID `4` contains a fixed 60-byte payload. Offsets below start at the paylo
 
 Each histogram sample is the difference between consecutive callback-entry CCOUNT values divided by `nominal_interval_cycles`, expressed in permille. The inclusive upper-bound buckets are `<=750`, `<=900`, `<=975`, `<=1025`, `<=1100`, `<=1500`, `<=2000`, and `>2000` permille. Reported percentiles use bucket upper bounds, so they are estimates rather than exact quantiles. The first callback after a counter reset or lifecycle-generation change seeds the next interval baseline and is not counted. Only same-core intervals are measured; cross-core transitions set bit 7 and rebase without subtracting core-local CCOUNT values. Unsigned subtraction handles one 32-bit CCOUNT wrap, but a gap of a full counter period is ambiguous (about 17.9 seconds at 240 MHz). Bucket thresholds are precomputed during initialization/reset, leaving at most seven 32-bit comparisons in the callback's locked interval update; this is a source-level optimization, not a measured cycle reduction. This is callback-start cadence only: it does not measure task-wake/release jitter, USB SOF timing, host timing, or USB delivery.
 
-### Current software qualification
+### Report 4 v2 software qualification
 
-For the current local source state, pinned ESP-IDF 5.5.6 `perf` and `perf-control` builds PASS; focused native `trn01_callback_metrics_test` PASS; descriptor and normalized sdkconfig checks PASS; and the Windows utility Release build and offline `self-check` PASS. A broader local MSVC native-suite build failed on `<stdatomic.h>` compile errors in the unrelated `audio_core` target; the focused callback-metrics target passed. The compiled receipts and hosted results linked below remain historical evidence for source revision `f6bd659737f10473f1223eda1655ae21a5f66910`; they do not qualify this report 4 implementation. Physical firmware timing telemetry remains NOT-RUN because the serial ports are reserved.
+Report 4 v2 now marks and excludes a zero same-core modulo CCOUNT delta because it can represent a complete 32-bit counter period. The Windows utility accepts v1 and v2 reports; it reports legacy v1 zero-minimum snapshots as ambiguous and does not turn ambiguity into a passing telemetry verdict. A complete CCOUNT period that aliases to a nonzero delta remains undetectable. This telemetry is diagnostic only and does not change the audio verdict.
+
+Both `perf` and `perf-control` were rebuilt from a staged local source snapshot with ESP-IDF 5.5.6 and Python 3.12.10. Their build, descriptor and sdkconfig checks passed. The local receipt records the base commit, toolchain, profile settings and exact artifact hashes in [the Report 4 v2 build receipt](evidence/perf-report4-v2-build-receipt.json). It also discloses that the dirty-source manifest for that staged snapshot was not retained and cannot be recomputed. The exact committed candidate will be rebuilt by hosted CI after this update is pushed.
+
+Focused callback-metrics CTest passed in Debug and Release; the Release target explicitly undefines `NDEBUG`, keeping its assertion-based checks active. The Windows utility Release build and offline `self-check` passed with 0 warnings and 0 errors. A broader local MSVC native-suite build still fails in the existing `audio_core` target on `vcruntime_c11_stdatomic.h`; the focused callback-metrics target builds and passes. No physical board or serial port was accessed. Physical callback overhead, on-wire delivery, Windows streaming and continuity under this instrumentation remain NOT-RUN.
 
 #### Rebuilt local profile comparison
 
-The current local `perf` and telemetry-disabled `perf-control` artifacts have these software build identities:
+The local `perf` and telemetry-disabled `perf-control` v2 artifacts have these software build identities:
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| `perf` application | 246,256 B | `61332e3877859b55dbc5af0abe99df3196519a933939f93c5c0c0519211cdea3` |
+| `perf` application | 246,288 B | `e53defa116b29f0281794d0a6315b0dc9570ac7fd237cadc31e4504361ab63e3` |
 | `perf-control` application | 244,304 B | `531ee25d841857360a5233bf75d1eb23e34ac18842a285056c3c32c58548999b` |
 | Bootloader | 20,416 B | `6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9` |
 | Partition table | 3,072 B | `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820` |
 
-Both application images passed local `esptool image_info`. Descriptor extraction found the same 261-byte configuration descriptor for both profiles; the HID report descriptor is 47 bytes in `perf` and 31 bytes in `perf-control`, with report 4's 480-bit Feature present only in `perf`. The normalized sdkconfig check passed. These are compiled-artifact checks and do not establish on-wire behavior.
+Both application images passed local `esptool image_info`. Descriptor extraction found the same 261-byte configuration descriptor for both profiles; the HID report descriptor is 47 bytes in `perf` and 31 bytes in `perf-control`, with report 4's 480-bit Feature present only in `perf`. The normalized sdkconfig check passed. These compiled-artifact checks do not establish on-wire behavior.
 
-Static `idf.py size` comparison reports `perf` adds 1,864 Flash Code bytes, 96 Flash Data bytes and 176 DIRAM bytes over `perf-control`; IRAM is 16,384/16,384 bytes in both. The application image delta is 1,952 B. This is the combined static footprint of reports 3 and 4 versus telemetry-disabled control, not runtime cost and not report-4-only attribution. These results are software-only; no host timing measurement was made, and physical firmware timing telemetry remains NOT-RUN while the serial ports are reserved.
+Static `idf.py size` comparison reports `perf` adds 1,884 Flash Code bytes, 96 Flash Data bytes and 176 DIRAM bytes over `perf-control`; IRAM is 16,384/16,384 bytes in both. The application image delta is 1,984 B. This is the combined static footprint of reports 3 and 4 versus telemetry-disabled control, not runtime cost and not report-4-only attribution. No host timing measurement was made.
 
-The report 4 candidate's compiled evidence is in the [report 4 build receipt](evidence/perf-report4-build-receipt.json), the [instrumented descriptor extract](evidence/perf-report4-descriptor-evidence.json), and the [telemetry-disabled control descriptor extract](evidence/perf-control-report4-descriptor-evidence.json). The receipt identifies source commit `fc001801b8c7274b0ac1a7931529ad0cc803b217`, exact local images and descriptor layouts; the ELF extracts are compiled-symbol evidence, not an on-wire USB capture.
+The earlier [Report 4 v1 build receipt](evidence/perf-report4-build-receipt.json) and descriptor extracts remain historical evidence for source commit `fc001801b8c7274b0ac1a7931529ad0cc803b217`; they are not on-wire USB captures. Its 8-byte ELF-size metadata correction is recorded in the receipt. The v2 native C test emits and checks golden byte vectors; the Windows offline self-check consumes the same fixture at `firmware/tests/callback-interarrival-golden.txt`.
 
 Historical compiled evidence is retained in [the matched-profile build receipt](evidence/perf-profile-build-receipt.json), [the instrumented profile descriptors](evidence/perf-descriptor-evidence.json), and [the control profile descriptors](evidence/perf-control-descriptor-evidence.json). These pin source revision `f6bd659737f10473f1223eda1655ae21a5f66910`, sdkconfig hashes, toolchains, image hashes, and the earlier HID layout.
 

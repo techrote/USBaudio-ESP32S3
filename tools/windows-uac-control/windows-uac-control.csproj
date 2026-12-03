@@ -10,5 +10,8 @@
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="HidSharp" Version="2.6.4" />
+    <Content Include="../../specimens/usb-transport/TRN-01-espressif-uac/firmware/tests/callback-interarrival-golden.txt"
+             Link="callback-interarrival-golden.txt"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

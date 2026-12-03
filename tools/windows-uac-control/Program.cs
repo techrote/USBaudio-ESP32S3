@@ -36,9 +36,12 @@ internal static class Program
     private const byte HidPerformanceReportId = 3;
     private const byte HidCallbackInterarrivalReportId = 4;
     private const byte HidCommandReportId = 1;
-    private const byte HidCallbackInterarrivalVersion = 1;
-    private const byte HidCallbackInterarrivalAllowedFlags = 0x93;
+    private const byte HidCallbackInterarrivalPreviousVersion = 1;
+    private const byte HidCallbackInterarrivalVersion = 2;
+    private const byte HidCallbackInterarrivalVersion1AllowedFlags = 0x93;
+    private const byte HidCallbackInterarrivalAllowedFlags = 0xB3;
     private const byte HidCallbackInterarrivalSaturatedFlag = 1 << 4;
+    private const byte HidCallbackInterarrivalAmbiguousFlag = 1 << 5;
     private const byte HidCallbackInterarrivalCrossCoreFlag = 1 << 7;
     private const int HidCallbackInterarrivalSampleRateHz = SampleRate;
     private const int HidAckTimeoutMs = 3000;
@@ -711,7 +714,8 @@ internal static class Program
             !unsaturatedHistogramOverflowRejected || !saturationFlagWithoutSaturatedCounterRejected)
             throw new InvalidOperationException("HID callback performance report offsets, percentile bounds, or invalid-report rejection failed.");
 
-        var interarrivalPayload = BuildTestHidCallbackInterarrivalPayload();
+        var interarrivalGoldenVectors = ReadCallbackInterarrivalGoldenVectors();
+        var interarrivalPayload = interarrivalGoldenVectors["measured"];
         var interarrival = ParseHidCallbackInterarrivalReport(interarrivalPayload);
         var interarrivalWithIdBytes = new byte[HidCallbackInterarrivalReportLength];
         interarrivalWithIdBytes[0] = HidCallbackInterarrivalReportId;
@@ -731,7 +735,7 @@ internal static class Program
         var interarrivalVersionRejected = ThrowsIOException(() =>
         {
             var invalid = (byte[])interarrivalPayload.Clone();
-            invalid[0] = 2;
+            invalid[0] = 3;
             _ = ParseHidCallbackInterarrivalReport(invalid);
         });
         var interarrivalReservedFlagsRejected = ThrowsIOException(() =>
@@ -764,6 +768,12 @@ internal static class Program
             invalid[1] = 0;
             _ = ParseHidCallbackInterarrivalReport(invalid);
         });
+        var ambiguousInterarrivalWithoutCoreRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])interarrivalGoldenVectors["zero-delta"].Clone();
+            invalid[1] &= 0xFC;
+            _ = ParseHidCallbackInterarrivalReport(invalid);
+        });
         var interarrivalCountMismatchRejected = ThrowsIOException(() =>
         {
             var invalid = (byte[])interarrivalPayload.Clone();
@@ -783,18 +793,27 @@ internal static class Program
             BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(16, 4), 600_000);
             _ = ParseHidCallbackInterarrivalReport(invalid);
         });
+        var version2ZeroMinimumRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])interarrivalPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(16, 4), 0);
+            _ = ParseHidCallbackInterarrivalReport(invalid);
+        });
         var interarrivalDeviationRejected = ThrowsIOException(() =>
         {
             var invalid = (byte[])interarrivalPayload.Clone();
             BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(24, 4), 1);
             _ = ParseHidCallbackInterarrivalReport(invalid);
         });
-        var emptyInterarrival = ParseHidCallbackInterarrivalReport(BuildEmptyHidCallbackInterarrivalPayload());
-        var crossCoreInterarrivalBytes = (byte[])interarrivalPayload.Clone();
-        crossCoreInterarrivalBytes[1] |= HidCallbackInterarrivalCrossCoreFlag;
-        var crossCoreInterarrival = ParseHidCallbackInterarrivalReport(crossCoreInterarrivalBytes);
-        var saturatedInterarrivalBytes = BuildSaturatedHidCallbackInterarrivalPayload();
+        var resetSeedInterarrival = ParseHidCallbackInterarrivalReport(interarrivalGoldenVectors["reset-seed"]);
+        var zeroDeltaInterarrival = ParseHidCallbackInterarrivalReport(interarrivalGoldenVectors["zero-delta"]);
+        var crossCoreInterarrival = ParseHidCallbackInterarrivalReport(interarrivalGoldenVectors["cross-core"]);
+        var saturatedInterarrivalBytes = interarrivalGoldenVectors["saturated"];
         var saturatedInterarrival = ParseHidCallbackInterarrivalReport(saturatedInterarrivalBytes);
+        var version1MeasuredPayload = (byte[])interarrivalPayload.Clone();
+        version1MeasuredPayload[0] = HidCallbackInterarrivalPreviousVersion;
+        var version1MeasuredInterarrival = ParseHidCallbackInterarrivalReport(version1MeasuredPayload);
+        var legacyZeroDeltaInterarrival = ParseHidCallbackInterarrivalReport(BuildLegacyZeroDeltaPayload());
         var maximalInterarrival = ParseHidCallbackInterarrivalReport(BuildMaximalHidCallbackInterarrivalPayload());
         var interarrivalSaturationFlagRequired = ThrowsIOException(() =>
         {
@@ -807,7 +826,7 @@ internal static class Program
         var malformedInterarrivalRead = new HidCallbackInterarrivalReadResult(
             "PRESENT_BUT_INVALID", "INVALID", null, "Report 4 failed validation.");
         var emptyInterarrivalStart = new HidCallbackInterarrivalReadResult(
-            "SUPPORTED", emptyInterarrival.State, emptyInterarrival, null);
+            "SUPPORTED", resetSeedInterarrival.State, resetSeedInterarrival, null);
         var validInterarrivalEnd = new HidCallbackInterarrivalReadResult(
             "SUPPORTED", interarrival.State, interarrival, null);
         var crossCoreInterarrivalEnd = new HidCallbackInterarrivalReadResult(
@@ -823,11 +842,22 @@ internal static class Program
         var interarrivalCrossCoreAndSaturationInconclusive =
             EvaluateCallbackInterarrivalTelemetryOutcome(emptyInterarrivalStart, crossCoreInterarrivalEnd) == "INCONCLUSIVE" &&
             EvaluateCallbackInterarrivalTelemetryOutcome(emptyInterarrivalStart, saturatedInterarrivalEnd) == "INCONCLUSIVE";
+        var zeroDeltaInterarrivalEnd = new HidCallbackInterarrivalReadResult(
+            "SUPPORTED", zeroDeltaInterarrival.State, zeroDeltaInterarrival, null);
+        var interarrivalZeroDeltaIsInconclusive =
+            zeroDeltaInterarrival.Ambiguous && zeroDeltaInterarrival.ValidIntervalCount == 0 &&
+            zeroDeltaInterarrival.MinimumInterarrivalCycles == 0 &&
+            EvaluateCallbackInterarrivalSnapshotOutcome(zeroDeltaInterarrivalEnd) == "INCONCLUSIVE" &&
+            EvaluateCallbackInterarrivalTelemetryOutcome(emptyInterarrivalStart, zeroDeltaInterarrivalEnd) == "INCONCLUSIVE";
+        var legacyZeroDeltaInterarrivalIsInconclusive = legacyZeroDeltaInterarrival.LegacyZeroDelta &&
+            legacyZeroDeltaInterarrival.Version == HidCallbackInterarrivalPreviousVersion &&
+            legacyZeroDeltaInterarrival.State == "INCONCLUSIVE";
         var interarrivalMeasuredEndPassesWithEmptyResetSnapshot =
             EvaluateCallbackInterarrivalTelemetryOutcome(emptyInterarrivalStart, validInterarrivalEnd) == "PASS";
         var interarrivalDoesNotChangeAudioVerdict = generatedCaptureGatePass &&
             CombineOutcomes("PASS", "PASS", true) == "PASS" && interarrivalUnsupportedNotRun &&
-            interarrivalMalformedFailsDiagnostic && interarrivalCrossCoreAndSaturationInconclusive;
+            interarrivalMalformedFailsDiagnostic && interarrivalCrossCoreAndSaturationInconclusive &&
+            interarrivalZeroDeltaIsInconclusive;
         var interarrivalReportsEqual = CallbackInterarrivalReportsEqual(interarrival, interarrivalWithId);
         if (!interarrivalReportsEqual || interarrival.State != "MEASURED" ||
             interarrivalP50 is not { BucketIndex: 3, UpperBoundNominalPermilleInclusive: 1_025, UpperBoundCyclesInclusive: 246_000 } ||
@@ -836,17 +866,25 @@ internal static class Program
                 LowerBoundNominalPermilleExclusive: 2_000, LowerBoundCyclesExclusive: 480_000 } ||
             !interarrivalLengthRejected || !interarrivalReportIdRejected || !interarrivalVersionRejected ||
             !interarrivalReservedFlagsRejected || !interarrivalCpuMetadataRejected || !interarrivalSampleRateRejected ||
-            !interarrivalNominalRejected || !interarrivalCoreMaskRejected || !interarrivalCountMismatchRejected ||
-            !interarrivalExtremaBucketMismatchRejected || !interarrivalMinimumRejected || !interarrivalDeviationRejected ||
-            emptyInterarrival.State != "INCONCLUSIVE" || emptyInterarrival.PercentileBucket(500) is not null ||
+            !interarrivalNominalRejected || !interarrivalCoreMaskRejected ||
+            !ambiguousInterarrivalWithoutCoreRejected || !interarrivalCountMismatchRejected ||
+            !interarrivalExtremaBucketMismatchRejected || !interarrivalMinimumRejected ||
+            !version2ZeroMinimumRejected || !interarrivalDeviationRejected ||
+            resetSeedInterarrival.State != "INCONCLUSIVE" || resetSeedInterarrival.PercentileBucket(500) is not null ||
+            resetSeedInterarrival.ValidIntervalCount != 0 || resetSeedInterarrival.ObservedCoreMask != 0x02 ||
+            zeroDeltaInterarrival.State != "INCONCLUSIVE" || zeroDeltaInterarrival.PercentileBucket(500) is not null ||
+            !zeroDeltaInterarrival.Ambiguous ||
+            !legacyZeroDeltaInterarrivalIsInconclusive || version1MeasuredInterarrival.State != "MEASURED" ||
             !crossCoreInterarrival.CrossCoreObserved || crossCoreInterarrival.State != "INCONCLUSIVE" ||
             !saturatedInterarrival.Saturated || saturatedInterarrival.State != "INCONCLUSIVE" ||
             saturatedInterarrival.PercentileBucket(500) is not null ||
             maximalInterarrival.Saturated || maximalInterarrival.State != "MEASURED" || !interarrivalSaturationFlagRequired ||
             !interarrivalUnsupportedNotRun || !interarrivalMalformedFailsDiagnostic ||
-            !interarrivalCrossCoreAndSaturationInconclusive || !interarrivalMeasuredEndPassesWithEmptyResetSnapshot ||
+            !interarrivalCrossCoreAndSaturationInconclusive || !interarrivalZeroDeltaIsInconclusive ||
+            !legacyZeroDeltaInterarrivalIsInconclusive ||
+            !interarrivalMeasuredEndPassesWithEmptyResetSnapshot ||
             !interarrivalDoesNotChangeAudioVerdict)
-            throw new InvalidOperationException("HID callback interarrival report v1 validation, percentile bounds, or optional diagnostic outcome rules failed.");
+            throw new InvalidOperationException("HID callback interarrival report v1/v2 validation, percentile bounds, or optional diagnostic outcome rules failed.");
 
         Console.WriteLine(JsonSerializer.Serialize(new
         {
@@ -876,6 +914,8 @@ internal static class Program
             hidCallbackInterarrival = new
             {
                 validPayloadAndReportIdAccepted = interarrivalReportsEqual,
+                sharedNativeGoldenVectorsConsumed = interarrivalGoldenVectors.Count == 5,
+                version1MeasuredSnapshotAccepted = version1MeasuredInterarrival.State == "MEASURED",
                 payloadLengthBytes = HidCallbackInterarrivalPayloadLength,
                 reportLengthWithIdBytes = HidCallbackInterarrivalReportLength,
                 sampleRateHz = interarrival.SampleRateHz,
@@ -890,6 +930,8 @@ internal static class Program
                 unsupportedIsNotRun = interarrivalUnsupportedNotRun,
                 malformedIsDiagnosticFail = interarrivalMalformedFailsDiagnostic,
                 crossCoreOrSaturationIsInconclusive = interarrivalCrossCoreAndSaturationInconclusive,
+                zeroModuloDeltaIsInconclusive = interarrivalZeroDeltaIsInconclusive,
+                legacyVersion1ZeroDeltaIsInconclusive = legacyZeroDeltaInterarrivalIsInconclusive,
                 emptyResetBaselineCanPassWithMeasuredEnd = interarrivalMeasuredEndPassesWithEmptyResetSnapshot,
                 optionalTelemetryDoesNotChangeAudioVerdict = interarrivalDoesNotChangeAudioVerdict,
                 allChecksPassed = true,
@@ -957,8 +999,10 @@ internal static class Program
                 reservedCallbackInterarrivalFlagsRejected = interarrivalReservedFlagsRejected,
                 invalidCallbackInterarrivalMetadataRejected = interarrivalCpuMetadataRejected &&
                     interarrivalSampleRateRejected && interarrivalNominalRejected && interarrivalCoreMaskRejected,
+                ambiguousCallbackInterarrivalRequiresObservedCore = ambiguousInterarrivalWithoutCoreRejected,
                 callbackInterarrivalHistogramSumAndExtremaValidated = interarrivalCountMismatchRejected &&
                     interarrivalExtremaBucketMismatchRejected && interarrivalMinimumRejected && interarrivalDeviationRejected,
+                version2ZeroMinimumRejectedWithoutAmbiguityFlag = version2ZeroMinimumRejected,
                 callbackInterarrivalSaturationFlagValidated = interarrivalSaturationFlagRequired,
                 saturatedCallbackInterarrivalPercentilesSuppressed = saturatedInterarrival.PercentileBucket(500) is null,
                 naturallyMaximalCallbackInterarrivalDoesNotImplySaturation = !maximalInterarrival.Saturated,
@@ -3024,46 +3068,44 @@ internal static class Program
         return bytes;
     }
 
-    private static byte[] BuildTestHidCallbackInterarrivalPayload()
+    private static Dictionary<string, byte[]> ReadCallbackInterarrivalGoldenVectors()
     {
-        var bytes = new byte[HidCallbackInterarrivalPayloadLength];
-        bytes[0] = HidCallbackInterarrivalVersion;
-        bytes[1] = 1; // core 0 observed
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(2, 2), 240);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), HidCallbackInterarrivalSampleRateHz);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8, 4), 240_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), 1_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16, 4), 120_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(20, 4), 540_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(24, 4), 300_000);
-        uint[] counts = [100, 100, 200, 300, 100, 100, 80, 20];
-        for (var index = 0; index < counts.Length; index++)
-            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(28 + index * 4, 4), counts[index]);
-        return bytes;
+        var path = Path.Combine(AppContext.BaseDirectory, "callback-interarrival-golden.txt");
+        if (!File.Exists(path))
+            throw new InvalidOperationException($"The shared callback interarrival golden vectors are missing: {path}.");
+
+        var vectors = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var line in File.ReadAllLines(path))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var separator = line.IndexOf('=');
+            if (separator <= 0 || separator == line.Length - 1)
+                throw new InvalidDataException("The callback interarrival golden-vector file contains a malformed line.");
+            var name = line[..separator];
+            var payload = Convert.FromHexString(line[(separator + 1)..]);
+            if (payload.Length != HidCallbackInterarrivalPayloadLength || !vectors.TryAdd(name, payload))
+                throw new InvalidDataException($"The callback interarrival golden vector '{name}' has an invalid length or duplicate name.");
+        }
+
+        string[] expectedNames = ["measured", "reset-seed", "zero-delta", "cross-core", "saturated"];
+        if (vectors.Count != expectedNames.Length || expectedNames.Any(name => !vectors.ContainsKey(name)))
+            throw new InvalidDataException("The shared callback interarrival golden vectors do not contain the expected case set.");
+        return vectors;
     }
 
-    private static byte[] BuildEmptyHidCallbackInterarrivalPayload()
+    private static byte[] BuildLegacyZeroDeltaPayload()
     {
         var bytes = new byte[HidCallbackInterarrivalPayloadLength];
-        bytes[0] = HidCallbackInterarrivalVersion;
+        bytes[0] = HidCallbackInterarrivalPreviousVersion;
+        bytes[1] = 1; // core 0 observed; version 1 had no explicit ambiguity flag
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(2, 2), 240);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), HidCallbackInterarrivalSampleRateHz);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8, 4), 240_000);
-        return bytes;
-    }
-
-    private static byte[] BuildSaturatedHidCallbackInterarrivalPayload()
-    {
-        var bytes = new byte[HidCallbackInterarrivalPayloadLength];
-        bytes[0] = HidCallbackInterarrivalVersion;
-        bytes[1] = 1 | HidCallbackInterarrivalSaturatedFlag;
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(2, 2), 240);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), HidCallbackInterarrivalSampleRateHz);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8, 4), 240_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), uint.MaxValue);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16, 4), 240_000);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), 2);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(20, 4), 240_000);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(28, 4), uint.MaxValue);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(24, 4), 240_000);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(28, 4), 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(28 + 3 * 4, 4), 1);
         return bytes;
     }
 
@@ -3538,12 +3580,15 @@ internal static class Program
         }
 
         var bytes = report.AsSpan(start, HidCallbackInterarrivalPayloadLength);
-        if (bytes[0] != HidCallbackInterarrivalVersion)
-            throw new IOException($"Unsupported HID callback interarrival protocol version {bytes[0]}; expected {HidCallbackInterarrivalVersion}.");
+        var version = bytes[0];
+        if (version is not HidCallbackInterarrivalPreviousVersion and not HidCallbackInterarrivalVersion)
+            throw new IOException($"Unsupported HID callback interarrival protocol version {version}; expected {HidCallbackInterarrivalPreviousVersion} or {HidCallbackInterarrivalVersion}.");
 
         var flags = bytes[1];
-        if ((flags & ~HidCallbackInterarrivalAllowedFlags) != 0)
-            throw new IOException($"HID callback interarrival report contains reserved flag bits 0x{flags & ~HidCallbackInterarrivalAllowedFlags:X2}.");
+        var allowedFlags = version == HidCallbackInterarrivalPreviousVersion
+            ? HidCallbackInterarrivalVersion1AllowedFlags : HidCallbackInterarrivalAllowedFlags;
+        if ((flags & ~allowedFlags) != 0)
+            throw new IOException($"HID callback interarrival report contains reserved flag bits 0x{flags & ~allowedFlags:X2}.");
 
         var cpuMHz = BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..4]);
         var sampleRateHz = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..8]);
@@ -3566,6 +3611,13 @@ internal static class Program
 
         var coreMask = (byte)(flags & 0x03);
         var saturated = (flags & HidCallbackInterarrivalSaturatedFlag) != 0;
+        var ambiguousFlag = (flags & HidCallbackInterarrivalAmbiguousFlag) != 0;
+        if (ambiguousFlag && coreMask == 0)
+            throw new IOException("HID callback interarrival ambiguity flag has no observed-core flag.");
+        // Version 1 counted a zero modulo delta. Retain compatibility while recognizing
+        // that sample as a possible full CCOUNT wrap instead of rejecting it as malformed.
+        var legacyZeroDelta = version == HidCallbackInterarrivalPreviousVersion &&
+            validIntervalCount > 0 && minimumInterarrivalCycles == 0;
         var saturatedValuePresent = validIntervalCount == uint.MaxValue || histogram.Any(value => value == uint.MaxValue);
         if (saturated != saturatedValuePresent)
             throw new IOException("HID callback interarrival saturation flag does not match the saturated interval-count or histogram counters.");
@@ -3581,7 +3633,8 @@ internal static class Program
         {
             if (coreMask == 0)
                 throw new IOException("HID callback interarrival report has valid intervals but no observed-core flag.");
-            if (minimumInterarrivalCycles == 0 || maximumInterarrivalCycles < minimumInterarrivalCycles)
+            if ((minimumInterarrivalCycles == 0 && !legacyZeroDelta) ||
+                maximumInterarrivalCycles < minimumInterarrivalCycles)
                 throw new IOException("HID callback interarrival minimum and maximum interval metadata are inconsistent.");
             if (histogramTotal == 0)
                 throw new IOException("HID callback interarrival report has valid intervals but an empty histogram.");
@@ -3604,7 +3657,7 @@ internal static class Program
             }
         }
 
-        return new HidCallbackInterarrivalReport(flags, cpuMHz, sampleRateHz, nominalIntervalCycles,
+        return new HidCallbackInterarrivalReport(version, flags, legacyZeroDelta, cpuMHz, sampleRateHz, nominalIntervalCycles,
             validIntervalCount, minimumInterarrivalCycles, maximumInterarrivalCycles,
             maximumAbsoluteDeviationCycles, histogram);
     }
@@ -3622,7 +3675,8 @@ internal static class Program
 
     private static bool CallbackInterarrivalReportsEqual(HidCallbackInterarrivalReport left,
         HidCallbackInterarrivalReport right) =>
-        left.Flags == right.Flags && left.CpuMHz == right.CpuMHz && left.SampleRateHz == right.SampleRateHz &&
+        left.Version == right.Version && left.Flags == right.Flags && left.LegacyZeroDelta == right.LegacyZeroDelta &&
+        left.CpuMHz == right.CpuMHz && left.SampleRateHz == right.SampleRateHz &&
         left.NominalIntervalCycles == right.NominalIntervalCycles && left.ValidIntervalCount == right.ValidIntervalCount &&
         left.MinimumInterarrivalCycles == right.MinimumInterarrivalCycles &&
         left.MaximumInterarrivalCycles == right.MaximumInterarrivalCycles &&
@@ -3637,7 +3691,7 @@ internal static class Program
         if (start.Availability != "SUPPORTED" || end.Availability != "SUPPORTED" ||
             start.Report is null || end.Report is null)
             return "NOT-RUN";
-        if (start.Report.Saturated || start.Report.CrossCoreObserved)
+        if (start.Report.Saturated || start.Report.CrossCoreObserved || start.Report.Ambiguous)
             return "INCONCLUSIVE";
         return EvaluateCallbackInterarrivalSnapshotOutcome(end);
     }
@@ -4436,21 +4490,24 @@ internal static class Program
             };
     }
 
-    private sealed record HidCallbackInterarrivalReport(byte Flags, ushort CpuMHz, uint SampleRateHz,
+    private sealed record HidCallbackInterarrivalReport(byte Version, byte Flags, bool LegacyZeroDelta,
+        ushort CpuMHz, uint SampleRateHz,
         uint NominalIntervalCycles, uint ValidIntervalCount, uint MinimumInterarrivalCycles,
         uint MaximumInterarrivalCycles, uint MaximumAbsoluteDeviationCycles, uint[] Histogram)
     {
         public byte ObservedCoreMask => (byte)(Flags & 0x03);
         public bool Saturated => (Flags & HidCallbackInterarrivalSaturatedFlag) != 0;
+        public bool Ambiguous => LegacyZeroDelta || (Flags & HidCallbackInterarrivalAmbiguousFlag) != 0;
         public bool CrossCoreObserved => (Flags & HidCallbackInterarrivalCrossCoreFlag) != 0;
         public ulong HistogramTotal => Histogram.Aggregate(0UL, (sum, count) => sum + count);
-        public string State => ValidIntervalCount == 0 || Saturated || CrossCoreObserved ? "INCONCLUSIVE" : "MEASURED";
+        public string State => ValidIntervalCount == 0 || Saturated || Ambiguous || CrossCoreObserved
+            ? "INCONCLUSIVE" : "MEASURED";
 
         public HidCallbackInterarrivalPercentileBucket? PercentileBucket(int percentilePermille)
         {
             if (percentilePermille is < 1 or > 1_000)
                 throw new ArgumentOutOfRangeException(nameof(percentilePermille));
-            if (Saturated || ValidIntervalCount == 0 || HistogramTotal != ValidIntervalCount) return null;
+            if (Saturated || LegacyZeroDelta || ValidIntervalCount == 0 || HistogramTotal != ValidIntervalCount) return null;
 
             var targetRank = ((ulong)ValidIntervalCount * (uint)percentilePermille + 999) / 1_000;
             ulong cumulative = 0;
@@ -4475,6 +4532,10 @@ internal static class Program
                 reasons.Add("Cross-core timing deltas were detected and excluded from the valid interval histogram.");
             if (Saturated)
                 reasons.Add("The interval-count or histogram counters saturated; the counts are no longer exact.");
+            if (LegacyZeroDelta)
+                reasons.Add("Version 1 telemetry counted a zero modulo CCOUNT delta; it may represent a full 32-bit counter wrap.");
+            else if (Ambiguous)
+                reasons.Add("A zero same-core CCOUNT delta was excluded because it may represent a full 32-bit counter wrap.");
             if (HistogramTotal != ValidIntervalCount && ValidIntervalCount > 0)
                 reasons.Add("The histogram total differs from the interval count, so percentile ranks are unavailable.");
 
@@ -4502,7 +4563,7 @@ internal static class Program
                 state = State,
                 availability = "SUPPORTED",
                 reportId = HidCallbackInterarrivalReportId,
-                version = HidCallbackInterarrivalVersion,
+                version = Version,
                 flags = new
                 {
                     raw = Flags,
@@ -4511,6 +4572,7 @@ internal static class Program
                     core0Observed = (ObservedCoreMask & 1) != 0,
                     core1Observed = (ObservedCoreMask & 2) != 0,
                     saturated = Saturated,
+                    ambiguous = Ambiguous,
                     crossCoreObserved = CrossCoreObserved,
                 },
                 cpuMHz = CpuMHz,
@@ -4533,7 +4595,7 @@ internal static class Program
                     p99 = PercentileBucket(990)?.ToObject(CpuMHz),
                 },
                 reasons,
-                semantics = "Firmware callback interarrival deltas are in CPU cycles. The first callback after reset or lifecycle-generation change seeds the timing baseline only. Cross-core deltas are flagged and excluded. Percentiles are inclusive upper bounds of the observed nominal-interval histogram bucket; the >2.000× bucket has no finite upper bound. Saturated values are inexact.",
+                semantics = "Firmware callback interarrival deltas are in CPU cycles. The first callback after reset or lifecycle-generation change seeds the timing baseline only. Cross-core deltas and zero modulo deltas are flagged and excluded; zero can represent a full 32-bit CCOUNT wrap. Other intervals spanning one or more full wraps can remain ambiguous because the report uses a 32-bit counter. Percentiles are inclusive upper bounds of the observed nominal-interval histogram bucket; the >2.000× bucket has no finite upper bound. Saturated values are inexact.",
             };
         }
     }

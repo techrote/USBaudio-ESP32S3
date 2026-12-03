@@ -34,7 +34,16 @@ if(NOT MSVC)
     target_compile_options(trn01_callback_metrics_test PRIVATE -Wall -Wextra -Werror)
 endif()
 
+# The callback-metrics regression suite uses assert() for its checks. Keep them
+# enabled even when a caller configures CMake with a Release build type.
+if(MSVC)
+    target_compile_options(trn01_callback_metrics_test PRIVATE /UNDEBUG)
+else()
+    target_compile_options(trn01_callback_metrics_test PRIVATE -UNDEBUG)
+endif()
+
 enable_testing()
 add_test(NAME audio_core COMMAND trn01_audio_core_test)
 add_test(NAME instrument_renderers COMMAND trn01_instrument_render_test)
 add_test(NAME callback_metrics COMMAND trn01_callback_metrics_test)
+set_tests_properties(callback_metrics PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
