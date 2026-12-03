@@ -29,7 +29,9 @@ internal static class Program
     private const double MinimumAlignmentCorrelation = 0.7;
     private const int MaximumRunSeconds = 1_800;
     private const int HidStatusPayloadLength = 48;
+    private const int HidPerformancePayloadLength = 60;
     private const byte HidStatusReportId = 2;
+    private const byte HidPerformanceReportId = 3;
     private const byte HidCommandReportId = 1;
     private const int HidAckTimeoutMs = 3000;
     private const int WasapiBufferErrorHresult = unchecked((int)0x88890018);
@@ -39,6 +41,7 @@ internal static class Program
     private static readonly DevPropKey DevNodeContainerIdKey = new(new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"), 2);
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static readonly int?[] CallbackUtilizationBucketUpperBoundsPermille = [100, 250, 500, 750, 1_000, 1_500, 2_000, null];
     private static readonly short[] SoftClipTable = Enumerable.Range(0, 257)
         .Select(index => SoftClipTableValue(index * 128)).ToArray();
 
@@ -65,6 +68,7 @@ internal static class Program
                 "probe" => ProbeDevices(),
                 "self-check" => SelfCheck(),
                 "status" => ReadStatus(options),
+                "perf" => ReadPerformance(options),
                 "control" => Control(options),
                 "capture" => await CaptureGenerated(options),
                 "run" => await RunQualification(options, stress: false),
@@ -97,6 +101,7 @@ internal static class Program
                 path = device.DevicePath,
                 inputReportLength = device.GetMaxInputReportLength(),
                 outputReportLength = device.GetMaxOutputReportLength(),
+                featureReportLength = device.GetMaxFeatureReportLength(),
             }).ToArray();
 
         Console.WriteLine(JsonSerializer.Serialize(new { endpoints, hidDevices = hid }, JsonOptions));
@@ -616,6 +621,65 @@ internal static class Program
             invalid[37] = 1;
             _ = ParseHidStatusReport(invalid);
         });
+        var performancePayload = BuildTestHidPerformancePayload();
+        var parsedPerformance = ParseHidPerformanceReport(performancePayload);
+        var performanceWithId = new byte[performancePayload.Length + 1];
+        performanceWithId[0] = HidPerformanceReportId;
+        performancePayload.CopyTo(performanceWithId, 1);
+        var parsedPerformanceWithId = ParseHidPerformanceReport(performanceWithId);
+        var malformedPerformanceRejected = ThrowsIOException(() =>
+            ParseHidPerformanceReport(performancePayload[..^1]));
+        var unsupportedPerformanceVersionRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])performancePayload.Clone();
+            invalid[0] = 2;
+            _ = ParseHidPerformanceReport(invalid);
+        });
+        var invalidPerformanceCoreMaskRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])performancePayload.Clone();
+            invalid[1] = 0x04;
+            _ = ParseHidPerformanceReport(invalid);
+        });
+        var migratedPerformance = (byte[])performancePayload.Clone();
+        migratedPerformance[1] |= 0x80;
+        var crossCoreCycleCounterFlagAccepted = ParseHidPerformanceReport(migratedPerformance)
+            .CycleCounterMigrationObserved;
+        var saturatedCumulativeCounters = (byte[])performancePayload.Clone();
+        saturatedCumulativeCounters[1] |= 0x10;
+        BinaryPrimitives.WriteUInt32LittleEndian(saturatedCumulativeCounters.AsSpan(8, 4), uint.MaxValue);
+        BinaryPrimitives.WriteUInt32LittleEndian(saturatedCumulativeCounters.AsSpan(28, 4), uint.MaxValue);
+        BinaryPrimitives.WriteUInt32LittleEndian(saturatedCumulativeCounters.AsSpan(32, 4), 1);
+        var cumulativeCounterSaturation = ParseHidPerformanceReport(saturatedCumulativeCounters);
+        var saturatedCountersMakeSampleIncomplete = cumulativeCounterSaturation.CumulativeCountersSaturated &&
+            !cumulativeCounterSaturation.HasCompleteCycleMeasurements &&
+            cumulativeCounterSaturation.P95UtilizationUpperBoundPermille is null;
+        var saturationFlagWithoutSaturatedCounterRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])performancePayload.Clone();
+            invalid[1] |= 0x10;
+            _ = ParseHidPerformanceReport(invalid);
+        });
+        var unsaturatedHistogramOverflowRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])saturatedCumulativeCounters.Clone();
+            invalid[1] &= unchecked((byte)~0x10);
+            _ = ParseHidPerformanceReport(invalid);
+        });
+        var saturatedPreupdateObservation = (byte[])performancePayload.Clone();
+        saturatedPreupdateObservation[1] |= 0x40;
+        var preupdateObservationSaturationFlagAccepted = ParseHidPerformanceReport(saturatedPreupdateObservation)
+            .PreupdateObservationSaturated;
+        var saturatedServiceBudget = (byte[])performancePayload.Clone();
+        saturatedServiceBudget[1] |= 0x20;
+        var serviceBudgetSaturationFlagAccepted = ParseHidPerformanceReport(saturatedServiceBudget)
+            .ServiceBudgetSaturated;
+        var impossiblePerformanceCountersRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])performancePayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(20, 4), 10);
+            _ = ParseHidPerformanceReport(invalid);
+        });
         if (parsedStatus != parsedStatusWithId || parsedStatus.PlaybackFrames != 0x12345678 ||
             parsedStatus.StaleFrames != 7 || parsedStatus.CommandSequence != 0x1234 ||
             parsedStatus.AppliedSequence != 0x2345 || parsedStatus.StatusSequence != 0x3456 ||
@@ -623,6 +687,20 @@ internal static class Program
             !allFirmwareModesAccepted || !unsupportedModeRejected ||
             !malformedStatusRejected || !unsupportedStatusVersionRejected)
             throw new InvalidOperationException("HID status v2 offsets, optional report ID, or invalid-report rejection failed.");
+        if (!PerformanceReportsEqual(parsedPerformance, parsedPerformanceWithId) || parsedPerformance.CpuMhz != 240 ||
+            parsedPerformance.SampleRateHz != SampleRate || parsedPerformance.CallbackCount != 8 ||
+            parsedPerformance.ProcessedFrames != 384 || parsedPerformance.MaxElapsedServiceCycles != 120_000 ||
+            parsedPerformance.DeadlineMisses != 1 || parsedPerformance.MaxUtilizationPermille != 1_800 ||
+            parsedPerformance.MaxPreupdateObservationCycles != 320 ||
+            parsedPerformance.UtilizationHistogram.Aggregate(0UL, (sum, count) => sum + count) != 8UL ||
+            GetCallbackUtilizationPercentileUpperBoundPermille(parsedPerformance.UtilizationHistogram, 50) != 1_000 ||
+            GetCallbackUtilizationPercentileUpperBoundPermille(parsedPerformance.UtilizationHistogram, 95) != 2_000 ||
+            !malformedPerformanceRejected || !unsupportedPerformanceVersionRejected ||
+            !invalidPerformanceCoreMaskRejected || !impossiblePerformanceCountersRejected ||
+            !crossCoreCycleCounterFlagAccepted || !preupdateObservationSaturationFlagAccepted ||
+            !serviceBudgetSaturationFlagAccepted || !saturatedCountersMakeSampleIncomplete ||
+            !unsaturatedHistogramOverflowRejected || !saturationFlagWithoutSaturatedCounterRejected)
+            throw new InvalidOperationException("HID callback performance report offsets, percentile bounds, or invalid-report rejection failed.");
 
         Console.WriteLine(JsonSerializer.Serialize(new
         {
@@ -692,8 +770,19 @@ internal static class Program
                 missingSourceFrameWithContinuousDevicePositionsRejected = hiddenDropIntegrity.MismatchSamples > 0,
                 sparseHidSamplesMakeCounterTimingIncomplete = sparseTiming.State == "INCOMPLETE",
                 hidStatusOffsetsAndOptionalReportIdVerified = true,
+                hidPerformanceReportOffsetsAndOptionalReportIdVerified = true,
                 malformedHidStatusRejected = malformedStatusRejected,
                 unsupportedHidStatusVersionRejected = unsupportedStatusVersionRejected,
+                malformedHidPerformanceRejected = malformedPerformanceRejected,
+                unsupportedHidPerformanceVersionRejected = unsupportedPerformanceVersionRejected,
+                invalidHidPerformanceCoreMaskRejected = invalidPerformanceCoreMaskRejected,
+                crossCoreCycleCounterFlagInvalidatesSample = crossCoreCycleCounterFlagAccepted,
+                preupdateObservationSaturationFlagAccepted = preupdateObservationSaturationFlagAccepted,
+                serviceBudgetSaturationFlagAccepted = serviceBudgetSaturationFlagAccepted,
+                cumulativeCounterSaturationMakesSampleInconclusive = saturatedCountersMakeSampleIncomplete,
+                unsaturatedHistogramOverflowRejected = unsaturatedHistogramOverflowRejected,
+                saturationFlagWithoutSaturatedCounterRejected = saturationFlagWithoutSaturatedCounterRejected,
+                inconsistentHidPerformanceCountersRejected = impossiblePerformanceCountersRejected,
                 unsupportedFirmwareModeRejected = unsupportedModeRejected,
                 generatedCaptureStrictDurationAndFaultGates = generatedCaptureGatePass &&
                     generatedCaptureGateAllowsBoundaryOnlyCounters && generatedCaptureGateRejectsSteadyCounterFault &&
@@ -717,6 +806,36 @@ internal static class Program
             status = status.ToObject(),
         }, JsonOptions));
         return 0;
+    }
+
+    private static int ReadPerformance(Dictionary<string, string> options)
+    {
+        var hid = OpenHid(Option(options, "hid-id"));
+        using var hidStream = hid.Stream;
+        var featureLength = hid.Device.GetMaxFeatureReportLength();
+        if (featureLength < HidPerformancePayloadLength + 1)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                outcome = "NOT-RUN",
+                reason = "The selected HID interface does not advertise the TRN-01 callback performance Feature report (ID 3, 60-byte payload).",
+                featureReportLength = featureLength,
+            }, JsonOptions));
+            return 4;
+        }
+
+        var report = new byte[featureLength];
+        report[0] = HidPerformanceReportId;
+        hidStream.GetFeature(report);
+        var performance = ParseHidPerformanceReport(report);
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            outcome = performance.HasCompleteCycleMeasurements ? "PASS" : "INCONCLUSIVE",
+            className = "DEVICE_REPORTED_CALLBACK_METRICS",
+            performance = performance.ToObject(),
+            interpretation = "The reported callback service values are elapsed core cycles from callback entry through PCM processing completion, plus a partial callback-to-metrics-lock-entry observation. They include preemption by interrupts or higher-priority tasks and are not exclusive CPU cycles attributable to this callback. The profile pins the UAC microphone task to core 1 so CCOUNT deltas use one per-core counter. A cross-core flag makes cycle measurements incomplete and the command INCONCLUSIVE. The pre-update observation ends immediately after metrics-lock entry; it does not measure counter updates, later histogram/accounting work, critical-section exit, or the rest of callback return. Host WASAPI service time and confirmed on-wire USB delivery are separate measurements.",
+        }, JsonOptions));
+        return performance.HasCompleteCycleMeasurements ? 0 : 4;
     }
 
     private static int Control(Dictionary<string, string> options)
@@ -2656,6 +2775,25 @@ internal static class Program
         return bytes;
     }
 
+    private static byte[] BuildTestHidPerformancePayload()
+    {
+        var bytes = new byte[HidPerformancePayloadLength];
+        bytes[0] = 1;
+        bytes[1] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(2, 2), 240);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(4, 4), SampleRate);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(8, 4), 8);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(12, 4), 384);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(16, 4), 120_000);
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(20, 4), 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(24, 2), 1_800);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(26, 2), 320);
+        uint[] histogram = [1, 1, 1, 0, 2, 2, 1, 0];
+        for (var i = 0; i < histogram.Length; i++)
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(28 + i * 4, 4), histogram[i]);
+        return bytes;
+    }
+
     private static (HidDevice Device, HidStream Stream) OpenHid(string? selectedPath)
     {
         var devices = DeviceList.Local.GetHidDevices(HidVid, HidPid).ToArray();
@@ -2986,6 +3124,75 @@ internal static class Program
             issues.ToArray(),
             "Counter increments use HID status report host-receive QPC times. HID sequence continuity and maximum 500 ms spacing are required. Pre-playback samples, intervals crossing playback start, startup, intervals crossing the startup or playback-stop boundaries, steady state, and post-playback are kept in separate buckets. HID reports are periodic cumulative snapshots, not per-sample firmware timestamps.");
     }
+
+    private static HidCallbackPerformance ParseHidPerformanceReport(byte[] report)
+    {
+        var start = report.Length == HidPerformancePayloadLength + 1 && report[0] == HidPerformanceReportId ? 1 : 0;
+        if (report.Length - start != HidPerformancePayloadLength ||
+            (start == 0 && report.Length == HidPerformancePayloadLength + 1))
+            throw new IOException($"Invalid HID callback performance length or report ID: expected {HidPerformancePayloadLength} payload bytes, received {report.Length - start}.");
+
+        var bytes = report.AsSpan(start);
+        if (bytes[0] != 1)
+            throw new IOException($"Unsupported HID callback performance version {bytes[0]}; expected version 1.");
+        var coreAndFlags = bytes[1];
+        var coreMask = (byte)(coreAndFlags & 0x03);
+        var sampleFlags = (byte)(coreAndFlags & 0xF0);
+        var cpuMhz = BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..4]);
+        var sampleRateHz = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..8]);
+        var callbackCount = BinaryPrimitives.ReadUInt32LittleEndian(bytes[8..12]);
+        var processedFrames = BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..16]);
+        var maxElapsedServiceCycles = BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..20]);
+        var deadlineMisses = BinaryPrimitives.ReadUInt32LittleEndian(bytes[20..24]);
+        var maxUtilizationPermille = BinaryPrimitives.ReadUInt16LittleEndian(bytes[24..26]);
+        var maxPreupdateObservationCycles = BinaryPrimitives.ReadUInt16LittleEndian(bytes[26..28]);
+        var histogram = new uint[CallbackUtilizationBucketUpperBoundsPermille.Length];
+        for (var i = 0; i < histogram.Length; i++)
+            histogram[i] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.Slice(28 + i * 4, 4));
+
+        var histogramTotal = histogram.Aggregate(0UL, (total, value) => total + value);
+        var cumulativeCountersSaturated = (sampleFlags & 0x10) != 0;
+        var hasSaturatedCounter = callbackCount == uint.MaxValue || processedFrames == uint.MaxValue ||
+            deadlineMisses == uint.MaxValue || histogram.Contains(uint.MaxValue);
+        if ((coreAndFlags & ~0xF3) != 0 ||
+            cpuMhz == 0 || sampleRateHz == 0 ||
+            (callbackCount > 0 && coreMask == 0) ||
+            deadlineMisses > callbackCount ||
+            (cumulativeCountersSaturated && !hasSaturatedCounter) ||
+            (!cumulativeCountersSaturated && histogramTotal > callbackCount) ||
+            (callbackCount == 0 && (processedFrames != 0 || maxElapsedServiceCycles != 0 || deadlineMisses != 0 || histogramTotal != 0)))
+            throw new IOException("HID callback performance report contains inconsistent counters or target metadata.");
+
+        return new HidCallbackPerformance(coreMask, sampleFlags, cpuMhz, sampleRateHz, callbackCount,
+            processedFrames, maxElapsedServiceCycles, deadlineMisses, maxUtilizationPermille,
+            maxPreupdateObservationCycles, histogram);
+    }
+
+    private static int? GetCallbackUtilizationPercentileUpperBoundPermille(uint[] histogram, int percentile)
+    {
+        if (percentile is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(percentile));
+        var total = histogram.Aggregate(0UL, (sum, count) => sum + count);
+        if (total == 0) return null;
+        var rank = (total * (uint)percentile + 99u) / 100u;
+        ulong cumulative = 0;
+        for (var i = 0; i < histogram.Length; i++)
+        {
+            cumulative += histogram[i];
+            if (cumulative >= rank)
+                return CallbackUtilizationBucketUpperBoundsPermille[i];
+        }
+        throw new IOException("HID callback performance histogram does not cover its own sample count.");
+    }
+
+    private static bool PerformanceReportsEqual(HidCallbackPerformance left, HidCallbackPerformance right) =>
+        left.CoreMask == right.CoreMask && left.SampleFlags == right.SampleFlags &&
+        left.CpuMhz == right.CpuMhz &&
+        left.SampleRateHz == right.SampleRateHz && left.CallbackCount == right.CallbackCount &&
+        left.ProcessedFrames == right.ProcessedFrames && left.MaxElapsedServiceCycles == right.MaxElapsedServiceCycles &&
+        left.DeadlineMisses == right.DeadlineMisses &&
+        left.MaxUtilizationPermille == right.MaxUtilizationPermille &&
+        left.MaxPreupdateObservationCycles == right.MaxPreupdateObservationCycles &&
+        left.UtilizationHistogram.AsSpan().SequenceEqual(right.UtilizationHistogram);
 
     private static HidStatus ParseHidStatusReport(byte[] report)
     {
@@ -3381,6 +3588,7 @@ internal static class Program
         Console.WriteLine("  trn01-uac probe");
         Console.WriteLine("  trn01-uac self-check");
         Console.WriteLine("  trn01-uac status [--hid-id <exact HID path>]");
+        Console.WriteLine("  trn01-uac perf [--hid-id <exact HID path>]  (requires the optional metrics firmware profile)");
         Console.WriteLine("  trn01-uac control --action mode|route|gain|mute|reset [--value generated|identity|waveshaper|delay|synth|...] [--hid-id <exact HID path>]");
         Console.WriteLine("  trn01-uac capture --capture-id <MMDevice ID> --hid-id <exact HID path> [--signal noise|synth] [--seconds 5 (max 1800)] [--buffer-ms 40] [--raw-capture true|false (noise defaults true)] [--outdir captures/generated]");
         Console.WriteLine("  trn01-uac run --render-id <MMDevice ID> --capture-id <MMDevice ID> [--mode shared|exclusive] [--device-mode identity|waveshaper|delay] [--route identity|swap|left-to-both|right-to-both|mono-sum] [--gain 0..100] [--mute on|off] [--buffer-ms 40] [--capture-mmcss-priority default|normal|high|critical] [--seconds 8 (max 1800)] [--render-tail-ms 100] [--raw-capture true|false] [--outdir captures/run]");
@@ -3703,6 +3911,52 @@ internal static class Program
         };
 
         private static string State(bool? value) => value switch { true => "TRUE", false => "FALSE", null => "UNKNOWN" };
+    }
+
+    private sealed record HidCallbackPerformance(byte CoreMask, byte SampleFlags, ushort CpuMhz, uint SampleRateHz,
+        uint CallbackCount, uint ProcessedFrames, uint MaxElapsedServiceCycles, uint DeadlineMisses,
+        ushort MaxUtilizationPermille, ushort MaxPreupdateObservationCycles, uint[] UtilizationHistogram)
+    {
+        public bool CycleCounterMigrationObserved => (SampleFlags & 0x80) != 0;
+        public bool CumulativeCountersSaturated => (SampleFlags & 0x10) != 0;
+        public bool PreupdateObservationSaturated => (SampleFlags & 0x40) != 0;
+        public bool ServiceBudgetSaturated => (SampleFlags & 0x20) != 0;
+        public bool HasCompleteCycleMeasurements => !CycleCounterMigrationObserved &&
+            !CumulativeCountersSaturated && !PreupdateObservationSaturated && !ServiceBudgetSaturated;
+        public int? P50UtilizationUpperBoundPermille => CumulativeCountersSaturated ? null :
+            GetCallbackUtilizationPercentileUpperBoundPermille(UtilizationHistogram, 50);
+        public int? P95UtilizationUpperBoundPermille => CumulativeCountersSaturated ? null :
+            GetCallbackUtilizationPercentileUpperBoundPermille(UtilizationHistogram, 95);
+        public int? P99UtilizationUpperBoundPermille => CumulativeCountersSaturated ? null :
+            GetCallbackUtilizationPercentileUpperBoundPermille(UtilizationHistogram, 99);
+        public object ToObject() => new
+        {
+            protocolVersion = 1,
+            cpuMhz = CpuMhz,
+            sampleRateHz = SampleRateHz,
+            callbackCount = CallbackCount,
+            processedFrames = ProcessedFrames,
+            callbackElapsedServiceMaxCycles = MaxElapsedServiceCycles,
+            callbackToMetricsLockEntryMaxCycles = MaxPreupdateObservationCycles,
+            deadlineMisses = DeadlineMisses,
+            callbackServiceBudgetMaxPermille = MaxUtilizationPermille,
+            callbackServiceBudgetP50UpperBoundPermille = P50UtilizationUpperBoundPermille,
+            callbackServiceBudgetP95UpperBoundPermille = P95UtilizationUpperBoundPermille,
+            callbackServiceBudgetP99UpperBoundPermille = P99UtilizationUpperBoundPermille,
+            coreMask = CoreMask,
+            cycleCounterMigrationObserved = CycleCounterMigrationObserved,
+            cumulativeCountersSaturated = CumulativeCountersSaturated,
+            preupdateObservationSaturated = PreupdateObservationSaturated,
+            serviceBudgetSaturated = ServiceBudgetSaturated,
+            observedCores = Enumerable.Range(0, 2).Where(core => (CoreMask & (1 << core)) != 0).ToArray(),
+            callbackServiceBudgetHistogram = UtilizationHistogram.Select((count, index) => new
+            {
+                upperBoundPermille = CallbackUtilizationBucketUpperBoundsPermille[index],
+                count,
+            }).ToArray(),
+            callbackServiceBudgetHistogramSemantics = "Eight fixed bins of the partial lower-bound estimate (PCM-processing elapsed cycles plus callback-to-metrics-lock-entry observation) divided by the nominal per-block deadline: <=100, <=250, <=500, <=750, <=1000, <=1500, <=2000, and >2000 permille. Percentiles are bucket upper bounds, not exact quantiles. This is not full callback service time or percentage of CPU capacity consumed.",
+            timingSemantics = "callbackElapsedServiceMaxCycles covers elapsed core cycles from callback entry to PCM processing completion and includes time preempted by interrupts or higher-priority tasks; it is not callback-exclusive CPU time. callbackToMetricsLockEntryMaxCycles measures the elapsed interval from processing completion to the first cycle sample after metrics-lock entry; it includes lock-entry delay and preemption, not the counter updates themselves. Deadline misses and the service-budget histogram add that partial interval but omit later histogram/accounting work, critical-section exit, and callback return, so they are lower-bound service estimates. The profile pins the microphone task to core 1; any observed cross-core callback, saturated cumulative counter, saturated pre-update observation, or saturated service-budget value is flagged and makes the command INCONCLUSIVE. Cumulative-counter saturation also suppresses histogram percentiles because the counts may no longer be comparable. These are device callback estimates, not host or USB bus timings.",
+        };
     }
 
     private readonly record struct HidStatus(uint PlaybackFrames, uint CaptureFrames, uint GeneratedFrames, uint UnderflowFrames,

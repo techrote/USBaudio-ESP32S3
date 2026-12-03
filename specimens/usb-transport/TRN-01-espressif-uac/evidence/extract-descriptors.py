@@ -124,7 +124,7 @@ def parse_hid_report_layout(data: bytes) -> dict[str, dict[str, int]]:
     report_size = 0
     report_count = 0
     report_id = 0
-    layouts: dict[str, dict[str, int]] = {"input": {}, "output": {}}
+    layouts: dict[str, dict[str, int]] = {"input": {}, "output": {}, "feature": {}}
     offset = 0
     while offset < len(data):
         prefix = data[offset]
@@ -153,8 +153,8 @@ def parse_hid_report_layout(data: bytes) -> dict[str, dict[str, int]]:
                 report_id = value
             elif tag == 9:
                 report_count = value
-        elif item_type == 0 and tag in (8, 9):  # Input / Output main items
-            kind = "input" if tag == 8 else "output"
+        elif item_type == 0 and tag in (8, 9, 11):  # Input / Output / Feature main items
+            kind = {8: "input", 9: "output", 11: "feature"}[tag]
             key = str(report_id)
             layouts[kind][key] = layouts[kind].get(key, 0) + report_size * report_count
     return layouts
@@ -166,24 +166,46 @@ def main() -> int:
     parser.add_argument("--firmware-image", type=Path)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--source-commit")
-    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag", "syn-r1", "syn-r2", "syn-r3"), default="baseline")
+    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag", "perf-control", "perf", "syn-r1", "syn-r2", "syn-r3"), default="baseline")
     parser.add_argument("--mic-interval-ms", type=int, choices=(1, 10))
     parser.add_argument("--sdkconfig", type=Path)
     args = parser.parse_args()
 
-    expected_interval_ms = 1 if args.profile in ("mic-1ms", "phy-diag") else 10
+    expected_interval_ms = 1 if args.profile in ("mic-1ms", "phy-diag", "perf-control", "perf") else 10
     mic_interval_ms = args.mic_interval_ms if args.mic_interval_ms is not None else expected_interval_ms
     if mic_interval_ms != expected_interval_ms:
         raise ValueError(f"Profile {args.profile} requires MIC_INTERVAL_MS={expected_interval_ms}, got {mic_interval_ms}")
     sdkconfig_path = args.sdkconfig.resolve() if args.sdkconfig else None
     sdkconfig_sha256 = None
+    performance_profile_config_valid: bool | None = None
     if sdkconfig_path is not None:
-        config_lines = [line.strip() for line in sdkconfig_path.read_text(encoding="utf-8").splitlines()
+        config_text = sdkconfig_path.read_text(encoding="utf-8")
+        config_lines = [line.strip() for line in config_text.splitlines()
                         if line.startswith("CONFIG_UAC_MIC_INTERVAL_MS=")]
         expected_line = f"CONFIG_UAC_MIC_INTERVAL_MS={mic_interval_ms}"
         if config_lines != [expected_line]:
             raise ValueError(f"Effective sdkconfig does not match profile: expected exactly {expected_line}, got {config_lines}")
+        metrics_enabled = "CONFIG_TRN01_CALLBACK_METRICS=y" in config_text.splitlines()
+        if args.profile in ("perf-control", "perf"):
+            required_lines = (
+                "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y",
+                "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240",
+                "# CONFIG_PM_ENABLE is not set",
+                "CONFIG_UAC_MIC_TASK_CORE=1",
+            )
+            missing = [line for line in required_lines if line not in config_text.splitlines()]
+            if missing:
+                raise ValueError(f"Performance profile sdkconfig is missing required settings: {missing}")
+            if args.profile == "perf" and not metrics_enabled:
+                raise ValueError("Perf profile sdkconfig must enable callback metrics")
+            if args.profile == "perf-control" and metrics_enabled:
+                raise ValueError("Perf-control profile sdkconfig must leave callback metrics disabled")
+            performance_profile_config_valid = True
+        elif metrics_enabled:
+            raise ValueError("Callback metrics must be absent from non-perf profiles")
         sdkconfig_sha256 = sha256(sdkconfig_path)
+    elif args.profile in ("perf-control", "perf"):
+        raise ValueError("Performance descriptor validation requires --sdkconfig to verify the CPU clock and power settings")
 
     elf_path = args.elf.resolve()
     with elf_path.open("rb") as stream:
@@ -242,7 +264,9 @@ def main() -> int:
     if ac_controls != [0] or len(clocks) != 1 or clocks[0]["attributes"] != "0x01" or clocks[0]["controls"] != "0x05":
         raise ValueError(f"AudioControl/clock controls do not match the implemented fixed-rate clock: ac={ac_controls}, clock={clocks}")
     hid_layout = parse_hid_report_layout(hid_report)
-    if hid_layout != {"input": {"2": 384}, "output": {"1": 64}}:
+    expected_feature = {"3": 480} if args.profile == "perf" else {}
+    expected_hid_layout = {"input": {"2": 384}, "output": {"1": 64}, "feature": expected_feature}
+    if hid_layout != expected_hid_layout:
         raise ValueError(f"Unexpected HID report payload layout: {hid_layout}")
     if int.from_bytes(device[8:10], "little") != 0x303A or int.from_bytes(device[10:12], "little") != 0x8001:
         raise ValueError("Unexpected device VID:PID")
@@ -290,6 +314,8 @@ def main() -> int:
             "terminalControlsAreUnadvertised": True,
             "fixedClockAndSupportedControlsMatchComponent": True,
             "hidReportLengthsMatchFirmware": True,
+            "callbackMetricsFeatureMatchesProfile": hid_layout["feature"] == expected_feature,
+            "performanceProfileCpuClockAndPowerSettingsMatch": performance_profile_config_valid,
             "allIsochronousPayloadsWithinFullSpeedLimit": True,
         },
     }

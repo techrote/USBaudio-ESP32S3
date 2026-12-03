@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Small offline regression for HID input/output/feature payload parsing."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+
+MODULE_PATH = Path(__file__).with_name("extract-descriptors.py")
+SPEC = importlib.util.spec_from_file_location("trn01_extract_descriptors", MODULE_PATH)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError(f"Could not load descriptor extractor at {MODULE_PATH}")
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def main() -> int:
+    report = bytes((
+        0x85, 0x02, 0x75, 0x08, 0x96, 0x30, 0x00, 0x81, 0x02,
+        0x85, 0x01, 0x95, 0x08, 0x91, 0x02,
+        0x85, 0x03, 0x95, 0x3C, 0xB1, 0x02,
+    ))
+    expected = {
+        "input": {"2": 384},
+        "output": {"1": 64},
+        "feature": {"3": 480},
+    }
+    actual = MODULE.parse_hid_report_layout(report)
+    if actual != expected:
+        raise AssertionError(f"Unexpected HID payload layout: {actual!r}")
+
+    malformed = report[:-1]
+    try:
+        MODULE.parse_hid_report_layout(malformed)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Truncated HID descriptor main item was accepted")
+
+    print("HID descriptor input/output/feature layout tests: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -3,6 +3,11 @@ setlocal
 set "TRN01_PROFILE=%~1"
 if not defined TRN01_PROFILE set "TRN01_PROFILE=baseline"
 set "TRN01_EXPECTED_RENDER="
+set "TRN01_EXPECTED_METRICS="
+set "TRN01_EXPECTED_METRICS_OFF="
+set "TRN01_EXPECTED_CPU_FREQ="
+set "TRN01_EXPECTED_MIC_CORE="
+set "TRN01_EXPECTED_PM_SETTING="
 if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults"
   set "TRN01_SDKCONFIG=%~dp0sdkconfig"
@@ -18,6 +23,24 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_SDKCONFIG=%~dp0sdkconfig.phy-diag"
   set "TRN01_BUILD_DIR=build-phy-diag"
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+) else if /I "%TRN01_PROFILE%"=="perf" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.mic-1ms.defaults;%~dp0sdkconfig.performance.defaults;%~dp0sdkconfig.callback-metrics.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.perf"
+  set "TRN01_BUILD_DIR=build-perf"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+  set "TRN01_EXPECTED_METRICS=CONFIG_TRN01_CALLBACK_METRICS=y"
+  set "TRN01_EXPECTED_CPU_FREQ=CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240"
+  set "TRN01_EXPECTED_MIC_CORE=CONFIG_UAC_MIC_TASK_CORE=1"
+  set "TRN01_EXPECTED_PM_SETTING=# CONFIG_PM_ENABLE is not set"
+) else if /I "%TRN01_PROFILE%"=="perf-control" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.mic-1ms.defaults;%~dp0sdkconfig.performance.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.perf-control"
+  set "TRN01_BUILD_DIR=build-perf-control"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+  set "TRN01_EXPECTED_CPU_FREQ=CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240"
+  set "TRN01_EXPECTED_MIC_CORE=CONFIG_UAC_MIC_TASK_CORE=1"
+  set "TRN01_EXPECTED_PM_SETTING=# CONFIG_PM_ENABLE is not set"
+  set "TRN01_EXPECTED_METRICS_OFF=# CONFIG_TRN01_CALLBACK_METRICS is not set"
 ) else if /I "%TRN01_PROFILE%"=="syn-r1" (
   set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.syn-r1.defaults"
   set "TRN01_SDKCONFIG=%~dp0sdkconfig.syn-r1"
@@ -37,7 +60,7 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
   set "TRN01_EXPECTED_RENDER=CONFIG_TRN01_RENDER_SYN_R3=y"
 ) else (
-  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag^|syn-r1^|syn-r2^|syn-r3] 1>&2
+  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag^|perf-control^|perf^|syn-r1^|syn-r2^|syn-r3] 1>&2
   exit /b 2
 )
 if not defined IDF_PATH set "IDF_PATH=C:\Espressif\frameworks\esp-idf-v5.5.6"
@@ -72,6 +95,46 @@ if defined TRN01_EXPECTED_RENDER (
   findstr /X /C:"%TRN01_EXPECTED_RENDER%" "%TRN01_SDKCONFIG%" >nul
   if errorlevel 1 (
     echo Expected renderer setting "%TRN01_EXPECTED_RENDER%" in "%TRN01_SDKCONFIG%". Refusing to build the wrong instrument. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_METRICS (
+  findstr /X /C:"%TRN01_EXPECTED_METRICS%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected callback metrics setting "%TRN01_EXPECTED_METRICS%" in "%TRN01_SDKCONFIG%". Refusing to build the wrong profile. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_METRICS_OFF (
+  findstr /X /C:"%TRN01_EXPECTED_METRICS_OFF%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected callback metrics to be disabled with "%TRN01_EXPECTED_METRICS_OFF%" in "%TRN01_SDKCONFIG%". Refusing an unmatched control build. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_CPU_FREQ (
+  findstr /X /C:"%TRN01_EXPECTED_CPU_FREQ%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected CPU clock setting "%TRN01_EXPECTED_CPU_FREQ%" in "%TRN01_SDKCONFIG%". Refusing to build the wrong profile. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_MIC_CORE (
+  findstr /X /C:"%TRN01_EXPECTED_MIC_CORE%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected microphone task affinity "%TRN01_EXPECTED_MIC_CORE%" in "%TRN01_SDKCONFIG%". Refusing to build unreliable cycle-counter timing. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_PM_SETTING (
+  findstr /X /C:"%TRN01_EXPECTED_PM_SETTING%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected power-management setting "%TRN01_EXPECTED_PM_SETTING%" in "%TRN01_SDKCONFIG%". Refusing to build mismatched timing metrics. 1>&2
     popd
     exit /b 1
   )

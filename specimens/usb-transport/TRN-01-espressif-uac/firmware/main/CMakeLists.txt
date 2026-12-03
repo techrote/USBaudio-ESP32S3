@@ -7,10 +7,16 @@ elseif(CONFIG_TRN01_RENDER_SYN_R3)
     list(APPEND TRN01_INSTRUMENT_SOURCES "trn01_instrument_r3.c")
 endif()
 
+set(TRN01_METRICS_SOURCES)
+if(CONFIG_TRN01_CALLBACK_METRICS)
+    list(APPEND TRN01_METRICS_SOURCES "trn01_callback_metrics.c")
+endif()
+
 idf_component_register(
-    SRCS "main.c" "usb_descriptors.c" "trn01_audio_core.c" "trn01_dsp.c" ${TRN01_INSTRUMENT_SOURCES}
+    SRCS "main.c" "usb_descriptors.c" "trn01_audio_core.c" "trn01_dsp.c"
+         ${TRN01_INSTRUMENT_SOURCES} ${TRN01_METRICS_SOURCES}
     INCLUDE_DIRS "."
-    REQUIRES usb_device_uac espressif__tinyusb esp_timer
+    REQUIRES usb_device_uac espressif__tinyusb esp_timer esp_hw_support
 )
 idf_component_set_property(main WHOLE_ARCHIVE ON)
 

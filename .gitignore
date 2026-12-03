@@ -2,11 +2,16 @@
 **/build/
 specimens/usb-transport/TRN-01-espressif-uac/firmware/build-mic-1ms/
 specimens/usb-transport/TRN-01-espressif-uac/firmware/build-phy-diag/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf-control/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/tests/build-callback-metrics/
 **/managed_components/
 **/sdkconfig
 **/sdkconfig.old
 specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.mic-1ms
 specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.phy-diag
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.perf
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.perf-control
 specimens/usb-transport/TRN-01-espressif-uac/firmware/log.trn01_uac.*.txt
 
 # .NET local build products

@@ -47,6 +47,16 @@ jobs:
             sdkconfig: sdkconfig.phy-diag
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.phy-diag.defaults
             mic_interval_ms: 1
+          - profile: perf-control
+            build_dir: build-perf-control
+            sdkconfig: sdkconfig.perf-control
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults
+            mic_interval_ms: 1
+          - profile: perf
+            build_dir: build-perf
+            sdkconfig: sdkconfig.perf
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults
+            mic_interval_ms: 1
           - profile: syn-r1
             build_dir: build-syn-r1
             sdkconfig: sdkconfig.syn-r1
@@ -98,6 +108,17 @@ jobs:
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$SDKCONFIG_PATH"
           case "$PROFILE" in
+            perf-control|perf)
+              grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y' "$SDKCONFIG_PATH"
+              grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240' "$SDKCONFIG_PATH"
+              grep -Fx '# CONFIG_PM_ENABLE is not set' "$SDKCONFIG_PATH"
+              grep -Fx 'CONFIG_UAC_MIC_TASK_CORE=1' "$SDKCONFIG_PATH"
+              if [ "$PROFILE" = perf ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              ;;
             syn-r1) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R1=y' "$SDKCONFIG_PATH" ;;
             syn-r2) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R2=y' "$SDKCONFIG_PATH" ;;
             syn-r3) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R3=y' "$SDKCONFIG_PATH" ;;
@@ -126,6 +147,7 @@ jobs:
           set -euxo pipefail
           source "$IDF_PATH/export.sh"
           python -m pip install --require-hashes -r "$SPECIMEN/evidence/requirements.lock.txt"
+          python "$SPECIMEN/evidence/test-extract-descriptors.py"
           FIRMWARE_PATH="$GITHUB_WORKSPACE/$FIRMWARE"
           BUILD_PATH="$FIRMWARE_PATH/$BUILD_DIR_NAME"
           SDKCONFIG_PATH="$FIRMWARE_PATH/$SDKCONFIG_NAME"
@@ -209,6 +231,7 @@ jobs:
             2>&1 | tee evidence/ctest.log
           cp build/trn01-audio-core/trn01_audio_core_test evidence/
           cp build/trn01-audio-core/trn01_instrument_render_test evidence/
+          cp build/trn01-audio-core/trn01_callback_metrics_test evidence/
           python - <<'PY'
           import json
           from pathlib import Path
@@ -218,7 +241,7 @@ jobs:
               "evidenceClass": "HOSTED-SOFTWARE-TEST",
               "physicalQualification": "NOT_RUN",
               "testStatus": "PASS",
-              "tests": ["audio_core", "instrument_renderers"],
+              "tests": ["audio_core", "instrument_renderers", "callback_metrics"],
               "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
               "machineReadableResults": "ctest-junit.xml",
           }

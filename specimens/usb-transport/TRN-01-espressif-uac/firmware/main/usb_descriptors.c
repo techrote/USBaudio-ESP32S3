@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include "esp_mac.h"
+#include "sdkconfig.h"
 #include "tusb.h"
 #include "uac_descriptors.h"
 
@@ -49,6 +50,9 @@ enum {
 #define EPNUM_HID_IN        0x83
 #define HID_REPORT_IN_LEN   48
 #define HID_REPORT_OUT_LEN  8
+#if CONFIG_TRN01_CALLBACK_METRICS
+#define HID_REPORT_PERF_LEN 60
+#endif
 
 static tusb_desc_device_t const desc_device = {
     .bLength = sizeof(tusb_desc_device_t),
@@ -85,8 +89,14 @@ static uint8_t const hid_report_desc[] = {
     0x91, 0x02,                   // Output (Data, Variable, Absolute)
     0x85, 0x02,                   // Report ID 2: device-to-host status
     0x09, 0x11,                   // Usage (status payload)
-    0x95, HID_REPORT_IN_LEN,      // Report Count (40 bytes)
+    0x95, HID_REPORT_IN_LEN,      // Report Count (48-byte status payload)
     0x81, 0x02,                   // Input (Data, Variable, Absolute)
+#if CONFIG_TRN01_CALLBACK_METRICS
+    0x85, 0x03,                   // Report ID 3: on-demand callback performance snapshot
+    0x09, 0x12,                   // Usage (callback performance)
+    0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
+    0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+#endif
     0xC0,                         // End Collection
 };
 

@@ -20,4 +20,13 @@ config TRN01_RENDER_SYN_R3
 
 endchoice
 
+config TRN01_CALLBACK_METRICS
+    bool "Expose callback budget telemetry over HID Feature report 3"
+    default n
+    help
+        Measures capture callback work with the CPU cycle counter and reports
+        bounded utilization buckets, maximum work time, observer cost, core
+        mask, and deadline misses. It adds a small callback timing cost and
+        is disabled in ordinary TRN-01 firmware profiles.
+
 endmenu

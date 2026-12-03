@@ -22,13 +22,19 @@ add_executable(trn01_instrument_render_test
 target_include_directories(trn01_instrument_render_test PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/include"
     "${FIRMWARE_ROOT}/main")
+add_executable(trn01_callback_metrics_test
+    callback_metrics_test.c
+    "${FIRMWARE_ROOT}/main/trn01_callback_metrics.c")
+target_include_directories(trn01_callback_metrics_test PRIVATE "${FIRMWARE_ROOT}/main")
 if(NOT MSVC)
     target_compile_options(trn01_audio_core_test PRIVATE -Wall -Wextra -Werror)
     target_link_libraries(trn01_audio_core_test PRIVATE m)
     target_compile_options(trn01_instrument_render_test PRIVATE -Wall -Wextra -Werror)
     target_link_libraries(trn01_instrument_render_test PRIVATE m)
+    target_compile_options(trn01_callback_metrics_test PRIVATE -Wall -Wextra -Werror)
 endif()
 
 enable_testing()
 add_test(NAME audio_core COMMAND trn01_audio_core_test)
 add_test(NAME instrument_renderers COMMAND trn01_instrument_render_test)
+add_test(NAME callback_metrics COMMAND trn01_callback_metrics_test)

@@ -3,6 +3,10 @@
 
 #include "esp_err.h"
 #include "esp_log.h"
+#if CONFIG_TRN01_CALLBACK_METRICS
+#include "esp_cpu.h"
+#include "trn01_callback_metrics.h"
+#endif
 #include "freertos/FreeRTOS.h"
 #include "freertos/portmacro.h"
 #include "freertos/task.h"
@@ -15,6 +19,9 @@
 #define TRN01_SAMPLE_RATE       CONFIG_UAC_SAMPLE_RATE
 #define TRN01_RING_CAPACITY_FRAMES 1024u
 #define TRN01_HID_STATUS_LEN    48
+#if CONFIG_TRN01_CALLBACK_METRICS
+#define TRN01_HID_PERF_LEN      TRN01_CALLBACK_METRIC_REPORT_BYTES
+#endif
 
 enum {
     MODE_GENERATED = 0,
@@ -66,6 +73,12 @@ typedef struct {
 
 _Static_assert(sizeof(trn01_status_t) == TRN01_HID_STATUS_LEN, "HID status wire size must match report descriptor");
 _Static_assert(TRN01_RING_CAPACITY_FRAMES == 1024, "TRN-01 ring capacity is a 1024-frame power of two");
+#if CONFIG_TRN01_CALLBACK_METRICS
+_Static_assert(TRN01_HID_PERF_LEN + 1u <= CFG_TUD_HID_EP_BUFSIZE,
+               "TRN-01 performance feature report must fit the configured HID report buffer");
+_Static_assert(CONFIG_UAC_MIC_TASK_CORE == 1,
+               "Cycle-counter performance measurements require the microphone callback task pinned to core 1");
+#endif
 
 static const char *TAG = "trn01";
 static portMUX_TYPE s_state_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -73,6 +86,9 @@ static trn01_frame_ring_t s_loopback;
 static uint8_t s_loopback_pcm[TRN01_RING_CAPACITY_FRAMES * TRN01_FRAME_BYTES];
 static uint32_t s_loopback_epochs[TRN01_RING_CAPACITY_FRAMES];
 static trn01_lifecycle_t s_lifecycle;
+#if CONFIG_TRN01_CALLBACK_METRICS
+static trn01_callback_metrics_t s_callback_metrics;
+#endif
 
 static uint32_t s_playback_frames;
 static uint32_t s_capture_frames;
@@ -171,6 +187,26 @@ static int16_t next_generated_sample(uint32_t *state)
     return (int16_t)((int16_t)(x >> 16) / 8);  // deterministic, approximately -18 dBFS
 }
 
+#if CONFIG_TRN01_CALLBACK_METRICS
+static void record_callback_metrics(uint32_t callback_start_cycles, uint8_t callback_start_core,
+                                    uint32_t frames)
+{
+    const uint32_t work_end_cycles = esp_cpu_get_cycle_count();
+    const uint32_t work_cycles = work_end_cycles - callback_start_cycles;
+    const uint8_t end_core = (uint8_t)xPortGetCoreID();
+
+    portENTER_CRITICAL(&s_state_lock);
+    trn01_callback_metrics_record_work(&s_callback_metrics, work_cycles, frames,
+                                       callback_start_core, end_core);
+    if (callback_start_core == end_core && callback_start_core < 2u) {
+        const uint32_t preupdate_observation_cycles = esp_cpu_get_cycle_count() - work_end_cycles;
+        trn01_callback_metrics_record_preupdate_observation(
+            &s_callback_metrics, work_cycles, frames, preupdate_observation_cycles);
+    }
+    portEXIT_CRITICAL(&s_state_lock);
+}
+#endif
+
 static esp_err_t playback_sink_cb(uint8_t *buf, size_t len, void *cb_ctx)
 {
     (void)cb_ctx;
@@ -199,6 +235,10 @@ static esp_err_t playback_sink_cb(uint8_t *buf, size_t len, void *cb_ctx)
 static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read, void *cb_ctx)
 {
     (void)cb_ctx;
+#if CONFIG_TRN01_CALLBACK_METRICS
+    const uint8_t callback_start_core = (uint8_t)xPortGetCoreID();
+    const uint32_t callback_start_cycles = esp_cpu_get_cycle_count();
+#endif
     size_t remainder = 0;
     const size_t aligned_len = trn01_aligned_bytes(len, &remainder);
     const uint32_t frames = (uint32_t)(aligned_len / TRN01_FRAME_BYTES);
@@ -243,6 +283,9 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
         if (render_result != ESP_OK) {
             memset(buf, 0, len);
             *bytes_read = len;
+#if CONFIG_TRN01_CALLBACK_METRICS
+            record_callback_metrics(callback_start_cycles, callback_start_core, frames);
+#endif
             return render_result;
         }
     } else {
@@ -281,6 +324,9 @@ static esp_err_t capture_source_cb(uint8_t *buf, size_t len, size_t *bytes_read,
         portEXIT_CRITICAL(&s_state_lock);
     }
     *bytes_read = len;
+#if CONFIG_TRN01_CALLBACK_METRICS
+    record_callback_metrics(callback_start_cycles, callback_start_core, frames);
+#endif
     return ESP_OK;
 }
 
@@ -319,6 +365,9 @@ static void reset_counters(void)
     s_stale_frames = 0;
     s_ring_min_frames = now;
     s_ring_max_frames = now;
+#if CONFIG_TRN01_CALLBACK_METRICS
+    trn01_callback_metrics_reset(&s_callback_metrics);
+#endif
     portEXIT_CRITICAL(&s_state_lock);
 }
 
@@ -433,6 +482,23 @@ uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_t
                                uint8_t *buffer, uint16_t reqlen)
 {
     (void)instance;
+#if CONFIG_TRN01_CALLBACK_METRICS
+    if (report_id == TRN01_CALLBACK_METRIC_REPORT_ID &&
+        report_type == HID_REPORT_TYPE_FEATURE && buffer != NULL && reqlen > 0) {
+        trn01_callback_metrics_t snapshot;
+        uint8_t report[TRN01_HID_PERF_LEN];
+        portENTER_CRITICAL(&s_state_lock);
+        snapshot = s_callback_metrics;
+        portEXIT_CRITICAL(&s_state_lock);
+        const size_t encoded = trn01_callback_metrics_encode(&snapshot, report, sizeof(report));
+        if (encoded == 0) {
+            return 0;
+        }
+        const uint16_t length = reqlen < encoded ? reqlen : (uint16_t)encoded;
+        memcpy(buffer, report, length);
+        return length;
+    }
+#endif
     if (report_id != 2 || report_type != HID_REPORT_TYPE_INPUT || reqlen == 0) {
         return 0;
     }
@@ -529,6 +595,10 @@ static void stream_state_cb(uac_stream_direction_t direction, bool active,
 void app_main(void)
 {
     trn01_lifecycle_init(&s_lifecycle);
+#if CONFIG_TRN01_CALLBACK_METRICS
+    trn01_callback_metrics_init(&s_callback_metrics, TRN01_SAMPLE_RATE,
+                                CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
+#endif
     ESP_ERROR_CHECK(trn01_frame_ring_init(&s_loopback, s_loopback_pcm,
                                           s_loopback_epochs, TRN01_RING_CAPACITY_FRAMES) ?
                     ESP_OK : ESP_ERR_NO_MEM);
@@ -547,6 +617,12 @@ void app_main(void)
     BaseType_t task_ok = xTaskCreate(hid_status_task, "trn01_hid", 3072, NULL, 4, NULL);
     ESP_ERROR_CHECK(task_ok == pdPASS ? ESP_OK : ESP_FAIL);
 
-    ESP_LOGI(TAG, "UAC 2.0 full-speed stereo PCM16 %u Hz; OUT sink, IN generator/identity; frame ring %u frames; HID controls v2 active",
-             (unsigned)TRN01_SAMPLE_RATE, (unsigned)TRN01_RING_CAPACITY_FRAMES);
+    ESP_LOGI(TAG, "UAC 2.0 full-speed stereo PCM16 %u Hz; OUT sink, IN generator/identity; frame ring %u frames; HID controls v2 active%s",
+             (unsigned)TRN01_SAMPLE_RATE, (unsigned)TRN01_RING_CAPACITY_FRAMES,
+#if CONFIG_TRN01_CALLBACK_METRICS
+             "; callback Feature report 3 enabled"
+#else
+             ""
+#endif
+    );
 }
