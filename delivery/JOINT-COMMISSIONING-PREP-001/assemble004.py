@@ -56,9 +56,36 @@ def load(path, pin, count, manifest_name):
 
 
 def pcm(data):
+    import struct
+    require(len(data) >= 12 and data[:4] == b'RIFF' and data[8:12] == b'WAVE', 'speech RIFF header')
+    require(struct.unpack_from('<I', data, 4)[0] + 8 == len(data), 'speech RIFF size')
+    fmt_seen, frames = False, None
+    pos = 12
+    while pos < len(data):
+        require(len(data) - pos >= 8, 'speech RIFF chunk header')
+        kind, length = struct.unpack_from('<4sI', data, pos)
+        start = pos + 8
+        end = start + length + (length & 1)
+        require(end <= len(data), 'speech RIFF truncated chunk')
+        if kind == b'fmt ':
+            require(not fmt_seen and frames is None and length >= 16, 'speech RIFF fmt order/length')
+            tag, channels, rate, byte_rate, align, bits = struct.unpack_from('<HHIIHH', data, start)
+            require((channels, rate, byte_rate, align, bits) == (1, 48000, 96000, 2, 16), 'speech PCM format fields')
+            if tag == 0xfffe:
+                require(length >= 40, 'speech extensible fmt length')
+                extension, valid = struct.unpack_from('<HH', data, start + 16)
+                require(22 <= extension <= length - 18 and valid == 16 and data[start+24:start+40] == bytes.fromhex('0100000000001000800000aa00389b71'), 'speech extensible PCM fields')
+            else:
+                require(tag == 1, 'speech PCM format tag')
+            fmt_seen = True
+        elif kind == b'data':
+            require(fmt_seen and frames is None and length > 0 and length % 2 == 0, 'speech PCM data length/order')
+            frames = length // 2
+        pos = end
+    require(fmt_seen and frames is not None, 'speech PCM missing fmt/data')
     with wave.open(io.BytesIO(data), 'rb') as w:
         p = w.getparams(); a = array.array('h'); a.frombytes(w.readframes(p.nframes))
-    require(p[:3] == (1, 2, 48000) and p.comptype == 'NONE' and len(a) == p.nframes, 'speech PCM format')
+    require(p[:3] == (1, 2, 48000) and p.comptype == 'NONE' and len(a) == p.nframes == frames, 'speech PCM format')
     if sys.byteorder != 'little': a.byteswap()
     return p, a
 
