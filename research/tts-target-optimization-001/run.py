@@ -11,6 +11,7 @@ import json
 import math
 import os
 import platform
+import shutil
 import shlex
 import struct
 import subprocess
@@ -201,6 +202,38 @@ def compiler_argv(compiler: str) -> list[str]:
     return argv
 
 
+def host_executable_path(out_dir: Path, stem: str, *, windows: bool | None = None) -> Path:
+    """Return an executable filename that Windows can launch reliably."""
+    is_windows = os.name == "nt" if windows is None else windows
+    return out_dir / f"{stem}{'.exe' if is_windows else ''}"
+
+
+def resolve_executable(command: str) -> Path | None:
+    candidate = Path(command)
+    if candidate.is_file():
+        return candidate.resolve()
+    located = shutil.which(command)
+    return Path(located).resolve() if located else None
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def tool_identity(path: Path) -> dict[str, Any]:
+    version = subprocess.check_output([str(path), "--version"], text=True).splitlines()[0]
+    return {
+        "name": path.name,
+        "bytes": path.stat().st_size,
+        "sha256": sha256_file(path),
+        "version": version,
+    }
+
+
 def compile_command(compiler: list[str], reference: Path, output: Path, candidate: bool) -> list[str]:
     argv = compiler + ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fno-builtin-tanhf", "-D_POSIX_C_SOURCE=200809L"]
     for include in INCLUDE_DIRS:
@@ -218,13 +251,16 @@ def compile_command(compiler: list[str], reference: Path, output: Path, candidat
 
 
 def build_renderer(compiler: list[str], reference: Path, out_dir: Path, candidate: bool) -> Path:
-    exe = out_dir / ("render_q15_tanh_lut" if candidate else "render_float_reference")
+    exe = host_executable_path(
+        out_dir,
+        "render_q15_tanh_lut" if candidate else "render_float_reference",
+    )
     subprocess.run(compile_command(compiler, reference, exe, candidate), check=True)
     return exe
 
 
 def build_and_test_tanh(compiler: list[str], out_dir: Path) -> str:
-    exe = out_dir / "test_tanh_q15"
+    exe = host_executable_path(out_dir, "test_tanh_q15")
     command = compiler + [
         "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
         "-I", str(HERE), str(HERE / "tanh_q15.c"), str(HERE / "test_tanh_q15.c"),
@@ -465,6 +501,9 @@ def markdown_report(report: dict[str, Any]) -> str:
         f"- Reference commit: `{report['reference']['commit']}`",
         f"- Corpus cases: {report['corpus']['case_count']}",
         f"- Corpus identity SHA-256: `{report['corpus']['combined_sha256']}`",
+        f"- Host clock API: `{report['host']['clock_api']}`",
+        f"- Compiler: `{report['host']['compiler']}`; SHA-256 `{report['host']['compiler_sha256']}`",
+        f"- Linker: `{report['host']['linker']['version']}`; SHA-256 `{report['host']['linker']['sha256']}`",
         f"- Timer baseline p50: {report['host']['clock_pair_p50_ns']} ns (raw packet times are not corrected)",
         "- Execution order: one-round blocks alternate reference/candidate and candidate/reference; the starting variant alternates across case/engine pairs.",
         "- Timing samples within a block are correlated; pooled percentiles are descriptive host measurements, not independent-sample confidence bounds.",
@@ -504,6 +543,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     cases, corpus = load_corpus(reference)
     compiler = compiler_argv(args.compiler)
     compiler_version = subprocess.check_output(compiler + ["--version"], text=True).splitlines()[0]
+    compiler_path = resolve_executable(compiler[0])
+    if compiler_path is None:
+        raise FileNotFoundError(f"compiler executable not found: {compiler[0]}")
+    linker_name = subprocess.check_output(
+        compiler + ["-print-prog-name=ld"], text=True
+    ).strip()
+    linker_path = resolve_executable(linker_name)
+    if linker_path is None:
+        raise FileNotFoundError(f"compiler-selected linker not found: {linker_name}")
+    compiler_target = subprocess.check_output(
+        compiler + ["-dumpmachine"], text=True
+    ).strip()
+    linker_identity = tool_identity(linker_path)
     tanh_test_stdout = build_and_test_tanh(compiler, build_dir)
     ref_exe = build_renderer(compiler, reference, build_dir, candidate=False)
     cand_exe = build_renderer(compiler, reference, build_dir, candidate=True)
@@ -595,6 +647,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "machine": platform.machine(),
             "python": platform.python_version(),
             "compiler": compiler_version,
+            "compiler_sha256": sha256_file(compiler_path),
+            "compiler_bytes": compiler_path.stat().st_size,
+            "compiler_target": compiler_target,
+            "linker": linker_identity,
+            "clock_api": (
+                "QueryPerformanceCounter/QueryPerformanceFrequency"
+                if os.name == "nt"
+                else "clock_gettime(CLOCK_MONOTONIC)"
+            ),
+            "runner_image": {
+                "image_os": os.environ.get("ImageOS"),
+                "image_version": os.environ.get("ImageVersion"),
+            },
             "clock_pair_p50_ns": clock_pair_p50,
             "scope": "HOST-ONLY; no target interpretation",
         },

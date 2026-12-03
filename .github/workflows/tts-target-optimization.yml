@@ -66,6 +66,136 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  windows-qpc-host:
+    name: Windows QPC host comparison
+    runs-on: windows-2022
+    steps:
+      - name: Check out research harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Check out exact PR #30 reference
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: techrote/USBaudio-ESP32S3
+          ref: beb2ec2848fc8a38d6114e6a23272c74b08365f1
+          path: pr30-reference
+          fetch-depth: 1
+
+      - name: Set up pinned MSYS2 action and UCRT64 GCC
+        id: msys2
+        uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Check Windows target and native toolchain
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ucrtBin = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin'
+          $gcc = Join-Path $ucrtBin 'gcc.exe'
+          $objdump = Join-Path $ucrtBin 'objdump.exe'
+          $nm = Join-Path $ucrtBin 'nm.exe'
+          foreach ($tool in @($gcc, $objdump, $nm)) {
+            if (-not (Test-Path -LiteralPath $tool)) { throw "Required UCRT64 tool missing: $tool" }
+          }
+          $env:PATH = "$ucrtBin;$env:PATH"
+          $target = (& $gcc -dumpmachine).Trim()
+          if ($target -ne 'x86_64-w64-mingw32') { throw "Unexpected native compiler target: $target" }
+          $probe = Join-Path $env:RUNNER_TEMP 'win32_probe.c'
+          [System.IO.File]::WriteAllText($probe, "int main(void) { return 0; }`n")
+          $defines = (& $gcc -dM -E $probe) -join "`n"
+          if ($defines -notmatch '(?m)^#define _WIN32 1$') { throw 'Compiler did not define _WIN32.' }
+          $compilerVersion = (& $gcc --version | Select-Object -First 1).Trim()
+          $linkerPath = (& $gcc -print-prog-name=ld).Trim()
+          if (-not [System.IO.Path]::IsPathRooted($linkerPath)) {
+            $linkerPath = Join-Path $ucrtBin $linkerPath
+          }
+          if (-not (Test-Path -LiteralPath $linkerPath)) { throw "Compiler-selected linker not found: $linkerPath" }
+          $linkerVersion = (& $linkerPath --version | Select-Object -First 1).Trim()
+          if ($linkerVersion -notmatch 'GNU ld') { throw "Expected GNU ld for --wrap support; got '$linkerVersion'" }
+          $provenance = [ordered]@{
+            status = 'PASS_TOOLCHAIN'
+            compilerTarget = $target
+            win32Macro = $true
+            compilerVersion = $compilerVersion
+            compilerSha256 = (Get-FileHash -LiteralPath $gcc -Algorithm SHA256).Hash.ToLowerInvariant()
+            compilerBytes = (Get-Item -LiteralPath $gcc).Length
+            linkerVersion = $linkerVersion
+            linkerSha256 = (Get-FileHash -LiteralPath $linkerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            linkerBytes = (Get-Item -LiteralPath $linkerPath).Length
+            runnerImageOS = $env:ImageOS
+            runnerImageVersion = $env:ImageVersion
+          }
+          $evidenceDir = Join-Path $env:RUNNER_TEMP 'tts-target-optimization-001-windows'
+          New-Item -ItemType Directory -Force -Path $evidenceDir | Out-Null
+          $provenance | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidenceDir 'windows-toolchain.json') -Encoding utf8
+          $env:TTS_WINDOWS_EVIDENCE = $evidenceDir
+          "TTS_WINDOWS_EVIDENCE=$evidenceDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Check deterministic table, metrics and USB descriptor fixtures
+        shell: pwsh
+        run: |
+          python --version
+          python research/tts-target-optimization-001/generate_tanh_q15_table.py --check
+          python -m unittest discover -s research/tts-target-optimization-001/tests -v
+
+      - name: Build and run comparison using Windows QPC
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ucrtBin = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin'
+          $env:PATH = "$ucrtBin;$env:PATH"
+          $env:CC = Join-Path $ucrtBin 'gcc.exe'
+          python research/tts-target-optimization-001/run.py `
+            --reference pr30-reference `
+            --out (Join-Path $env:RUNNER_TEMP 'tts-target-optimization-001-windows') `
+            --compiler $env:CC `
+            --rounds 7
+          $out = Join-Path $env:RUNNER_TEMP 'tts-target-optimization-001-windows'
+          $objdump = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin\objdump.exe'
+          $nm = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin\nm.exe'
+          $floatExe = Join-Path $out 'build\render_float_reference.exe'
+          $q15Exe = Join-Path $out 'build\render_q15_tanh_lut.exe'
+          foreach ($exe in @($floatExe, $q15Exe)) {
+            if (-not (Test-Path -LiteralPath $exe)) { throw "Renderer executable missing: $exe" }
+          }
+          $imports = (& $objdump -p $floatExe) -join "`n"
+          if ($imports -notmatch 'QueryPerformanceCounter' -or $imports -notmatch 'QueryPerformanceFrequency') {
+            throw 'Float renderer does not import both QPC APIs; Windows clock path was not linked.'
+          }
+          $q15Symbols = (& $nm $q15Exe) -join "`n"
+          if ($q15Symbols -notmatch '__wrap_tanhf') { throw 'Q1.15 renderer lacks the linked tanhf wrapper.' }
+          $reportPath = Join-Path $out 'report.json'
+          $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+          if ($report.host.clock_api -ne 'QueryPerformanceCounter/QueryPerformanceFrequency') {
+            throw "Unexpected host clock source in report: $($report.host.clock_api)"
+          }
+          if ($report.host.compiler_target -ne 'x86_64-w64-mingw32') { throw 'Report compiler target mismatch.' }
+          $report.host | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $env:TTS_WINDOWS_EVIDENCE 'host-report.json') -Encoding utf8
+
+      - name: Upload Windows QPC report and audio evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tts-target-optimization-001-windows-qpc
+          path: |
+            ${{ runner.temp }}/tts-target-optimization-001-windows/report.json
+            ${{ runner.temp }}/tts-target-optimization-001-windows/report.md
+            ${{ runner.temp }}/tts-target-optimization-001-windows/packet-timings.csv.gz
+            ${{ runner.temp }}/tts-target-optimization-001-windows/audio/*.wav
+            ${{ runner.temp }}/tts-target-optimization-001-windows/windows-toolchain.json
+            ${{ runner.temp }}/tts-target-optimization-001-windows/host-report.json
+          if-no-files-found: error
+          retention-days: 30
+
   esp-idf-firmware:
     name: ${{ matrix.engine }}-${{ matrix.mode }} ESP-IDF firmware
     runs-on: ubuntu-24.04

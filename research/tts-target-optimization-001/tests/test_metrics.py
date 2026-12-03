@@ -16,6 +16,17 @@ SPEC.loader.exec_module(run)
 
 
 class MetricsTests(unittest.TestCase):
+    def test_host_executable_path_uses_windows_exe_suffix(self) -> None:
+        out_dir = Path("build")
+        self.assertEqual(
+            run.host_executable_path(out_dir, "render", windows=True),
+            out_dir / "render.exe",
+        )
+        self.assertEqual(
+            run.host_executable_path(out_dir, "render", windows=False),
+            out_dir / "render",
+        )
+
     def test_nearest_rank_percentiles_are_deterministic(self) -> None:
         values = [5, 1, 4, 2, 3]
         self.assertEqual(run.nearest_rank(values, 0.50), 3)
