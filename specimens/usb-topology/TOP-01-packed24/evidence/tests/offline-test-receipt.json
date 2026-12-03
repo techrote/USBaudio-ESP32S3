@@ -1,18 +1,22 @@
 {
-  "created_utc": "2026-12-03T03:10:48.673945+00:00",
+  "created_utc": "2026-12-03T04:42:00.514953+00:00",
   "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
   "qualification_scope": "Offline host/oracle and firmware-tool tests only; no physical USB qualification.",
   "schema": "techrote.usbaudio.top01.offline-tests.v1",
   "source_files": {
-    "firmware/tools/check_transport_budget.py": "082024937db0f26746dae1ce08c9d35113ff4fdff2d2284045f8289cf7d916c0",
+    "firmware/patches/apply_uac_buffer_safety_patch.py": "a3dddd91d0828b9684b1ecb6da80e33135c53a37391b42bba197f39a743df7b0",
+    "firmware/tools/check_transport_budget.py": "9b39e1f1a6e5fbc7526bb3219b2c1668ad07b1e4ecc899c7834c40580b0ded90",
     "firmware/tools/extract_descriptors.py": "5c2deee72d72b6977e274fac0946936fa4702ffdc8cfe19783192fc9308448bb",
-    "firmware/tools/run_offline_tests.py": "e79309fd9252d5321b6d18f58bbf1116e6942d3ee487383996a95638ab6df817",
+    "firmware/tools/run_offline_tests.py": "91b8aa34234124b4667cbbcd5321fc4295dff00879af1e566edaa2655ad65e37",
+    "firmware/tools/tests/test_build_receipt.py": "05eca7d4a85f041e7938edbaa5c0d664460df04b6fc85f67af722fad7cd65b29",
+    "firmware/tools/tests/test_component_patch.py": "3415a995aad44c7782e1ce3b99e17f759b29b9b241160250731e4cdc0f5ca78e",
     "firmware/tools/tests/test_extract_descriptors.py": "fa06f10c47acd7698bbb815f6eb5cc6132e602ae57f5540c444bcd3ad5768436",
-    "firmware/tools/tests/test_transport_budget.py": "d131845480f6cc96bde44b1fd2a9b79068f5f633d05b74be4aae4ddf3c00a5fd",
+    "firmware/tools/tests/test_transport_budget.py": "8bd28545a3272644e470d577faf8d58e8ab54588d072830bc8852134e281e34a",
+    "firmware/tools/write_build_receipt.py": "c74375c826ba71cdb10dadcf52eec43f8fd68574548727b3fbd622e4faa1fe92",
     "host/packed24_oracle.py": "42e5129e391fa18009f576e3f5b2080b0652ab78d86d958eb3a6826b3efa4061",
     "host/test_packed24_oracle.py": "365bd0f91d89489ee73d819141afa5f643b2a890b1199eb800d813487333f28d"
   },
-  "source_revision": "1d2e999612dc4400b28c9a119e7d4b6f438f8a39",
+  "source_revision": "b03e4da137f61ada581a0fbdc19fed9280278bee",
   "specimen": "TOP-01-packed24",
   "suites": {
     "firmware_tools": {
@@ -26,9 +30,9 @@
         "-v"
       ],
       "log": "evidence/tests/firmware_tools.log",
-      "log_sha256": "cfa7503a7350afbd03ff0e9a81d28244116ebcb85c38c8a5e5860b0429c4ce9a",
+      "log_sha256": "9759e23721e403298e35cdc222c840c5deda3dd71c2912ab43c3020b9d5a98ba",
       "return_code": 0,
-      "tests_run": 16,
+      "tests_run": 27,
       "verdict": "PASS"
     },
     "host_oracle": {
@@ -42,7 +46,7 @@
         "-v"
       ],
       "log": "evidence/tests/host_oracle.log",
-      "log_sha256": "27ae7df6f9cde54cb5b921316c3294b9c9c9ddb07a60e339fd7a2cba67d122e4",
+      "log_sha256": "d0b41a458fc9737bd2ad20a66dfa00a4f84512d208a8312c822aea9f24687825",
       "return_code": 0,
       "tests_run": 21,
       "verdict": "PASS"

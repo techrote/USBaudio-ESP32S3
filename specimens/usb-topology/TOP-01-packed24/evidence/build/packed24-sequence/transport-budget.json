@@ -1,5 +1,5 @@
 {
-  "schema": "techrote.usbaudio.top01.transport-budget.v1",
+  "schema": "techrote.usbaudio.top01.transport-budget.v2",
   "profile": "packed24-sequence",
   "sample_rate_hz": 48000,
   "channels": {
@@ -18,24 +18,42 @@
     "explicit_feedback": 4,
     "aggregate_iso_payload": 592
   },
-  "known_audio_fifo_bytes": {
-    "playback_out": 3234,
-    "capture_in": 6468,
+  "known_audio_storage_bytes": {
+    "tinyusb_playback_out_fifo": 3236,
+    "tinyusb_capture_in_fifo": 6468,
     "capture_in_fifo_packets": 22,
-    "application_frame_ring": 6144,
-    "aggregate": 15846,
-    "scope": "Pinned TinyUSB audio FIFOs plus TOP-01 application ring; excludes stacks and unrelated firmware allocations."
+    "uac_component_playback_staging": 1440,
+    "uac_component_capture_staging_each": 2880,
+    "uac_component_capture_staging_total": 5760,
+    "application_frame_ring_pcm": 6144,
+    "application_frame_ring_generation_tags": 4096,
+    "tinyusb_dwc2_linear_packet_buffers": 592,
+    "tinyusb_audio_control_and_feedback": 68,
+    "tinyusb_ep0_control_and_dwc2_setup": 72,
+    "aggregate": 27876,
+    "scope": "Explicit TOP-01/TinyUSB USB audio transport arrays for pinned usb_device_uac 1.3.2 and TinyUSB 0.19.0~3, including component staging, application ring metadata, aligned DWC2 linear packet buffers, audio control/feedback, shared EP0 control and DWC2 setup buffers; excludes task stacks, allocator metadata, UAC structure fields, and unrelated firmware allocations."
+  },
+  "capture_worker_timing": {
+    "freertos_tick_rate_hz": 100,
+    "mic_interval_ms": 10,
+    "mic_interval_ticks": 1,
+    "mic_interval_matches_tick_cadence": true,
+    "playback_restart_interval_ms": 100,
+    "playback_restart_threshold_us": 100000
   },
   "limits": {
     "per_endpoint_fs_iso_bytes": 1023,
     "project_aggregate_iso_payload_bytes_per_frame": 900,
-    "project_known_audio_storage_bytes": 32768
+    "project_known_audio_storage_bytes": 40960,
+    "minimum_capture_interval_ms_for_nonzero_delay": 10
   },
   "checks": {
     "out_endpoint_within_fs_limit": true,
     "in_endpoint_within_fs_limit": true,
     "aggregate_iso_payload_within_project_limit": true,
-    "known_audio_storage_within_project_limit": true
+    "known_audio_storage_within_project_limit": true,
+    "capture_interval_has_nonzero_freertos_delay": true,
+    "capture_interval_matches_freertos_tick_cadence": true
   },
   "verdict": "PASS"
 }

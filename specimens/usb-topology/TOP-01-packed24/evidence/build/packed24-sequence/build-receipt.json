@@ -3,7 +3,7 @@
     "application_bin": {
       "bytes": 209344,
       "path": "evidence/build/packed24-sequence/top01_packed24.bin",
-      "sha256": "23ef0c73ec88d0cd7845419f6a7b841e4b9c81a31310f7dd32ee5de5b4fc4b21"
+      "sha256": "eef940a1735221794f439cad65085061c7df398fe5697c5efcd123c8d3f4206d"
     },
     "compiled_descriptors": {
       "bytes": 4955,
@@ -18,7 +18,7 @@
     "elf": {
       "bytes": 4276644,
       "path": "firmware/build-packed24-sequence/top01_packed24.elf",
-      "sha256": "9ab62fcb6277bcb889f95d193d32c0e42e1fac80d21ae7235017a9fca3ac5cce"
+      "sha256": "300548d70cbe636be87b6a501b0eb224afc7e9910aaff03f4dce415fe88f5038"
     },
     "sdkconfig": {
       "bytes": 77732,
@@ -26,14 +26,30 @@
       "sha256": "6dbf61d299ce5557cb2b48009f241d6ef64e343e6ed8ceea171fb2a8239d4824"
     },
     "transport_budget": {
-      "bytes": 1195,
+      "bytes": 2263,
       "path": "evidence/build/packed24-sequence/transport-budget.json",
-      "sha256": "b95ea34e0e5b2ef62bffea396ac12cdabfd5923e706be09485fb4bffdf618b88"
+      "sha256": "1e82377e60a4fa92f08acc46762a66fbc1ba71df6e5e2cc190850600779c04cb"
     }
   },
   "build_profile": "packed24-sequence",
-  "created_utc": "2026-12-03T03:08:13.830681+00:00",
+  "created_utc": "2026-12-03T04:40:27.249308+00:00",
   "dependencies_lock_sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+  "linker_memory": {
+    "diram_remaining_bytes": 267369,
+    "diram_total_bytes": 341760,
+    "diram_used_bytes": 74391,
+    "flash_code_bytes": 99244,
+    "flash_non_ram_bytes": 142328,
+    "flash_rodata_bytes": 42828,
+    "iram_remaining_bytes": 0,
+    "iram_total_bytes": 16384,
+    "iram_used_bytes": 16384,
+    "link_map_sha256": "fc4a51c345dd6f6fc6e60898ef300264ebfe81baf3295842ddf93df2d637b13f",
+    "schema": "techrote.usbaudio.top01.linker-memory.v1",
+    "scope": "ESP-IDF link-map allocation only; does not include runtime heap availability, dynamic UAC component allocation, task stacks at runtime, or PSRAM availability.",
+    "target": "esp32s3",
+    "total_image_bytes": 209199
+  },
   "physical_usb_claim": "NOT-RUN; descriptor ELF evidence is not an on-wire capture",
   "profile": {
     "channels": 2,
@@ -47,11 +63,11 @@
     "host_oracle": "NOT-RUN",
     "physical_usb": "NOT-RUN"
   },
-  "schema": "techrote.usbaudio.top01.build-receipt.v1",
+  "schema": "techrote.usbaudio.top01.build-receipt.v2",
   "source": {
-    "base_revision": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+    "base_revision": "b03e4da137f61ada581a0fbdc19fed9280278bee",
     "files": {
-      "README.md": "d6ec22dbd46c04ff47c521dbd3ca0952c3b9959eaec51448170f75681ae69b40",
+      "README.md": "2e532e41f04e31d42cd22e2f014f96f88013fe681ff21cf88028478c9cdb2726",
       "firmware/.gitignore": "6d86c015b10d7ed4433388f7954a6137c36e492aeb452aee08ca92bebec43d3f",
       "firmware/CMakeLists.txt": "7f386c9f35e8aab137e101844c8e3ca37b74d93a2edb0635f89cce42f9c9c061",
       "firmware/build.cmd": "9aa9b733f31f887c858e4dde6eb7473a07c126a74776f2ac83caa92bb7e421cb",
@@ -62,11 +78,11 @@
       "firmware/main/main.c": "7a1c6e22adbc0fa171aacbd66dcd14cfd05945191648393f5401b49188cd45db",
       "firmware/main/top01_audio_core.c": "5f1af41b3f05b97d14e5af032ece0d28a400e82b123e24c7fa3551263e467644",
       "firmware/main/top01_audio_core.h": "41e5dcdd5487331adab3dc41ea933e0c762f9ab7e44b146e2e6ff49f7defbc6c",
-      "firmware/main/tusb_config.h": "e546e884666be59d5feb4cbc1b665623f99cd72a2c1d4d239211a372ba5b9fbc",
+      "firmware/main/tusb_config.h": "cfa32c9e1e60a2c8e7a06eebd16eb24e69663de4a1b6a704c9f9d549b1f05d14",
       "firmware/main/uac_descriptors.h": "76655a92e669b5c2a8a4b4592cb37029e49b6feb1e3a01b5c4a26952aec59cf6",
       "firmware/main/usb_descriptors.c": "df46422bb6d62276865e1d969ee1f8da1ec5410cc20a08e64b016d459f9e99a1",
       "firmware/main/usb_descriptors.h": "7ff00c52e281c40910395510064658741694594fd091db5a64d86f5c324debd6",
-      "firmware/patches/apply_uac_buffer_safety_patch.py": "c0570c3e7c62efca976bd4f06f1c9f983457bd542f094f5a8264f7ce27f8ba35",
+      "firmware/patches/apply_uac_buffer_safety_patch.py": "a3dddd91d0828b9684b1ecb6da80e33135c53a37391b42bba197f39a743df7b0",
       "firmware/patches/apply_uac_bus_lifecycle_patch.py": "437568d37cc7b0b4fa197b7abb6e3718c50928bd375f263d841318f451466b72",
       "firmware/patches/apply_uac_lifecycle_patch.py": "f4bb2a1e0449726c5a43d2b2e596c38ce736a1637107c46873f4f22ff0014f53",
       "firmware/patches/apply_uac_usb_phy_result_patch.py": "0dc5c622a6bd8b0cf02de588ea0d65cdd370aac89390352bebef778a0a6bf1c5",
@@ -74,18 +90,66 @@
       "firmware/sdkconfig.padded24-sequence.defaults": "4baa9ed3d8bd21ad4c9e276b08cc94940483cb0559716ccd9205540c8076af20",
       "firmware/sdkconfig.padded24.defaults": "e75d15ea029a9cfac4815e0afd778b3e4b24bda10f1ab1ffaca51dd4695de812",
       "firmware/sdkconfig.sequence.defaults": "644d98fe9e5953cf5bfdd63f1368516826fb627dce1bde06efeaca9d6c7eedc9",
-      "firmware/tools/check_transport_budget.py": "082024937db0f26746dae1ce08c9d35113ff4fdff2d2284045f8289cf7d916c0",
+      "firmware/tools/check_transport_budget.py": "9b39e1f1a6e5fbc7526bb3219b2c1668ad07b1e4ecc899c7834c40580b0ded90",
       "firmware/tools/extract_descriptors.py": "5c2deee72d72b6977e274fac0946936fa4702ffdc8cfe19783192fc9308448bb",
-      "firmware/tools/run_offline_tests.py": "e79309fd9252d5321b6d18f58bbf1116e6942d3ee487383996a95638ab6df817",
+      "firmware/tools/run_offline_tests.py": "91b8aa34234124b4667cbbcd5321fc4295dff00879af1e566edaa2655ad65e37",
+      "firmware/tools/tests/test_build_receipt.py": "05eca7d4a85f041e7938edbaa5c0d664460df04b6fc85f67af722fad7cd65b29",
+      "firmware/tools/tests/test_component_patch.py": "3415a995aad44c7782e1ce3b99e17f759b29b9b241160250731e4cdc0f5ca78e",
       "firmware/tools/tests/test_extract_descriptors.py": "fa06f10c47acd7698bbb815f6eb5cc6132e602ae57f5540c444bcd3ad5768436",
-      "firmware/tools/tests/test_transport_budget.py": "d131845480f6cc96bde44b1fd2a9b79068f5f633d05b74be4aae4ddf3c00a5fd",
-      "firmware/tools/write_build_receipt.py": "9d45a949e158bec739688adbf3682895e8ee7b71e25cb9c523b071175491b0c7",
+      "firmware/tools/tests/test_transport_budget.py": "8bd28545a3272644e470d577faf8d58e8ab54588d072830bc8852134e281e34a",
+      "firmware/tools/write_build_receipt.py": "c74375c826ba71cdb10dadcf52eec43f8fd68574548727b3fbd622e4faa1fe92",
       "host/.gitignore": "6feaded4e28ea86e001a6751b4e3d960e8b7c31b9616ff9936b79297086e809b",
       "host/packed24_oracle.py": "42e5129e391fa18009f576e3f5b2080b0652ab78d86d958eb3a6826b3efa4061",
-      "host/test_packed24_oracle.py": "365bd0f91d89489ee73d819141afa5f643b2a890b1199eb800d813487333f28d"
+      "host/test_packed24_oracle.py": "365bd0f91d89489ee73d819141afa5f643b2a890b1199eb800d813487333f28d",
+      "host/windows_capture/.gitignore": "4c2593882388f88d08e5311a3a25bfa9c7a16918c67f6a1381fd5ead12e7c1e6",
+      "host/windows_capture/AudioFormatProfiles.cs": "5545e8004ad8bbbf3de66059ab754444d6af6d04cc9444840562dae49e1b552e",
+      "host/windows_capture/CaptureQualification.cs": "872cc9305d6f66c07530201d6d04ca9dd94e9d5e6f1e2f99cf68ab4513ae6451",
+      "host/windows_capture/ContinuityOracle.cs": "57d65a1f9b7e788ffac09ca822da1dea51d27ef07e71105b4fc5db229a150017",
+      "host/windows_capture/DirectWasapiCapture.cs": "087085cae9022442cc43fd3ad59233c26dc5481f6ec314ccadbc7879365c2c6c",
+      "host/windows_capture/EndpointSelection.cs": "d4e2c14873cf70656aa7b1cf1ef3e1bd14745c9316d2b280a25732a6d4b876d0",
+      "host/windows_capture/Program.cs": "73a1aca30ba1d5591536dde4044aa907a4eff270192a5c4f81e2319eb1a3f621",
+      "host/windows_capture/README.md": "dbe984577d7970dd57ee352feacd4ac6d0fb74fd79747ac5336a1cac1f509a82",
+      "host/windows_capture/UsbAudioCapture.csproj": "985391b6d3709f77f9d0f6dcabf076021d1c732f26f38de4990f8816c179aea6",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.Asio.dll": "ca03780217139b37f7f5b6921d59defb8d24988315b16b167a77fa88caa7d00f",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.Core.dll": "fcf493fc47a2f478a65303886b975fbdbf714cbb1f2d79f7fce97e4bb16b01a8",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.Midi.dll": "f246e29921797b173b54229685e997a11f9cc388fa1e589c212328abd7a94ebe",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.Wasapi.dll": "618ef0e49d64e7a66dfe64bbf6ae81705b9d9683d8a9f321e5c3024d666bdf82",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.WinForms.dll": "b313f530227fd31fc2b6fa74547f4c8a964cde7696c07624dfc19b693fe9c468",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.WinMM.dll": "749a01ebbb5edd8b1a03c5263b04de6acadecf52e4cc84d7412bc6e93f180958",
+      "host/windows_capture/bin/Release/net8.0-windows/NAudio.dll": "c001e49d31497f608b14066b0f10304c0ccb7e3b9df9d5fec5cf3196f92961b8",
+      "host/windows_capture/bin/Release/net8.0-windows/UsbAudioCapture.deps.json": "6655a5904869c28ea48aafdad8add7a0b28b8aa4e64922347c2cbe10ffb949e4",
+      "host/windows_capture/bin/Release/net8.0-windows/UsbAudioCapture.dll": "047fea87ab390988eaf92f74bb1068322c27f09848e895121e98b4eff05e1333",
+      "host/windows_capture/bin/Release/net8.0-windows/UsbAudioCapture.exe": "9a1f3c7c1f277f7debe2279bb81f6913efae41e148a60ccdf42c73a2c70f1472",
+      "host/windows_capture/bin/Release/net8.0-windows/UsbAudioCapture.pdb": "d76ca5ff96efedd12ab77d9af8e9cfde30c12e5cbb85d481d2df36ed2eca8ad9",
+      "host/windows_capture/bin/Release/net8.0-windows/UsbAudioCapture.runtimeconfig.json": "734026c1e5b9246556b915670d413d8b9d5f0ea4f1003bb3f894617f5d495e18",
+      "host/windows_capture/global.json": "27f32db56696904b4739cfa792a6ef1205607ddd72d9876eea1f98b43b766835",
+      "host/windows_capture/obj/Release/net8.0-windows/.NETCoreApp,Version=v8.0.AssemblyAttributes.cs": "f7a5d9789c863625e139ff99e1113a503830f6b85a88f6129916df83ac76b49e",
+      "host/windows_capture/obj/Release/net8.0-windows/PublishOutputs.5f4ce1559d.txt": "2d3cbb6d0fe11f1b51d6e9bc3dd32684bfb2e165665effc6690d29216a3fca63",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudio.8DFDBBC5.Up2Date": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.AssemblyInfo.cs": "aa3993fd79601b48b3f158ba178a18f4f41bf2b3b8b6c383f24eca204a322170",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.AssemblyInfoInputs.cache": "bc1c846e4d6869fc5628daeb1b09b66a652a8735b135c2ee3dff359a4333dc51",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.GeneratedMSBuildEditorConfig.editorconfig": "72e9a78baf78b482aef3abd7dc9c87ebfbabe11e40e72d23df317dc33e0435af",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.GlobalUsings.g.cs": "f3f134e9e825e3e7268090f58b1af2bda2de513f61a09c56f48b9b8d08612abc",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.assets.cache": "830c80d6e1afd65522fbd724eb7f69352847e91a25fe09659bfbb7faa9d25025",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.csproj.AssemblyReference.cache": "42066ac483b8f039d47571ede026ed230c729bf4ae51e10153aa2ace416bb38f",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.csproj.CoreCompileInputs.cache": "ca744d2b4935c059e37e0563a97ea87a53a5ec2a04d75468b803bc49bebba316",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.csproj.FileListAbsolute.txt": "d6314457afbe04d973d1dd925070eff278c10eca0fbfc903c28a38ef6d12281a",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.dll": "047fea87ab390988eaf92f74bb1068322c27f09848e895121e98b4eff05e1333",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.genruntimeconfig.cache": "25fba93cccd1acdfcfcd945e47887d9e34433c7090530354f0b1dd25b390ed3f",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.pdb": "d76ca5ff96efedd12ab77d9af8e9cfde30c12e5cbb85d481d2df36ed2eca8ad9",
+      "host/windows_capture/obj/Release/net8.0-windows/UsbAudioCapture.sourcelink.json": "be4219d377fcfc35a6403558216ff1f747d32986059322b55e0fb5237818e0c4",
+      "host/windows_capture/obj/Release/net8.0-windows/apphost.exe": "9a1f3c7c1f277f7debe2279bb81f6913efae41e148a60ccdf42c73a2c70f1472",
+      "host/windows_capture/obj/Release/net8.0-windows/ref/UsbAudioCapture.dll": "ba147b7329243ac4c21d70dfef101a59268dfe418bf467a264bcfe7b83133079",
+      "host/windows_capture/obj/Release/net8.0-windows/refint/UsbAudioCapture.dll": "ba147b7329243ac4c21d70dfef101a59268dfe418bf467a264bcfe7b83133079",
+      "host/windows_capture/obj/UsbAudioCapture.csproj.nuget.dgspec.json": "c6377fbe42d2b0009c678d3713362904eba895475513d1fa7f4e31c64be453af",
+      "host/windows_capture/obj/UsbAudioCapture.csproj.nuget.g.props": "2c277f912af6bddb47b48e9b1256f67b6edb95ff0610ff4c2959144a8f4539d9",
+      "host/windows_capture/obj/UsbAudioCapture.csproj.nuget.g.targets": "971cc9b535384849b5c661d776cd7a80833a416265e32e8968e06c367368b8b5",
+      "host/windows_capture/obj/project.assets.json": "e32712f79a3710c6467cebda489929806dd6471c1f117dd2c562704215d2a07d",
+      "host/windows_capture/obj/project.nuget.cache": "a9ef2698346974af98459a9b3baf7fc4729c51b1e25432fbbb0a7c3e499d725a",
+      "host/windows_capture/packages.lock.json": "daf32332888ce71e01e64ec469ced19076174fd4621a0feddb4b2717523c050d"
     },
     "repository": "https://github.com/techrote/USBaudio-ESP32S3",
-    "source_tree_sha256": "b08d0775f8beb0ab27f2f9615f27d66c8c854f97bf8581262b4c909821026b75"
+    "source_tree_sha256": "31e6d286afa17949f34fc9e7e492e41777819f9d5382bbcfc70b91067a7efa6d"
   },
   "specimen": "TOP-01-packed24",
   "toolchain": {
