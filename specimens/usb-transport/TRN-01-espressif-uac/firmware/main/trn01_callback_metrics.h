@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 #define TRN01_CALLBACK_METRIC_BUCKETS 8u
 #define TRN01_CALLBACK_METRIC_REPORT_ID 3u
@@ -12,8 +13,17 @@
 #define TRN01_CALLBACK_METRIC_CROSS_CORE_FLAG 0x80u
 #define TRN01_CALLBACK_METRIC_COUNTERS_SATURATED_FLAG 0x10u
 
+#define TRN01_CALLBACK_INTERVAL_BUCKETS 8u
+#define TRN01_CALLBACK_INTERVAL_REPORT_ID 4u
+#define TRN01_CALLBACK_INTERVAL_REPORT_VERSION 1u
+#define TRN01_CALLBACK_INTERVAL_REPORT_BYTES 60u
+#define TRN01_CALLBACK_INTERVAL_SATURATED_FLAG 0x10u
+#define TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG 0x80u
+
 /* Histogram bins are upper bounds on callback utilization in permille. */
 extern const uint16_t trn01_callback_utilization_upper_permille[TRN01_CALLBACK_METRIC_BUCKETS];
+/* Bins are upper bounds on callback start-to-start interval / nominal interval in permille. */
+extern const uint16_t trn01_callback_interval_upper_permille[TRN01_CALLBACK_INTERVAL_BUCKETS];
 
 typedef struct {
     uint32_t sample_rate_hz;
@@ -29,9 +39,41 @@ typedef struct {
     uint8_t core_mask_and_flags;
 } trn01_callback_metrics_t;
 
+typedef struct {
+    uint32_t sample_rate_hz;
+    uint32_t cpu_mhz;
+    uint32_t nominal_interval_us;
+    uint32_t nominal_interval_cycles;
+    uint32_t interval_bucket_upper_cycles[TRN01_CALLBACK_INTERVAL_BUCKETS - 1u];
+    uint32_t interval_count;
+    uint32_t min_interarrival_cycles;
+    uint32_t max_interarrival_cycles;
+    uint32_t max_absolute_deviation_cycles;
+    uint32_t interval_histogram[TRN01_CALLBACK_INTERVAL_BUCKETS];
+    uint32_t last_callback_start_cycles;
+    uint32_t last_lifecycle_generation;
+    uint8_t last_core_id;
+    uint8_t core_mask_and_flags;
+    bool has_last_callback;
+} trn01_callback_interval_metrics_t;
+
 void trn01_callback_metrics_init(trn01_callback_metrics_t *metrics,
                                 uint32_t sample_rate_hz, uint32_t cpu_mhz);
 void trn01_callback_metrics_reset(trn01_callback_metrics_t *metrics);
+
+void trn01_callback_interval_metrics_init(trn01_callback_interval_metrics_t *metrics,
+                                          uint32_t sample_rate_hz, uint32_t cpu_mhz,
+                                          uint32_t nominal_interval_us);
+void trn01_callback_interval_metrics_reset(trn01_callback_interval_metrics_t *metrics);
+bool trn01_callback_metrics_generation_matches(uint32_t generation_at_start,
+                                               uint32_t generation_now);
+/* Called under the transport state lock. CCOUNT intervals are accepted only across the same core and lifecycle generation. */
+void trn01_callback_interval_metrics_record_start(trn01_callback_interval_metrics_t *metrics,
+                                                  uint32_t start_cycles,
+                                                  uint32_t lifecycle_generation,
+                                                  uint8_t start_core_id,
+                                                  uint32_t reset_generation_at_start,
+                                                  uint32_t reset_generation_now);
 
 /* These functions are called under the transport's existing state lock. */
 void trn01_callback_metrics_record_work(trn01_callback_metrics_t *metrics,
@@ -46,3 +88,7 @@ void trn01_callback_metrics_record_preupdate_observation(trn01_callback_metrics_
 /* Encode the fixed little-endian, 60-byte feature-report payload. */
 size_t trn01_callback_metrics_encode(const trn01_callback_metrics_t *metrics,
                                     uint8_t *output, size_t output_capacity);
+
+/* Encode the fixed little-endian, 60-byte callback interval Feature report payload. */
+size_t trn01_callback_interval_metrics_encode(const trn01_callback_interval_metrics_t *metrics,
+                                             uint8_t *output, size_t output_capacity);

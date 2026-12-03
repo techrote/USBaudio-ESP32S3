@@ -96,6 +96,10 @@ static uint8_t const hid_report_desc[] = {
     0x09, 0x12,                   // Usage (callback performance)
     0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
     0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+    0x85, 0x04,                   // Report ID 4: callback interarrival snapshot
+    0x09, 0x13,                   // Usage (callback interarrival)
+    0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
+    0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
 #endif
     0xC0,                         // End Collection
 };

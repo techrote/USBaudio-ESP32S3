@@ -48,9 +48,47 @@ Hosted IDF CI builds each renderer as a separate profile and checks the active K
 
 ## Callback-budget diagnostic profile
 
-The `perf-control` and `perf` profiles share the 48 kHz stereo PCM16 transport, 1 ms capture callback, microphone task pinned to core 1, fixed 240 MHz CPU clock and disabled power management. `perf-control` leaves timing collection off; `perf` enables HID Feature report 3 with elapsed PCM-processing cycles, processed frames, deadline misses and a bounded service-budget histogram. This matched pair exposes any continuity change caused by measurement instrumentation. The Windows utility reads the report with `trn01-uac perf --hid-id <exact HID path>`. Resetting HID counters also clears the performance snapshot. Cross-core callback samples are excluded and flagged as INCONCLUSIVE because the ESP32-S3 cycle counter is core-local. Elapsed cycles include interrupt and higher-priority preemption, so they are not exclusive CPU time. The additional callback-to-metrics-lock-entry observation includes lock acquisition delay and preemption but stops before counter and histogram updates. Deadline classification therefore uses a lower-bound service estimate that excludes the rest of metrics collection and callback return. Service utilization is rounded up to the next whole permille, so any positive overrun is reported above the `<=1000` bin instead of being truncated into it. Firmware counters saturate at their wire-format limits and set a saturation flag; the host then returns INCONCLUSIVE and withholds histogram percentiles. These firmware callback estimates do not report callback-arrival jitter, host scheduling, or confirmed USB delivery. Physical results remain NOT-RUN until both profiles are installed and measured on an identified board.
+The `perf-control` and `perf` profiles share the 48 kHz stereo PCM16 transport, 1 ms capture callback, microphone task pinned to core 1, fixed 240 MHz CPU clock and disabled power management. `perf-control` leaves timing collection off; `perf` enables HID Feature report 3 for elapsed PCM-processing cycles, processed frames, deadline misses and a bounded service-budget histogram, plus optional report 4 for callback-entry interarrival timing. This matched pair exposes any continuity change caused by measurement instrumentation. The Windows utility reads these reports with `trn01-uac perf --hid-id <exact HID path>`. Resetting HID counters also clears both timing snapshots. Cross-core callback samples are excluded and flagged because the ESP32-S3 cycle counter is core-local. Report 3's elapsed cycles include interrupt and higher-priority preemption, so they are not exclusive CPU time. Its additional callback-to-metrics-lock-entry observation includes lock acquisition delay and preemption but stops before counter and histogram updates. Deadline classification therefore uses a lower-bound service estimate that excludes the rest of metrics collection and callback return. Service utilization is rounded up to the next whole permille, so any positive overrun is reported above the `<=1000` bin instead of being truncated into it. Both reports saturate wire-format fields and set a flag; the host returns INCONCLUSIVE for saturation and withholds affected percentiles. No host or physical timing measurements are claimed.
 
-Local compiled evidence is retained in [the matched-profile build receipt](evidence/perf-profile-build-receipt.json), [the instrumented profile descriptors](evidence/perf-descriptor-evidence.json), and [the control profile descriptors](evidence/perf-control-descriptor-evidence.json). These pin source revision `f6bd659737f10473f1223eda1655ae21a5f66910`, sdkconfig hashes, toolchains, image hashes, and HID layout.
+### HID Feature report 4: protocol v1
+
+Report ID `4` contains a fixed 60-byte payload. Offsets below start at the payload's version byte and exclude the HID report-ID prefix. All multi-byte integers are unsigned little-endian values.
+
+| Offset | Size | Field | Meaning |
+| ---: | ---: | --- | --- |
+| 0 | 1 | `version` | Protocol version, currently `1`. |
+| 1 | 1 | `core_mask_and_flags` | Bits 0–1 mark cores observed at callback start; bit 4 marks saturation; bit 7 marks a cross-core transition that was excluded and rebased. Other bits are reserved. |
+| 2 | 2 | `cpu_mhz` | Configured CPU frequency in MHz. |
+| 4 | 4 | `sample_rate_hz` | Audio sample rate. |
+| 8 | 4 | `nominal_interval_cycles` | Nominal callback interval in CPU cycles; 240 MHz × 1 ms is 240,000 cycles. |
+| 12 | 4 | `interval_count` | Number of accepted same-core, same-lifecycle intervals. |
+| 16 | 4 | `min_interarrival_cycles` | Minimum accepted callback-start interval; zero when no interval is available. |
+| 20 | 4 | `max_interarrival_cycles` | Maximum accepted callback-start interval. |
+| 24 | 4 | `max_absolute_deviation_cycles` | Largest absolute difference between an accepted interval and nominal. |
+| 28–59 | 32 | `interval_histogram[8]` | Eight little-endian `uint32` counts, one per ratio bucket below. |
+
+Each histogram sample is the difference between consecutive callback-entry CCOUNT values divided by `nominal_interval_cycles`, expressed in permille. The inclusive upper-bound buckets are `<=750`, `<=900`, `<=975`, `<=1025`, `<=1100`, `<=1500`, `<=2000`, and `>2000` permille. Reported percentiles use bucket upper bounds, so they are estimates rather than exact quantiles. The first callback after a counter reset or lifecycle-generation change seeds the next interval baseline and is not counted. Only same-core intervals are measured; cross-core transitions set bit 7 and rebase without subtracting core-local CCOUNT values. Unsigned subtraction handles one 32-bit CCOUNT wrap, but a gap of a full counter period is ambiguous (about 17.9 seconds at 240 MHz). Bucket thresholds are precomputed during initialization/reset, leaving at most seven 32-bit comparisons in the callback's locked interval update; this is a source-level optimization, not a measured cycle reduction. This is callback-start cadence only: it does not measure task-wake/release jitter, USB SOF timing, host timing, or USB delivery.
+
+### Current software qualification
+
+For the current local source state, pinned ESP-IDF 5.5.6 `perf` and `perf-control` builds PASS; focused native `trn01_callback_metrics_test` PASS; descriptor and normalized sdkconfig checks PASS; and the Windows utility Release build and offline `self-check` PASS. A broader local MSVC native-suite build failed on `<stdatomic.h>` compile errors in the unrelated `audio_core` target; the focused callback-metrics target passed. The compiled receipts and hosted results linked below remain historical evidence for source revision `f6bd659737f10473f1223eda1655ae21a5f66910`; they do not qualify this report 4 implementation. Physical firmware timing telemetry remains NOT-RUN because the serial ports are reserved.
+
+#### Rebuilt local profile comparison
+
+The current local `perf` and telemetry-disabled `perf-control` artifacts have these software build identities:
+
+| Artifact | Size | SHA-256 |
+| --- | ---: | --- |
+| `perf` application | 246,256 B | `61332e3877859b55dbc5af0abe99df3196519a933939f93c5c0c0519211cdea3` |
+| `perf-control` application | 244,304 B | `531ee25d841857360a5233bf75d1eb23e34ac18842a285056c3c32c58548999b` |
+| Bootloader | 20,416 B | `6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9` |
+| Partition table | 3,072 B | `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820` |
+
+Both application images passed local `esptool image_info`. Descriptor extraction found the same 261-byte configuration descriptor for both profiles; the HID report descriptor is 47 bytes in `perf` and 31 bytes in `perf-control`, with report 4's 480-bit Feature present only in `perf`. The normalized sdkconfig check passed. These are compiled-artifact checks and do not establish on-wire behavior.
+
+Static `idf.py size` comparison reports `perf` adds 1,864 Flash Code bytes, 96 Flash Data bytes and 176 DIRAM bytes over `perf-control`; IRAM is 16,384/16,384 bytes in both. The application image delta is 1,952 B. This is the combined static footprint of reports 3 and 4 versus telemetry-disabled control, not runtime cost and not report-4-only attribution. These results are software-only; no host timing measurement was made, and physical firmware timing telemetry remains NOT-RUN while the serial ports are reserved.
+
+Historical compiled evidence is retained in [the matched-profile build receipt](evidence/perf-profile-build-receipt.json), [the instrumented profile descriptors](evidence/perf-descriptor-evidence.json), and [the control profile descriptors](evidence/perf-control-descriptor-evidence.json). These pin source revision `f6bd659737f10473f1223eda1655ae21a5f66910`, sdkconfig hashes, toolchains, image hashes, and the earlier HID layout.
 
 The local Windows builds and hosted Linux builds for `perf` and `perf-control` use the same source revision and normalized sdkconfig. Their bootloader and partition images match byte-for-byte. Each app image has exactly 65 differing bytes: the embedded ELF SHA-256 at offset `0xb0`, plus the final 33-byte checksum and validation-hash trailer; all other app bytes match. All eight ELF load segments and fourteen allocated ELF sections match, although hosted ELF files include 140 additional bytes of debug metadata. Both local and hosted images pass `esptool image_info`. The exact hosted artifacts in [PR qualification run 47170186016](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47170186016) are canonical for physical qualification; their hashes and the full comparison are in the [profile build receipt](evidence/perf-profile-build-receipt.json).
 

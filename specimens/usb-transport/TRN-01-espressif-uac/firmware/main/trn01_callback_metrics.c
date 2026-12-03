@@ -7,6 +7,10 @@ const uint16_t trn01_callback_utilization_upper_permille[TRN01_CALLBACK_METRIC_B
     100u, 250u, 500u, 750u, 1000u, 1500u, 2000u, UINT16_MAX,
 };
 
+const uint16_t trn01_callback_interval_upper_permille[TRN01_CALLBACK_INTERVAL_BUCKETS] = {
+    750u, 900u, 975u, 1025u, 1100u, 1500u, 2000u, UINT16_MAX,
+};
+
 static void put_u16_le(uint8_t *output, uint16_t value)
 {
     output[0] = (uint8_t)value;
@@ -34,6 +38,16 @@ static uint32_t saturating_add_u32(trn01_callback_metrics_t *metrics,
 static uint16_t clamp_u16(uint64_t value)
 {
     return value > UINT16_MAX ? UINT16_MAX : (uint16_t)value;
+}
+
+static uint32_t saturating_interval_add(trn01_callback_interval_metrics_t *metrics,
+                                        uint32_t value, uint32_t increment)
+{
+    if (UINT32_MAX - value <= increment) {
+        metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_SATURATED_FLAG;
+        return UINT32_MAX;
+    }
+    return value + increment;
 }
 
 void trn01_callback_metrics_init(trn01_callback_metrics_t *metrics,
@@ -155,4 +169,135 @@ size_t trn01_callback_metrics_encode(const trn01_callback_metrics_t *metrics,
         put_u32_le(output + 28u + i * 4u, metrics->utilization_histogram[i]);
     }
     return TRN01_CALLBACK_METRIC_REPORT_BYTES;
+}
+
+void trn01_callback_interval_metrics_init(trn01_callback_interval_metrics_t *metrics,
+                                          uint32_t sample_rate_hz, uint32_t cpu_mhz,
+                                          uint32_t nominal_interval_us)
+{
+    if (metrics == NULL) {
+        return;
+    }
+    memset(metrics, 0, sizeof(*metrics));
+    metrics->sample_rate_hz = sample_rate_hz;
+    metrics->cpu_mhz = cpu_mhz;
+    metrics->nominal_interval_us = nominal_interval_us;
+    if (cpu_mhz > UINT16_MAX) {
+        metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_SATURATED_FLAG;
+    }
+    const uint64_t nominal_cycles = (uint64_t)cpu_mhz * nominal_interval_us;
+    if (nominal_cycles > UINT32_MAX) {
+        metrics->nominal_interval_cycles = UINT32_MAX;
+        metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_SATURATED_FLAG;
+    } else {
+        metrics->nominal_interval_cycles = (uint32_t)nominal_cycles;
+    }
+    for (size_t i = 0; i + 1u < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+        const uint64_t upper_cycles =
+            (uint64_t)metrics->nominal_interval_cycles * trn01_callback_interval_upper_permille[i] / 1000u;
+        metrics->interval_bucket_upper_cycles[i] =
+            upper_cycles > UINT32_MAX ? UINT32_MAX : (uint32_t)upper_cycles;
+    }
+}
+
+void trn01_callback_interval_metrics_reset(trn01_callback_interval_metrics_t *metrics)
+{
+    if (metrics == NULL) {
+        return;
+    }
+    const uint32_t sample_rate_hz = metrics->sample_rate_hz;
+    const uint32_t cpu_mhz = metrics->cpu_mhz;
+    const uint32_t nominal_interval_us = metrics->nominal_interval_us;
+    trn01_callback_interval_metrics_init(metrics, sample_rate_hz, cpu_mhz,
+                                         nominal_interval_us);
+}
+
+bool trn01_callback_metrics_generation_matches(uint32_t generation_at_start,
+                                               uint32_t generation_now)
+{
+    return generation_at_start == generation_now;
+}
+
+void trn01_callback_interval_metrics_record_start(trn01_callback_interval_metrics_t *metrics,
+                                                  uint32_t start_cycles,
+                                                  uint32_t lifecycle_generation,
+                                                  uint8_t start_core_id,
+                                                  uint32_t reset_generation_at_start,
+                                                  uint32_t reset_generation_now)
+{
+    if (metrics == NULL || !trn01_callback_metrics_generation_matches(
+            reset_generation_at_start, reset_generation_now)) {
+        // An in-flight callback that began before a counter reset cannot seed the new window.
+        return;
+    }
+
+    if (start_core_id < 2u) {
+        metrics->core_mask_and_flags |= (uint8_t)(1u << start_core_id);
+    } else {
+        metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG;
+    }
+
+    const bool had_previous = metrics->has_last_callback;
+    const bool same_generation = had_previous &&
+        lifecycle_generation == metrics->last_lifecycle_generation;
+    const bool same_core = had_previous && start_core_id == metrics->last_core_id &&
+        start_core_id < 2u;
+    if (had_previous && same_generation && same_core && metrics->nominal_interval_cycles != 0u) {
+        // Unsigned subtraction intentionally handles one CCOUNT wrap on a core.
+        const uint32_t interval_cycles = start_cycles - metrics->last_callback_start_cycles;
+        const uint32_t nominal_cycles = metrics->nominal_interval_cycles;
+        const uint32_t deviation_cycles = interval_cycles >= nominal_cycles ?
+            interval_cycles - nominal_cycles : nominal_cycles - interval_cycles;
+        if (metrics->interval_count == 0u || interval_cycles < metrics->min_interarrival_cycles) {
+            metrics->min_interarrival_cycles = interval_cycles;
+        }
+        if (interval_cycles > metrics->max_interarrival_cycles) {
+            metrics->max_interarrival_cycles = interval_cycles;
+        }
+        if (deviation_cycles > metrics->max_absolute_deviation_cycles) {
+            metrics->max_absolute_deviation_cycles = deviation_cycles;
+        }
+
+        size_t bucket = TRN01_CALLBACK_INTERVAL_BUCKETS - 1u;
+        for (size_t i = 0; i + 1u < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+            if (interval_cycles <= metrics->interval_bucket_upper_cycles[i]) {
+                bucket = i;
+                break;
+            }
+        }
+        metrics->interval_histogram[bucket] = saturating_interval_add(
+            metrics, metrics->interval_histogram[bucket], 1u);
+        metrics->interval_count = saturating_interval_add(metrics, metrics->interval_count, 1u);
+    } else if (had_previous && same_generation && !same_core) {
+        // CCOUNT is core-local: flag and rebase, never subtract across cores.
+        metrics->core_mask_and_flags |= TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG;
+    }
+
+    metrics->last_callback_start_cycles = start_cycles;
+    metrics->last_lifecycle_generation = lifecycle_generation;
+    metrics->last_core_id = start_core_id;
+    metrics->has_last_callback = true;
+}
+
+size_t trn01_callback_interval_metrics_encode(const trn01_callback_interval_metrics_t *metrics,
+                                             uint8_t *output, size_t output_capacity)
+{
+    if (metrics == NULL || output == NULL ||
+        output_capacity < TRN01_CALLBACK_INTERVAL_REPORT_BYTES) {
+        return 0;
+    }
+
+    output[0] = TRN01_CALLBACK_INTERVAL_REPORT_VERSION;
+    output[1] = metrics->core_mask_and_flags;
+    put_u16_le(output + 2, (uint16_t)(metrics->cpu_mhz > UINT16_MAX ? UINT16_MAX : metrics->cpu_mhz));
+    put_u32_le(output + 4, metrics->sample_rate_hz);
+    put_u32_le(output + 8, metrics->nominal_interval_cycles);
+    put_u32_le(output + 12, metrics->interval_count);
+    put_u32_le(output + 16, metrics->min_interarrival_cycles);
+    put_u32_le(output + 20, metrics->max_interarrival_cycles);
+    put_u32_le(output + 24, metrics->max_absolute_deviation_cycles);
+    for (size_t i = 0; i < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+        put_u32_le(output + 28u + i * 4u, metrics->interval_histogram[i]);
+    }
+    return TRN01_CALLBACK_INTERVAL_REPORT_BYTES;
 }

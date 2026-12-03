@@ -276,7 +276,7 @@ def main() -> int:
     if ac_controls != [0] or len(clocks) != 1 or clocks[0]["attributes"] != "0x01" or clocks[0]["controls"] != "0x05":
         raise ValueError(f"AudioControl/clock controls do not match the implemented fixed-rate clock: ac={ac_controls}, clock={clocks}")
     hid_layout = parse_hid_report_layout(hid_report)
-    expected_feature = {"3": 480} if args.profile == "perf" else {}
+    expected_feature = {"3": 480, "4": 480} if args.profile == "perf" else {}
     expected_hid_layout = {"input": {"2": 384}, "output": {"1": 64}, "feature": expected_feature}
     if hid_layout != expected_hid_layout:
         raise ValueError(f"Unexpected HID report payload layout: {hid_layout}")

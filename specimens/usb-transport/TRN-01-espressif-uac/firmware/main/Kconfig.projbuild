@@ -21,7 +21,7 @@ config TRN01_RENDER_SYN_R3
 endchoice
 
 config TRN01_CALLBACK_METRICS
-    bool "Expose callback budget telemetry over HID Feature report 3"
+    bool "Expose callback timing telemetry over HID Feature reports 3 and 4"
     default n
     help
         Measures capture callback work with the CPU cycle counter and reports

@@ -170,6 +170,163 @@ static void test_report_encoding(void)
     assert(trn01_callback_utilization_upper_permille[TRN01_CALLBACK_METRIC_BUCKETS - 1u] == UINT16_MAX);
 }
 
+static void test_interval_first_sample_generation_and_reset(void)
+{
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 240u, 1000u);
+    assert(metrics.nominal_interval_cycles == 240000u);
+
+    trn01_callback_interval_metrics_record_start(&metrics, 1000u, 7u, 1u, 0u, 0u);
+    assert(metrics.has_last_callback && metrics.interval_count == 0u);
+    trn01_callback_interval_metrics_record_start(&metrics, 241000u, 7u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 1u);
+    assert(metrics.min_interarrival_cycles == 240000u);
+    assert(metrics.max_interarrival_cycles == 240000u);
+    assert(metrics.max_absolute_deviation_cycles == 0u);
+    assert(metrics.interval_histogram[3] == 1u); /* 1000‰ is in the <=1025‰ bin. */
+
+    trn01_callback_interval_metrics_record_start(&metrics, 481000u, 8u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 1u); /* A generation change only seeds a new baseline. */
+    trn01_callback_interval_metrics_record_start(&metrics, 721000u, 8u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 2u);
+
+    trn01_callback_interval_metrics_reset(&metrics);
+    assert(metrics.sample_rate_hz == 48000u && metrics.cpu_mhz == 240u);
+    assert(metrics.nominal_interval_us == 1000u && metrics.nominal_interval_cycles == 240000u);
+    assert(metrics.interval_count == 0u && !metrics.has_last_callback);
+    assert(metrics.core_mask_and_flags == 0u);
+    for (size_t i = 0; i < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+        assert(metrics.interval_histogram[i] == 0u);
+    }
+}
+
+static void test_inflight_callback_cannot_seed_after_counter_reset(void)
+{
+    trn01_callback_metrics_t performance;
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_metrics_init(&performance, 48000u, 240u);
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 240u, 1000u);
+    if (trn01_callback_metrics_generation_matches(4u, 4u)) {
+        trn01_callback_metrics_record_work(&performance, 100u, 48u, 1u, 1u);
+        trn01_callback_interval_metrics_record_start(&metrics, 1000u, 7u, 1u, 4u, 4u);
+    }
+    assert(performance.callback_count == 1u && metrics.has_last_callback);
+
+    // A callback captured generation 4 at entry, then completes after reset to generation 5.
+    trn01_callback_metrics_reset(&performance);
+    trn01_callback_interval_metrics_reset(&metrics);
+    if (trn01_callback_metrics_generation_matches(4u, 5u)) {
+        trn01_callback_metrics_record_work(&performance, 100u, 48u, 1u, 1u);
+        trn01_callback_interval_metrics_record_start(&metrics, 241000u, 7u, 1u, 4u, 5u);
+    }
+    assert(performance.callback_count == 0u && performance.processed_frames == 0u);
+    assert(metrics.interval_count == 0u && !metrics.has_last_callback);
+
+    if (trn01_callback_metrics_generation_matches(5u, 5u)) {
+        trn01_callback_metrics_record_work(&performance, 100u, 48u, 1u, 1u);
+        trn01_callback_interval_metrics_record_start(&metrics, 481000u, 8u, 1u, 5u, 5u);
+    }
+    assert(metrics.interval_count == 0u && metrics.has_last_callback);
+    if (trn01_callback_metrics_generation_matches(5u, 5u)) {
+        trn01_callback_metrics_record_work(&performance, 100u, 48u, 1u, 1u);
+        trn01_callback_interval_metrics_record_start(&metrics, 721000u, 8u, 1u, 5u, 5u);
+    }
+    assert(performance.callback_count == 2u && performance.processed_frames == 96u);
+    assert(metrics.interval_count == 1u && metrics.min_interarrival_cycles == 240000u);
+}
+
+static void test_interval_wrap_cross_core_and_boundaries(void)
+{
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 1u, 1000u);
+
+    trn01_callback_interval_metrics_record_start(&metrics, 0xFFFFFF00u, 1u, 1u, 0u, 0u);
+    trn01_callback_interval_metrics_record_start(&metrics, 0x00000100u, 1u, 1u, 0u, 0u);
+    assert(metrics.interval_count == 1u);
+    assert(metrics.min_interarrival_cycles == 512u); /* Unsigned CCOUNT wrap. */
+    assert(metrics.max_absolute_deviation_cycles == 488u);
+    assert(metrics.interval_histogram[0] == 1u); /* 512 / 1000 = 512‰, <=750‰. */
+
+    trn01_callback_interval_metrics_record_start(&metrics, 0x000004E8u, 1u, 0u, 0u, 0u);
+    assert(metrics.interval_count == 1u); /* Never subtract core-local CCOUNT across CPUs. */
+    assert(metrics.core_mask_and_flags & TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG);
+    trn01_callback_interval_metrics_record_start(&metrics, 0x000008D0u, 1u, 0u, 0u, 0u);
+    assert(metrics.interval_count == 2u);
+    assert(metrics.interval_histogram[3] == 1u); /* Exactly 1000‰. */
+    assert(metrics.core_mask_and_flags == (0x03u | TRN01_CALLBACK_INTERVAL_CROSS_CORE_FLAG));
+}
+
+static void test_interval_bucket_boundaries_and_saturation(void)
+{
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 1u, 1000u);
+    static const uint32_t cycles[] = {750u, 900u, 975u, 1025u, 1100u, 1500u, 2000u, 2001u};
+    for (size_t i = 0; i + 1u < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+        assert(metrics.interval_bucket_upper_cycles[i] == cycles[i]);
+    }
+    uint32_t previous = 100u;
+    trn01_callback_interval_metrics_record_start(&metrics, previous, 1u, 1u, 0u, 0u);
+    for (size_t i = 0; i < sizeof(cycles) / sizeof(cycles[0]); ++i) {
+        previous += cycles[i];
+        trn01_callback_interval_metrics_record_start(&metrics, previous, 1u, 1u, 0u, 0u);
+        assert(metrics.interval_histogram[i] == 1u);
+    }
+    assert(metrics.interval_count == 8u);
+    assert(metrics.min_interarrival_cycles == 750u);
+    assert(metrics.max_interarrival_cycles == 2001u);
+    assert(metrics.max_absolute_deviation_cycles == 1001u);
+
+    metrics.interval_count = UINT32_MAX - 1u;
+    metrics.interval_histogram[7] = UINT32_MAX - 1u;
+    trn01_callback_interval_metrics_record_start(&metrics, previous + 2001u, 1u, 1u, 0u, 0u);
+    assert(metrics.interval_count == UINT32_MAX && metrics.interval_histogram[7] == UINT32_MAX);
+    assert(metrics.core_mask_and_flags & TRN01_CALLBACK_INTERVAL_SATURATED_FLAG); /* Exact UINT32_MAX boundary. */
+}
+
+static void test_interval_thresholds_clamp_when_nominal_saturates(void)
+{
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_interval_metrics_init(&metrics, 48000u, UINT16_MAX, UINT32_MAX);
+    assert(metrics.nominal_interval_cycles == UINT32_MAX);
+    assert(metrics.core_mask_and_flags & TRN01_CALLBACK_INTERVAL_SATURATED_FLAG);
+    assert(metrics.interval_bucket_upper_cycles[0] == 3221225471u);
+    assert(metrics.interval_bucket_upper_cycles[TRN01_CALLBACK_INTERVAL_BUCKETS - 2u] == UINT32_MAX);
+}
+
+static void test_interval_report_encoding(void)
+{
+    trn01_callback_interval_metrics_t metrics;
+    trn01_callback_interval_metrics_init(&metrics, 48000u, 240u, 1000u);
+    trn01_callback_interval_metrics_record_start(&metrics, 1000u, 2u, 1u, 0u, 0u);
+    trn01_callback_interval_metrics_record_start(&metrics, 241000u, 2u, 1u, 0u, 0u);
+    trn01_callback_interval_metrics_record_start(&metrics, 487240u, 2u, 1u, 0u, 0u);
+
+    uint8_t report[TRN01_CALLBACK_INTERVAL_REPORT_BYTES + 1u];
+    memset(report, 0xA5, sizeof(report));
+    assert(trn01_callback_interval_metrics_encode(&metrics, report,
+           sizeof(report) - 2u) == 0u);
+    assert(report[0] == 0xA5u);
+    assert(trn01_callback_interval_metrics_encode(&metrics, report,
+           sizeof(report)) == TRN01_CALLBACK_INTERVAL_REPORT_BYTES);
+    assert(report[0] == TRN01_CALLBACK_INTERVAL_REPORT_VERSION);
+    assert(report[1] == 0x02u);
+    assert(read_u16_le(report + 2) == 240u);
+    assert(read_u32_le(report + 4) == 48000u);
+    assert(read_u32_le(report + 8) == 240000u);
+    assert(read_u32_le(report + 12) == 2u);
+    assert(read_u32_le(report + 16) == 240000u);
+    assert(read_u32_le(report + 20) == 246240u);
+    assert(read_u32_le(report + 24) == 6240u);
+    assert(read_u32_le(report + 28u + 3u * 4u) == 1u);
+    assert(read_u32_le(report + 28u + 4u * 4u) == 1u);
+    static const uint16_t expected_bounds[TRN01_CALLBACK_INTERVAL_BUCKETS] = {
+        750u, 900u, 975u, 1025u, 1100u, 1500u, 2000u, UINT16_MAX,
+    };
+    for (size_t i = 0; i < TRN01_CALLBACK_INTERVAL_BUCKETS; ++i) {
+        assert(trn01_callback_interval_upper_permille[i] == expected_bounds[i]);
+    }
+}
+
 int main(void)
 {
     test_utilization_bins_and_deadline();
@@ -179,6 +336,12 @@ int main(void)
     test_long_run_counter_saturation_is_flagged();
     test_reset_keeps_profile_and_clears_counters();
     test_report_encoding();
-    puts("TRN-01 callback metrics tests: PASS");
+    test_interval_first_sample_generation_and_reset();
+    test_inflight_callback_cannot_seed_after_counter_reset();
+    test_interval_wrap_cross_core_and_boundaries();
+    test_interval_bucket_boundaries_and_saturation();
+    test_interval_thresholds_clamp_when_nominal_saturates();
+    test_interval_report_encoding();
+    puts("TRN-01 callback metric and interval tests: PASS");
     return 0;
 }
