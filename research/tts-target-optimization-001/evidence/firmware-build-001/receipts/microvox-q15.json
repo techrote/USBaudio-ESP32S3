@@ -1,0 +1,109 @@
+{
+  "schema": "techrote.tts-target-build-receipt/v1",
+  "disposition": "PASS_BUILD_ONLY",
+  "physicalExecution": "NOT-RUN",
+  "profile": "microvox-q15",
+  "engine": "microvox",
+  "tanhImplementation": "q15",
+  "generatedUtc": "2026-12-03T06:27:22.2375700Z",
+  "source": {
+    "candidateCommit": "40626e2adf9e8c58db4c3e81929655ced5bfd1eb",
+    "referenceCommit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+    "candidateInputs": {
+      "research/tts-target-optimization-001/.gitignore": "902666304eafd445d855b2e05e22882397221aeb2c6661313dd41fa38c9489cc",
+      "research/tts-target-optimization-001/firmware/CMakeLists.txt": "68379b9dbda8b8667051f96f7623c41bfa8632ea658f0d32849fb3cf34d5910e",
+      "research/tts-target-optimization-001/firmware/sdkconfig.defaults": "ab1b838bd01256bdc8963a14bd8a9c9d54bf91c6bc8b80b438a9941136977d4d",
+      "research/tts-target-optimization-001/firmware/dependencies.lock": "cb42493d38f477d268d3dd259c5cb9b3ce4b7a53fd9012fa514ddee1cc6c092c",
+      "research/tts-target-optimization-001/firmware/main/CMakeLists.txt": "e1e6b69823d8a84dc68845523147524a4755f0b999d3c24a06ce17e0c1474c8b",
+      "research/tts-target-optimization-001/firmware/main/engine_binding.c": "4943865d70d98981cc9ad61a6bb61117069afb4ea4ec9d2a034e2aaef529a462",
+      "research/tts-target-optimization-001/firmware/main/engine_binding_path.h.in": "0d1f72ac3585fde6850635a46c815e142e81693e4f417b51399ee52bbbfbf6a5",
+      "research/tts-target-optimization-001/firmware/main/idf_component.yml": "8b33863b7c6dac0f67eb6399b0889f30de8d6b1d8ff8ffe6c0e5462659bab735",
+      "research/tts-target-optimization-001/firmware/tools/build_target_profiles.ps1": "f6e1a988cc3a64876f6e7c696f551d9bdd425872b263d2c444f9567ef05bebe4",
+      "research/tts-target-optimization-001/tanh_q15.c": "d047e303a8f37eabd30d23f778a2fddd42539a6da6331cd30e7fb4043b44239b",
+      "research/tts-target-optimization-001/tanh_q15.h": "9a1cc39a8378196e7604ac1cd746396da5f9df00926207eadcf8d677e7eda2f3",
+      "research/tts-target-optimization-001/tanh_q15_table.inc": "9cbeb4b9994d5d9ca7e1b74a1164ab499c90912e9b5b35a5133e818bd03cb2cb"
+    },
+    "referenceInputs": {
+      "specimens/tts/TTS-01-microvox/firmware/main/engine_binding.c": "803bca631815a76beff415ebd87cc7cfa8338ac637efa85e1ca4728c487a29bd",
+      "specimens/tts/TTS-01-microvox/microvox.c": "dc7a58084aa9ac15430c5ce78d9877cd613c6e4cca8f2267164c04130ec80df5",
+      "specimens/tts/TTS-01-microvox/microvox.h": "537262ea53d2b3edd500227b5f9af48d217a80556d0e39a63a5d02ee143659b1",
+      "specimens/tts/TTS-01-microvox/tests/test_microvox.c": "9e5a3bd7ce2860626e8fa2d6f6a48ba4bf0733d6483c19958bf65ad8ad2f80fc",
+      "support/tts-frontend/tts_frontend.c": "d5848be21e8e1339620248e99f761be555334e29046a853ad48fbb8bc55ece38",
+      "support/tts-frontend/tts_frontend.h": "c552afdba1a1a6db99fe23f66b9fc3f9947c0956983ad47a436ff657fa0e4083",
+      "support/tts-uac-cdc/adapter.c": "98a5142b8aa853235faa36364cafd76e2f09972c57b0afcab2c6abbd6b040a5d",
+      "support/tts-uac-cdc/audio_queue.c": "bd63873b3d0f8db1a48284ac19956d9316634d9750d99f8d6df27f42d1cb620b",
+      "support/tts-uac-cdc/audio_queue.h": "5e1906d41428325c4bc668e9c4116a0b0394262212e691f78eebc660f2672353",
+      "support/tts-uac-cdc/component.cmake": "1377a2723772f0b50478973baee4e081c2aca14c29b5c5d5425eed83d5804d4f",
+      "support/tts-uac-cdc/engine_binding.h": "dff8269105c86320e47955df764a0bec16d202e611c29630907f4f8f49b10767",
+      "support/tts-uac-cdc/transport_core.c": "47dd131ee7ff7e5118e4bba09299d264827fb443ff9995fd4b9522dbc0b24804",
+      "support/tts-uac-cdc/transport_core.h": "b19dc4964afcecbb30fcff6472f7ff9b75034f66a45713f2f3a678aa77549ff3",
+      "support/tts-uac-cdc/tusb_config.h": "2e21db01a4c1467adfc53b125197bc179ef90f9a5e76d18f13fccde33a6b3f7e",
+      "support/tts-uac-cdc/usb_descriptors.c": "3e7f55c5471fe70bb7de2f732951b031bdc8a0e99497be261edf843446b6f36b"
+    }
+  },
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "tinyusbVersion": "0.19.0~3",
+    "tinyusbComponentHash": "a40b7f67df6ac254a4afd96c6401cc56f2059ae747d6d7e66b568bca53ad0edc"
+  },
+  "optimizationLinkProof": {
+    "linkWrapOption": true,
+    "wrapperSymbol": true,
+    "q15TableSymbol": true,
+    "wrapperUsesQ15Table": true,
+    "q15TableBytes": 1026,
+    "engineTanhRelocation": true
+  },
+  "sizes": {
+    "idfReportedImageBytes": 240011,
+    "applicationPartitionBytes": 1048576,
+    "flashCodeBytes": 124856,
+    "flashDataBytes": 48296,
+    "diramUsedBytes": 73787,
+    "diramFreeBytes": 267973,
+    "diramTotalBytes": 341760,
+    "iramUsedBytes": 16384,
+    "iramFreeBytes": 0,
+    "iramTotalBytes": 16384
+  },
+  "artifacts": {
+    "application": {
+      "bytes": 240128,
+      "sha256": "2f0f6a670883f47ef5c2048ac49701913a9ac488eb8efdfc56569a8e722ff602"
+    },
+    "bootloader": {
+      "bytes": 20464,
+      "sha256": "567e6a5df29f7cf3c272762926860cd6a410041b4b369ebd31f245cab0402f3d"
+    },
+    "partitionTable": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "elf": {
+      "bytes": 4574932,
+      "sha256": "5b968e0b550ba567bb1fd0e849c7fa4af4c147241ceb1b447b0f71a1ca98d2a7"
+    },
+    "map": {
+      "bytes": 3180779,
+      "sha256": "ded4192f43fdd6a34f27cbeb79928b03b2b096f94dacc88e41233cced74019fb"
+    },
+    "sdkconfig": {
+      "bytes": 76481,
+      "sha256": "2581384f38cb4fa33a73be32f23a6c0df6cf8746863f79284b5cf2e590c06445"
+    },
+    "sdkconfigHeader": {
+      "bytes": 50493,
+      "sha256": "12d0c866f757d70a6557d738f586e1cd7883fa3a3ff15f0632ec7b5afb3930ba"
+    },
+    "sizeReport": {
+      "bytes": 4313,
+      "sha256": "d2eb6cce810ce2d281236d20f85ddf40e3f5f25116a94f6f5e3c2e9fc259d604"
+    },
+    "componentSizeReport": {
+      "bytes": 44575,
+      "sha256": "0aa7296476594fde3808888d4780a03dc9a3a265a28040863aa2610fa1388470"
+    }
+  }
+}
