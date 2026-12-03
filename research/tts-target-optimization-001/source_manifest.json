@@ -3,16 +3,23 @@
   "reference_repository": "techrote/USBaudio-ESP32S3",
   "reference_pull_request": 30,
   "reference_branch_at_audit": "tts/tts-foundry-001",
-  "reference_commit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+  "reference_commit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3",
   "reference_files": {
     "support/tts-frontend/tts_frontend.c": "298567ef989b84934b2af2ce7758cd311bbcf4b1",
     "support/tts-frontend/tts_frontend.h": "17ac1ba70007fd7974c2f58ad3c9893250e97e99",
+    "support/tts-uac-cdc/adapter.c": "550f06ee3934f0ac8f50544651167e4b4db9066a",
+    "support/tts-uac-cdc/audio_queue.c": "4dd1f14921f9c7aa4806ec23bf42af489a32e441",
+    "support/tts-uac-cdc/audio_queue.h": "9b686707bdbaeb699060fa9ad8031bb702e1717d",
+    "support/tts-uac-cdc/component.cmake": "0f19daa478a6df380bd9ee728f9194056b234e63",
+    "support/tts-uac-cdc/transport_core.h": "b84ccc6bf61743583227db34b7d104c13167d8d9",
     "specimens/tts/TTS-01-microvox/microvox.c": "d641f31b3c202a4547d09f049c597f6a92f0f354",
     "specimens/tts/TTS-01-microvox/microvox.h": "c9109937f479ab1d36b2bf3cfe9c62c20217594f",
+    "specimens/tts/TTS-01-microvox/firmware/main/engine_binding.c": "ef38f9159fd69777d58463a21e520219f669b23d",
     "specimens/tts/TTS-02-lpc-speak/lpc_speak.c": "84bd535291e73f370b792dd3a6e0a9157fb2c438",
     "specimens/tts/TTS-02-lpc-speak/lpc_speak.h": "3047cfee12e61f74d0e00ea0c38ffe8b76905397",
+    "specimens/tts/TTS-02-lpc-speak/firmware/main/engine_binding.c": "da30d1bdf9ca799d18f438b397c4f0550f79a578",
     "tools/tts/corpus.txt": "dc36cc51256a9a0c0bb94db67bf86f19bd4546cb",
     "tools/tts/comparative_corpus.json": "6148846e3682acaea86df306d147e44e06832924"
   },
-  "implementation_rule": "Compile the exact pinned production translation units directly. The candidate build redirects tanhf calls at link time with GNU ld --wrap=tanhf; no transport or production source is copied or modified."
+  "implementation_rule": "Bind the exact pinned engine, frontend, adapter, queue, and transport source blobs. The host renderer compiles the engine/frontend translation units directly; the target integration uses the pinned PR #30 adapter. The candidate build redirects tanhf calls at link time with GNU ld --wrap=tanhf; no transport or production source is copied or modified."
 }

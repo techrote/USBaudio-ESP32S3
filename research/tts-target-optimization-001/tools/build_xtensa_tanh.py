@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         "source": {
             "repository": "https://github.com/techrote/USBaudio-ESP32S3",
             "harness_commit": git_text("rev-parse", "HEAD"),
-            "pinned_tts_reference_commit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+            "pinned_tts_reference_commit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3",
             "inputs": {
                 name: {"path": path.relative_to(HERE).as_posix(), "sha256": sha256(path)}
                 for name, path in inputs.items()

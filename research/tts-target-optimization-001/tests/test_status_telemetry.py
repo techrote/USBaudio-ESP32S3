@@ -27,7 +27,14 @@ def status_line(*, command_id: int = 1, host_ms: str = "", session: int = 1,
                 render_over_1ms: int = 0, underflows: int = 0,
                 render_max_us: int = 800, heap_free: int = 100000,
                 heap_largest: int = 90000, stack_synth: int = 2000,
-                stack_usb: int = 1000, state_bytes: int = 512) -> str:
+                stack_usb: int = 1000, state_bytes: int = 512,
+                status_version: int | None = None,
+                app_queue_depth_approx: int = 0,
+                app_queue_high_water_bound: int = 0,
+                packet_build_calls: int = 0, packet_build_total_us: int = 0,
+                packet_build_max_us: int = 0, packet_build_over_1ms: int = 0,
+                first_packet_calls: int = 0, first_packet_total_us: int = 0,
+                first_packet_max_us: int = 0, first_packet_pending: int = 0) -> str:
     fields = {
         "engine": engine, "session": session, "generation": generation, "active": active,
         "rate": rate, "pitch": pitch, "stress": stress, "voice": voice,
@@ -42,6 +49,20 @@ def status_line(*, command_id: int = 1, host_ms: str = "", session: int = 1,
         "heap_free": heap_free, "heap_largest": heap_largest, "stack_synth": stack_synth,
         "stack_usb": stack_usb, "state_bytes": state_bytes,
     }
+    if status_version is not None:
+        fields.update({
+            "status_version": status_version,
+            "app_queue_depth_approx": app_queue_depth_approx,
+            "app_queue_high_water_bound": app_queue_high_water_bound,
+            "packet_build_calls": packet_build_calls,
+            "packet_build_total_us": packet_build_total_us,
+            "packet_build_max_us": packet_build_max_us,
+            "packet_build_over_1ms": packet_build_over_1ms,
+            "say_phon_cmd_deq_to_first_app_packet_enq_calls": first_packet_calls,
+            "say_phon_cmd_deq_to_first_app_packet_enq_total_us": first_packet_total_us,
+            "say_phon_cmd_deq_to_first_app_packet_enq_max_us": first_packet_max_us,
+            "say_phon_first_packet_pending": first_packet_pending,
+        })
     prefix = f"{host_ms}ms " if host_ms else ""
     payload = " ".join(f"{key}={value}" for key, value in fields.items())
     return f"{prefix}OK id={command_id} STATUS {payload}\r\n"
@@ -59,6 +80,97 @@ class StatusTelemetryTests(unittest.TestCase):
 
     def test_non_status_transcript_line_is_ignored(self) -> None:
         self.assertIsNone(status.parse_status_line("123.4ms SEND STATUS\r\n"))
+
+    def test_status_v2_requires_all_fields_and_valid_queue_bounds(self) -> None:
+        valid = status_line(status_version=2).strip()
+        parsed = status.parse_status_line(valid)
+        self.assertIsNotNone(parsed)
+        assert parsed is not None
+        self.assertEqual(parsed.fields["status_version"], 2)
+
+        with self.assertRaisesRegex(status.StatusParseError, "missing STATUS v2 fields"):
+            status.parse_status_line(valid.replace("app_queue_depth_approx=0 ", ""))
+        with self.assertRaisesRegex(status.StatusParseError, "status_version must be"):
+            status.parse_status_line(valid.replace("status_version=2", "status_version=3"))
+        with self.assertRaisesRegex(status.StatusParseError, "app_queue_depth_approx must be"):
+            status.parse_status_line(valid.replace("app_queue_depth_approx=0", "app_queue_depth_approx=9"))
+        with self.assertRaisesRegex(status.StatusParseError, "app_queue_high_water_bound must be"):
+            status.parse_status_line(valid.replace("app_queue_high_water_bound=0", "app_queue_high_water_bound=9"))
+        with self.assertRaisesRegex(status.StatusParseError, "say_phon_first_packet_pending must be"):
+            status.parse_status_line(valid.replace("say_phon_first_packet_pending=0", "say_phon_first_packet_pending=2"))
+
+    def test_status_v2_reports_target_local_packet_and_queue_deltas(self) -> None:
+        before = status.parse_status_line(status_line(
+            status_version=2, host_ms="0", render_calls=0, render_total_us=0,
+            r100=0, r250=0, r500=0, r750=0, r1000=0, render_max_us=0,
+        ))
+        after = status.parse_status_line(status_line(
+            status_version=2, command_id=2, host_ms="20", render_calls=1,
+            render_total_us=80, render_max_us=80, r100=1, r250=0, r500=0,
+            r750=0, r1000=0, packet_build_calls=1, packet_build_total_us=120,
+            packet_build_max_us=120, packet_build_over_1ms=0,
+            first_packet_calls=1, first_packet_total_us=250,
+            first_packet_max_us=250, app_queue_depth_approx=4,
+            app_queue_high_water_bound=6,
+        ))
+        assert before is not None and after is not None
+        result = status.compare_status(before, after)
+        self.assertEqual(result["status"], "DELTA_VALID")
+        self.assertEqual(result["status_version"], 2)
+        self.assertEqual(result["packet_pipeline_deltas"], {
+            "calls": 1, "total_us": 120, "mean_us": 120,
+            "max_us_after": 120, "over_1ms": 0,
+            "consistent_with_render_calls": True,
+            "total_consistent_with_maximum": True,
+        })
+        self.assertEqual(result["first_app_packet_deltas"]["calls"], 1)
+        self.assertEqual(result["first_app_packet_deltas"]["total_us"], 250)
+        self.assertEqual(result["app_queue"]["depth_approx_after"], 4)
+        self.assertEqual(result["app_queue"]["high_water_bound"], 6)
+
+    def test_status_v2_rejects_impossible_packet_build_counts(self) -> None:
+        before = status.parse_status_line(status_line(
+            status_version=2, host_ms="0", render_calls=0, render_total_us=0,
+            r100=0, r250=0, r500=0, r750=0, r1000=0, render_max_us=0,
+        ))
+        impossible = status.parse_status_line(status_line(
+            status_version=2, command_id=2, render_calls=1, render_total_us=80,
+            render_max_us=80, r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=2,
+        ))
+        assert before is not None and impossible is not None
+        result = status.compare_status(before, impossible)
+        self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        self.assertFalse(result["packet_pipeline_deltas"]["consistent_with_render_calls"])
+
+    def test_status_v2_rejects_packet_totals_that_omit_new_maximum(self) -> None:
+        before = status.parse_status_line(status_line(
+            status_version=2, host_ms="0", render_calls=0, render_total_us=0,
+            r100=0, r250=0, r500=0, r750=0, r1000=0, render_max_us=0,
+        ))
+        short_packet_total = status.parse_status_line(status_line(
+            status_version=2, command_id=2, render_calls=1, render_total_us=80,
+            render_max_us=80, r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=1, packet_build_total_us=19,
+            packet_build_max_us=20,
+        ))
+        missing_over_deadline = status.parse_status_line(status_line(
+            status_version=2, command_id=2, render_calls=1, render_total_us=80,
+            render_max_us=80, r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=1, packet_build_total_us=1200,
+            packet_build_max_us=1200, packet_build_over_1ms=0,
+        ))
+        short_first_total = status.parse_status_line(status_line(
+            status_version=2, command_id=2, render_calls=1, render_total_us=80,
+            render_max_us=80, r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=1, packet_build_total_us=120,
+            packet_build_max_us=120, first_packet_calls=1,
+            first_packet_total_us=199, first_packet_max_us=200,
+        ))
+        assert before and short_packet_total and missing_over_deadline and short_first_total
+        for invalid in (short_packet_total, missing_over_deadline, short_first_total):
+            result = status.compare_status(before, invalid)
+            self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
 
     def test_missing_duplicate_and_invalid_fields_are_rejected(self) -> None:
         valid = status_line().strip()

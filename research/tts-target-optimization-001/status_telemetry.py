@@ -28,6 +28,24 @@ _COUNTER_FIELDS = (
     "render_over_1ms", "r100", "r250", "r500", "r750", "r1000", "clips",
     "fifo_short", "cancel",
 )
+_V2_COUNTER_FIELDS = (
+    "packet_build_calls", "packet_build_total_us", "packet_build_over_1ms",
+    "say_phon_cmd_deq_to_first_app_packet_enq_calls",
+    "say_phon_cmd_deq_to_first_app_packet_enq_total_us",
+)
+_V2_MAXIMUM_FIELDS = (
+    "packet_build_max_us",
+    "say_phon_cmd_deq_to_first_app_packet_enq_max_us",
+    "app_queue_high_water_bound",
+)
+_V2_REQUIRED_FIELDS = frozenset({
+    "status_version", "app_queue_depth_approx", "app_queue_high_water_bound",
+    "packet_build_calls", "packet_build_total_us", "packet_build_max_us",
+    "packet_build_over_1ms", "say_phon_cmd_deq_to_first_app_packet_enq_calls",
+    "say_phon_cmd_deq_to_first_app_packet_enq_total_us",
+    "say_phon_cmd_deq_to_first_app_packet_enq_max_us",
+    "say_phon_first_packet_pending",
+})
 _RENDER_BUCKETS = (
     ("r100", 0, 100),
     ("r250", 101, 250),
@@ -43,7 +61,7 @@ _REQUIRED_FIELDS = frozenset({
 })
 _STRING_FIELDS = frozenset({"engine"})
 _SIGNED_FIELDS = frozenset({"pitch"})
-_U32_FIELDS = frozenset(_REQUIRED_FIELDS - _STRING_FIELDS - _SIGNED_FIELDS)
+_U32_FIELDS = frozenset(_REQUIRED_FIELDS - _STRING_FIELDS - _SIGNED_FIELDS) | _V2_REQUIRED_FIELDS
 
 
 class StatusParseError(ValueError):
@@ -93,6 +111,18 @@ def parse_status_line(line: str) -> StatusSnapshot | None:
     missing = sorted(_REQUIRED_FIELDS - fields.keys())
     if missing:
         raise StatusParseError("missing STATUS fields: " + ", ".join(missing))
+    status_version = int(fields.get("status_version", 1))
+    if status_version not in (1, 2):
+        raise StatusParseError("status_version must be 1 or 2")
+    if status_version == 2:
+        missing_v2 = sorted(_V2_REQUIRED_FIELDS - fields.keys())
+        if missing_v2:
+            raise StatusParseError("missing STATUS v2 fields: " + ", ".join(missing_v2))
+        for name, maximum in (("app_queue_depth_approx", 8), ("app_queue_high_water_bound", 8)):
+            if not 0 <= int(fields[name]) <= maximum:
+                raise StatusParseError(f"{name} must be in 0..{maximum}")
+        if fields["say_phon_first_packet_pending"] not in (0, 1):
+            raise StatusParseError("say_phon_first_packet_pending must be 0 or 1")
     if fields["active"] not in (0, 1):
         raise StatusParseError("active must be 0 or 1")
     if fields["engine"] not in _SUPPORTED_ENGINES:
@@ -128,6 +158,10 @@ def _percentile_bucket(counts: dict[str, int], quantile: float) -> dict[str, int
 def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, object]:
     """Compare cumulative counters only within the same engine/control session."""
     left, right = before.fields, after.fields
+    status_version_before = int(left.get("status_version", 1))
+    status_version_after = int(right.get("status_version", 1))
+    if status_version_before != status_version_after:
+        raise ValueError("STATUS version changed between snapshots")
     if left["engine"] != right["engine"]:
         raise ValueError("engine changed between STATUS snapshots")
     if left["session"] != right["session"]:
@@ -148,6 +182,61 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
     for name in ("render_max_us", "cancel_app_max_packets"):
         if int(right[name]) < int(left[name]):
             raise ValueError(f"cumulative maximum {name} decreased; reset cannot be disambiguated")
+
+    v2_deltas: dict[str, int] = {}
+    if status_version_after == 2:
+        for name in _V2_COUNTER_FIELDS:
+            old, new = int(left[name]), int(right[name])
+            if new < old:
+                raise ValueError(f"counter {name} decreased; reset/wrap cannot be disambiguated")
+            v2_deltas[name] = new - old
+        for name in _V2_MAXIMUM_FIELDS:
+            if int(right[name]) < int(left[name]):
+                raise ValueError(f"cumulative maximum {name} decreased; reset cannot be disambiguated")
+
+    packet_build_calls = v2_deltas.get("packet_build_calls", 0)
+    packet_build_over_1ms = v2_deltas.get("packet_build_over_1ms", 0)
+    packet_build_max_increased = (
+        status_version_after == 2
+        and int(right["packet_build_max_us"]) > int(left["packet_build_max_us"])
+    )
+    packet_build_total_consistent = (
+        status_version_after != 2
+        or (
+            (packet_build_calls > 0 or v2_deltas["packet_build_total_us"] == 0)
+            and (not packet_build_max_increased
+                 or v2_deltas["packet_build_total_us"] >= int(right["packet_build_max_us"]))
+        )
+    )
+    packet_build_consistent = (
+        status_version_after != 2
+        or (packet_build_calls <= deltas["render_calls"]
+            and packet_build_over_1ms <= packet_build_calls
+            and (not packet_build_max_increased
+                 or int(right["packet_build_max_us"]) <= 1000
+                 or packet_build_over_1ms > 0)
+            and packet_build_total_consistent)
+    )
+    first_packet_calls = v2_deltas.get(
+        "say_phon_cmd_deq_to_first_app_packet_enq_calls", 0
+    )
+    first_packet_max_increased = (
+        status_version_after == 2
+        and int(right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"])
+        > int(left["say_phon_cmd_deq_to_first_app_packet_enq_max_us"])
+    )
+    first_packet_total_consistent = (
+        status_version_after != 2
+        or (
+            (first_packet_calls > 0 or v2_deltas[
+                "say_phon_cmd_deq_to_first_app_packet_enq_total_us"
+            ] == 0)
+            and (not first_packet_max_increased or v2_deltas[
+                "say_phon_cmd_deq_to_first_app_packet_enq_total_us"
+            ] >= int(right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"]))
+        )
+    )
+    v2_counters_consistent = packet_build_consistent and first_packet_total_consistent
 
     workload_fields = ("active", "rate", "pitch", "stress", "voice")
     workload_stable = (
@@ -237,12 +326,14 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
     return {
         "status": (
             "INCONCLUSIVE_COUNTER_INCONSISTENCY"
-            if not (histogram_consistent and total_consistent and maximum_consistent)
+            if not (histogram_consistent and total_consistent and maximum_consistent
+                    and v2_counters_consistent)
             else "INCONCLUSIVE_WORKLOAD_CHANGE"
             if not workload_stable
             else "DELTA_VALID"
         ),
         "engine": left["engine"],
+        "status_version": status_version_after,
         "session": left["session"],
         "generation_before": left["generation"],
         "generation_after": right["generation"],
@@ -254,6 +345,33 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
         "workload_control_events_before": before.workload_control_events,
         "workload_control_events_after": after.workload_control_events,
         "counter_deltas": deltas,
+        "packet_pipeline_deltas": ({
+            "calls": packet_build_calls,
+            "total_us": v2_deltas["packet_build_total_us"],
+            "mean_us": (
+                v2_deltas["packet_build_total_us"] / packet_build_calls
+                if packet_build_calls else None
+            ),
+            "max_us_after": right["packet_build_max_us"],
+            "over_1ms": packet_build_over_1ms,
+            "consistent_with_render_calls": packet_build_consistent,
+            "total_consistent_with_maximum": packet_build_total_consistent,
+        } if status_version_after == 2 else None),
+        "first_app_packet_deltas": ({
+            "calls": v2_deltas["say_phon_cmd_deq_to_first_app_packet_enq_calls"],
+            "total_us": v2_deltas["say_phon_cmd_deq_to_first_app_packet_enq_total_us"],
+            "max_us_after": right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"],
+            "total_consistent_with_maximum": first_packet_total_consistent,
+            "pending_before": left["say_phon_first_packet_pending"],
+            "pending_after": right["say_phon_first_packet_pending"],
+            "scope": "command dequeue to first matching packet enqueued in the application queue; not USB or host latency",
+        } if status_version_after == 2 else None),
+        "app_queue": ({
+            "depth_approx_before": left["app_queue_depth_approx"],
+            "depth_approx_after": right["app_queue_depth_approx"],
+            "high_water_bound": right["app_queue_high_water_bound"],
+            "high_water_semantics": "producer-side upper bound; may overstate actual peak under concurrent draining",
+        } if status_version_after == 2 else None),
         "render_histogram_calls": histogram_calls,
         "render_histogram_consistent_with_calls": histogram_consistent,
         "render_total_meets_histogram_minimum": total_meets_histogram_minimum,

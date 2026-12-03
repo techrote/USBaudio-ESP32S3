@@ -38,7 +38,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not identify the candidate source revisi
 $sourceDateEpoch = [int64]((& git -C $repoRoot show -s --format=%ct $candidateCommit).Trim())
 if ($LASTEXITCODE -ne 0 -or $sourceDateEpoch -le 0) { throw 'Could not read the candidate commit timestamp for SOURCE_DATE_EPOCH.' }
 
-if ($referenceCommit -ne 'beb2ec2848fc8a38d6114e6a23272c74b08365f1') {
+if ($referenceCommit -ne '56f01b9a0a1a11b73469cc58bc196d736e70adf3') {
     throw "Unexpected PR #30 reference commit: $referenceCommit"
 }
 if ($idfCommit -ne '880a203ae603d08a94d06aa01e0d6761958e5e9e') {

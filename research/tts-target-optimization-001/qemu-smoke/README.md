@@ -17,13 +17,13 @@ python "$env:IDF_PATH\tools\idf_tools.py" install qemu-xtensa
 . "$env:IDF_PATH\export.ps1"
 ```
 
-The harness rejects any ESP-IDF checkout except v5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e` and the PR #30 reference rejects any source revision except `beb2ec2848fc8a38d6114e6a23272c74b08365f1`. Record `qemu-system-xtensa --version` with each archived run; the qualification run in `qemu-smoke-001` used Espressif's `9.2.2 (esp_develop_9.2.2_20260417)` build.
+The harness rejects any ESP-IDF checkout except v5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e` and the PR #30 reference rejects any source revision except `56f01b9a0a1a11b73469cc58bc196d736e70adf3`. Record `qemu-system-xtensa --version` with each archived run; the original qualification in `qemu-smoke-001` used Espressif's `9.2.2 (esp_develop_9.2.2_20260417)` build and remains pinned to its historical PR #30 revision.
 
 For each engine/mode pair, set the profile environment and build in a fresh temporary directory:
 
 ```powershell
 $project = (Resolve-Path 'research\tts-target-optimization-001\qemu-smoke').Path
-$reference = (Resolve-Path 'C:\cyd-diviner\USBaudio-ESP32S3-pr30-reference').Path
+$reference = (Resolve-Path 'C:\path\to\clean\PR30-reference').Path
 $env:TTS_REFERENCE_ROOT = $reference
 $env:TTS_ENGINE = 'microvox'        # or lpc-speak
 $env:TTS_USE_Q15_TANH = 'OFF'       # or ON
