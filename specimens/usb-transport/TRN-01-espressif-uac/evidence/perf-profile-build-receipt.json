@@ -1,0 +1,94 @@
+{
+  "schema": "trn01-performance-profile-build-receipt-v1",
+  "evidenceClass": "LOCAL-SOFTWARE-BUILD",
+  "physicalQualification": "NOT_RUN",
+  "physicalQualificationNote": "Neither profile was flashed or exercised on hardware in this run.",
+  "generatedAtUtc": "2026-12-03T17:17:39Z",
+  "sourceCommit": "1c1736613d7b99b2004e59dc8714c42cb25f725a",
+  "sourceWorktreeCleanAtBuild": true,
+  "target": "esp32s3",
+  "espIdfVersion": "ESP-IDF v5.5.6",
+  "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "xtensaToolchain": "xtensa-esp-elf 14.2.0_20260121",
+  "esptool": "4.14.0",
+  "performanceProfiles": {
+    "perf-control": {
+      "sampleRateHz": 48000,
+      "format": "stereo PCM16",
+      "captureCallbackIntervalMs": 1,
+      "micTaskCore": 1,
+      "cpuMhz": 240,
+      "powerManagementEnabled": false,
+      "callbackMetricsEnabled": false,
+      "sdkconfigSha256": "d58a1c8a36f5a635da974850b5aeaa07a06fe380e940725d36e0d21b3f1a755e",
+      "descriptorEvidence": "perf-control-descriptor-evidence.json",
+      "artifacts": {
+        "trn01_uac.elf": {
+          "sizeBytes": 4211176,
+          "sha256": "182ccb9e3996314a7ab82cbddc846fbca5e9a4180eb61a0ed6ca70ba808cc6f5"
+        },
+        "bootloader/bootloader.bin": {
+          "sizeBytes": 20416,
+          "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+        },
+        "trn01_uac.bin": {
+          "sizeBytes": 244304,
+          "sha256": "f52283057e55726014c14d54be23c03c0d50a53b2fff9d10aeded94923f04e40"
+        },
+        "partition_table/partition-table.bin": {
+          "sizeBytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        }
+      }
+    },
+    "perf": {
+      "sampleRateHz": 48000,
+      "format": "stereo PCM16",
+      "captureCallbackIntervalMs": 1,
+      "micTaskCore": 1,
+      "cpuMhz": 240,
+      "powerManagementEnabled": false,
+      "callbackMetricsEnabled": true,
+      "sdkconfigSha256": "e917e3d8f26564eb4a61a8cf695c77fa7b41f027157171fabda6093ddc04e7f6",
+      "descriptorEvidence": "perf-descriptor-evidence.json",
+      "artifacts": {
+        "trn01_uac.elf": {
+          "sizeBytes": 4225960,
+          "sha256": "6a9587b6676115f85e27497726b22727a8e2468675741f6e423b13b8113a403a"
+        },
+        "bootloader/bootloader.bin": {
+          "sizeBytes": 20416,
+          "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+        },
+        "trn01_uac.bin": {
+          "sizeBytes": 245360,
+          "sha256": "0648b3bf6eb6c581697cd5c7f1fe09bc5d735cb64f282de7953cb126b5201a51"
+        },
+        "partition_table/partition-table.bin": {
+          "sizeBytes": 3072,
+          "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+        }
+      }
+    }
+  },
+  "comparison": {
+    "appImageSizeDifferenceBytes": 1056,
+    "appImageHashIdentical": false,
+    "bootloaderHashIdentical": true,
+    "partitionTableHashIdentical": true
+  },
+  "checks": {
+    "firmwareBuilds": "PASS",
+    "descriptorExtraction": "PASS",
+    "nativeCallbackMetricsTest": "PASS",
+    "windowsUtilityBuild": "PASS",
+    "windowsUtilityOfflineSelfCheck": "PASS",
+    "descriptorParserOfflineTest": "PASS",
+    "hostedCi": "NOT_RUN",
+    "physicalStreaming": "NOT_RUN"
+  },
+  "limitations": [
+    "The service-budget histogram is a partial lower-bound estimate: PCM-processing elapsed cycles plus callback-to-metrics-lock-entry delay; later metric updates, critical-section exit, callback return, USB bus delivery, host scheduling, and callback interarrival jitter are not measured.",
+    "Physical qualification is outstanding."
+  ]
+}
