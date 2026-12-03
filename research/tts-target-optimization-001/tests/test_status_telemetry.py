@@ -122,9 +122,12 @@ class StatusTelemetryTests(unittest.TestCase):
             "max_us_after": 120, "over_1ms": 0,
             "consistent_with_render_calls": True,
             "total_consistent_with_maximum": True,
+            "total_bounds_us": [120, 120],
         })
         self.assertEqual(result["first_app_packet_deltas"]["calls"], 1)
         self.assertEqual(result["first_app_packet_deltas"]["total_us"], 250)
+        self.assertEqual(result["first_app_packet_deltas"]["total_bounds_us"], [250, 250])
+        self.assertTrue(result["first_app_packet_deltas"]["calls_within_packet_build_calls"])
         self.assertEqual(result["app_queue"]["depth_approx_after"], 4)
         self.assertEqual(result["app_queue"]["high_water_bound"], 6)
 
@@ -171,6 +174,112 @@ class StatusTelemetryTests(unittest.TestCase):
         for invalid in (short_packet_total, missing_over_deadline, short_first_total):
             result = status.compare_status(before, invalid)
             self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+
+    def test_status_v2_rejects_impossible_packet_timing_intervals(self) -> None:
+        def snapshot(command_id: int, *, render_calls: int = 0,
+                     packet_calls: int = 0, packet_total_us: int = 0,
+                     packet_max_us: int = 0, packet_over_1ms: int = 0,
+                     first_packet_calls: int = 0, first_packet_total_us: int = 0,
+                     first_packet_max_us: int = 0) -> status.StatusSnapshot:
+            parsed = status.parse_status_line(status_line(
+                command_id=command_id, status_version=2,
+                render_calls=render_calls, render_total_us=80 * render_calls,
+                render_max_us=80 if render_calls else 0,
+                r100=render_calls, r250=0, r500=0, r750=0, r1000=0,
+                render_over_1ms=0,
+                packet_build_calls=packet_calls,
+                packet_build_total_us=packet_total_us,
+                packet_build_max_us=packet_max_us,
+                packet_build_over_1ms=packet_over_1ms,
+                first_packet_calls=first_packet_calls,
+                first_packet_total_us=first_packet_total_us,
+                first_packet_max_us=first_packet_max_us,
+            ))
+            assert parsed is not None
+            return parsed
+
+        invalid_intervals = (
+            # One 121-us packet cannot exceed the cumulative 120-us maximum.
+            (snapshot(1), snapshot(2, render_calls=1, packet_calls=1,
+                                  packet_total_us=121, packet_max_us=120)),
+            # Two >1-ms calls plus the newly observed 1200-us maximum require
+            # at least 2201 us, not 2200 us.
+            (snapshot(1, render_calls=1, packet_calls=1,
+                      packet_total_us=1000, packet_max_us=1000),
+             snapshot(2, render_calls=3, packet_calls=3,
+                      packet_total_us=3200, packet_max_us=1200,
+                      packet_over_1ms=2)),
+            # A >1-ms observation cannot coexist with an unchanged 1000-us max.
+            (snapshot(1, render_calls=1, packet_calls=1,
+                      packet_total_us=1000, packet_max_us=1000),
+             snapshot(2, render_calls=2, packet_calls=2,
+                      packet_total_us=2001, packet_max_us=1000,
+                      packet_over_1ms=1)),
+            # The over-1ms bucket cannot contain more samples than calls.
+            (snapshot(1), snapshot(2, render_calls=1, packet_calls=1,
+                                  packet_total_us=2400, packet_max_us=1200,
+                                  packet_over_1ms=2)),
+            # The first-packet total cannot exceed calls multiplied by max.
+            (snapshot(1), snapshot(2, render_calls=1, packet_calls=1,
+                                  packet_total_us=120, packet_max_us=120,
+                                  first_packet_calls=1, first_packet_total_us=251,
+                                  first_packet_max_us=250)),
+            # Each first-app-packet event follows a completed packet build.
+            (snapshot(1), snapshot(2, render_calls=1, packet_calls=1,
+                                  packet_total_us=120, packet_max_us=120,
+                                  first_packet_calls=2, first_packet_total_us=500,
+                                  first_packet_max_us=250)),
+        )
+        for before, after in invalid_intervals:
+            with self.subTest(before=before.raw_line, after=after.raw_line):
+                result = status.compare_status(before, after)
+                self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+                self.assertFalse(result["render_timing_summary_v2_counter_gate_pass"])
+                self.assertFalse(result["render_timing_summary_available"])
+
+    def test_status_v2_accepts_historical_maxima_and_zero_duration_samples(self) -> None:
+        before = status.parse_status_line(status_line(
+            status_version=2, render_calls=1, render_total_us=80,
+            render_max_us=80, r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=1, packet_build_total_us=1200,
+            packet_build_max_us=1200, packet_build_over_1ms=1,
+            first_packet_calls=1, first_packet_total_us=250,
+            first_packet_max_us=250,
+        ))
+        after = status.parse_status_line(status_line(
+            command_id=2, status_version=2, render_calls=2,
+            render_total_us=160, render_max_us=80,
+            r100=2, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=2, packet_build_total_us=2201,
+            packet_build_max_us=1200, packet_build_over_1ms=2,
+            first_packet_calls=2, first_packet_total_us=350,
+            first_packet_max_us=250,
+        ))
+        assert before is not None and after is not None
+        result = status.compare_status(before, after)
+        self.assertEqual(result["status"], "DELTA_VALID")
+        self.assertEqual(result["packet_pipeline_deltas"]["total_bounds_us"], [1001, 1200])
+        self.assertEqual(result["first_app_packet_deltas"]["total_bounds_us"], [0, 250])
+
+        zero_before = status.parse_status_line(status_line(
+            status_version=2, host_ms="0", render_calls=0,
+            render_total_us=0, render_max_us=0,
+            r100=0, r250=0, r500=0, r750=0, r1000=0,
+        ))
+        zero_after = status.parse_status_line(status_line(
+            status_version=2, command_id=2, host_ms="20", render_calls=1,
+            render_total_us=80, render_max_us=80,
+            r100=1, r250=0, r500=0, r750=0, r1000=0,
+            packet_build_calls=1, packet_build_total_us=0,
+            packet_build_max_us=0,
+            first_packet_calls=1, first_packet_total_us=0,
+            first_packet_max_us=0,
+        ))
+        assert zero_before is not None and zero_after is not None
+        zero_result = status.compare_status(zero_before, zero_after)
+        self.assertEqual(zero_result["status"], "DELTA_VALID")
+        self.assertEqual(zero_result["packet_pipeline_deltas"]["total_bounds_us"], [0, 0])
+        self.assertEqual(zero_result["first_app_packet_deltas"]["total_bounds_us"], [0, 0])
 
     def test_missing_duplicate_and_invalid_fields_are_rejected(self) -> None:
         valid = status_line().strip()

@@ -196,47 +196,96 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
 
     packet_build_calls = v2_deltas.get("packet_build_calls", 0)
     packet_build_over_1ms = v2_deltas.get("packet_build_over_1ms", 0)
-    packet_build_max_increased = (
-        status_version_after == 2
-        and int(right["packet_build_max_us"]) > int(left["packet_build_max_us"])
-    )
-    packet_build_total_consistent = (
-        status_version_after != 2
-        or (
-            (packet_build_calls > 0 or v2_deltas["packet_build_total_us"] == 0)
-            and (not packet_build_max_increased
-                 or v2_deltas["packet_build_total_us"] >= int(right["packet_build_max_us"]))
-        )
-    )
-    packet_build_consistent = (
-        status_version_after != 2
-        or (packet_build_calls <= deltas["render_calls"]
-            and packet_build_over_1ms <= packet_build_calls
-            and (not packet_build_max_increased
-                 or int(right["packet_build_max_us"]) <= 1000
-                 or packet_build_over_1ms > 0)
-            and packet_build_total_consistent)
-    )
     first_packet_calls = v2_deltas.get(
         "say_phon_cmd_deq_to_first_app_packet_enq_calls", 0
     )
-    first_packet_max_increased = (
-        status_version_after == 2
-        and int(right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"])
-        > int(left["say_phon_cmd_deq_to_first_app_packet_enq_max_us"])
-    )
-    first_packet_total_consistent = (
-        status_version_after != 2
-        or (
-            (first_packet_calls > 0 or v2_deltas[
-                "say_phon_cmd_deq_to_first_app_packet_enq_total_us"
-            ] == 0)
-            and (not first_packet_max_increased or v2_deltas[
-                "say_phon_cmd_deq_to_first_app_packet_enq_total_us"
-            ] >= int(right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"]))
+    packet_build_consistent = True
+    packet_build_total_consistent = True
+    packet_build_total_bounds_us: list[int] | None = None
+    first_packet_total_consistent = True
+    first_packet_total_bounds_us: list[int] | None = None
+    first_packet_calls_within_packet_build_calls = True
+
+    if status_version_after == 2:
+        packet_build_total_us = v2_deltas["packet_build_total_us"]
+        packet_build_max_before = int(left["packet_build_max_us"])
+        packet_build_max_after = int(right["packet_build_max_us"])
+        packet_build_max_increased = packet_build_max_after > packet_build_max_before
+
+        # The over-1ms counter is a disjoint duration bucket (>1000 us).
+        # The cumulative maximum bounds every interval sample from above.
+        packet_build_bucket_consistent = (
+            packet_build_over_1ms <= packet_build_calls
+            and (packet_build_over_1ms == 0 or packet_build_max_after > 1000)
+            and (
+                not packet_build_max_increased
+                or (
+                    packet_build_max_after > 1000
+                    and packet_build_over_1ms > 0
+                )
+                or (
+                    packet_build_max_after <= 1000
+                    and packet_build_calls > packet_build_over_1ms
+                )
+            )
         )
+        packet_build_total_min_us = packet_build_over_1ms * 1001
+        if packet_build_max_increased:
+            packet_build_total_min_us += (
+                packet_build_max_after - 1001
+                if packet_build_max_after > 1000
+                else packet_build_max_after
+            )
+        packet_build_non_over_calls = max(
+            0, packet_build_calls - packet_build_over_1ms
+        )
+        packet_build_total_max_us = (
+            packet_build_over_1ms * packet_build_max_after
+            + packet_build_non_over_calls * min(packet_build_max_after, 1000)
+        )
+        packet_build_total_bounds_us = [
+            packet_build_total_min_us, packet_build_total_max_us
+        ]
+        packet_build_total_consistent = (
+            packet_build_total_min_us <= packet_build_total_us
+            <= packet_build_total_max_us
+        )
+        packet_build_consistent = (
+            packet_build_calls <= deltas["render_calls"]
+            and packet_build_bucket_consistent
+            and packet_build_total_consistent
+        )
+
+        first_packet_total_us = v2_deltas[
+            "say_phon_cmd_deq_to_first_app_packet_enq_total_us"
+        ]
+        first_packet_max_before = int(
+            left["say_phon_cmd_deq_to_first_app_packet_enq_max_us"]
+        )
+        first_packet_max_after = int(
+            right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"]
+        )
+        first_packet_max_increased = first_packet_max_after > first_packet_max_before
+        first_packet_total_min_us = (
+            first_packet_max_after if first_packet_max_increased else 0
+        )
+        first_packet_total_max_us = first_packet_calls * first_packet_max_after
+        first_packet_total_bounds_us = [
+            first_packet_total_min_us, first_packet_total_max_us
+        ]
+        first_packet_total_consistent = (
+            first_packet_total_min_us <= first_packet_total_us
+            <= first_packet_total_max_us
+        )
+        first_packet_calls_within_packet_build_calls = (
+            first_packet_calls <= packet_build_calls
+        )
+
+    v2_counters_consistent = (
+        packet_build_consistent
+        and first_packet_total_consistent
+        and first_packet_calls_within_packet_build_calls
     )
-    v2_counters_consistent = packet_build_consistent and first_packet_total_consistent
 
     workload_fields = ("active", "rate", "pitch", "stress", "voice")
     workload_stable = (
@@ -310,7 +359,8 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
     render_percentiles = None
     mean_render_us = None
     if (histogram_consistent and total_consistent and maximum_consistent
-            and workload_stable and right["active"] == 1 and deltas["render_calls"] > 0):
+            and v2_counters_consistent and workload_stable
+            and right["active"] == 1 and deltas["render_calls"] > 0):
         bins = {name: deltas[name] for name, _, _ in _RENDER_BUCKETS}
         render_percentiles = {
             "p50": _percentile_bucket(bins, 0.50),
@@ -341,6 +391,9 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
         "workload_before": {name: left[name] for name in ("active", "rate", "pitch", "stress", "voice")},
         "workload_after": {name: right[name] for name in ("active", "rate", "pitch", "stress", "voice")},
         "render_timing_summary_available": render_percentiles is not None,
+        "render_timing_summary_v2_counter_gate_pass": (
+            v2_counters_consistent if status_version_after == 2 else None
+        ),
         "active_field_semantics": "tts_engine_binding_active; it does not indicate USB stream activity",
         "workload_control_events_before": before.workload_control_events,
         "workload_control_events_after": after.workload_control_events,
@@ -356,12 +409,15 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
             "over_1ms": packet_build_over_1ms,
             "consistent_with_render_calls": packet_build_consistent,
             "total_consistent_with_maximum": packet_build_total_consistent,
+            "total_bounds_us": packet_build_total_bounds_us,
         } if status_version_after == 2 else None),
         "first_app_packet_deltas": ({
             "calls": v2_deltas["say_phon_cmd_deq_to_first_app_packet_enq_calls"],
             "total_us": v2_deltas["say_phon_cmd_deq_to_first_app_packet_enq_total_us"],
             "max_us_after": right["say_phon_cmd_deq_to_first_app_packet_enq_max_us"],
             "total_consistent_with_maximum": first_packet_total_consistent,
+            "total_bounds_us": first_packet_total_bounds_us,
+            "calls_within_packet_build_calls": first_packet_calls_within_packet_build_calls,
             "pending_before": left["say_phon_first_packet_pending"],
             "pending_after": right["say_phon_first_packet_pending"],
             "scope": "command dequeue to first matching packet enqueued in the application queue; not USB or host latency",
