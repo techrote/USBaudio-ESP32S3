@@ -25,26 +25,29 @@
 #define VARIANT_NAME "float_reference"
 #endif
 
-static uint64_t monotonic_ns(void) {
+static int monotonic_ns(uint64_t *out_ns) {
+    if (!out_ns) return 0;
 #ifdef _WIN32
     static uint64_t frequency = 0u;
     LARGE_INTEGER counter;
     if (frequency == 0u) {
         LARGE_INTEGER f;
-        if (!QueryPerformanceFrequency(&f) || f.QuadPart <= 0) return 0u;
+        if (!QueryPerformanceFrequency(&f) || f.QuadPart <= 0) return 0;
         frequency = (uint64_t)f.QuadPart;
     }
-    if (!QueryPerformanceCounter(&counter) || counter.QuadPart < 0) return 0u;
+    if (!QueryPerformanceCounter(&counter) || counter.QuadPart < 0) return 0;
     {
         const uint64_t ticks = (uint64_t)counter.QuadPart;
-        return (ticks / frequency) * 1000000000u +
-               ((ticks % frequency) * 1000000000u) / frequency;
+        *out_ns = (ticks / frequency) * 1000000000u +
+                  ((ticks % frequency) * 1000000000u) / frequency;
     }
 #else
     struct timespec value;
-    if (clock_gettime(CLOCK_MONOTONIC, &value) != 0) return 0u;
-    return (uint64_t)value.tv_sec * 1000000000u + (uint64_t)value.tv_nsec;
+    if (clock_gettime(CLOCK_MONOTONIC, &value) != 0 || value.tv_sec < 0 ||
+        value.tv_nsec < 0 || value.tv_nsec >= 1000000000L) return 0;
+    *out_ns = (uint64_t)value.tv_sec * 1000000000u + (uint64_t)value.tv_nsec;
 #endif
+    return 1;
 }
 
 static int parse_int(const char *text, int low, int high, int *out) {
@@ -100,10 +103,27 @@ static int render_packets(const char *engine, const tts_plan_t *plan,
             microvox_init(&state, SAMPLE_RATE);
             if (!microvox_start(&state, plan, &settings)) { free(baseline); return 0; }
             for (uint64_t packet = 0u; packet < packet_count; ++packet) {
-                const uint64_t start = monotonic_ns();
+                uint64_t start, end;
+                if (!monotonic_ns(&start)) {
+                    fprintf(stderr, "monotonic clock read failed before packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
                 const size_t written = microvox_render(&state, samples, PACKET_FRAMES);
-                const uint64_t end = monotonic_ns();
-                if (written != PACKET_FRAMES || end < start) { free(baseline); return 0; }
+                if (!monotonic_ns(&end)) {
+                    fprintf(stderr, "monotonic clock read failed after packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
+                if (end < start) {
+                    fprintf(stderr, "monotonic clock regressed at packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
+                if (written != PACKET_FRAMES) { free(baseline); return 0; }
                 for (unsigned i = 0u; i < PACKET_FRAMES; ++i) {
                     if (!isfinite(samples[i])) { free(baseline); return 0; }
                 }
@@ -133,10 +153,27 @@ static int render_packets(const char *engine, const tts_plan_t *plan,
             lpc_speak_init(&state, SAMPLE_RATE);
             if (!lpc_speak_start(&state, plan, &settings)) { free(baseline); return 0; }
             for (uint64_t packet = 0u; packet < packet_count; ++packet) {
-                const uint64_t start = monotonic_ns();
+                uint64_t start, end;
+                if (!monotonic_ns(&start)) {
+                    fprintf(stderr, "monotonic clock read failed before packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
                 const size_t written = lpc_speak_render(&state, samples, PACKET_FRAMES);
-                const uint64_t end = monotonic_ns();
-                if (written != PACKET_FRAMES || end < start) { free(baseline); return 0; }
+                if (!monotonic_ns(&end)) {
+                    fprintf(stderr, "monotonic clock read failed after packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
+                if (end < start) {
+                    fprintf(stderr, "monotonic clock regressed at packet %llu\n",
+                            (unsigned long long)packet);
+                    free(baseline);
+                    return 0;
+                }
+                if (written != PACKET_FRAMES) { free(baseline); return 0; }
                 for (unsigned i = 0u; i < PACKET_FRAMES; ++i) {
                     if (!isfinite(samples[i])) { free(baseline); return 0; }
                 }

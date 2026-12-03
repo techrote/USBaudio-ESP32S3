@@ -243,7 +243,8 @@ def safe_id(value: str) -> str:
 
 
 def run_renderer(exe: Path, case: dict[str, Any], engine: str, rounds: int,
-                 warmups: int, work: Path) -> dict[str, Any]:
+                 warmups: int, work: Path,
+                 expected_variant: str | None = None) -> dict[str, Any]:
     stem = f"{safe_id(case['id'])}-{engine}"
     float_path = work / (stem + ".f32le")
     pcm_path = work / (stem + ".s16le")
@@ -267,14 +268,18 @@ def run_renderer(exe: Path, case: dict[str, Any], engine: str, rounds: int,
     float_samples = struct.unpack("<%df" % frame_count, float_raw)
     pcm_samples = struct.unpack("<%dh" % frame_count, pcm_raw)
     with timing_path.open("r", newline="", encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    expected_timing_rows = rounds * (frame_count // PACKET_FRAMES)
-    if len(rows) != expected_timing_rows:
-        raise ValueError(f"expected {expected_timing_rows} timed packets, got {len(rows)}")
-    timings = [int(row["render_ns"]) for row in rows]
-    if any(value < 0 for value in timings):
-        raise ValueError("negative packet timing")
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != ["variant", "round", "packet", "render_ns"]:
+            raise ValueError(f"unexpected renderer timing CSV header: {reader.fieldnames}")
+        rows = list(reader)
+    variant, timings = validate_timing_rows(
+        rows,
+        expected_variant=expected_variant,
+        expected_rounds=rounds,
+        packets_per_round=frame_count // PACKET_FRAMES,
+    )
     return {
+        "variant": variant,
         "float_samples": float_samples,
         "pcm_samples": pcm_samples,
         "frame_count": frame_count,
@@ -282,6 +287,50 @@ def run_renderer(exe: Path, case: dict[str, Any], engine: str, rounds: int,
         "timing_rows": rows,
         "wav_bytes": pcm_raw,
     }
+
+
+def validate_timing_rows(rows: list[dict[str, str]], expected_variant: str | None,
+                         expected_rounds: int, packets_per_round: int) -> tuple[str, list[int]]:
+    """Require a complete, correctly labeled timing trace in emission order."""
+    if expected_rounds < 1 or packets_per_round < 1:
+        raise ValueError("timing trace dimensions must be positive")
+    if expected_variant is not None and expected_variant not in VARIANTS:
+        raise ValueError(f"unknown expected timing variant: {expected_variant}")
+    expected_count = expected_rounds * packets_per_round
+    if len(rows) != expected_count:
+        raise ValueError(f"expected {expected_count} timed packets, got {len(rows)}")
+
+    variant: str | None = None
+    timings: list[int] = []
+    for row_index, row in enumerate(rows):
+        if None in row or any(row.get(field) is None for field in ("variant", "round", "packet", "render_ns")):
+            raise ValueError(f"incomplete timing row at index {row_index}")
+        row_variant = row["variant"]
+        if row_variant not in VARIANTS:
+            raise ValueError(f"unknown timing variant at row {row_index}: {row_variant}")
+        if variant is None:
+            variant = row_variant
+        elif row_variant != variant:
+            raise ValueError(f"mixed timing variants in trace: {variant} and {row_variant}")
+        if expected_variant is not None and row_variant != expected_variant:
+            raise ValueError(
+                f"timing variant mismatch: expected {expected_variant}, got {row_variant}"
+            )
+
+        expected_round, expected_packet = divmod(row_index, packets_per_round)
+        for field, expected in (("round", expected_round), ("packet", expected_packet)):
+            raw = row[field]
+            if not raw.isdecimal() or int(raw) != expected:
+                raise ValueError(
+                    f"unexpected {field} in timing row {row_index}: expected {expected}, got {raw!r}"
+                )
+        raw_timing = row["render_ns"]
+        if not raw_timing.isdecimal():
+            raise ValueError(f"invalid packet timing at row {row_index}: {raw_timing!r}")
+        timings.append(int(raw_timing))
+
+    assert variant is not None
+    return variant, timings
 
 
 def run_renderer_pair(ref_exe: Path, cand_exe: Path, case: dict[str, Any], engine: str,
@@ -299,7 +348,7 @@ def run_renderer_pair(ref_exe: Path, cand_exe: Path, case: dict[str, Any], engin
         for variant in variants:
             block = run_renderer(
                 executables[variant], case, engine, rounds=1,
-                warmups=warmups, work=work,
+                warmups=warmups, work=work, expected_variant=variant,
             )
             normalized_rows = [
                 {**row, "round": round_index} for row in block["timing_rows"]
@@ -307,7 +356,9 @@ def run_renderer_pair(ref_exe: Path, cand_exe: Path, case: dict[str, Any], engin
             execution_blocks.append({
                 "round": round_index,
                 "variant": variant,
-                "timing_rows": normalized_rows,
+                # The aggregated result below grows across later rounds; keep
+                # a separate list so exported blocks do not grow with it.
+                "timing_rows": list(normalized_rows),
             })
             previous = results.get(variant)
             if previous is None:

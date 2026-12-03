@@ -64,12 +64,13 @@ class MetricsTests(unittest.TestCase):
     def test_paired_renderer_retains_alternating_block_order(self) -> None:
         call_order: list[str] = []
 
-        def fake_renderer(exe, case, engine, rounds, warmups, work):
+        def fake_renderer(exe, case, engine, rounds, warmups, work, expected_variant=None):
             variant = "float_reference" if exe.name == "reference" else "q15_tanh_lut"
             call_order.append(variant)
             value = 10 if variant == "float_reference" else 20
             return {
                 "frame_count": 48,
+                "variant": variant,
                 "float_samples": (0.25,),
                 "pcm_samples": (8192,),
                 "timings_ns": [value],
@@ -95,6 +96,16 @@ class MetricsTests(unittest.TestCase):
             [block["variant"] for block in paired["execution_blocks"]], call_order
         )
         self.assertEqual(
+            [len(block["timing_rows"]) for block in paired["execution_blocks"]],
+            [1] * 8,
+        )
+        self.assertEqual(
+            [block["timing_rows"][0]["round"] for block in paired["execution_blocks"]],
+            [0, 0, 1, 1, 2, 2, 3, 3],
+        )
+        self.assertEqual(len(paired["float_reference"]["timing_rows"]), 4)
+        self.assertEqual(len(paired["q15_tanh_lut"]["timing_rows"]), 4)
+        self.assertEqual(
             [row["round"] for row in paired["float_reference"]["timing_rows"]],
             [0, 1, 2, 3],
         )
@@ -102,12 +113,13 @@ class MetricsTests(unittest.TestCase):
     def test_paired_renderer_rejects_nondeterministic_audio_between_blocks(self) -> None:
         calls = {"float_reference": 0, "q15_tanh_lut": 0}
 
-        def changing_renderer(exe, case, engine, rounds, warmups, work):
+        def changing_renderer(exe, case, engine, rounds, warmups, work, expected_variant=None):
             variant = "float_reference" if exe.name == "reference" else "q15_tanh_lut"
             calls[variant] += 1
             value = calls[variant]
             return {
                 "frame_count": 48,
+                "variant": variant,
                 "float_samples": (float(value),),
                 "pcm_samples": (value,),
                 "timings_ns": [1],
@@ -132,6 +144,60 @@ class MetricsTests(unittest.TestCase):
     def test_nonfinite_audio_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             run.audio_metrics([0.0, 1.0], [0.0, math.nan])
+
+    def test_timing_trace_rejects_missing_or_reordered_packets(self) -> None:
+        rows = [
+            {"variant": "float_reference", "round": "0", "packet": "0", "render_ns": "12"},
+            {"variant": "float_reference", "round": "0", "packet": "0", "render_ns": "13"},
+        ]
+        with self.assertRaisesRegex(ValueError, "unexpected packet"):
+            run.validate_timing_rows(
+                rows, expected_variant="float_reference", expected_rounds=1, packets_per_round=2
+            )
+
+    def test_timing_trace_rejects_mislabeled_variant(self) -> None:
+        rows = [
+            {"variant": "q15_tanh_lut", "round": "0", "packet": "0", "render_ns": "12"},
+        ]
+        with self.assertRaisesRegex(ValueError, "timing variant mismatch"):
+            run.validate_timing_rows(
+                rows, expected_variant="float_reference", expected_rounds=1, packets_per_round=1
+            )
+
+    def test_timing_trace_rejects_mixed_variants_and_malformed_duration(self) -> None:
+        mixed_variants = [
+            {"variant": "float_reference", "round": "0", "packet": "0", "render_ns": "12"},
+            {"variant": "q15_tanh_lut", "round": "0", "packet": "1", "render_ns": "13"},
+        ]
+        with self.assertRaisesRegex(ValueError, "mixed timing variants"):
+            run.validate_timing_rows(
+                mixed_variants, expected_variant=None, expected_rounds=1, packets_per_round=2
+            )
+
+        malformed_duration = [
+            {"variant": "float_reference", "round": "0", "packet": "0", "render_ns": "-1"},
+        ]
+        with self.assertRaisesRegex(ValueError, "invalid packet timing"):
+            run.validate_timing_rows(
+                malformed_duration, expected_variant="float_reference",
+                expected_rounds=1, packets_per_round=1,
+            )
+
+    def test_timing_trace_accepts_complete_rounds_and_preserves_raw_durations(self) -> None:
+        rows = [
+            # Equal clock readings are retained as zero-duration samples; the
+            # renderer now distinguishes those from an actual clock API error.
+            {"variant": "q15_tanh_lut", "round": "0", "packet": "0", "render_ns": "0"},
+            {"variant": "q15_tanh_lut", "round": "0", "packet": "1", "render_ns": "14"},
+            {"variant": "q15_tanh_lut", "round": "1", "packet": "0", "render_ns": "15"},
+            {"variant": "q15_tanh_lut", "round": "1", "packet": "1", "render_ns": "16"},
+        ]
+        self.assertEqual(
+            run.validate_timing_rows(
+                rows, expected_variant="q15_tanh_lut", expected_rounds=2, packets_per_round=2
+            ),
+            ("q15_tanh_lut", [0, 14, 15, 16]),
+        )
 
     def test_deterministic_table_generator_matches_checked_in_table(self) -> None:
         import importlib.util
