@@ -46,3 +46,19 @@ CC=gcc python3 research/tts-target-optimization-001/run.py \
 ```
 
 The hosted workflow repeats the deterministic tests and comparison with GCC and Clang. Inspect the report's scope labels before interpreting timings: embedded render time, first-audio latency, USB continuity, heap, stack, and flash execution all remain **NOT-RUN** until separately authorized physical evaluation.
+
+## Xtensa kernel object receipt
+
+The standalone Q1.15 kernel can also be compiled for ESP32-S3 with the ESP-IDF v5.5.6 Xtensa toolchain pinned to `esp-14.2.0_20260121`. This checks one object file only; it does not build or run firmware and does not access a board. On Windows PowerShell, set `IDF_TOOLS_PATH` to the ESP-IDF tools root if it is not already set, then run:
+
+```powershell
+$toolsRoot = if ($env:IDF_TOOLS_PATH) { $env:IDF_TOOLS_PATH } else { Join-Path $env:USERPROFILE '.espressif' }
+$toolchainBin = Join-Path $toolsRoot 'tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin'
+$receiptDir = Join-Path $env:TEMP 'tts-target-optimization-001'
+python research/tts-target-optimization-001/tools/build_xtensa_tanh.py `
+  --toolchain-bin $toolchainBin `
+  --out-dir (Join-Path $receiptDir 'object') `
+  --receipt (Join-Path $receiptDir 'receipt.json')
+```
+
+The receipt records the harness commit, build-script and kernel-input hashes, compiler identity, object hash, section sizes and relocation check. It fails if the object still references the Xtensa software float division helper `__divsf3`. The current reciprocal-multiply kernel compiles to 232 bytes of `.text` and 1,026 bytes of `.rodata`; the parent revision compiled with the same toolchain and flags was 288 bytes of `.text`. A `PASS_BUILD_ONLY` result is build evidence only; target execution, firmware integration, USB streaming and physical audio remain **NOT-RUN**.

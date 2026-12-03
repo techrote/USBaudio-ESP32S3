@@ -7,6 +7,8 @@
 #define TTS_TANH_Q15_MIN (-8.0f)
 #define TTS_TANH_Q15_MAX (8.0f)
 #define TTS_TANH_Q15_SCALE (32.0f)
+/* Constant-folded by C; multiplying avoids software float division per sample. */
+#define TTS_TANH_Q15_TO_UNIT (1.0f / 32767.0f)
 
 static const int16_t q15_table[TTS_TANH_Q15_COUNT] = {
 #include "tanh_q15_table.inc"
@@ -20,8 +22,8 @@ float tts_target_tanh_q15(float value) {
     const float position = (value - TTS_TANH_Q15_MIN) * TTS_TANH_Q15_SCALE;
     const unsigned index = (unsigned)position;
     const float fraction = position - (float)index;
-    const float left = (float)q15_table[index] / 32767.0f;
-    const float right = (float)q15_table[index + 1u] / 32767.0f;
+    const float left = (float)q15_table[index] * TTS_TANH_Q15_TO_UNIT;
+    const float right = (float)q15_table[index + 1u] * TTS_TANH_Q15_TO_UNIT;
     return left + fraction * (right - left);
 }
 
