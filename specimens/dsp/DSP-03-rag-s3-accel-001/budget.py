@@ -144,6 +144,51 @@ def expected_quality_counts():
     return {**{quality_id: 1 for quality_id in single}, **repeated}
 
 
+# Non-QUALITY gates in the pinned ESP32-S3 qualify.cpp profile. Loop
+# multiplicities are explicit so a capture cannot replace an omitted gate with
+# an unrelated passing CHECK and keep SUMMARY internally consistent.
+EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS = {
+    "q15_fullscale": 1,
+    "q15_limits": 1,
+    "aes3_aligned_dispatch": 5,
+    "aes3_refuse_misaligned_or_tail": 1,
+    "phase_wrap_and_block_state": 1,
+    "aes3_biquad_dispatch": 8,
+    "aes3_biquad_refuse_unpadded": 1,
+    "aes3_biquad_refuse_overlap": 1,
+    "aes3_dot_refuse_null": 1,
+    "aes3_fft_init": 1,
+    "decimator_dc": 1,
+    "decimator_nyquist": 1,
+    "fft_accept_power2": 5,
+    "aes3_fft_dispatch": 5,
+    "spectral_centroid_bin": 1,
+    "spectral_parseval": 1,
+    "fft_refuse_invalid_length": 1,
+    "life_seeded_equivalence": 1,
+    "life_blinker": 1,
+}
+
+
+def expected_check_counts(skipped_memory_pairs=0):
+    """Return pinned target CHECK multiplicities for this capture's SKIPs.
+
+    Each allocated (region, size) pair in memory_bench emits one
+    memory_dot_numeric CHECK. An explicit allocation SKIP emits no such CHECK.
+    """
+    memory_pair_count = len(expected_memory_workloads())
+    if not 0 <= skipped_memory_pairs <= memory_pair_count:
+        raise ValueError("Invalid number of skipped memory workload pairs")
+    counts = {
+        **expected_quality_counts(),
+        **EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS,
+    }
+    allocated_memory_pairs = memory_pair_count - skipped_memory_pairs
+    if allocated_memory_pairs:
+        counts["memory_dot_numeric"] = allocated_memory_pairs
+    return counts
+
+
 def validate_text(text):
     """Validate a captured ESP32-S3 stream and return its benchmark details.
 
@@ -332,6 +377,16 @@ def validate_text(text):
     unexpected_skips = set(skipped_by_key) - expected_skip_keys
     if unexpected_skips:
         raise ValueError(f"Unexpected target workload SKIP records: {sorted(unexpected_skips)}")
+
+    actual_check_counts = {check_id: len(values) for check_id, values in checks_by_id.items()}
+    required_check_counts = expected_check_counts(skipped_memory_pairs=len(skipped_by_key))
+    if actual_check_counts != required_check_counts:
+        missing_checks = required_check_counts.items() - actual_check_counts.items()
+        unexpected_checks = actual_check_counts.items() - required_check_counts.items()
+        raise ValueError(
+            f"CHECK inventory differs from target qualification gates; "
+            f"missing={sorted(missing_checks)}, unexpected={sorted(unexpected_checks)}"
+        )
 
     results = {}
     for key, samples in raw.items():

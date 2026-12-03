@@ -32,7 +32,7 @@ def percentile_fields(values):
 
 
 def synthetic_check_count():
-    return sum(budget.expected_quality_counts().values()) + 4
+    return sum(budget.expected_check_counts(skipped_memory_pairs=1).values())
 
 
 def valid_capture_lines():
@@ -53,13 +53,12 @@ def valid_capture_lines():
         status = "PASS" if maximum <= limit else "FAIL"
         lines.append(f"CHECK,{quality_id},{status},{maximum},{limit}")
         lines.append(f"QUALITY,{quality_id},512,{maximum},0,0,inf")
-    numeric_checks = [
-        "CHECK,decimator_dc,PASS,0,0.000001",
-        "CHECK,decimator_nyquist,PASS,0,0.000001",
-        "CHECK,spectral_centroid_bin,PASS,0,0.0001",
-        "CHECK,spectral_parseval,PASS,0,0.000001",
-    ]
-    lines.extend(numeric_checks)
+    non_quality_checks = {
+        **budget.EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS,
+        "memory_dot_numeric": len(budget.expected_memory_workloads()) - 1,
+    }
+    for check_id, count in non_quality_checks.items():
+        lines.extend(f"CHECK,{check_id},PASS,0,0" for _ in range(count))
 
     workloads = budget.expected_workloads() | set().union(*budget.expected_memory_workloads().values())
     skipped_memory = ("memory_psram", 32768)
@@ -73,7 +72,7 @@ def valid_capture_lines():
         c = percentile_fields(cycles)
         lines.append(f"BENCH,{benchmark_id},{block},{work_units},101," + ",".join(map(str, p)))
         lines.append(f"CYCLES,{benchmark_id},{block},{work_units},101," + ",".join(map(str, c)))
-    lines.extend((f"SUMMARY,{len(quality_pairs) + len(numeric_checks)},0", "END"))
+    lines.extend((f"SUMMARY,{synthetic_check_count()},0", "END"))
     return lines
 
 
@@ -155,6 +154,51 @@ class CaptureIntegrityTests(unittest.TestCase):
         self.assertEqual(details["configured_cpu_mhz"], 240)
         self.assertEqual(details["timer_resolution_ns"], 1000)
         self.assertEqual(details["skipped_workloads"], [["memory_psram", "32768", "allocation_unavailable"]])
+
+    def test_target_check_inventory_matches_pinned_qualifier(self):
+        source = (Path(__file__).resolve().parents[1] / "qualify.cpp").read_text(encoding="utf-8")
+        source_gate_ids = set(re.findall(r'\bgate\("([^"]+)"', source))
+        expected_non_quality_counts = {
+            "q15_fullscale": 1,
+            "q15_limits": 1,
+            "aes3_aligned_dispatch": 5,
+            "aes3_refuse_misaligned_or_tail": 1,
+            "phase_wrap_and_block_state": 1,
+            "aes3_biquad_dispatch": 8,
+            "aes3_biquad_refuse_unpadded": 1,
+            "aes3_biquad_refuse_overlap": 1,
+            "aes3_dot_refuse_null": 1,
+            "aes3_fft_init": 1,
+            "decimator_dc": 1,
+            "decimator_nyquist": 1,
+            "fft_accept_power2": 5,
+            "aes3_fft_dispatch": 5,
+            "spectral_centroid_bin": 1,
+            "spectral_parseval": 1,
+            "fft_refuse_invalid_length": 1,
+            "life_seeded_equivalence": 1,
+            "life_blinker": 1,
+        }
+        self.assertEqual(budget.EXPECTED_TARGET_NON_QUALITY_CHECK_COUNTS, expected_non_quality_counts)
+        self.assertEqual(
+            source_gate_ids,
+            set(expected_non_quality_counts) | {"memory_dot_numeric"},
+        )
+        self.assertEqual(budget.expected_check_counts(skipped_memory_pairs=0)["memory_dot_numeric"], 8)
+        self.assertEqual(budget.expected_check_counts(skipped_memory_pairs=1)["memory_dot_numeric"], 7)
+        self.assertNotIn("memory_dot_numeric", budget.expected_check_counts(skipped_memory_pairs=8))
+        self.assertEqual(synthetic_check_count(), 83)
+
+    def test_rejects_missing_target_check_replaced_by_arbitrary_pass(self):
+        lines = valid_capture_lines()
+        index = next(i for i, line in enumerate(lines) if line.startswith("CHECK,decimator_dc,"))
+        lines[index] = "CHECK,arbitrary_replacement,PASS,0,0"
+        self.assertRaisesRegex(
+            ValueError,
+            "CHECK inventory differs from target qualification gates",
+            budget.validate_text,
+            capture_text(lines),
+        )
 
     def test_accepts_repeated_target_quality_ids(self):
         details = budget.validate_text(capture_text())
@@ -249,12 +293,8 @@ class CaptureIntegrityTests(unittest.TestCase):
         lines = valid_capture_lines()
         raw_rows = [line for line in lines if line.startswith("RAW,")]
         remaining = [line for line in lines if not line.startswith("RAW,")]
-        bench_index = next(i for i, line in enumerate(remaining) if line.startswith("BENCH,"))
-        remaining[bench_index:bench_index] = [f"CHECK,extra_{index},PASS,0,0" for index in range(120)]
         cycle_index = next(i for i, line in enumerate(remaining) if line.startswith("CYCLES,"))
         remaining[cycle_index + 1:cycle_index + 1] = raw_rows
-        summary = next(i for i, line in enumerate(remaining) if line.startswith("SUMMARY,"))
-        remaining[summary] = f"SUMMARY,{synthetic_check_count() + 120},0"
         self.assertRaisesRegex(ValueError, "summary precedes RAW samples", budget.validate_text, capture_text(remaining))
 
     def test_rejects_elapsed_percentile_mismatch(self):
