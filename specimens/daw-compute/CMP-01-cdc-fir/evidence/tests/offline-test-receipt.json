@@ -1,0 +1,14 @@
+{
+  "specimen": "CMP-01",
+  "test_source_sha256": "62dd2d92900d969a2618922a7561b9adb8d8a2bc72c69b3b6321982d6f4a5309",
+  "python": "3.13.16",
+  "python_tests": {
+    "run": 17,
+    "failures": 0,
+    "errors": 0
+  },
+  "native_c_conformance": "NOT-RUN: native C compiler unavailable",
+  "started_unix": 1796271388.543026,
+  "host_execution_only": true,
+  "physical_usb_status": "NOT-RUN"
+}

@@ -1,0 +1,22 @@
+test_bad_response_crc_is_rejected (test_client.ClientTests.test_bad_response_crc_is_rejected) ... ok
+test_host_allows_only_declared_timeout_range (test_client.ClientTests.test_host_allows_only_declared_timeout_range) ... ok
+test_matches_reference_and_handles_partial_serial_reads (test_client.ClientTests.test_matches_reference_and_handles_partial_serial_reads) ... ok
+test_missing_response_has_bounded_deadline (test_client.ClientTests.test_missing_response_has_bounded_deadline) ... ok
+test_nonzero_device_status_is_not_reported_as_success (test_client.ClientTests.test_nonzero_device_status_is_not_reported_as_success) ... ok
+test_wrong_transaction_is_rejected (test_client.ClientTests.test_wrong_transaction_is_rejected) ... ok
+test_bounds_reject_empty_long_and_non_int16_vectors (test_protocol.ProtocolTests.test_bounds_reject_empty_long_and_non_int16_vectors) ... ok
+test_crc32_standard_check_value (test_protocol.ProtocolTests.test_crc32_standard_check_value) ... ok
+test_fir_response_count_is_checked (test_protocol.ProtocolTests.test_fir_response_count_is_checked) ... ok
+test_header_crc_detects_transaction_id_mutation (test_protocol.ProtocolTests.test_header_crc_detects_transaction_id_mutation) ... ok
+test_impulse_matches_fixed_q15_known_answer (test_protocol.ProtocolTests.test_impulse_matches_fixed_q15_known_answer) ... ok
+test_info_capability_vector_is_exact_and_self_checking (test_protocol.ProtocolTests.test_info_capability_vector_is_exact_and_self_checking) ... ok
+test_payload_crc_detects_corruption (test_protocol.ProtocolTests.test_payload_crc_detects_corruption) ... ok
+test_rejects_bad_magic_version_kind_reserved_and_truncation (test_protocol.ProtocolTests.test_rejects_bad_magic_version_kind_reserved_and_truncation) ... ok
+test_rejects_declared_oversize_response_without_allocating_it (test_protocol.ProtocolTests.test_rejects_declared_oversize_response_without_allocating_it) ... ok
+test_request_round_trip_preserves_transaction_and_binary_payload (test_protocol.ProtocolTests.test_request_round_trip_preserves_transaction_and_binary_payload) ... ok
+test_rounding_is_symmetric_around_zero (test_protocol.ProtocolTests.test_rounding_is_symmetric_around_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.021s
+
+OK

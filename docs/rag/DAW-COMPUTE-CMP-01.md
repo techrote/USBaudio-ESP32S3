@@ -3,6 +3,7 @@ id: CMP01-USB-BULK-001
 version: 0.1.0
 as_of: 2026-12-03
 status: draft-hold
+source_commit: 3b590a5f95cf449bb751a8bfa535c5ad0277f3c3
 ---
 
 # CMP01-USB-BULK-001 — CDC bulk Q15 compute specimen
