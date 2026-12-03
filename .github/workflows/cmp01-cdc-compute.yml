@@ -18,7 +18,7 @@ env:
   SPEC: specimens/daw-compute/CMP-01-cdc-fir
 jobs:
   offline-and-native:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -45,7 +45,7 @@ jobs:
           path: ${{ env.SPEC }}/evidence/tests/
 
   esp32s3-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container: espressif/idf:v5.5.6
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
