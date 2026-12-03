@@ -110,7 +110,8 @@ void trn01_callback_metrics_record_preupdate_observation(trn01_callback_metrics_
     }
 
     const uint64_t total_cycles = (uint64_t)elapsed_service_cycles + preupdate_observation_cycles;
-    const uint64_t utilization = (total_cycles * 1000u) / deadline_cycles;
+    // Round up so any positive overrun is classified above the on-time (<=1000‰) bin.
+    const uint64_t utilization = (total_cycles * 1000u + deadline_cycles - 1u) / deadline_cycles;
     const uint16_t utilization_permille = clamp_u16(utilization);
     if (utilization > UINT16_MAX) {
         metrics->core_mask_and_flags |= TRN01_CALLBACK_METRIC_SERVICE_BUDGET_SATURATED_FLAG;

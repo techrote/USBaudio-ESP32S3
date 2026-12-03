@@ -62,6 +62,25 @@ static void test_utilization_bins_and_deadline(void)
     assert(histogram_total == 10u);
 }
 
+static void test_deadline_utilization_rounds_up(void)
+{
+    trn01_callback_metrics_t metrics;
+    trn01_callback_metrics_init(&metrics, 48000u, 240u);
+
+    trn01_callback_metrics_record_work(&metrics, 239500u, 48u, 1u, 1u);
+    trn01_callback_metrics_record_preupdate_observation(&metrics, 239500u, 48u, 500u);
+    assert(metrics.deadline_misses == 0u);
+    assert(metrics.max_total_utilization_permille == 1000u);
+    assert(metrics.utilization_histogram[4] == 1u); /* Exact deadline belongs to <=1000‰. */
+
+    trn01_callback_metrics_record_work(&metrics, 239500u, 48u, 1u, 1u);
+    trn01_callback_metrics_record_preupdate_observation(&metrics, 239500u, 48u, 501u);
+    assert(metrics.deadline_misses == 1u);
+    assert(metrics.max_total_utilization_permille == 1001u);
+    assert(metrics.utilization_histogram[4] == 1u);
+    assert(metrics.utilization_histogram[5] == 1u); /* One cycle over belongs to <=1500‰. */
+}
+
 static void test_saturated_metric_fields_are_flagged(void)
 {
     trn01_callback_metrics_t metrics;
@@ -142,7 +161,7 @@ static void test_report_encoding(void)
     assert(read_u32_le(report + 12) == 48u);
     assert(read_u32_le(report + 16) == 12000u);
     assert(read_u32_le(report + 20) == 0u);
-    assert(read_u16_le(report + 24) == 50u); /* 12,080 / 240,000 = 50 permille. */
+    assert(read_u16_le(report + 24) == 51u); /* 12,080 / 240,000 rounds up to 51 permille. */
     assert(read_u16_le(report + 26) == 80u);
     assert(read_u32_le(report + 28) == 1u);
     for (size_t i = 1; i < TRN01_CALLBACK_METRIC_BUCKETS; ++i) {
@@ -154,6 +173,7 @@ static void test_report_encoding(void)
 int main(void)
 {
     test_utilization_bins_and_deadline();
+    test_deadline_utilization_rounds_up();
     test_cross_core_sample_is_flagged_and_excluded();
     test_saturated_metric_fields_are_flagged();
     test_long_run_counter_saturation_is_flagged();
