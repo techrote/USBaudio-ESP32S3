@@ -1,0 +1,52 @@
+{
+  "created_utc": "2026-12-03T03:00:38.078017+00:00",
+  "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
+  "qualification_scope": "Offline host/oracle and firmware-tool tests only; no physical USB qualification.",
+  "schema": "techrote.usbaudio.top01.offline-tests.v1",
+  "source_files": {
+    "firmware/tools/check_transport_budget.py": "082024937db0f26746dae1ce08c9d35113ff4fdff2d2284045f8289cf7d916c0",
+    "firmware/tools/extract_descriptors.py": "5c2deee72d72b6977e274fac0946936fa4702ffdc8cfe19783192fc9308448bb",
+    "firmware/tools/run_offline_tests.py": "e79309fd9252d5321b6d18f58bbf1116e6942d3ee487383996a95638ab6df817",
+    "firmware/tools/tests/test_extract_descriptors.py": "fa06f10c47acd7698bbb815f6eb5cc6132e602ae57f5540c444bcd3ad5768436",
+    "firmware/tools/tests/test_transport_budget.py": "d131845480f6cc96bde44b1fd2a9b79068f5f633d05b74be4aae4ddf3c00a5fd",
+    "host/packed24_oracle.py": "42e5129e391fa18009f576e3f5b2080b0652ab78d86d958eb3a6826b3efa4061",
+    "host/test_packed24_oracle.py": "365bd0f91d89489ee73d819141afa5f643b2a890b1199eb800d813487333f28d"
+  },
+  "source_revision": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "specimen": "TOP-01-packed24",
+  "suites": {
+    "firmware_tools": {
+      "command": [
+        "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\cyd-diviner\\USBaudio-ESP32S3-top-01\\specimens\\usb-topology\\TOP-01-packed24\\firmware\\tools\\tests",
+        "-v"
+      ],
+      "log": "evidence/tests/firmware_tools.log",
+      "log_sha256": "157a2d1ddf6dc535ac5d1e0470cb9895a4e33ab539749ec447c2df28f6734728",
+      "return_code": 0,
+      "tests_run": 16,
+      "verdict": "PASS"
+    },
+    "host_oracle": {
+      "command": [
+        "C:\\Users\\_\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\cyd-diviner\\USBaudio-ESP32S3-top-01\\specimens\\usb-topology\\TOP-01-packed24\\host",
+        "-v"
+      ],
+      "log": "evidence/tests/host_oracle.log",
+      "log_sha256": "142e83769440aea23c06b403af6fd3dc2d94bf01952d0d378600bf5b9bcd3ac3",
+      "return_code": 0,
+      "tests_run": 21,
+      "verdict": "PASS"
+    }
+  },
+  "verdict": "PASS"
+}

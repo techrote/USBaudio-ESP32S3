@@ -1,0 +1,100 @@
+{
+  "artifacts": {
+    "application_bin": {
+      "bytes": 212400,
+      "path": "evidence/build/packed24/top01_packed24.bin",
+      "sha256": "cf6dbf0976552ad788c4257ab6699163cde5463cf1b57ae43fa54f25ddd3fa54"
+    },
+    "compiled_descriptors": {
+      "bytes": 4946,
+      "path": "evidence/build/packed24/descriptors.json",
+      "sha256": "6cdd0f38f736a65d800a1675c5039f7d3f36ad53289c29e71d36533808b8c15c"
+    },
+    "dependencies_lock": {
+      "bytes": 1630,
+      "path": "firmware/dependencies.lock",
+      "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f"
+    },
+    "elf": {
+      "bytes": 4373460,
+      "path": "firmware/build-packed24/top01_packed24.elf",
+      "sha256": "e0e06e7a80c94afb840428f05d1e87c247d2b3932c90c48b62791c21d3e70acf"
+    },
+    "sdkconfig": {
+      "bytes": 77789,
+      "path": "firmware/sdkconfig.packed24",
+      "sha256": "b027c55c0b4bf99420d1734e79eb23234d01ec9a7e5674718d7053332ebe10c7"
+    },
+    "transport_budget": {
+      "bytes": 1186,
+      "path": "evidence/build/packed24/transport-budget.json",
+      "sha256": "dbcdbdd6fd6065dc988d0fa7d67fa7d867abac5569f5eb88bfd4907517d850cc"
+    }
+  },
+  "build_profile": "packed24",
+  "created_utc": "2026-12-03T03:07:20.832127+00:00",
+  "dependencies_lock_sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+  "physical_usb_claim": "NOT-RUN; descriptor ELF evidence is not an on-wire capture",
+  "profile": {
+    "channels": 2,
+    "sample_rate_hz": 48000,
+    "sequence_generator": false,
+    "subslot_bytes": 3,
+    "valid_bits": 24
+  },
+  "qualification": {
+    "build": "PASS",
+    "host_oracle": "NOT-RUN",
+    "physical_usb": "NOT-RUN"
+  },
+  "schema": "techrote.usbaudio.top01.build-receipt.v1",
+  "source": {
+    "base_revision": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+    "files": {
+      "README.md": "d6ec22dbd46c04ff47c521dbd3ca0952c3b9959eaec51448170f75681ae69b40",
+      "firmware/.gitignore": "6d86c015b10d7ed4433388f7954a6137c36e492aeb452aee08ca92bebec43d3f",
+      "firmware/CMakeLists.txt": "7f386c9f35e8aab137e101844c8e3ca37b74d93a2edb0635f89cce42f9c9c061",
+      "firmware/build.cmd": "9aa9b733f31f887c858e4dde6eb7473a07c126a74776f2ac83caa92bb7e421cb",
+      "firmware/dependencies.lock": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+      "firmware/main/CMakeLists.txt": "ecaed66cd427b4989a501f2362d41897bce46e94bf723087ba4b3b02662cf886",
+      "firmware/main/Kconfig.projbuild": "e28c518f19327df53f288fa96295ced0498906af6728c29d297d42ed26319c13",
+      "firmware/main/idf_component.yml": "ef2ad773651134921f91d0ca995220a06e7bdf73590e2f082277f8bd48d2415d",
+      "firmware/main/main.c": "7a1c6e22adbc0fa171aacbd66dcd14cfd05945191648393f5401b49188cd45db",
+      "firmware/main/top01_audio_core.c": "5f1af41b3f05b97d14e5af032ece0d28a400e82b123e24c7fa3551263e467644",
+      "firmware/main/top01_audio_core.h": "41e5dcdd5487331adab3dc41ea933e0c762f9ab7e44b146e2e6ff49f7defbc6c",
+      "firmware/main/tusb_config.h": "e546e884666be59d5feb4cbc1b665623f99cd72a2c1d4d239211a372ba5b9fbc",
+      "firmware/main/uac_descriptors.h": "76655a92e669b5c2a8a4b4592cb37029e49b6feb1e3a01b5c4a26952aec59cf6",
+      "firmware/main/usb_descriptors.c": "df46422bb6d62276865e1d969ee1f8da1ec5410cc20a08e64b016d459f9e99a1",
+      "firmware/main/usb_descriptors.h": "7ff00c52e281c40910395510064658741694594fd091db5a64d86f5c324debd6",
+      "firmware/patches/apply_uac_buffer_safety_patch.py": "c0570c3e7c62efca976bd4f06f1c9f983457bd542f094f5a8264f7ce27f8ba35",
+      "firmware/patches/apply_uac_bus_lifecycle_patch.py": "437568d37cc7b0b4fa197b7abb6e3718c50928bd375f263d841318f451466b72",
+      "firmware/patches/apply_uac_lifecycle_patch.py": "f4bb2a1e0449726c5a43d2b2e596c38ce736a1637107c46873f4f22ff0014f53",
+      "firmware/patches/apply_uac_usb_phy_result_patch.py": "0dc5c622a6bd8b0cf02de588ea0d65cdd370aac89390352bebef778a0a6bf1c5",
+      "firmware/sdkconfig.defaults": "7719c18a05b9d9c9da0d0767c741e735490675b4cfa9fdeb83fb0583be03fe19",
+      "firmware/sdkconfig.padded24-sequence.defaults": "4baa9ed3d8bd21ad4c9e276b08cc94940483cb0559716ccd9205540c8076af20",
+      "firmware/sdkconfig.padded24.defaults": "e75d15ea029a9cfac4815e0afd778b3e4b24bda10f1ab1ffaca51dd4695de812",
+      "firmware/sdkconfig.sequence.defaults": "644d98fe9e5953cf5bfdd63f1368516826fb627dce1bde06efeaca9d6c7eedc9",
+      "firmware/tools/check_transport_budget.py": "082024937db0f26746dae1ce08c9d35113ff4fdff2d2284045f8289cf7d916c0",
+      "firmware/tools/extract_descriptors.py": "5c2deee72d72b6977e274fac0946936fa4702ffdc8cfe19783192fc9308448bb",
+      "firmware/tools/run_offline_tests.py": "e79309fd9252d5321b6d18f58bbf1116e6942d3ee487383996a95638ab6df817",
+      "firmware/tools/tests/test_extract_descriptors.py": "fa06f10c47acd7698bbb815f6eb5cc6132e602ae57f5540c444bcd3ad5768436",
+      "firmware/tools/tests/test_transport_budget.py": "d131845480f6cc96bde44b1fd2a9b79068f5f633d05b74be4aae4ddf3c00a5fd",
+      "firmware/tools/write_build_receipt.py": "9d45a949e158bec739688adbf3682895e8ee7b71e25cb9c523b071175491b0c7",
+      "host/.gitignore": "6feaded4e28ea86e001a6751b4e3d960e8b7c31b9616ff9936b79297086e809b",
+      "host/packed24_oracle.py": "42e5129e391fa18009f576e3f5b2080b0652ab78d86d958eb3a6826b3efa4061",
+      "host/test_packed24_oracle.py": "365bd0f91d89489ee73d819141afa5f643b2a890b1199eb800d813487333f28d"
+    },
+    "repository": "https://github.com/techrote/USBaudio-ESP32S3",
+    "source_tree_sha256": "b08d0775f8beb0ab27f2f9615f27d66c8c854f97bf8581262b4c909821026b75"
+  },
+  "specimen": "TOP-01-packed24",
+  "toolchain": {
+    "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "idf_version": "5.5.6",
+    "main_compile_optimization_flags": [
+      "-O2"
+    ],
+    "optimization_kconfig": "PERF",
+    "target": "esp32s3"
+  }
+}

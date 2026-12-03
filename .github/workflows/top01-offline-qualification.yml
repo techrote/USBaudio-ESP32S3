@@ -1,0 +1,29 @@
+name: TOP-01 offline qualification
+on:
+  pull_request:
+    paths:
+      - 'specimens/usb-topology/TOP-01-packed24/**'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - 'docs/rag/USB-AUDIO-DSP-RESEARCH.md'
+      - '.github/workflows/top01-offline-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run oracle, descriptor and transport-budget tests
+        run: |
+          set -euxo pipefail
+          python3 --version
+          python3 specimens/usb-topology/TOP-01-packed24/firmware/tools/run_offline_tests.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: top01-offline-evidence
+          path: specimens/usb-topology/TOP-01-packed24/evidence/tests/

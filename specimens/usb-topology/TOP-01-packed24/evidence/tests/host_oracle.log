@@ -1,0 +1,26 @@
+test_cli_generate_and_verify_json (test_packed24_oracle.Packed24CliTests.test_cli_generate_and_verify_json) ... ok
+test_encoder_channel_fields_and_modulo (test_packed24_oracle.Packed24CliTests.test_encoder_channel_fields_and_modulo) ... ok
+test_identity_rejects_mismatch (test_packed24_oracle.Packed24IdentityTests.test_identity_rejects_mismatch) ... ok
+test_identity_rejects_non_frame_aligned_lengths (test_packed24_oracle.Packed24IdentityTests.test_identity_rejects_non_frame_aligned_lengths) ... ok
+test_identity_requires_exact_bytes (test_packed24_oracle.Packed24IdentityTests.test_identity_requires_exact_bytes) ... ok
+test_channel_swap_is_reported (test_packed24_oracle.Packed24SequenceTests.test_channel_swap_is_reported) ... ok
+test_duplicate_sample_is_reported (test_packed24_oracle.Packed24SequenceTests.test_duplicate_sample_is_reported) ... ok
+test_missing_tail_is_reported_as_truncated (test_packed24_oracle.Packed24SequenceTests.test_missing_tail_is_reported_as_truncated) ... ok
+test_nonzero_container_upper_byte_is_corrupt (test_packed24_oracle.Packed24SequenceTests.test_nonzero_container_upper_byte_is_corrupt) ... ok
+test_partial_stereo_frame_is_reported (test_packed24_oracle.Packed24SequenceTests.test_partial_stereo_frame_is_reported) ... ok
+test_reordered_samples_are_reported (test_packed24_oracle.Packed24SequenceTests.test_reordered_samples_are_reported) ... ok
+test_silence_is_rejected (test_packed24_oracle.Packed24SequenceTests.test_silence_is_rejected) ... ok
+test_skipped_sample_is_reported (test_packed24_oracle.Packed24SequenceTests.test_skipped_sample_is_reported) ... ok
+test_valid_sequence_with_leading_zero_prefill (test_packed24_oracle.Packed24SequenceTests.test_valid_sequence_with_leading_zero_prefill) ... ok
+test_wrapped_index_sequence (test_packed24_oracle.Packed24SequenceTests.test_wrapped_index_sequence) ... ok
+test_wrong_expected_start_is_rejected (test_packed24_oracle.Packed24SequenceTests.test_wrong_expected_start_is_rejected) ... ok
+test_padded_channel_swap_is_reported (test_packed24_oracle.Padded24Tests.test_padded_channel_swap_is_reported) ... ok
+test_padded_cli_generate_and_verify (test_packed24_oracle.Padded24Tests.test_padded_cli_generate_and_verify) ... ok
+test_padded_identity_requires_eight_byte_alignment (test_packed24_oracle.Padded24Tests.test_padded_identity_requires_eight_byte_alignment) ... ok
+test_padded_low_byte_padding_corruption_is_detected (test_packed24_oracle.Padded24Tests.test_padded_low_byte_padding_corruption_is_detected) ... ok
+test_padded_sequence_has_low_byte_padding_and_left_justified_samples (test_packed24_oracle.Padded24Tests.test_padded_sequence_has_low_byte_padding_and_left_justified_samples) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.321s
+
+OK

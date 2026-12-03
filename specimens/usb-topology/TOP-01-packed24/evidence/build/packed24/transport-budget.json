@@ -1,0 +1,41 @@
+{
+  "schema": "techrote.usbaudio.top01.transport-budget.v1",
+  "profile": "packed24",
+  "sample_rate_hz": 48000,
+  "channels": {
+    "playback": 2,
+    "capture": 2
+  },
+  "format": {
+    "valid_bits": 24,
+    "subslot_bytes": 3
+  },
+  "service_interval_ms": 1,
+  "max_sample_frames_per_interval": 49,
+  "endpoint_packet_bytes": {
+    "playback_out": 294,
+    "capture_in": 294,
+    "explicit_feedback": 4,
+    "aggregate_iso_payload": 592
+  },
+  "known_audio_fifo_bytes": {
+    "playback_out": 3234,
+    "capture_in": 6468,
+    "capture_in_fifo_packets": 22,
+    "application_frame_ring": 6144,
+    "aggregate": 15846,
+    "scope": "Pinned TinyUSB audio FIFOs plus TOP-01 application ring; excludes stacks and unrelated firmware allocations."
+  },
+  "limits": {
+    "per_endpoint_fs_iso_bytes": 1023,
+    "project_aggregate_iso_payload_bytes_per_frame": 900,
+    "project_known_audio_storage_bytes": 32768
+  },
+  "checks": {
+    "out_endpoint_within_fs_limit": true,
+    "in_endpoint_within_fs_limit": true,
+    "aggregate_iso_payload_within_project_limit": true,
+    "known_audio_storage_within_project_limit": true
+  },
+  "verdict": "PASS"
+}

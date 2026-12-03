@@ -1,0 +1,10 @@
+menu "TOP-01 packed-24 diagnostic"
+
+    config TOP01_CAPTURE_SEQUENCE
+        bool "Generate deterministic sequence on capture endpoint"
+        default n
+        help
+            Generate a low-level channel-unique sequence for offline capture
+            verification. Keep host monitoring disabled during this test.
+
+endmenu
