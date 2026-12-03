@@ -13,6 +13,27 @@ permissions:
 env:
   SPEC: specimens/dsp/DSP-03-rag-s3-accel-001
 jobs:
+  capture-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify corrupted target captures are rejected
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/source.txt
+          python3 "$SPEC/tests/run_tests.py" evidence/capture-integrity-tests.json | tee evidence/capture-integrity-tests.stdout.json
+          test "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["outcome"])' evidence/capture-integrity-tests.json)" = PASS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dsp03-capture-integrity
+          path: evidence/
   native:
     runs-on: ubuntu-latest
     strategy:
