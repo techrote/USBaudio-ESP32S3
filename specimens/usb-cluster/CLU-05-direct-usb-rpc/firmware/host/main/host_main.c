@@ -22,6 +22,7 @@
 #define CLU05_TRANSFER_EVENT_QUEUE_DEPTH 4u
 #define CLU05_HOST_RX_BYTES (((CLU05_FRAME_MAX_BYTES + CLU05_BULK_PACKET_BYTES - 1u) / CLU05_BULK_PACKET_BYTES) * CLU05_BULK_PACKET_BYTES)
 #define CLU05_HOST_TIMEOUT_MS 2000u
+#define CLU05_TRANSFER_RETIRE_TIMEOUT_MS 2000u
 #define CLU05_RUNS_PER_SIZE 25u
 #define CLU05_HOST_TASK_STACK 8192u
 #define CLU05_CLASS_TASK_STACK 6144u
@@ -319,7 +320,10 @@ static bool finish_transfer_pair(clu05_peer_t *peer, bool out_submitted, bool in
             break;
         }
         host_event_t event;
-        const TickType_t wait_ticks = pdMS_TO_TICKS((uint32_t)((remaining_us + 999) / 1000));
+        TickType_t wait_ticks = pdMS_TO_TICKS((uint32_t)((remaining_us + 999) / 1000));
+        if (wait_ticks == 0) {
+            wait_ticks = 1;
+        }
         if (xQueueReceive(s_transfer_events, &event, wait_ticks) != pdPASS) {
             drain_peer_gone_events(peer);
             break;
@@ -648,14 +652,29 @@ static bool run_benchmark(clu05_peer_t *peer)
     return true;
 }
 
-static void close_peer(clu05_peer_t *peer)
+static bool close_peer(clu05_peer_t *peer)
 {
     if (peer->out_inflight || peer->in_inflight) {
-        ESP_LOGE(TAG, "waiting for outstanding USB transfers to complete; if they remain stuck, disconnect the worker (IDF 5.5 has no per-transfer cancel API)");
+        /* finish_transfer_pair already halted/flushed these endpoints. Retain the
+         * transfer objects until the host stack posts their completion callbacks. */
+        ESP_LOGW(TAG, "waiting for flushed USB transfer callbacks before releasing buffers");
+        const int64_t deadline_us = esp_timer_get_time() +
+                                    (int64_t)CLU05_TRANSFER_RETIRE_TIMEOUT_MS * 1000;
         while (peer->out_inflight || peer->in_inflight) {
             drain_peer_gone_events(peer);
+            if (!peer->out_inflight && !peer->in_inflight) {
+                break;
+            }
+            const int64_t remaining_us = deadline_us - esp_timer_get_time();
+            if (remaining_us <= 0) {
+                break;
+            }
             host_event_t event;
-            if (xQueueReceive(s_transfer_events, &event, pdMS_TO_TICKS(250)) != pdPASS) {
+            TickType_t wait_ticks = pdMS_TO_TICKS((uint32_t)((remaining_us + 999) / 1000));
+            if (wait_ticks == 0) {
+                wait_ticks = 1;
+            }
+            if (xQueueReceive(s_transfer_events, &event, wait_ticks) != pdPASS) {
                 continue;
             }
             if (event.type == HOST_EVENT_TRANSFER_DONE && event.transfer == peer->out_transfer) {
@@ -664,6 +683,13 @@ static void close_peer(clu05_peer_t *peer)
                 peer->in_inflight = false;
             }
             drain_peer_gone_events(peer);
+        }
+        if (peer->out_inflight || peer->in_inflight) {
+            /* A submitted usb_transfer_t and its data buffer remain owned by the host
+             * stack until its completion callback runs. Never free them on timeout. */
+            ESP_LOGE(TAG, "transfer retirement timed out after %u ms; retaining peer resources and stopping host application",
+                     CLU05_TRANSFER_RETIRE_TIMEOUT_MS);
+            return false;
         }
     }
     if (peer->out_transfer != NULL) {
@@ -681,6 +707,7 @@ static void close_peer(clu05_peer_t *peer)
         (void)usb_host_device_close(peer->client, peer->device);
         peer->device = NULL;
     }
+    return true;
 }
 
 static void host_application_task(void *arg)
@@ -710,7 +737,11 @@ static void host_application_task(void *arg)
                  s_mismatches - mismatches_before, s_transfer_failures - failures_before,
                  heap_before, heap_after, largest_before, largest_after,
                  (unsigned)uxTaskGetStackHighWaterMark(NULL), s_host_event_overflow);
-        close_peer(&peer);
+        if (!close_peer(&peer)) {
+            ESP_LOGE(TAG, "USB host entered safe fail-stop; reset the host board to recover without freeing active transfers");
+            vTaskDelete(NULL);
+            return;
+        }
         if (!benchmark_ok) {
             ESP_LOGW(TAG, "peer session ended; reconnect worker to restart qualification run");
         }
