@@ -45,4 +45,4 @@ Useful controls are `--excitation {noise,impulse,pluck}`, `--seed`, `--feedback`
 
 The committed example is stereo PCM16 at 48 kHz, 192,000 frames / 4 seconds. The verifier recomputes the nonlinear render, its matched linear control, the comparison metrics and the tail probe, then checks the committed and newly generated WAV hashes and PCM bytes. Unit tests cover bounded output, deterministic seeds, nonlinear separation, the pluck envelope, maximum feedback tail handling, mute/retrigger, and invalid parameter rejection.
 
-See the [machine-readable host receipt](evidence/wld01-knotfield-seed42-4s.json) and [WLD-01 research note](../../../../docs/rag/WLD-01-NONLINEAR-FEEDBACK.md). Host execution is not a target or physical audio qualification. No USB enumeration, DAW routing, ESP-IDF build, firmware artifact or physical board trial is claimed.
+See the [machine-readable host receipt](evidence/wld01-knotfield-seed42-4s.json) and [WLD-01 research note](../../../docs/rag/WLD-01-NONLINEAR-FEEDBACK.md). Host execution is not a target or physical audio qualification. No USB enumeration, DAW routing, ESP-IDF build, firmware artifact or physical board trial is claimed.
