@@ -3,7 +3,11 @@ name: CLU-05 direct USB RPC
 on:
   pull_request:
     paths:
-      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/**'
+      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/CMakeLists.txt'
+      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/protocol/**'
+      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/tests/**'
+      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/firmware/**'
+      - 'specimens/usb-cluster/CLU-05-direct-usb-rpc/tools/**'
       - '.github/workflows/clu05-direct-usb-rpc.yml'
   workflow_dispatch:
 

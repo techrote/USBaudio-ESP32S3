@@ -77,6 +77,7 @@ static volatile uint32_t s_host_event_overflow;
 static volatile uint32_t s_transfer_failures;
 static volatile uint32_t s_mismatches;
 static volatile uint32_t s_jobs_complete;
+static volatile bool s_host_fail_stop_required;
 
 static bool enqueue_event(QueueHandle_t queue, const host_event_t *event)
 {
@@ -310,11 +311,8 @@ static bool finish_transfer_pair(clu05_peer_t *peer, bool out_submitted, bool in
     bool in_ok = !in_submitted;
     const int64_t deadline_us = esp_timer_get_time() + (int64_t)timeout_ms * 1000;
 
-    while ((!out_done || !in_done) && !peer->gone) {
+    while (!out_done || !in_done) {
         drain_peer_gone_events(peer);
-        if (peer->gone) {
-            break;
-        }
         const int64_t remaining_us = deadline_us - esp_timer_get_time();
         if (remaining_us <= 0) {
             break;
@@ -326,7 +324,7 @@ static bool finish_transfer_pair(clu05_peer_t *peer, bool out_submitted, bool in
         }
         if (xQueueReceive(s_transfer_events, &event, wait_ticks) != pdPASS) {
             drain_peer_gone_events(peer);
-            break;
+            continue;
         }
         if (event.type == HOST_EVENT_TRANSFER_DONE && event.transfer == peer->out_transfer) {
             out_done = true;
@@ -342,45 +340,16 @@ static bool finish_transfer_pair(clu05_peer_t *peer, bool out_submitted, bool in
     }
 
     if (!out_done || !in_done) {
-        /* ESP-IDF 5.5 exposes endpoint halt/flush rather than per-transfer cancellation. */
-        if (!peer->gone) {
-            ESP_LOGW(TAG, "RPC transfer deadline reached; flushing endpoints before reuse");
-            const uint8_t endpoints[] = { peer->endpoint_out, peer->endpoint_in };
-            for (size_t i = 0u; i < sizeof(endpoints); ++i) {
-                if (usb_host_endpoint_halt(peer->device, endpoints[i]) == ESP_OK) {
-                    (void)usb_host_endpoint_flush(peer->device, endpoints[i]);
-                }
-            }
-        }
-        const int64_t cancel_deadline_us = esp_timer_get_time() + 1000000;
-        while ((!out_done || !in_done) && !peer->gone && esp_timer_get_time() < cancel_deadline_us) {
-            host_event_t event;
-            if (xQueueReceive(s_transfer_events, &event, pdMS_TO_TICKS(100)) != pdPASS) {
-                drain_peer_gone_events(peer);
-                continue;
-            }
-            if (event.type == HOST_EVENT_TRANSFER_DONE && event.transfer == peer->out_transfer) {
-                out_done = true;
-                out_ok = event.transfer_status == USB_TRANSFER_STATUS_COMPLETED &&
-                         event.actual_bytes == peer->out_transfer->num_bytes;
-                peer->out_inflight = false;
-            } else if (event.type == HOST_EVENT_TRANSFER_DONE && event.transfer == peer->in_transfer) {
-                in_done = true;
-                in_ok = event.transfer_status == USB_TRANSFER_STATUS_COMPLETED;
-                peer->in_inflight = false;
-            }
-            drain_peer_gone_events(peer);
-        }
-        if (!peer->gone) {
-            (void)usb_host_endpoint_clear(peer->device, peer->endpoint_out);
-            (void)usb_host_endpoint_clear(peer->device, peer->endpoint_in);
-        }
-    }
-
-    if (!out_done || !in_done || peer->gone) {
         ++s_transfer_failures;
-        ESP_LOGE(TAG, "transfer cleanup incomplete out_done=%u in_done=%u gone=%u",
+        s_host_fail_stop_required = true;
+        /* Pinned ESP-IDF endpoint halt/flush/clear commands may block in the HCD. */
+        ESP_LOGE(TAG, "transfer deadline expired before callbacks retired OUT=%u IN=%u gone=%u; preserving active buffers",
                  (unsigned)out_done, (unsigned)in_done, (unsigned)peer->gone);
+        return false;
+    }
+    if (peer->gone) {
+        ++s_transfer_failures;
+        ESP_LOGW(TAG, "worker disconnected during RPC; all transfer callbacks retired");
         return false;
     }
     if (!out_ok || !in_ok) {
@@ -737,6 +706,11 @@ static void host_application_task(void *arg)
                  s_mismatches - mismatches_before, s_transfer_failures - failures_before,
                  heap_before, heap_after, largest_before, largest_after,
                  (unsigned)uxTaskGetStackHighWaterMark(NULL), s_host_event_overflow);
+        if (s_host_fail_stop_required) {
+            ESP_LOGE(TAG, "USB Host entered safe fail-stop; press RESET on the host board to recover; active transfer buffers were not freed");
+            vTaskDelete(NULL);
+            return;
+        }
         if (!close_peer(&peer)) {
             ESP_LOGE(TAG, "USB host entered safe fail-stop; reset the host board to recover without freeing active transfers");
             vTaskDelete(NULL);
