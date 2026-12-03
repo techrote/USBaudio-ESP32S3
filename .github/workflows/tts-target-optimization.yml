@@ -26,7 +26,6 @@ jobs:
         compiler: [gcc, clang]
     env:
       CC: ${{ matrix.compiler }}
-      OUT_DIR: ${{ runner.temp }}/tts-target-optimization-001
     steps:
       - name: Check out research harness
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -48,7 +47,7 @@ jobs:
         run: |
           python3 research/tts-target-optimization-001/run.py \
             --reference pr30-reference \
-            --out "$OUT_DIR" \
+            --out "$RUNNER_TEMP/tts-target-optimization-001" \
             --compiler "$CC" \
             --rounds 7
 
