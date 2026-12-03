@@ -34,14 +34,16 @@ This is a research substitution for the nonlinear saturation primitive. It does 
 
 ### Native Windows QPC run
 
-The hosted [Windows QPC job in run 47084716061](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) ran the harness on Windows Server 2022 with native `x86_64-w64-mingw32` UCRT64 GCC and GNU ld. The job verified that the float renderer imports `QueryPerformanceCounter` and `QueryPerformanceFrequency`, that the Q1.15 executable links the `tanhf` wrapper, and that the JSON report names the QPC clock. It measured 25 corpus cases and 653,457 48-frame render calls for each engine/variant aggregate.
+Two [Windows QPC jobs](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) and [run 47086371007](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47086371007) ran the harness on Windows Server 2022 with native `x86_64-w64-mingw32` UCRT64 GCC and GNU ld. Both jobs verified that the float renderer imports `QueryPerformanceCounter` and `QueryPerformanceFrequency`, that the Q1.15 executable links the `tanhf` wrapper, and that the report names the QPC clock. Each measured 25 corpus cases and 653,457 48-frame render calls per engine/variant aggregate.
 
-| Engine | Float p50 / p95 / p99 / max (µs) | Q1.15 p50 / p95 / p99 / max (µs) | p50 ratio |
-|---|---:|---:|---:|
-| MICROVOX | 0.9 / 1.4 / 1.6 / 182.8 | 0.7 / 1.1 / 1.3 / 193.8 | 1.29× |
-| LPC-SPEAK | 1.1 / 1.3 / 1.5 / 179.9 | 1.0 / 1.2 / 1.3 / 261.4 | 1.10× |
+| Run / source | Engine | Float p50 / p95 / p99 / max (µs) | Q1.15 p50 / p95 / p99 / max (µs) | p50 ratio |
+|---|---|---:|---:|---:|
+| 47084716061 / `a92be1e` | MICROVOX | 0.9 / 1.4 / 1.6 / 182.8 | 0.7 / 1.1 / 1.3 / 193.8 | 1.29× |
+| 47084716061 / `a92be1e` | LPC-SPEAK | 1.1 / 1.3 / 1.5 / 179.9 | 1.0 / 1.2 / 1.3 / 261.4 | 1.10× |
+| 47086371007 / `610f6f9` | MICROVOX | 1.3 / 1.8 / 2.0 / 176.0 | 1.0 / 1.5 / 1.7 / 193.9 | 1.30× |
+| 47086371007 / `610f6f9` | LPC-SPEAK | 1.6 / 1.8 / 2.0 / 237.8 | 1.3 / 1.6 / 1.8 / 93.6 | 1.23× |
 
-These pooled percentiles are descriptive; the per-render values include host timer/call overhead and samples within blocks are correlated. The observed upper percentiles improved, but the maximum host scheduling outlier increased for both engines. This supports only a Windows-host timing comparison, not ESP32-S3 execution speed, audio deadline capacity, USB continuity, or real-time behavior. The compact permanent result is [the Windows QPC receipt](evidence/host-windows-qpc/20261203-run-47084716061.json). The 30-day [workflow artifact bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) contains the host report, toolchain record, raw compressed timings, audio comparisons, and has artifact SHA-256 `2288b99db5ab9c4799ed976a1272cd643cc488013cb010d38548e0fe04961251`.
+Both paired host runs show lower Q1.15 pooled medians and upper percentiles, but the absolute timings and maximum outliers vary across runs. Per-render values include host timer/call overhead and samples within blocks are correlated. Treat these as descriptive Windows-host comparisons only, not ESP32-S3 speed, deadline capacity, USB continuity, or real-time behavior. The compact permanent results are in the [Windows QPC receipt](evidence/host-windows-qpc/20261203-windows-qpc-runs.json). The 30-day [run 47084716061 artifact bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) has SHA-256 `2288b99db5ab9c4799ed976a1272cd643cc488013cb010d38548e0fe04961251`; [run 47086371007](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47086371007) has SHA-256 `047f555698ac1e0002e425d3af341f19f90eed8721aefacfd79a235853e34f29`. Each bundle contains the host report, toolchain record, raw compressed timings, and audio comparisons.
 
 ## Reproduce
 

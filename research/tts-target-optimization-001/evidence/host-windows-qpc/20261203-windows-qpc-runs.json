@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "evidence_class": "HOSTED-CI",
+  "status": "PASS_HOST_ONLY",
+  "reference": {
+    "pull_request": 30,
+    "commit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1"
+  },
+  "host": {
+    "os": "Windows Server 2022",
+    "compiler_target": "x86_64-w64-mingw32",
+    "environment": "MSYS2 UCRT64",
+    "linker": "GNU ld",
+    "clock_api": "QueryPerformanceCounter/QueryPerformanceFrequency",
+    "validation": [
+      "float renderer imports QueryPerformanceCounter and QueryPerformanceFrequency",
+      "Q1.15 renderer exports the linked __wrap_tanhf wrapper",
+      "runner report identifies the Windows QPC clock and x86_64-w64-mingw32 target"
+    ]
+  },
+  "measurement": {
+    "sample_rate_hz": 48000,
+    "render_frames_per_call": 48,
+    "corpus_cases": 25,
+    "measured_calls_per_engine_variant": 653457,
+    "rounds_per_variant_per_pair": 7,
+    "percentile_method": "nearest-rank ceil(p*n)-1",
+    "percentiles_are_descriptive": true,
+    "timing_scope": "Windows host render-call duration including host timer/call overhead; not target timing"
+  },
+  "runs": [
+    {
+      "run_id": 47084716061,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061",
+      "head_commit": "a92be1eeff86df1f9b69c0d03ddc43cfc3c77421",
+      "workflow_conclusion": "success",
+      "windows_job_id": 144177567498,
+      "results_microseconds": {
+        "microvox": {
+          "float_reference": {"p50": 0.9, "p95": 1.4, "p99": 1.6, "max": 182.8},
+          "q15_tanh_lut": {"p50": 0.7, "p95": 1.1, "p99": 1.3, "max": 193.8},
+          "p50_speedup": 1.2857142857
+        },
+        "lpc_speak": {
+          "float_reference": {"p50": 1.1, "p95": 1.3, "p99": 1.5, "max": 179.9},
+          "q15_tanh_lut": {"p50": 1.0, "p95": 1.2, "p99": 1.3, "max": 261.4},
+          "p50_speedup": 1.1
+        }
+      },
+      "artifact": {
+        "name": "tts-target-optimization-001-windows-qpc",
+        "id": 15708195963,
+        "size_bytes": 32622361,
+        "sha256": "2288b99db5ab9c4799ed976a1272cd643cc488013cb010d38548e0fe04961251",
+        "expires_on": "2027-01-02",
+        "contents": ["host reports", "toolchain and host provenance", "compressed raw timing rows", "audio comparison WAV files"]
+      }
+    },
+    {
+      "run_id": 47086371007,
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47086371007",
+      "head_commit": "610f6f9232b2b388cdf166bab5155902f78b78e3",
+      "workflow_conclusion": "success",
+      "windows_job_id": 144183417511,
+      "results_microseconds": {
+        "microvox": {
+          "float_reference": {"p50": 1.3, "p95": 1.8, "p99": 2.0, "max": 176.0},
+          "q15_tanh_lut": {"p50": 1.0, "p95": 1.5, "p99": 1.7, "max": 193.9},
+          "p50_speedup": 1.3
+        },
+        "lpc_speak": {
+          "float_reference": {"p50": 1.6, "p95": 1.8, "p99": 2.0, "max": 237.8},
+          "q15_tanh_lut": {"p50": 1.3, "p95": 1.6, "p99": 1.8, "max": 93.6},
+          "p50_speedup": 1.2307692308
+        }
+      },
+      "artifact": {
+        "name": "tts-target-optimization-001-windows-qpc",
+        "id": 15709621607,
+        "size_bytes": 32486277,
+        "sha256": "047f555698ac1e0002e425d3af341f19f90eed8721aefacfd79a235853e34f29",
+        "expires_on": "2027-01-02",
+        "contents": ["host reports", "toolchain and host provenance", "compressed raw timing rows", "audio comparison WAV files"]
+      }
+    }
+  ],
+  "limitations": [
+    "No ESP32-S3 execution or target timing was measured.",
+    "No USB streaming, physical audio, first-audio latency, memory, or stack measurement was performed.",
+    "Samples inside measurement blocks are correlated; percentiles are descriptive rather than confidence bounds.",
+    "Absolute host timings varied across runs and maximums were unstable, consistent with host scheduling noise; do not infer target real-time capacity from them."
+  ]
+}
