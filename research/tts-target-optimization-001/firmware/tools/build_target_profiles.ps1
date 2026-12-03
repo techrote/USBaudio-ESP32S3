@@ -110,6 +110,10 @@ foreach ($engine in $Engines) {
             if (-not (Test-Path -LiteralPath $path)) { throw "$profile output missing: $path" }
         }
         if (-not (Test-Path -LiteralPath $sdkconfigHeaderPath)) { throw "$profile generated sdkconfig header is missing." }
+        $descriptorValidator = Join-Path $repoRoot 'research\tts-target-optimization-001\firmware\tools\verify_usb_descriptors.py'
+        $descriptorProofPath = Join-Path $buildRoot 'usb-descriptor-proof.json'
+        & python $descriptorValidator --bin $imagePath --engine $engine --json-output $descriptorProofPath
+        if ($LASTEXITCODE -ne 0) { throw "$profile USB descriptor validation failed." }
         $requiredSdkconfigSettings = @(
             'CONFIG_APP_REPRODUCIBLE_BUILD=y',
             'CONFIG_COMPILER_HIDE_PATHS_MACROS=y',
@@ -165,6 +169,7 @@ foreach ($engine in $Engines) {
         $files = [ordered]@{}
         foreach ($entry in @(
             @{ name = 'application'; path = $imagePath },
+            @{ name = 'usbDescriptorProof'; path = $descriptorProofPath },
             @{ name = 'bootloader'; path = $bootPath },
             @{ name = 'partitionTable'; path = $partitionPath },
             @{ name = 'elf'; path = $elfPath },
@@ -228,7 +233,8 @@ foreach ($engine in $Engines) {
             'research/tts-target-optimization-001/firmware/main/engine_binding.c',
             'research/tts-target-optimization-001/firmware/main/engine_binding_path.h.in',
             'research/tts-target-optimization-001/firmware/main/idf_component.yml',
-            'research/tts-target-optimization-001/firmware/tools/build_target_profiles.ps1'
+            'research/tts-target-optimization-001/firmware/tools/build_target_profiles.ps1',
+            'research/tts-target-optimization-001/firmware/tools/verify_usb_descriptors.py'
         )
         if ($useQ15) {
             $candidateInputPaths += @(

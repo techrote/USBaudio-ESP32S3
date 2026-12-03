@@ -40,7 +40,7 @@ jobs:
           path: pr30-reference
           fetch-depth: 1
 
-      - name: Check deterministic table and Python metrics
+      - name: Check deterministic table, metrics and USB descriptor fixtures
         run: |
           python3 research/tts-target-optimization-001/generate_tanh_q15_table.py --check
           python3 -m unittest discover -s research/tts-target-optimization-001/tests -v
@@ -168,6 +168,11 @@ jobs:
           cp "$build_dir/config/sdkconfig.h" "$evidence_dir/sdkconfig.h"
           cp "$build_dir/build.ninja" "$evidence_dir/build.ninja"
 
+          python3 "$GITHUB_WORKSPACE/research/tts-target-optimization-001/firmware/tools/verify_usb_descriptors.py" \
+            --bin "$evidence_dir/$app.bin" \
+            --engine "$TTS_ENGINE" \
+            --json-output "$evidence_dir/usb-descriptor-proof.json"
+
           xtensa-esp32s3-elf-nm -a -S "$elf" > "$evidence_dir/elf-symbols.txt"
           if [ "$TTS_ENGINE" = microvox ]; then
             engine_object_name=microvox.c.obj
@@ -255,6 +260,7 @@ jobs:
           artifacts = (
               "size.txt", "size-components.txt", "build.log", "build.ninja", "sdkconfig",
               "sdkconfig.h", "bootloader.bin", "partition-table.bin",
+              "usb-descriptor-proof.json",
               f"tts_target_optimization_{mode}.elf", f"tts_target_optimization_{mode}.bin",
               f"tts_target_optimization_{mode}.map",
           )
