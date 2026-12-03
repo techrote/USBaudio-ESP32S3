@@ -25,7 +25,9 @@ def status_line(*, command_id: int = 1, host_ms: str = "", session: int = 1,
                 render_total_us: int = 4000, r100: int = 2, r250: int = 4,
                 r500: int = 2, r750: int = 1, r1000: int = 1,
                 render_over_1ms: int = 0, underflows: int = 0,
-                render_max_us: int = 800) -> str:
+                render_max_us: int = 800, heap_free: int = 100000,
+                heap_largest: int = 90000, stack_synth: int = 2000,
+                stack_usb: int = 1000, state_bytes: int = 512) -> str:
     fields = {
         "engine": engine, "session": session, "generation": generation, "active": active,
         "rate": rate, "pitch": pitch, "stress": stress, "voice": voice,
@@ -37,8 +39,8 @@ def status_line(*, command_id: int = 1, host_ms: str = "", session: int = 1,
         "render_over_1ms": render_over_1ms, "r100": r100, "r250": r250,
         "r500": r500, "r750": r750, "r1000": r1000, "clips": 0,
         "fifo_short": 0, "cancel": 0, "cancel_app_max_packets": 0,
-        "heap_free": 100000, "heap_largest": 90000, "stack_synth": 2000,
-        "stack_usb": 1000, "state_bytes": 512,
+        "heap_free": heap_free, "heap_largest": heap_largest, "stack_synth": stack_synth,
+        "stack_usb": stack_usb, "state_bytes": state_bytes,
     }
     prefix = f"{host_ms}ms " if host_ms else ""
     payload = " ".join(f"{key}={value}" for key, value in fields.items())
@@ -205,6 +207,86 @@ class StatusTelemetryTests(unittest.TestCase):
         report = status.analyze_lines(transcript)
         self.assertEqual(report["status"], "PASS_PARSE_ONLY")
         self.assertIn("on-wire USB delivery", report["comparisons"][0]["scope"])
+
+    def test_resource_summary_reports_sampled_heap_minima_and_stack_bytes(self) -> None:
+        report = status.analyze_lines([
+            status_line(command_id=1, host_ms="1.000", render_calls=0,
+                        render_total_us=0, r100=0, r250=0, r500=0, r750=0,
+                        r1000=0, render_max_us=0, heap_free=100000,
+                        heap_largest=90000, stack_synth=2200, stack_usb=1100),
+            status_line(command_id=2, host_ms="101.000", heap_free=81000,
+                        heap_largest=70000, stack_synth=1700, stack_usb=800),
+            status_line(command_id=3, host_ms="201.000", heap_free=86000,
+                        heap_largest=74000, stack_synth=1800, stack_usb=850),
+        ])
+        self.assertEqual(report["status"], "PASS_PARSE_ONLY")
+        resource = report["resource_samples"][0]
+        self.assertEqual(resource["snapshot_count"], 3)
+        self.assertEqual(resource["host_status_span_ms"], 200.0)
+        self.assertEqual(resource["heap_free_min_observed_bytes"], 81000)
+        self.assertEqual(resource["heap_largest_min_observed_bytes"], 70000)
+        self.assertEqual(resource["synth_stack_min_remaining_bytes"], 1700)
+        self.assertEqual(resource["usb_stack_min_remaining_bytes"], 800)
+        self.assertIn("returns bytes", resource["stack_unit_basis"])
+        self.assertIn("high-water values in bytes", resource["scope"])
+        self.assertIn("transient heap minimum can be missed", resource["scope"])
+        self.assertIn("without a visible counter/session reset", resource["scope"])
+
+    def test_resource_summary_splits_at_control_session_change(self) -> None:
+        report = status.analyze_lines([
+            status_line(command_id=1, session=1, heap_free=90000),
+            status_line(command_id=2, session=2, heap_free=70000),
+        ])
+        self.assertEqual(report["status"], "INCONCLUSIVE")
+        resources = report["resource_samples"]
+        self.assertEqual([item["session"] for item in resources], [1, 2])
+        self.assertEqual([item["heap_free_min_observed_bytes"] for item in resources],
+                         [90000, 70000])
+
+    def test_resource_summary_splits_detectable_reboot_with_reused_session(self) -> None:
+        report = status.analyze_lines([
+            status_line(command_id=12, session=1, heap_free=90000),
+            status_line(command_id=1, session=1, heap_free=70000),
+            status_line(command_id=2, session=1, heap_free=72000),
+        ])
+        self.assertEqual(report["status"], "INCONCLUSIVE")
+        resources = report["resource_samples"]
+        self.assertEqual([item["segment_boundary_before"] for item in resources], [
+            "start_of_transcript", "status_command_id_nonincreasing",
+        ])
+        self.assertEqual([item["snapshot_count"] for item in resources], [1, 2])
+        self.assertEqual([item["heap_free_min_observed_bytes"] for item in resources],
+                         [90000, 70000])
+
+    def test_resource_summary_splits_at_all_other_detectable_boundaries(self) -> None:
+        cases = [
+            ("engine_changed", status_line(command_id=1),
+             status_line(command_id=2, engine="LPC-SPEAK")),
+            ("utterance_generation_decreased", status_line(command_id=1, generation=3),
+             status_line(command_id=2, generation=2)),
+            ("counter_decreased", status_line(command_id=1, underflows=1),
+             status_line(command_id=2, underflows=0)),
+            ("cumulative_maximum_decreased", status_line(command_id=1, render_max_us=800),
+             status_line(command_id=2, render_max_us=780)),
+            ("host_timestamp_moved_backwards", status_line(command_id=1, host_ms="100.0"),
+             status_line(command_id=2, host_ms="99.0")),
+        ]
+        for reason, first, second in cases:
+            with self.subTest(reason=reason):
+                report = status.analyze_lines([first, second])
+                resources = report["resource_samples"]
+                self.assertEqual(len(resources), 2)
+                self.assertEqual(resources[1]["segment_boundary_before"], reason)
+
+    def test_unobservable_reboot_remains_one_resource_segment(self) -> None:
+        report = status.analyze_lines([
+            status_line(command_id=1, generation=3, underflows=0, heap_free=90000),
+            status_line(command_id=2, generation=3, underflows=0, heap_free=70000),
+        ])
+        self.assertEqual(len(report["resource_samples"]), 1)
+        self.assertEqual(report["resource_samples"][0]["snapshot_count"], 2)
+        self.assertIn("without a visible counter/session reset",
+                      report["resource_samples"][0]["scope"])
 
     def test_cli_writes_a_hash_bound_parse_only_receipt(self) -> None:
         first = status_line(command_id=1, host_ms="1.000", render_calls=0,

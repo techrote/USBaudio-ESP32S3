@@ -1,0 +1,113 @@
+{
+  "schema": "techrote.tts-target-build-receipt/v1",
+  "disposition": "PASS_BUILD_ONLY",
+  "physicalExecution": "NOT-RUN",
+  "profile": "microvox-float",
+  "engine": "microvox",
+  "tanhImplementation": "float",
+  "generatedUtc": "2026-12-03T11:32:40.2204258Z",
+  "source": {
+    "candidateCommit": "80f4943e990138e98be3a89d5d8980da39f9ec30",
+    "referenceCommit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+    "candidateInputs": {
+      "research/tts-target-optimization-001/.gitignore": "902666304eafd445d855b2e05e22882397221aeb2c6661313dd41fa38c9489cc",
+      "research/tts-target-optimization-001/firmware/CMakeLists.txt": "68379b9dbda8b8667051f96f7623c41bfa8632ea658f0d32849fb3cf34d5910e",
+      "research/tts-target-optimization-001/firmware/sdkconfig.defaults": "5f3525481512c4e21c4251b2ebdb23a7a66d75a0821db5bd626e1b14c9cff196",
+      "research/tts-target-optimization-001/firmware/dependencies.lock": "cb42493d38f477d268d3dd259c5cb9b3ce4b7a53fd9012fa514ddee1cc6c092c",
+      "research/tts-target-optimization-001/firmware/main/CMakeLists.txt": "8dbbb50ef445534b03a24ec2862cf957898bc12437d6b3615b34c4acd68f5920",
+      "research/tts-target-optimization-001/firmware/main/engine_binding.c": "4943865d70d98981cc9ad61a6bb61117069afb4ea4ec9d2a034e2aaef529a462",
+      "research/tts-target-optimization-001/firmware/main/engine_binding_path.h.in": "0d1f72ac3585fde6850635a46c815e142e81693e4f417b51399ee52bbbfbf6a5",
+      "research/tts-target-optimization-001/firmware/main/idf_component.yml": "8b33863b7c6dac0f67eb6399b0889f30de8d6b1d8ff8ffe6c0e5462659bab735",
+      "research/tts-target-optimization-001/firmware/tools/build_target_profiles.ps1": "d68ab090e47fcf85a72d4a7bdc53e1fe806a154de0066bbb03c772b5dd34af1a",
+      "research/tts-target-optimization-001/firmware/tools/verify_usb_descriptors.py": "8be5824dfc8502c9efe8b86d17e69620fed8bb3237cb5ed78090f58c287278d7"
+    },
+    "referenceInputs": {
+      "specimens/tts/TTS-01-microvox/firmware/main/engine_binding.c": "803bca631815a76beff415ebd87cc7cfa8338ac637efa85e1ca4728c487a29bd",
+      "specimens/tts/TTS-01-microvox/microvox.c": "dc7a58084aa9ac15430c5ce78d9877cd613c6e4cca8f2267164c04130ec80df5",
+      "specimens/tts/TTS-01-microvox/microvox.h": "537262ea53d2b3edd500227b5f9af48d217a80556d0e39a63a5d02ee143659b1",
+      "specimens/tts/TTS-01-microvox/tests/test_microvox.c": "9e5a3bd7ce2860626e8fa2d6f6a48ba4bf0733d6483c19958bf65ad8ad2f80fc",
+      "support/tts-frontend/tts_frontend.c": "d5848be21e8e1339620248e99f761be555334e29046a853ad48fbb8bc55ece38",
+      "support/tts-frontend/tts_frontend.h": "c552afdba1a1a6db99fe23f66b9fc3f9947c0956983ad47a436ff657fa0e4083",
+      "support/tts-uac-cdc/adapter.c": "98a5142b8aa853235faa36364cafd76e2f09972c57b0afcab2c6abbd6b040a5d",
+      "support/tts-uac-cdc/audio_queue.c": "bd63873b3d0f8db1a48284ac19956d9316634d9750d99f8d6df27f42d1cb620b",
+      "support/tts-uac-cdc/audio_queue.h": "5e1906d41428325c4bc668e9c4116a0b0394262212e691f78eebc660f2672353",
+      "support/tts-uac-cdc/component.cmake": "1377a2723772f0b50478973baee4e081c2aca14c29b5c5d5425eed83d5804d4f",
+      "support/tts-uac-cdc/engine_binding.h": "dff8269105c86320e47955df764a0bec16d202e611c29630907f4f8f49b10767",
+      "support/tts-uac-cdc/transport_core.c": "47dd131ee7ff7e5118e4bba09299d264827fb443ff9995fd4b9522dbc0b24804",
+      "support/tts-uac-cdc/transport_core.h": "b19dc4964afcecbb30fcff6472f7ff9b75034f66a45713f2f3a678aa77549ff3",
+      "support/tts-uac-cdc/tusb_config.h": "2e21db01a4c1467adfc53b125197bc179ef90f9a5e76d18f13fccde33a6b3f7e",
+      "support/tts-uac-cdc/usb_descriptors.c": "3e7f55c5471fe70bb7de2f732951b031bdc8a0e99497be261edf843446b6f36b"
+    }
+  },
+  "sourceDateEpoch": 1796296736,
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "xtensaCompilerSha256": "ac8d55c45dbcaefe082299357245d7f12786c61a4e3c06a8e21f31d6890fb29e",
+    "tinyusbVersion": "0.19.0~3",
+    "tinyusbComponentHash": "a40b7f67df6ac254a4afd96c6401cc56f2059ae747d6d7e66b568bca53ad0edc"
+  },
+  "optimizationLinkProof": {
+    "linkWrapOption": false,
+    "wrapperSymbol": false,
+    "q15TableSymbol": false,
+    "wrapperUsesQ15Table": false,
+    "q15TableBytes": null,
+    "engineTanhRelocation": true
+  },
+  "sizes": {
+    "idfReportedImageBytes": 239811,
+    "applicationPartitionBytes": 1048576,
+    "flashCodeBytes": 125728,
+    "flashDataBytes": 47224,
+    "diramUsedBytes": 73787,
+    "diramFreeBytes": 267973,
+    "diramTotalBytes": 341760,
+    "iramUsedBytes": 16384,
+    "iramFreeBytes": 0,
+    "iramTotalBytes": 16384
+  },
+  "artifacts": {
+    "application": {
+      "bytes": 239920,
+      "sha256": "691f6b4304d50f2d45275d7da88fc55796440b5c1e0799274472bf8b6b7cbe7e"
+    },
+    "usbDescriptorProof": {
+      "bytes": 342,
+      "sha256": "49aa8ef370f2de89b07fafff29da7dee0dea3f23756ced186ff9c8d08bf780cf"
+    },
+    "bootloader": {
+      "bytes": 20416,
+      "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+    },
+    "partitionTable": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "elf": {
+      "bytes": 4497756,
+      "sha256": "96741746d3e3a39914e6cc499c467575c39b9ec155b84536e1062f12f0146e2d"
+    },
+    "map": {
+      "bytes": 3189762,
+      "sha256": "19c772c1b765656a15140c3766a0aad4b91e2a6baf3bacdb8fb62c8fb3c8f8e4"
+    },
+    "sdkconfig": {
+      "bytes": 76416,
+      "sha256": "40ab0579b4d6f4785b3527ac43a78ca7712b2bf3eec4ba63debd44c82ee0efb2"
+    },
+    "sdkconfigHeader": {
+      "bytes": 50529,
+      "sha256": "acbdee6f5d3cc4d4c3c8b7fa3e0bc7fd7ad8a4a8c9413c1f4094d23cf0671bcb"
+    },
+    "sizeReport": {
+      "bytes": 4578,
+      "sha256": "f9e27ec6860160644c7b3c870c274cf3fbe32a48946e6d343a0fd57900c2d7b0"
+    },
+    "componentSizeReport": {
+      "bytes": 44840,
+      "sha256": "13eac5717db02982d6f3274a042cbd9fe915a1473afeaa89db807c7b040c5f1a"
+    }
+  }
+}

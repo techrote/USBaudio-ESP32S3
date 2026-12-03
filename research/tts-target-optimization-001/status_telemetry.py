@@ -255,6 +255,79 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
     }
 
 
+def summarize_resource_snapshots(snapshots: list[StatusSnapshot]) -> list[dict[str, object]]:
+    """Summarize sampled STATUS resources by contiguous engine/control session.
+
+    Heap values are point samples. Stack fields are FreeRTOS remaining-stack
+    high-water values in bytes for the pinned ESP-IDF 5.5.6 build's selected
+    FreeRTOS-Kernel header. These summaries describe observations only; heap
+    polling may miss a shorter-lived minimum.
+    """
+    groups: list[tuple[list[StatusSnapshot], str]] = []
+    for snapshot in snapshots:
+        if not groups:
+            groups.append(([snapshot], "start_of_transcript"))
+            continue
+        prior = groups[-1][0][-1]
+        left, right = prior.fields, snapshot.fields
+        boundary = None
+        if left["engine"] != right["engine"]:
+            boundary = "engine_changed"
+        elif left["session"] != right["session"]:
+            boundary = "control_session_changed"
+        elif snapshot.command_id <= prior.command_id:
+            boundary = "status_command_id_nonincreasing"
+        elif int(right["generation"]) < int(left["generation"]):
+            boundary = "utterance_generation_decreased"
+        elif any(int(right[name]) < int(left[name]) for name in _COUNTER_FIELDS):
+            boundary = "counter_decreased"
+        elif any(int(right[name]) < int(left[name])
+                 for name in ("render_max_us", "cancel_app_max_packets")):
+            boundary = "cumulative_maximum_decreased"
+        elif (prior.host_ms is not None and snapshot.host_ms is not None
+              and snapshot.host_ms < prior.host_ms):
+            boundary = "host_timestamp_moved_backwards"
+
+        if boundary:
+            groups.append(([snapshot], boundary))
+        else:
+            groups[-1][0].append(snapshot)
+
+    summaries: list[dict[str, object]] = []
+    for group, boundary_before in groups:
+        first, last = group[0], group[-1]
+        host_span_ms = None
+        if first.host_ms is not None and last.host_ms is not None:
+            host_span_ms = last.host_ms - first.host_ms
+        summaries.append({
+            "engine": first.fields["engine"],
+            "session": first.fields["session"],
+            "segment_boundary_before": boundary_before,
+            "snapshot_count": len(group),
+            "first_host_status_ms": first.host_ms,
+            "last_host_status_ms": last.host_ms,
+            "host_status_span_ms": host_span_ms,
+            "heap_free_min_observed_bytes": min(int(item.fields["heap_free"]) for item in group),
+            "heap_largest_min_observed_bytes": min(int(item.fields["heap_largest"]) for item in group),
+            "synth_stack_min_remaining_bytes": min(int(item.fields["stack_synth"]) for item in group),
+            "usb_stack_min_remaining_bytes": min(int(item.fields["stack_usb"]) for item in group),
+            "stack_unit_basis": (
+                "ESP-IDF v5.5.6 FreeRTOS-Kernel task.h selected by this build; "
+                "uxTaskGetStackHighWaterMark returns bytes"
+            ),
+            "engine_state_bytes_observed_min": min(int(item.fields["state_bytes"]) for item in group),
+            "engine_state_bytes_observed_max": max(int(item.fields["state_bytes"]) for item in group),
+            "scope": (
+                "Minimum/maximum among parsed STATUS query samples in this contiguous session. "
+                "Heap is sampled at query time and a transient heap minimum can be missed. "
+                "Stack fields are ESP-IDF FreeRTOS remaining-stack high-water values in bytes "
+                "since task creation. A reboot without a visible counter/session reset remains "
+                "undetectable because this firmware has no boot identifier."
+            ),
+        })
+    return summaries
+
+
 def analyze_lines(lines: Iterable[str]) -> dict[str, object]:
     """Parse a `tts_serial.py` transcript into snapshots and adjacent deltas."""
     snapshots: list[StatusSnapshot] = []
@@ -324,6 +397,7 @@ def analyze_lines(lines: Iterable[str]) -> dict[str, object]:
         "unmatched_status_response_count": unmatched_status_responses,
         "ignored_line_count": ignored_lines,
         "parse_errors": parse_errors,
+        "resource_samples": summarize_resource_snapshots(snapshots),
         "snapshots": [
             {
                 "command_id": item.command_id,
