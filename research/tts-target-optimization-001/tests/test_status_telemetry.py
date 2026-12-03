@@ -189,13 +189,24 @@ class StatusTelemetryTests(unittest.TestCase):
             r250=0, r500=0, r750=0, r1000=0, render_over_1ms=1,
             render_max_us=1200,
         ))
-        assert before is not None and valid is not None and impossible is not None
+        too_short = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=1199, r100=0,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=1,
+            render_max_us=1200,
+        ))
+        assert (
+            before is not None and valid is not None
+            and impossible is not None and too_short is not None
+        )
 
         accepted = status.compare_status(before, valid)
         self.assertEqual(accepted["status"], "DELTA_VALID")
         self.assertEqual(accepted["render_histogram_maximum_total_us"], 1200)
         rejected = status.compare_status(before, impossible)
         self.assertEqual(rejected["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        rejected = status.compare_status(before, too_short)
+        self.assertEqual(rejected["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        self.assertEqual(rejected["render_histogram_minimum_total_us"], 1200)
 
     def test_new_cumulative_maximum_must_be_present_in_its_bucket(self) -> None:
         before = status.parse_status_line(status_line(
@@ -211,6 +222,28 @@ class StatusTelemetryTests(unittest.TestCase):
         result = status.compare_status(before, inconsistent)
         self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
         self.assertFalse(result["render_max_consistent_with_histogram"])
+
+    def test_new_maximum_sample_is_included_in_interval_total_lower_bound(self) -> None:
+        before = status.parse_status_line(status_line(
+            host_ms="0", render_calls=0, render_total_us=0, r100=0, r250=0,
+            r500=0, r750=0, r1000=0, render_over_1ms=0, render_max_us=0,
+        ))
+        too_short = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=0, r100=1,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=0,
+            render_max_us=100,
+        ))
+        at_bound = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=100, r100=1,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=0,
+            render_max_us=100,
+        ))
+        assert before is not None and too_short is not None and at_bound is not None
+
+        rejected = status.compare_status(before, too_short)
+        self.assertEqual(rejected["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        self.assertEqual(rejected["render_histogram_minimum_total_us"], 100)
+        self.assertEqual(status.compare_status(before, at_bound)["status"], "DELTA_VALID")
 
     def test_intervening_control_command_invalidates_endpoint_match(self) -> None:
         report = status.analyze_lines([

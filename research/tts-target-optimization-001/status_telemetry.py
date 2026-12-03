@@ -165,10 +165,25 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
 
     histogram_calls = sum(deltas[name] for name, _, _ in _RENDER_BUCKETS)
     histogram_consistent = histogram_calls == deltas["render_calls"]
+    cumulative_max_us = int(right["render_max_us"])
+    maximum_increased = cumulative_max_us > int(left["render_max_us"])
+    max_bucket = None
+    if maximum_increased:
+        max_bucket = next((
+            name for name, lower, upper in _RENDER_BUCKETS
+            if lower <= cumulative_max_us and (upper is None or cumulative_max_us <= upper)
+        ), None)
+
     histogram_min_total_us = sum(
         deltas[name] * lower for name, lower, _ in _RENDER_BUCKETS
     )
-    cumulative_max_us = int(right["render_max_us"])
+    if maximum_increased and max_bucket is not None:
+        max_bucket_lower = next(
+            lower for name, lower, _ in _RENDER_BUCKETS if name == max_bucket
+        )
+        # A newly observed cumulative maximum must be one of this interval's
+        # samples, so the interval total must include at least that duration.
+        histogram_min_total_us += cumulative_max_us - max_bucket_lower
     histogram_maximum_duration_bound_us = sum(
         deltas[name] * min(upper if upper is not None else cumulative_max_us,
                            cumulative_max_us)
@@ -197,11 +212,7 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
             maximum_consistent
             and (deltas["render_over_1ms"] == 0 or int(right["render_max_us"]) > 1000)
         )
-        if cumulative_max_us > int(left["render_max_us"]):
-            max_bucket = next((
-                name for name, lower, upper in _RENDER_BUCKETS
-                if lower <= cumulative_max_us and (upper is None or cumulative_max_us <= upper)
-            ), None)
+        if maximum_increased:
             maximum_consistent = (
                 maximum_consistent
                 and max_bucket is not None
