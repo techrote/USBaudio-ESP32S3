@@ -51,6 +51,19 @@ Two [Windows QPC jobs](https://github.com/techrote/USBaudio-ESP32S3/actions/runs
 
 Both paired host runs show lower Q1.15 pooled medians and upper percentiles, but the absolute timings and maximum outliers vary across runs. Per-render values include host timer/call overhead and samples within blocks are correlated. Treat these as descriptive Windows-host comparisons only, not ESP32-S3 speed, deadline capacity, USB continuity, or real-time behavior. The compact permanent results are in the [Windows QPC receipt](evidence/host-windows-qpc/20261203-windows-qpc-runs.json). The 30-day [run 47084716061 artifact bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47084716061) has SHA-256 `2288b99db5ab9c4799ed976a1272cd643cc488013cb010d38548e0fe04961251`; [run 47086371007](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47086371007) has SHA-256 `047f555698ac1e0002e425d3af341f19f90eed8721aefacfd79a235853e34f29`. Each bundle contains the host report, toolchain record, raw compressed timings, and audio comparisons.
 
+### Paired measurement-block reanalysis
+
+The raw CSV traces were reanalyzed using each **case / engine / round** as the paired unit: 350 pairs per run (175 per engine), with equal float/Q1.15 call counts and the report's AB/BA order checked against the observed CSV order. For each block, p50/p95/p99 use the harness's nearest-rank rule; float/Q1.15 ratios are then summarized across blocks using nearest-rank median and IQR. These are descriptive block distributions, not confidence intervals. The medians are:
+
+| Run | Engine | p50 ratio (range) | Q1.15 lower p50 blocks | p95 / p99 median ratios |
+|---|---|---:|---:|---:|
+| 47084716061 | MICROVOX | 1.286 (1.000–1.571) | 174/175 | 1.182 / 1.308 |
+| 47084716061 | LPC-SPEAK | 1.100 (1.083–1.300) | 175/175 | 1.083 / 1.167 |
+| 47086371007 | MICROVOX | 1.300 (1.077–1.333) | 175/175 | 1.214 / 1.176 |
+| 47086371007 | LPC-SPEAK | 1.154 (1.059–1.308) | 175/175 | 1.125 / 1.118 |
+
+The block p50 favors Q1.15 in nearly every pair, and p50 medians match when split by which variant ran first. p95/p99 distributions contain individual reversals and large outliers; the complete IQRs, ranges, per-case summaries, and source hashes are in the [paired-block receipt](evidence/host-windows-qpc/20261203-paired-block-reanalysis.json). Reproduce it from downloaded workflow bundles with `analyze_qpc_paired_blocks.py --run RUN_ID ARTIFACT_ID ZIP REPORT_JSON TIMINGS_CSV_GZ` (repeat `--run` for each bundle). Both runs report a 100 ns QPC call-pair median while the render calls are sub-microsecond to low-microsecond, so timer/call overhead and quantization materially affect absolute values. This strengthens only the comparative Windows-host result; it does not establish target speed or an ESP32-S3 real-time budget.
+
 ## Reproduce
 
 From the repository root, check out the harness branch and create a separate, clean PR #30 reference checkout:
