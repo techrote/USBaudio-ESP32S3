@@ -23,7 +23,7 @@ The maximum packet uses the pinned TinyUSB sizing rule, `floor(rate / 1000) + 1`
 
 The corrected pre-build gate accounts for the pinned TinyUSB endpoint FIFOs, the component's double capture staging and playback scratch arrays, the 1,024-frame PCM ring and its generation tags, TinyUSB's aligned DWC2 linear packet buffers, audio control/feedback, and shared EP0/DWC2 setup buffers. The component scratch arrays are sized to their actual callback maxima: one half-interval playback prime and two full-interval capture blocks. At the current 10 ms worker intervals, packed-24 accounts for 27,876 bytes and padded-24 for 35,748 bytes of explicit USB/audio arrays. The earlier 15,846/21,128-byte calculation omitted the component staging arrays, ring tags, DWC2 linear buffers, and control storage; that calculation is superseded. The current 40 KiB project storage guard leaves about 5.1 KiB below the padded-24 profile, but excludes task stacks, allocator metadata, UAC structure fields, and unrelated firmware allocations. It is a scoped design budget, not a whole-device RAM measurement.
 
-The device profile is fixed at 48 kHz. Capture intervals shorter than one FreeRTOS tick are rejected because `pdMS_TO_TICKS()` would produce a zero-tick `vTaskDelayUntil()` at the pinned 100 Hz tick rate. The patched UAC playback restart timeout converts its configured millisecond value to microseconds before comparing it with `esp_timer_get_time()`.
+The device profile is fixed at 48 kHz. The budget gate models the pinned FreeRTOS `pdMS_TO_TICKS()` conversion and rejects both zero-tick capture delays and intervals whose requested duration does not match the resulting tick cadence (for example, 11 ms becomes one 10 ms tick at 100 Hz). The qualified 10 ms interval maps exactly to one tick. The patched UAC playback restart timeout converts its configured millisecond value to microseconds before comparing it with `esp_timer_get_time()`.
 
 The gate also rejects profiles above the 1,023-byte per-endpoint protocol limit or the project's conservative 900-byte aggregate isochronous payload budget. The aggregate and storage limits are project design gates, not USB specification or whole-chip RAM limits.
 
@@ -43,6 +43,17 @@ cmd /d /c build.cmd padded24-sequence
 ```
 
 After ESP-IDF resolves the selected Kconfig, the build script checks the profile and runs `firmware/tools/check_transport_budget.py` before compilation. It then extracts device/configuration descriptor bytes from the ELF and writes a receipt containing source, ELF, application, lock, descriptor and transport-budget hashes. It never flashes a device.
+
+The linker memory numbers below come from ESP-IDF 5.5.6 `esp_idf_size` reports against each exact `.map` file. They describe link-time sections; runtime heap after TinyUSB/UAC initialization and task-stack use must be measured on the board.
+
+| Profile | Application binary | DIRAM used / remaining | IRAM used / remaining |
+| --- | ---: | ---: | ---: |
+| `packed24` | 212,400 B | 74,767 / 266,993 B | 16,384 / 0 B |
+| `packed24-sequence` | 209,344 B | 74,391 / 267,369 B | 16,384 / 0 B |
+| `padded24` | 209,984 B | 79,855 / 261,905 B | 16,384 / 0 B |
+| `padded24-sequence` | 209,312 B | 79,863 / 261,897 B | 16,384 / 0 B |
+
+All four builds consume the full configured 16 KiB IRAM region. This leaves no link-time IRAM headroom for additional IRAM-resident code in these profiles; the DIRAM remaining value is not runtime free heap.
 
 ## Host oracle
 

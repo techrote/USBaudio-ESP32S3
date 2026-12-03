@@ -177,11 +177,13 @@ def calculate_budget(profile: str, config: dict[str, int | bool]) -> dict[str, o
         + tinyusb_shared_control_bytes
     )
     mic_interval_ticks = (mic_interval_ms * freertos_hz) // 1000
+    mic_interval_matches_tick_cadence = mic_interval_ticks * 1000 == mic_interval_ms * freertos_hz
 
     checks = endpoint_payload_checks(endpoint_payload)
     checks.update({
         "known_audio_storage_within_project_limit": known_audio_storage_bytes <= KNOWN_AUDIO_STORAGE_LIMIT_BYTES,
         "capture_interval_has_nonzero_freertos_delay": mic_interval_ticks >= 1,
+        "capture_interval_matches_freertos_tick_cadence": mic_interval_matches_tick_cadence,
     })
     report: dict[str, object] = {
         "schema": "techrote.usbaudio.top01.transport-budget.v2",
@@ -213,6 +215,7 @@ def calculate_budget(profile: str, config: dict[str, int | bool]) -> dict[str, o
             "freertos_tick_rate_hz": freertos_hz,
             "mic_interval_ms": mic_interval_ms,
             "mic_interval_ticks": mic_interval_ticks,
+            "mic_interval_matches_tick_cadence": mic_interval_matches_tick_cadence,
             "playback_restart_interval_ms": playback_restart_ms,
             "playback_restart_threshold_us": playback_restart_ms * 1000,
         },

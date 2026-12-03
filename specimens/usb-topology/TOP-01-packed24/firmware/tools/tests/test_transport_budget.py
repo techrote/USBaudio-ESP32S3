@@ -97,6 +97,22 @@ class TransportBudgetTests(unittest.TestCase):
         self.assertEqual(report["capture_worker_timing"]["mic_interval_ticks"], 0)
         self.assertEqual(report["verdict"], "FAIL")
 
+    def test_mic_interval_that_truncates_to_a_different_cadence_is_rejected(self) -> None:
+        misaligned = config(3)
+        misaligned["CONFIG_UAC_MIC_INTERVAL_MS"] = 11
+        report = calculate_budget("packed24", misaligned)
+        self.assertEqual(report["capture_worker_timing"]["mic_interval_ticks"], 1)
+        self.assertFalse(report["checks"]["capture_interval_matches_freertos_tick_cadence"])
+        self.assertEqual(report["verdict"], "FAIL")
+
+    def test_capture_interval_matching_freertos_ticks_passes(self) -> None:
+        exact = config(3)
+        exact["CONFIG_UAC_MIC_INTERVAL_MS"] = 20
+        report = calculate_budget("packed24", exact)
+        self.assertTrue(report["capture_worker_timing"]["mic_interval_matches_tick_cadence"])
+        self.assertEqual(report["capture_worker_timing"]["mic_interval_ticks"], 2)
+        self.assertEqual(report["verdict"], "PASS")
+
     def test_only_the_48khz_profile_is_admitted(self) -> None:
         unsupported = config(3)
         unsupported["CONFIG_UAC_SAMPLE_RATE"] = 44100
