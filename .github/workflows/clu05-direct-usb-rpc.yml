@@ -102,4 +102,5 @@ jobs:
             ${{ env.PROJECT }}/build/*.map
             ${{ env.PROJECT }}/build/bootloader/bootloader.bin
             ${{ env.PROJECT }}/build/partition_table/partition-table.bin
+            ${{ env.PROJECT }}/sdkconfig
             ${{ env.PROJECT }}/dependencies.lock
