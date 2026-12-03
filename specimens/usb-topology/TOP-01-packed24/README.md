@@ -60,7 +60,7 @@ The command writes per-suite logs and a machine-readable receipt under `evidence
 
 ## Windows owner qualification procedure
 
-The WASAPI capture/playback utility is not part of TOP-01. Use an available Windows 11 tool that can explicitly select both audio endpoints, request exclusive mode, report negotiated formats and retain unmodified interleaved integer PCM. Do not use the Windows default endpoint, shared-mode conversion, serial PCM, or software monitoring as evidence for this USB profile. If the available tool cannot retain the actual PCM24 samples and report the negotiated format, leave the corresponding host gate `NOT-RUN`.
+TOP-01 includes a Windows capture-only WASAPI CLI with explicit MMDevice selection, a format probe, shared-mode diagnostics, and event-driven exclusive capture that retains raw PCM plus WAV and a receipt. Build and use it as documented in [the Windows capture tool README](host/windows_capture/README.md). It does not drive playback and therefore cannot, by itself, establish render support, duplex identity or roundtrip latency. Do not use the Windows default endpoint, shared-mode conversion, serial PCM, or software monitoring as evidence for byte-exact PCM24 identity.
 
 1. In Device Manager, choose **View → Devices by connection**. Locate the connected USB composite audio device and record its device instance ID and container ID. Confirm the render and capture endpoint child devices belong to that same container. PowerShell can list endpoint instance and container IDs with:
 
@@ -73,7 +73,7 @@ The WASAPI capture/playback utility is not part of TOP-01. Use an available Wind
    ```
 
    Friendly names and COM numbers can be reused and are not device identity. If the connection is ambiguous, observe the PnP tree while reconnecting only the candidate device's cable.
-2. Select the capture endpoint explicitly in the WASAPI tool. Request 48,000 Hz, two channels, PCM24, and exclusive mode. Record the endpoint ID, accepted sample format, channel count, negotiated buffer/period, and any conversion or enhancement setting reported by the tool. Do not enable monitoring while testing.
+2. Select the capture endpoint explicitly in the WASAPI tool. Request 48,000 Hz, two channels, and the profile-specific PCM24 layout in exclusive mode. Record the endpoint ID privately, accepted sample format, channel count, negotiated buffer/period, and any conversion or enhancement setting reported by the tool. Do not enable monitoring while testing.
 3. Install no image for this procedure unless the owner has separately approved the specific device and write. If approved, use the exact profile binary and SHA-256 in its build receipt; keep the previous recovery image and do not write eFuses, a bootloader, or a partition table for this specimen.
 4. For `packed24-sequence`, capture 480,000 stereo frames from the device's capture endpoint (10 seconds at 48 kHz) as raw packed PCM24. The sequence starts at frame index zero when the capture alternate setting becomes active; its left and right channels carry different halves of the frame index. Save the raw capture without WAV headers, channel remapping, gain, or format conversion, then check it with:
 
