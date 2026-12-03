@@ -34,6 +34,8 @@ int main(void) {
     assert(tts_target_tanh_q15(-0.0f) == 0.0f);
     assert(tts_target_tanh_q15(100.0f) == 1.0f);
     assert(tts_target_tanh_q15(-100.0f) == -1.0f);
+    assert(tts_target_tanh_q15(nextafterf(8.0f, 0.0f)) == 1.0f);
+    assert(tts_target_tanh_q15(nextafterf(-8.0f, 0.0f)) == -1.0f);
     assert(tts_target_tanh_q15_table_bytes() == 513u * sizeof(int16_t));
 
     printf("tanh_q15 PASS samples=%u max_abs_error=%g rms_error=%g table_bytes=%zu\n",

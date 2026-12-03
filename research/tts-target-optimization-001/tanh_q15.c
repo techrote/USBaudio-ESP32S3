@@ -20,6 +20,8 @@ float tts_target_tanh_q15(float value) {
     if (value >= TTS_TANH_Q15_MAX) return 1.0f;
 
     const float position = (value - TTS_TANH_Q15_MIN) * TTS_TANH_Q15_SCALE;
+    /* The float position can round to 512 for values immediately below +8. */
+    if (position >= (float)(TTS_TANH_Q15_COUNT - 1u)) return 1.0f;
     const unsigned index = (unsigned)position;
     const float fraction = position - (float)index;
     const float left = (float)q15_table[index] * TTS_TANH_Q15_TO_UNIT;
