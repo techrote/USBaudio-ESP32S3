@@ -74,6 +74,9 @@ jobs:
             $pcm24StrictGuardExit = $LASTEXITCODE
             if ($pcm24SequenceGuardExit -ne 2) { throw "PCM24 with the PCM16 sequence oracle returned exit code $pcm24SequenceGuardExit, expected usage rejection 2." }
             if ($pcm24StrictGuardExit -ne 2) { throw "PCM24 strict mode without its native oracle returned exit code $pcm24StrictGuardExit, expected usage rejection 2." }
+            # GitHub's pwsh wrapper treats a remaining native exit code as the
+            # step result even when the nonzero code was the expected rejection.
+            $global:LASTEXITCODE = 0
             $receipt = [ordered]@{
               schema = 'top01-windows-capture-ci-v1'
               evidenceClass = 'HOST-BUILD-AND-OFFLINE-TEST'
