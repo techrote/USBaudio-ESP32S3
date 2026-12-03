@@ -430,14 +430,18 @@ def write_wav(path: Path, pcm_bytes: bytes) -> None:
 
 def verify_malformed_input(exe: Path, work: Path) -> dict[str, Any]:
     command = [
-        str(exe), "--engine", "microvox", "--mode", "text", "--payload", "☠",
+        # An unsupported ASCII punctuation byte is rejected by the frontend on every host.
+        # Non-ASCII Windows argv conversion can replace an unrepresentable
+        # character with '?' before the renderer sees it, turning this into a
+        # valid punctuation-only input and making the negative test host-dependent.
+        str(exe), "--engine", "microvox", "--mode", "text", "--payload", "@",
         "--float-out", str(work / "invalid.f32le"), "--pcm-out", str(work / "invalid.s16le"),
         "--timings-out", str(work / "invalid.csv"),
     ]
     result = subprocess.run(command, text=True, capture_output=True)
     if result.returncode != 3:
         raise ValueError(f"malformed reference input was not rejected as expected (exit={result.returncode})")
-    return {"case": "non-ascii text", "result": "REJECTED", "exit_code": result.returncode}
+    return {"case": "unsupported ASCII punctuation", "result": "REJECTED", "exit_code": result.returncode}
 
 
 def measure_timer_overhead_ns() -> int:

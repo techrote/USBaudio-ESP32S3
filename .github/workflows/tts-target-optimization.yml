@@ -159,6 +159,7 @@ jobs:
             --out (Join-Path $env:RUNNER_TEMP 'tts-target-optimization-001-windows') `
             --compiler $env:CC `
             --rounds 7
+          if ($LASTEXITCODE -ne 0) { throw "Windows comparison harness failed with exit $LASTEXITCODE" }
           $out = Join-Path $env:RUNNER_TEMP 'tts-target-optimization-001-windows'
           $objdump = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin\objdump.exe'
           $nm = Join-Path $env:MSYS2_LOCATION 'ucrt64\bin\nm.exe'
