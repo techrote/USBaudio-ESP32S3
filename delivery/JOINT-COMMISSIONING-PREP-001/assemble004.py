@@ -97,6 +97,18 @@ def gallery(files, name, count):
     require(all(prefix+unquote(p) in files for p in page.links), 'gallery link: '+name)
 
 
+def verify_device_identity(data, profile):
+    # Retain the descriptor family qualified by the #39/#40 identity overlays.
+    vid, pid = profile['vid'], profile['pid']
+    require(re.fullmatch(r'[0-9A-F]{4}', vid) and re.fullmatch(r'[0-9A-F]{4}', pid), 'USB identity format')
+    prefix = bytes.fromhex('12010002ef020140')
+    suffix = bytes.fromhex('000101020301')
+    expected = prefix + int(vid, 16).to_bytes(2, 'little') + int(pid, 16).to_bytes(2, 'little') + suffix
+    require(bytes.fromhex(profile['device_hex']) == expected, 'receipt device identity mismatch')
+    hits = list(re.finditer(re.escape(prefix) + b'....' + re.escape(suffix), data, re.S))
+    require(len(hits) == 1 and hits[0].group() == expected, 'compiled device family/identity mismatch')
+
+
 def replace_speech(base, speech, pins):
     old = {k[7:]:v for k,v in base.items() if k.startswith('speech/')}
     verify(old, 'SHA256SUMS.txt'); verify(speech, 'SHA256SUMS.txt')
@@ -114,7 +126,7 @@ def replace_speech(base, speech, pins):
             data = speech[f"firmware/{profile['specimen']}/flash/{filename}"]
             require(sha(data) == profile[key], 'firmware hash')
             if key == 'app_sha256':
-                require(data.count(bytes.fromhex(profile['device_hex'])) == 1, 'compiled device descriptor')
+                verify_device_identity(data, profile)
     population = json.loads(base['population/receipt.json'])['profiles']
     ids = [(p['vid'],p['pid']) for p in population+profiles]
     require(len(ids) == len(set(ids)) == 22, 'USB profile collision')

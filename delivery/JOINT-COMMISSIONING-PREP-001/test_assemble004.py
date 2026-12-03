@@ -25,7 +25,7 @@ def prepare(root):
     old = {k[7:]:v for k,v in base.items() if k.startswith('speech/')}
     receipt = json.loads(old['receipt.json']); rows = []
     for i,p in enumerate(receipt['profiles']):
-        name = p['specimen']; p['device_hex'] = bytes([i,23,42]).hex()
+        name = p['specimen']; p['device_hex'] = (bytes.fromhex('12010002ef0201403a30') + (0x80c1+i).to_bytes(2, 'little') + bytes.fromhex('000101020301')).hex()
         key = f'firmware/{name}/flash/{o.IMAGES["app_sha256"]}'
         old[key] = bytes.fromhex(p['device_hex'])+old[key]; p['app_sha256'] = a.sha(old[key])
     for i in range(119):
