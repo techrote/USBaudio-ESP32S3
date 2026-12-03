@@ -68,8 +68,12 @@ def main() -> int:
         "host/test_packed24_oracle.py",
         "firmware/tools/check_transport_budget.py",
         "firmware/tools/extract_descriptors.py",
+        "firmware/patches/apply_uac_buffer_safety_patch.py",
         "firmware/tools/run_offline_tests.py",
+        "firmware/tools/write_build_receipt.py",
         "firmware/tools/tests/test_extract_descriptors.py",
+        "firmware/tools/tests/test_component_patch.py",
+        "firmware/tools/tests/test_build_receipt.py",
         "firmware/tools/tests/test_transport_budget.py",
     )
     receipt = {

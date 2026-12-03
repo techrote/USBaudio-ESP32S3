@@ -6,7 +6,7 @@
 
 ## Hypothesis
 
-A full-speed ESP32-S3 UAC2 device can carry 48 kHz stereo PCM in both true three-byte packed-24 and four-byte 24-in-32 formats. Packed-24 should reduce endpoint payload and the pinned software audio buffers by 25%. The matched sequence profiles let the same channel-unique frame-index workload verify both byte layouts; actual Windows admission and channel mapping still require physical qualification.
+A full-speed ESP32-S3 UAC2 device can carry 48 kHz stereo PCM in both true three-byte packed-24 and four-byte 24-in-32 formats. Packed-24 reduces the format-dependent endpoint payload and most audio-buffer storage by 25%; fixed ring-generation and control metadata remain constant. The matched sequence profiles let the same channel-unique frame-index workload verify both byte layouts; actual Windows admission and channel mapping still require physical qualification.
 
 This is an independent USB topology specimen. It uses the pinned Espressif UAC/TinyUSB components and does not depend on TRN-01 firmware at runtime. The `padded24` build is the matched 24-in-32 descriptor control. The `*-sequence` builds emit a bounded, deterministic, channel-unique capture signal in the selected slot layout. The default loopback builds route received playback frames to capture and emit silence on underflow.
 
@@ -21,7 +21,11 @@ The device is full-speed. Its interval is 1 ms; its maximum data packet allows o
 
 The maximum packet uses the pinned TinyUSB sizing rule, `floor(rate / 1000) + 1` sample frames. The explicit feedback endpoint is 4 bytes, so maximum isochronous payload is 592 bytes per frame for packed-24 and 788 bytes for padded-24. Both data endpoints remain below the 1,023-byte full-speed isochronous endpoint limit.
 
-The pre-build gate also budgets the pinned TinyUSB software audio FIFOs and the 1,024-frame application ring. At the current 10 ms worker intervals, packed-24 reserves 3,234 bytes for playback, 6,468 bytes for capture and 6,144 bytes for the ring (15,846 bytes total). Padded-24 reserves 4,312, 8,624 and 8,192 bytes respectively (21,128 total). The gate rejects profiles above the 1,023-byte per-endpoint protocol limit, the project’s conservative 900-byte aggregate isochronous payload budget, or 32 KiB of known audio buffering. The aggregate and memory limits are project design gates, not USB specification limits.
+The corrected pre-build gate accounts for the pinned TinyUSB endpoint FIFOs, the component's double capture staging and playback scratch arrays, the 1,024-frame PCM ring and its generation tags, TinyUSB's aligned DWC2 linear packet buffers, audio control/feedback, and shared EP0/DWC2 setup buffers. The component scratch arrays are sized to their actual callback maxima: one half-interval playback prime and two full-interval capture blocks. At the current 10 ms worker intervals, packed-24 accounts for 27,876 bytes and padded-24 for 35,748 bytes of explicit USB/audio arrays. The earlier 15,846/21,128-byte calculation omitted the component staging arrays, ring tags, DWC2 linear buffers, and control storage; that calculation is superseded. The current 40 KiB project storage guard leaves about 5.1 KiB below the padded-24 profile, but excludes task stacks, allocator metadata, UAC structure fields, and unrelated firmware allocations. It is a scoped design budget, not a whole-device RAM measurement.
+
+The device profile is fixed at 48 kHz. Capture intervals shorter than one FreeRTOS tick are rejected because `pdMS_TO_TICKS()` would produce a zero-tick `vTaskDelayUntil()` at the pinned 100 Hz tick rate. The patched UAC playback restart timeout converts its configured millisecond value to microseconds before comparing it with `esp_timer_get_time()`.
+
+The gate also rejects profiles above the 1,023-byte per-endpoint protocol limit or the project's conservative 900-byte aggregate isochronous payload budget. The aggregate and storage limits are project design gates, not USB specification or whole-chip RAM limits.
 
 These calculations and descriptor checks do not prove host admission, bus scheduling, FIFO continuity or stable full-duplex operation.
 
@@ -48,7 +52,7 @@ The firmware loopback keeps complete stereo frames in a bounded SPSC ring. Each 
 
 ## Qualification status
 
-The four pinned build profiles, application binaries, raw descriptor outputs, transport-budget reports and hash-bound receipts are indexed under `evidence/build/`. Offline checks currently comprise 21 host-oracle tests and 16 descriptor/budget tests; the new hosted offline workflow is not yet run on GitHub. Compiled descriptor bytes are ELF evidence, not a USB wire capture. Physical Windows endpoint enumeration, host format admission, channel-map check, WASAPI streaming, latency measurement and cable recovery remain NOT-RUN.
+The four pinned build profiles, application binaries, raw descriptor outputs, corrected transport-budget reports, linker memory totals, and hash-bound receipts are indexed under `evidence/build/`. Offline checks currently comprise 21 host-oracle tests and 25 firmware-tool tests. The hosted offline workflow must pass on the final source revision. Compiled descriptor bytes are ELF evidence, not a USB wire capture. Physical Windows endpoint enumeration, host format admission, channel-map check, WASAPI streaming, latency measurement and cable recovery remain NOT-RUN.
 
 Re-run and retain the offline results from the repository root with:
 

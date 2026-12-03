@@ -67,6 +67,40 @@ def source_inventory(specimen_root: Path) -> tuple[dict[str, str], str]:
     return files, tree_hash
 
 
+def summarize_linker_memory(size_report: dict[str, Any]) -> dict[str, Any]:
+    """Keep link-map memory totals machine-readable and scope them accurately."""
+    fields = (
+        "used_diram",
+        "diram_total",
+        "diram_remain",
+        "used_iram",
+        "iram_total",
+        "iram_remain",
+        "flash_code",
+        "flash_rodata",
+        "used_flash_non_ram",
+        "total_size",
+    )
+    missing = [field for field in fields if not isinstance(size_report.get(field), int)]
+    if missing:
+        raise ValueError("link-map memory report is missing integer fields: " + ", ".join(missing))
+    return {
+        "schema": "techrote.usbaudio.top01.linker-memory.v1",
+        "target": "esp32s3",
+        "diram_used_bytes": size_report["used_diram"],
+        "diram_total_bytes": size_report["diram_total"],
+        "diram_remaining_bytes": size_report["diram_remain"],
+        "iram_used_bytes": size_report["used_iram"],
+        "iram_total_bytes": size_report["iram_total"],
+        "iram_remaining_bytes": size_report["iram_remain"],
+        "flash_code_bytes": size_report["flash_code"],
+        "flash_rodata_bytes": size_report["flash_rodata"],
+        "flash_non_ram_bytes": size_report["used_flash_non_ram"],
+        "total_image_bytes": size_report["total_size"],
+        "scope": "ESP-IDF link-map allocation only; does not include runtime heap availability, dynamic UAC component allocation, task stacks at runtime, or PSRAM availability.",
+    }
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 4:
         print("usage: write_build_receipt.py BUILD_DIR PROFILE OUTPUT_DIR", file=sys.stderr)
@@ -101,6 +135,21 @@ def main(argv: list[str]) -> int:
 
     source_files, source_tree_sha = source_inventory(specimen_root)
     sdk = parse_sdkconfig(artifact_candidates["sdkconfig"])
+    map_path = build_dir / f"{PROJECT}.map"
+    if not map_path.is_file():
+        print(f"missing build evidence: linker map ({map_path})", file=sys.stderr)
+        return 1
+    try:
+        size_output = subprocess.check_output(
+            [sys.executable, "-m", "esp_idf_size", "--format", "json", "--target", "esp32s3", str(map_path)],
+            text=True,
+            stderr=subprocess.STDOUT,
+        )
+        memory = summarize_linker_memory(json.loads(size_output))
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError) as error:
+        print(f"could not extract link-map memory receipt: {error}", file=sys.stderr)
+        return 1
+    memory["link_map_sha256"] = sha256(map_path)
     compile_database = build_dir / "compile_commands.json"
     main_compile_flags: list[str] = []
     if compile_database.is_file():
@@ -120,7 +169,7 @@ def main(argv: list[str]) -> int:
         }
 
     receipt = {
-        "schema": "techrote.usbaudio.top01.build-receipt.v1",
+        "schema": "techrote.usbaudio.top01.build-receipt.v2",
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "specimen": "TOP-01-packed24",
         "build_profile": profile,
@@ -150,6 +199,7 @@ def main(argv: list[str]) -> int:
             "sequence_generator": sdk.get("CONFIG_TOP01_CAPTURE_SEQUENCE", "n") == "y",
         },
         "dependencies_lock_sha256": sha256(artifact_candidates["dependencies_lock"]),
+        "linker_memory": memory,
         "artifacts": artifacts,
         "physical_usb_claim": "NOT-RUN; descriptor ELF evidence is not an on-wire capture",
     }

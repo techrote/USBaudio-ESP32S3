@@ -24,6 +24,46 @@ def replace_function(text: str, signature: str, next_signature: str, replacement
     return text[:start] + replacement + "\n\n" + text[end:]
 
 
+def compact_staging_and_fix_restart_units(source: str) -> tuple[str, bool]:
+    """Bound component scratch arrays to callback maxima and convert ms to us."""
+    changes = (
+        (
+            "uint8_t mic_buf1[CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ];",
+            "uint8_t mic_buf1[TOP01_UAC_MIC_STAGE_BYTES];",
+            "capture staging buffer 1",
+        ),
+        (
+            "uint8_t mic_buf2[CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ];",
+            "uint8_t mic_buf2[TOP01_UAC_MIC_STAGE_BYTES];",
+            "capture staging buffer 2",
+        ),
+        (
+            "uint8_t spk_buf[CFG_TUD_AUDIO_FUNC_1_EP_OUT_SW_BUF_SZ];",
+            "uint8_t spk_buf[TOP01_UAC_SPK_STAGE_BYTES];",
+            "playback staging buffer",
+        ),
+    )
+    changed = False
+    for old, new, label in changes:
+        if old in source:
+            source = replace_once(source, old, new, label)
+            changed = True
+        elif new not in source:
+            raise RuntimeError(f"could not find old or corrected {label}")
+    corrected_threshold = "> 1000LL * CONFIG_UAC_SPK_NEW_PLAY_INTERVAL"
+    if corrected_threshold not in source:
+        old_thresholds = (
+            "> 100 * CONFIG_UAC_SPK_NEW_PLAY_INTERVAL",
+            "> 1000 * CONFIG_UAC_SPK_NEW_PLAY_INTERVAL",
+        )
+        old_threshold = next((item for item in old_thresholds if item in source), None)
+        if old_threshold is None:
+            raise RuntimeError("could not find old or corrected playback restart interval unit conversion")
+        source = replace_once(source, old_threshold, corrected_threshold, "playback restart interval unit conversion")
+        changed = True
+    return source, changed
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: apply_uac_buffer_safety_patch.py <usb_device_uac component directory>", file=sys.stderr)
@@ -41,7 +81,11 @@ def main() -> int:
     source = source_path.read_text(encoding="utf-8")
     marker = "TRN01_DIRECT_PLAYBACK_CALLBACK"
     if marker in source:
-        print("usb_device_uac 1.3.2 TRN-01 bounded handoff patch already applied")
+        source, changed = compact_staging_and_fix_restart_units(source)
+        if changed:
+            source_path.write_text(source, encoding="utf-8", newline="\n")
+        print("usb_device_uac 1.3.2 TRN-01 bounded handoff patch already applied" +
+              ("; compact staging and timer units updated" if changed else "; sizing and timer units verified"))
         return 0
     if "stream_state_cb" not in source or "uac_device_set_bus_state" not in source:
         raise RuntimeError("apply the TRN-01 alternate-setting and bus lifecycle patches first")
@@ -273,7 +317,7 @@ def main() -> int:
     }
 
     const int64_t now = esp_timer_get_time();
-    if (now - s_uac_device->spk_last_time > 100 * CONFIG_UAC_SPK_NEW_PLAY_INTERVAL) {
+    if (now - s_uac_device->spk_last_time > 1000LL * CONFIG_UAC_SPK_NEW_PLAY_INTERVAL) {
         s_uac_device->spk_new_play = true;
         tud_audio_n_clear_ep_out_ff(func_id);
     }
@@ -433,6 +477,7 @@ static void usb_mic_task(void *pvParam)
         "speaker worker task removal",
     )
 
+    source, _ = compact_staging_and_fix_restart_units(source)
     source_path.write_text(source, encoding="utf-8", newline="\n")
     print("applied TRN-01 bounded handoff and lifecycle-safe buffer patch to usb_device_uac 1.3.2")
     return 0
