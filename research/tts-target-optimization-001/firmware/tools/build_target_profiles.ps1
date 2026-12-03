@@ -35,6 +35,8 @@ $referenceStatus = (& git -C $referenceRoot status --porcelain | Out-String).Tri
 if ($LASTEXITCODE -ne 0 -or $referenceStatus) { throw 'PR #30 reference checkout must be clean.' }
 $candidateCommit = (& git -C $repoRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Could not identify the candidate source revision.' }
+$sourceDateEpoch = [int64]((& git -C $repoRoot show -s --format=%ct $candidateCommit).Trim())
+if ($LASTEXITCODE -ne 0 -or $sourceDateEpoch -le 0) { throw 'Could not read the candidate commit timestamp for SOURCE_DATE_EPOCH.' }
 
 if ($referenceCommit -ne 'beb2ec2848fc8a38d6114e6a23272c74b08365f1') {
     throw "Unexpected PR #30 reference commit: $referenceCommit"
@@ -44,6 +46,7 @@ if ($idfCommit -ne '880a203ae603d08a94d06aa01e0d6761958e5e9e') {
 }
 
 $env:IDF_TOOLS_PATH = if ($env:IDF_TOOLS_PATH) { $env:IDF_TOOLS_PATH } else { 'C:\Espressif' }
+$env:SOURCE_DATE_EPOCH = $sourceDateEpoch.ToString([Globalization.CultureInfo]::InvariantCulture)
 . $exportScript | Out-Null
 $idfVersionOutput = (& idf.py --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or $idfVersionOutput -ne 'ESP-IDF v5.5.6') {
@@ -57,6 +60,7 @@ foreach ($tool in @($compiler, $nm, $objdump)) {
     if (-not (Test-Path -LiteralPath $tool)) { throw "Pinned Xtensa tool not found: $tool" }
 }
 $compilerIdentity = (& $compiler --version | Select-Object -First 1).Trim()
+$compilerSha256 = (Get-FileHash -LiteralPath $compiler -Algorithm SHA256).Hash.ToLowerInvariant()
 
 $lockPath = Join-Path $firmwareRoot 'dependencies.lock'
 $lockText = Get-Content -LiteralPath $lockPath -Raw
@@ -84,6 +88,9 @@ foreach ($engine in $Engines) {
 
         Write-Host "Building $profile in $buildRoot"
         New-Item -ItemType Directory -Force -Path $buildRoot | Out-Null
+        if (Test-Path -LiteralPath $sdkconfigPath) {
+            Remove-Item -LiteralPath $sdkconfigPath -Force
+        }
         $logPath = Join-Path $buildRoot 'build.log'
         & idf.py -C $firmwareRoot -B $buildRoot -D "SDKCONFIG=$sdkconfigPath" build *> $logPath
         $buildExit = $LASTEXITCODE
@@ -103,6 +110,18 @@ foreach ($engine in $Engines) {
             if (-not (Test-Path -LiteralPath $path)) { throw "$profile output missing: $path" }
         }
         if (-not (Test-Path -LiteralPath $sdkconfigHeaderPath)) { throw "$profile generated sdkconfig header is missing." }
+        $requiredSdkconfigSettings = @(
+            'CONFIG_APP_REPRODUCIBLE_BUILD=y',
+            'CONFIG_COMPILER_HIDE_PATHS_MACROS=y',
+            'CONFIG_APP_PROJECT_VER_FROM_CONFIG=y',
+            'CONFIG_APP_PROJECT_VER="1"'
+        )
+        $sdkconfigLines = Get-Content -LiteralPath $sdkconfigPath
+        foreach ($setting in $requiredSdkconfigSettings) {
+            if ($sdkconfigLines -cnotcontains $setting) {
+                throw "$profile generated sdkconfig is missing required setting: $setting"
+            }
+        }
 
         $ninjaText = Get-Content -LiteralPath (Join-Path $buildRoot 'build.ninja') -Raw
         $symbolText = (& $nm -C --defined-only $elfPath) -join "`n"
@@ -176,10 +195,12 @@ foreach ($engine in $Engines) {
                 candidateInputs = [ordered]@{}
                 referenceInputs = [ordered]@{}
             }
+            sourceDateEpoch = $sourceDateEpoch
             toolchain = [ordered]@{
                 espIdfVersion = '5.5.6'
                 espIdfCommit = $idfCommit
                 xtensaCompiler = $compilerIdentity
+                xtensaCompilerSha256 = $compilerSha256
                 tinyusbVersion = '0.19.0~3'
                 tinyusbComponentHash = $tinyusbHash
             }

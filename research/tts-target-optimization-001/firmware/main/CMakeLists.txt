@@ -72,8 +72,20 @@ include("${TTS_REFERENCE_ROOT}/support/tts-uac-cdc/component.cmake")
 if(NOT CMAKE_SCRIPT_MODE_FILE)
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
+    # The pinned reference checkout is outside the ESP-IDF project root, so
+    # IDF's project/component prefix maps do not normalize its __FILE__ values.
+    # Keep useful relative source identity while removing the checkout path.
+    file(TO_CMAKE_PATH "${TTS_REFERENCE_ROOT}" TTS_REFERENCE_ROOT_CMAKE)
+    target_compile_options(${COMPONENT_LIB} PRIVATE
+        "-ffile-prefix-map=${TTS_REFERENCE_ROOT_CMAKE}=/PR30_REFERENCE"
+    )
+
     if(TTS_USE_Q15_TANH)
         get_filename_component(TTS_RESEARCH_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+        file(TO_CMAKE_PATH "${TTS_RESEARCH_ROOT}" TTS_RESEARCH_ROOT_CMAKE)
+        target_compile_options(${COMPONENT_LIB} PRIVATE
+            "-ffile-prefix-map=${TTS_RESEARCH_ROOT_CMAKE}=/TTS_RESEARCH"
+        )
         set(TTS_Q15_SOURCE "${TTS_RESEARCH_ROOT}/tanh_q15.c")
         if(NOT EXISTS "${TTS_Q15_SOURCE}")
             message(FATAL_ERROR "Q15 tanh source is missing: ${TTS_Q15_SOURCE}")

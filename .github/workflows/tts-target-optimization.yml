@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Check out research harness
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Check out exact PR #30 reference
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -83,6 +85,7 @@ jobs:
       - name: Check out candidate profile
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Check out exact PR #30 reference
@@ -116,10 +119,15 @@ jobs:
           mkdir -p "$profile_temp" "$evidence_dir"
 
           candidate_commit="$(git rev-parse HEAD)"
+          source_date_epoch="$(git show -s --format=%ct "$candidate_commit")"
+          test "$source_date_epoch" -gt 0
+          export SOURCE_DATE_EPOCH="$source_date_epoch"
           reference_commit="$(git -C "$TTS_REFERENCE_ROOT" rev-parse HEAD)"
           idf_commit="$(git -C "$IDF_PATH" rev-parse HEAD)"
           idf_version="$(idf.py --version)"
           compiler_identity="$(xtensa-esp32s3-elf-gcc --version | head -n 1)"
+          compiler_path="$(command -v xtensa-esp32s3-elf-gcc)"
+          compiler_sha256="$(sha256sum -- "$compiler_path" | awk '{print $1}')"
           printf '%s\n' "$candidate_commit" > "$evidence_dir/candidate-commit.txt"
           printf '%s\n' "$reference_commit" > "$evidence_dir/reference-commit.txt"
           printf '%s\n' "$idf_commit" > "$evidence_dir/idf-commit.txt"
@@ -132,7 +140,19 @@ jobs:
           test "$idf_version" = 'ESP-IDF v5.5.6'
 
           firmware="$GITHUB_WORKSPACE/research/tts-target-optimization-001/firmware"
+          rm -f -- "$sdkconfig_path"
           idf.py -C "$firmware" -B "$build_dir" -D "SDKCONFIG=$sdkconfig_path" build 2>&1 | tee "$evidence_dir/build.log"
+          for setting in \
+            'CONFIG_APP_REPRODUCIBLE_BUILD=y' \
+            'CONFIG_COMPILER_HIDE_PATHS_MACROS=y' \
+            'CONFIG_APP_PROJECT_VER_FROM_CONFIG=y' \
+            'CONFIG_APP_PROJECT_VER="1"'
+          do
+            if ! grep -Fqx -- "$setting" "$sdkconfig_path"; then
+              printf 'Required sdkconfig setting missing: %s\n' "$setting" >&2
+              exit 1
+            fi
+          done
           idf.py -C "$firmware" -B "$build_dir" size 2>&1 | tee "$evidence_dir/size.txt"
           idf.py -C "$firmware" -B "$build_dir" size-components 2>&1 | tee "$evidence_dir/size-components.txt"
 
@@ -222,14 +242,16 @@ jobs:
           (evidence / "link-proof.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           PY
 
-          python3 - "$evidence_dir" "$profile" "$TTS_ENGINE" "$TTS_MODE" "$candidate_commit" "$reference_commit" "$idf_commit" "$idf_version" "$compiler_identity" <<'PY'
+          python3 - "$evidence_dir" "$profile" "$TTS_ENGINE" "$TTS_MODE" "$candidate_commit" "$reference_commit" "$idf_commit" "$idf_version" "$compiler_identity" "$source_date_epoch" "$compiler_sha256" <<'PY'
           import hashlib
           import json
           import sys
           from pathlib import Path
 
           evidence = Path(sys.argv[1])
-          profile, engine, mode, candidate_commit, reference_commit, idf_commit, idf_version, compiler = sys.argv[2:]
+          profile, engine, mode, candidate_commit, reference_commit, idf_commit, idf_version, compiler = sys.argv[2:10]
+          source_date_epoch = int(sys.argv[10])
+          compiler_sha256 = sys.argv[11]
           artifacts = (
               "size.txt", "size-components.txt", "build.log", "build.ninja", "sdkconfig",
               "sdkconfig.h", "bootloader.bin", "partition-table.bin",
@@ -252,10 +274,12 @@ jobs:
                   "candidateCommit": candidate_commit,
                   "referenceCommit": reference_commit,
               },
+              "sourceDateEpoch": source_date_epoch,
               "toolchain": {
                   "espIdfVersion": idf_version,
                   "espIdfCommit": idf_commit,
                   "xtensaCompiler": compiler,
+                  "xtensaCompilerSha256": compiler_sha256,
               },
               "linkProof": json.loads((evidence / "link-proof.json").read_text(encoding="utf-8")),
               "artifacts": artifact_hashes,
