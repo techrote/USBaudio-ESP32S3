@@ -2,7 +2,7 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+**Status: experimental implementations are tracked per specimen; USB Audio Class support and physical qualification remain specimen-specific. See the catalogue for current evidence.**
 
 ## Development mandate
 
