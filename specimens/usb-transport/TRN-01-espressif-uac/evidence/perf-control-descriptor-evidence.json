@@ -1,7 +1,7 @@
 {
   "schema": "trn01-usb-descriptor-evidence-v1",
   "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
-  "sourceCommit": "1c1736613d7b99b2004e59dc8714c42cb25f725a",
+  "sourceCommit": "f6bd659737f10473f1223eda1655ae21a5f66910",
   "profile": "perf-control",
   "micIntervalMs": 1,
   "sdkconfigSha256": "d58a1c8a36f5a635da974850b5aeaa07a06fe380e940725d36e0d21b3f1a755e",
