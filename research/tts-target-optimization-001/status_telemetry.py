@@ -168,7 +168,12 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
     histogram_min_total_us = sum(
         deltas[name] * lower for name, lower, _ in _RENDER_BUCKETS
     )
-    histogram_maximum_duration_bound_us = deltas["render_calls"] * int(right["render_max_us"])
+    cumulative_max_us = int(right["render_max_us"])
+    histogram_maximum_duration_bound_us = sum(
+        deltas[name] * min(upper if upper is not None else cumulative_max_us,
+                           cumulative_max_us)
+        for name, _, upper in _RENDER_BUCKETS
+    )
     total_meets_histogram_minimum = deltas["render_total_us"] >= histogram_min_total_us
     total_within_maximum_bound = deltas["render_total_us"] <= histogram_maximum_duration_bound_us
     total_consistent = (
@@ -180,7 +185,7 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
         (lower for name, lower, _ in _RENDER_BUCKETS if deltas[name] > 0),
         default=0,
     )
-    maximum_consistent = int(right["render_max_us"]) >= highest_bucket_lower
+    maximum_consistent = cumulative_max_us >= highest_bucket_lower
     if deltas["render_calls"] == 0:
         maximum_consistent = (
             maximum_consistent
@@ -192,6 +197,16 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
             maximum_consistent
             and (deltas["render_over_1ms"] == 0 or int(right["render_max_us"]) > 1000)
         )
+        if cumulative_max_us > int(left["render_max_us"]):
+            max_bucket = next((
+                name for name, lower, upper in _RENDER_BUCKETS
+                if lower <= cumulative_max_us and (upper is None or cumulative_max_us <= upper)
+            ), None)
+            maximum_consistent = (
+                maximum_consistent
+                and max_bucket is not None
+                and deltas[max_bucket] > 0
+            )
     render_percentiles = None
     mean_render_us = None
     if (histogram_consistent and total_consistent and maximum_consistent
@@ -231,11 +246,11 @@ def compare_status(before: StatusSnapshot, after: StatusSnapshot) -> dict[str, o
         "render_histogram_calls": histogram_calls,
         "render_histogram_consistent_with_calls": histogram_consistent,
         "render_total_meets_histogram_minimum": total_meets_histogram_minimum,
-        "render_total_within_maximum_bound": total_within_maximum_bound,
+        "render_total_within_bucket_upper_bound": total_within_maximum_bound,
         "render_total_within_histogram_and_max_bounds": total_consistent,
         "render_histogram_minimum_total_us": histogram_min_total_us,
         "render_histogram_maximum_total_us": histogram_maximum_duration_bound_us,
-        "render_max_covers_over_1ms_bucket": maximum_consistent,
+        "render_max_consistent_with_histogram": maximum_consistent,
         "render_mean_us": mean_render_us,
         "render_percentile_bucket_bounds_us": render_percentiles,
         "cumulative_render_max_before_us": left["render_max_us"],

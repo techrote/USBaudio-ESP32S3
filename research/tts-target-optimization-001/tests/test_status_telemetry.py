@@ -22,7 +22,7 @@ def status_line(*, command_id: int = 1, host_ms: str = "", session: int = 1,
                 engine: str = "MICROVOX", active: int = 1, generation: int = 3,
                 rate: int = 100, pitch: int = -100, stress: int = 100, voice: int = 1,
                 render_calls: int = 10,
-                render_total_us: int = 4000, r100: int = 2, r250: int = 4,
+                render_total_us: int = 3500, r100: int = 2, r250: int = 4,
                 r500: int = 2, r750: int = 1, r1000: int = 1,
                 render_over_1ms: int = 0, underflows: int = 0,
                 render_max_us: int = 800, heap_free: int = 100000,
@@ -85,7 +85,7 @@ class StatusTelemetryTests(unittest.TestCase):
         assert before is not None and after is not None
         result = status.compare_status(before, after)
         self.assertEqual(result["status"], "DELTA_VALID")
-        self.assertEqual(result["render_mean_us"], 400)
+        self.assertEqual(result["render_mean_us"], 350)
         self.assertEqual(result["render_percentile_bucket_bounds_us"]["p50"], {
             "rank": 5, "bucket": "r250", "lower_us": 101, "upper_us": 250,
         })
@@ -151,6 +151,66 @@ class StatusTelemetryTests(unittest.TestCase):
         result = status.compare_status(one_call_before, impossible_upper_bound)
         self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
         self.assertFalse(result["render_total_within_histogram_and_max_bounds"])
+
+    def test_total_must_fit_each_histogram_bucket_upper_bound(self) -> None:
+        before = status.parse_status_line(status_line(
+            host_ms="0", render_calls=0, render_total_us=0, r100=0, r250=0,
+            r500=0, r750=0, r1000=0, render_over_1ms=0, render_max_us=0,
+        ))
+        impossible = status.parse_status_line(status_line(
+            command_id=2, render_total_us=4000, render_max_us=800,
+        ))
+        at_bound = status.parse_status_line(status_line(
+            command_id=2, render_total_us=3750, render_max_us=800,
+        ))
+        assert before is not None and impossible is not None and at_bound is not None
+
+        rejected = status.compare_status(before, impossible)
+        self.assertEqual(rejected["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        self.assertEqual(rejected["render_histogram_maximum_total_us"], 3750)
+        self.assertFalse(rejected["render_total_within_bucket_upper_bound"])
+
+        accepted = status.compare_status(before, at_bound)
+        self.assertEqual(accepted["status"], "DELTA_VALID")
+        self.assertEqual(accepted["render_mean_us"], 375)
+
+    def test_open_histogram_bucket_uses_cumulative_maximum_as_upper_bound(self) -> None:
+        before = status.parse_status_line(status_line(
+            host_ms="0", render_calls=0, render_total_us=0, r100=0, r250=0,
+            r500=0, r750=0, r1000=0, render_over_1ms=0, render_max_us=0,
+        ))
+        valid = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=1200, r100=0,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=1,
+            render_max_us=1200,
+        ))
+        impossible = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=1201, r100=0,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=1,
+            render_max_us=1200,
+        ))
+        assert before is not None and valid is not None and impossible is not None
+
+        accepted = status.compare_status(before, valid)
+        self.assertEqual(accepted["status"], "DELTA_VALID")
+        self.assertEqual(accepted["render_histogram_maximum_total_us"], 1200)
+        rejected = status.compare_status(before, impossible)
+        self.assertEqual(rejected["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+
+    def test_new_cumulative_maximum_must_be_present_in_its_bucket(self) -> None:
+        before = status.parse_status_line(status_line(
+            host_ms="0", render_calls=0, render_total_us=0, r100=0, r250=0,
+            r500=0, r750=0, r1000=0, render_over_1ms=0, render_max_us=0,
+        ))
+        inconsistent = status.parse_status_line(status_line(
+            command_id=2, render_calls=1, render_total_us=100, r100=1,
+            r250=0, r500=0, r750=0, r1000=0, render_over_1ms=0,
+            render_max_us=150,
+        ))
+        assert before is not None and inconsistent is not None
+        result = status.compare_status(before, inconsistent)
+        self.assertEqual(result["status"], "INCONCLUSIVE_COUNTER_INCONSISTENCY")
+        self.assertFalse(result["render_max_consistent_with_histogram"])
 
     def test_intervening_control_command_invalidates_endpoint_match(self) -> None:
         report = status.analyze_lines([
