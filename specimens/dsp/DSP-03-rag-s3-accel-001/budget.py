@@ -9,6 +9,9 @@ import re
 from pathlib import Path
 
 REPETITIONS = 101
+EXPECTED_TIMER_RESOLUTION_NS = 1000
+EXPECTED_AUDIO_CORE = 0
+DEFAULT_CLOCK_MHZ = 240
 BENCH_BLOCKS = (32, 64, 128, 256, 512)
 MEMORY_SIZES = (512, 2048, 8192, 32768)
 MEMORY_REGIONS = ("internal", "psram")
@@ -168,8 +171,9 @@ def validate_text(text):
         raise ValueError("Require exactly one physical ESP32-S3 firmware capture; host data is not accepted")
     if meta[0][4] != "timer_ns_resolution" or not meta[0][3]:
         raise ValueError("Malformed target timer metadata")
-    if _uint(meta[0][5], "META timer resolution") == 0:
-        raise ValueError("Timer resolution must be positive")
+    timer_resolution_ns = _uint(meta[0][5], "META timer resolution")
+    if timer_resolution_ns != EXPECTED_TIMER_RESOLUTION_NS:
+        raise ValueError(f"Expected {EXPECTED_TIMER_RESOLUTION_NS} ns target timer resolution")
 
     schema_rows = [tuple(row) for row in rows if row[0] == "SCHEMA"]
     if len(schema_rows) != len(EXPECTED_SCHEMAS) or set(schema_rows) != EXPECTED_SCHEMAS:
@@ -178,8 +182,11 @@ def validate_text(text):
     core_rows = [row for row in rows if row[0] == "CORE"]
     if len(core_rows) != 1 or core_rows[0][1] != "main_task" or core_rows[0][3] != "configured_cpu_mhz":
         raise ValueError("Require exactly one well-formed main-task core record")
-    _uint(core_rows[0][2], "CORE id")
-    if _uint(core_rows[0][4], "CORE configured MHz") == 0:
+    core_id = _uint(core_rows[0][2], "CORE id")
+    if core_id != EXPECTED_AUDIO_CORE:
+        raise ValueError(f"DSP-03 target profile requires the main task on CPU{EXPECTED_AUDIO_CORE}")
+    configured_cpu_mhz = _uint(core_rows[0][4], "CORE configured MHz")
+    if configured_cpu_mhz == 0:
         raise ValueError("CORE configured frequency must be positive")
 
     heap_rows = [row for row in rows if row[0] == "HEAP"]
@@ -198,8 +205,12 @@ def validate_text(text):
         if row[0] == "CHECK":
             if not row[1] or row[2] not in ("PASS", "FAIL"):
                 raise ValueError("Malformed CHECK row")
-            _finite(row[3], f"CHECK {row[1]} metric")
-            _finite(row[4], f"CHECK {row[1]} limit")
+            metric = _finite(row[3], f"CHECK {row[1]} metric")
+            limit = _finite(row[4], f"CHECK {row[1]} limit")
+            if metric < 0 or limit < 0:
+                raise ValueError(f"CHECK {row[1]} metric and limit must be nonnegative")
+            if row[2] == "PASS" and metric > limit:
+                raise ValueError(f"CHECK {row[1]} reports PASS above its limit")
             checks.append(row)
             checks_by_id.setdefault(row[1], []).append(row)
         elif row[0] == "QUALITY":
@@ -247,6 +258,8 @@ def validate_text(text):
             key = (row[1], _uint(row[2], "RAW block"), _uint(row[3], "RAW work units"))
             index = _uint(row[4], f"RAW {key} repetition")
             elapsed_ns = _uint(row[5], f"RAW {key} elapsed ns")
+            if elapsed_ns % timer_resolution_ns:
+                raise ValueError(f"RAW {key} elapsed time is not a multiple of the {timer_resolution_ns} ns timer resolution")
             cycle_count = _uint(row[6], f"RAW {key} cycles")
             samples = raw.setdefault(key, {})
             order = raw_order.setdefault(key, [])
@@ -373,7 +386,9 @@ def validate_text(text):
         "skipped_workloads": skipped,
         "checks": checks_count,
         "failures": failures_count,
-        "timer_resolution_ns": _uint(meta[0][5], "META timer resolution"),
+        "core_id": core_id,
+        "configured_cpu_mhz": configured_cpu_mhz,
+        "timer_resolution_ns": timer_resolution_ns,
     }
 
 
@@ -420,7 +435,7 @@ def main():
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--sample-rate", type=int, default=48000)
     parser.add_argument("--block", type=int, default=64)
-    parser.add_argument("--clock-mhz", type=int, default=240)
+    parser.add_argument("--clock-mhz", type=int, help="override only for no-capture model runs; target captures supply their configured clock")
     parser.add_argument("--reserve", type=float, default=0.5)
     parser.add_argument("--kernel", action="append", default=[], help="benchmark_id:count")
     args = parser.parse_args()
@@ -431,9 +446,13 @@ def main():
         details = validate_capture(args.capture) if args.capture else None
         if details:
             values = details["results"]
+            if args.clock_mhz is not None and args.clock_mhz != details["configured_cpu_mhz"]:
+                raise ValueError("--clock-mhz must match the configured frequency recorded in the target capture")
+            clock_mhz = details["configured_cpu_mhz"]
         else:
             values = {}
-        result = model(args.sample_rate, args.block, args.clock_mhz, args.reserve, items, values)
+            clock_mhz = args.clock_mhz if args.clock_mhz is not None else DEFAULT_CLOCK_MHZ
+        result = model(args.sample_rate, args.block, clock_mhz, args.reserve, items, values)
         if details:
             result["capture_validation"] = {
                 "class": "PHYSICAL-UNVERIFIED-CAPTURE",
@@ -442,6 +461,8 @@ def main():
                 "skipped_workloads": details["skipped_workloads"],
                 "checks": details["checks"],
                 "failures": details["failures"],
+                "core_id": details["core_id"],
+                "configured_cpu_mhz": details["configured_cpu_mhz"],
                 "timer_resolution_ns": details["timer_resolution_ns"],
             }
         print(json.dumps(result, indent=2))

@@ -55,6 +55,8 @@ def run(log_path, output_path):
         "skipped_workloads": details["skipped_workloads"],
         "checks": details["checks"],
         "failures": details["failures"],
+        "core_id": details["core_id"],
+        "configured_cpu_mhz": details["configured_cpu_mhz"],
         "timer_resolution_ns": details["timer_resolution_ns"],
         "source_log_bytes": len(source_bytes),
         "source_log_sha256": hashlib.sha256(source_bytes).hexdigest(),
