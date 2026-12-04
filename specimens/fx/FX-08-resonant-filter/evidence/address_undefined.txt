@@ -1,0 +1,29 @@
+PASS LP/BP/HP vs independent long-double direct-form oracle, 20 cutoff/Q pairs
+PASS linear qualification did not hit state protection ceiling
+PASS 72 steady-state response points vs bilinear analytic magnitude
+PASS resonance peak equals Q at cutoff
+PASS band output normalization gives unity at cutoff
+METRIC direct_form_max_error 1.8731e-07 analytic_response_max_relative_error 7.37697e-05
+PASS bit-exact stereo PCM16 bypass
+PASS default effect transforms audio
+PASS reset deterministic incl modulation phase
+PASS in-place stereo processing exact
+PASS control scheduler independent of callback segmentation
+PASS control-rate work executed once per 16 stereo frames
+PASS all presets silent from reset
+PASS no stereo audio leakage across resonators
+PASS all presets remain finite
+PASS 1 Hz LFO sweeps each channel exactly one octave in one second
+PASS stereo quarter-cycle offset is measurable
+PASS envelope follows constant half-scale and moves cutoff one octave
+PASS invalid controls sanitized with documented ranges
+PASS literal subnormal controls canonicalized to zero
+PASS 768000 full-scale frames, extreme swept Q/cutoff, bounded output
+METRIC extreme_state_guard_events 311164
+PASS bypass transitions cannot resurrect stale resonator state
+PASS resonator impulse tails decay to PCM silence
+PASS nonfinite core input produces explicit counted recovery
+PASS 1-frame and 16-frame control variants bit-identical for static parameters
+PASS twelve-second envelope/resonator/control tail contains no subnormal state
+PASS PCM conversion explicit saturate and ties away from zero
+SUMMARY 26 0 state_bytes 192

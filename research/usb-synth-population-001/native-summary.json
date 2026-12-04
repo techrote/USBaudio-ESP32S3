@@ -1,0 +1,2264 @@
+{
+  "schema": "usb-synth-native-comparative-summary-v1",
+  "date": "2026-11-28",
+  "reviewer": "algorithmic specialist; independently read canonical JSON/CSV and recomputed dimensions/medians",
+  "application": {
+    "repository": "techrote/USBaudio-ESP32S3",
+    "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+    "source_tree": "1f3687a6343365bd62a0d345b09770b5ba197189",
+    "actions_run_id": 46107857630,
+    "actions_url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630",
+    "tracked_dirty_in_hosted_receipts": false
+  },
+  "evidence_boundary": {
+    "native_evidence": "HOST-REPRODUCED",
+    "summary": "Independent arithmetic and provenance verification of completed native receipts; no new benchmark run was executed to produce this summary.",
+    "physical_usb": "NOT-RUN",
+    "s3_execution_timing": "NOT-RUN",
+    "sustainable_s3_polyphony": "NOT-RUN",
+    "subjective_listening": "NOT-RUN",
+    "no_cross_engine_ranking": true,
+    "limitations": [
+      "Hosted wall-clock observations include timer overhead and scheduling variability.",
+      "Compiler/host and workload differ from ESP32-S3 firmware; no conversion to S3 capacity is made.",
+      "Requested note counts can exceed admitted active voices. Natural decays can reduce active counts during a trial.",
+      "The general engine benchmark times synth_render only, excluding note creation, preset initialization, USB, MIDI event dispatch, output validation, PCM conversion and transfer.",
+      "Clock-pair calibration measures adjacent empty timer calls; it is not full instrumentation overhead and is not subtracted.",
+      "Per-trial p50/p95/p99/max are not a retained list of per-block timestamps and cannot be pooled into exact global quantiles."
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 15248536665,
+      "name": "synth-native-sanitizers",
+      "bytes": 1040699,
+      "github_sha256": "b25366c64c08155a079b5ee3537bd193764e03bcc6b07243312670717519d665",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15248536665"
+    },
+    {
+      "id": 15248327161,
+      "name": "synth-native-gcc-O2",
+      "bytes": 219238,
+      "github_sha256": "921689b3cf2a783a5cdf500ef79160455d8080444d42c3f0db0ae0246436e87d",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15248327161"
+    },
+    {
+      "id": 15248292221,
+      "name": "synth-native-capacity-and-comparisons",
+      "bytes": 54608,
+      "github_sha256": "9fc38cf90dcfe65859a1f9b7ee7a164c4ffb3e36d408244b11ef226696ee04ba",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15248292221"
+    },
+    {
+      "id": 15248113075,
+      "name": "synth-audition-31-presets",
+      "bytes": 106031868,
+      "github_sha256": "55c604321ddb53c787d0b563b0d10b34fdf316720d9608adae3a510c3d6afccc",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15248113075"
+    },
+    {
+      "id": 15248108095,
+      "name": "synth-native-clang-O3",
+      "bytes": 232019,
+      "github_sha256": "c7252537146694f2a78b5eb340fccd7750bfb965cf90e5b80fca6380e31adddf",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15248108095"
+    },
+    {
+      "id": 15247689160,
+      "name": "synth-native-gcc-O3",
+      "bytes": 254563,
+      "github_sha256": "d33d8454c0d1429e159424ddd1f8f561839fd77b9bfb09176462dcf3c0927e74",
+      "download_verification": "PASS",
+      "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46107857630/artifacts/15247689160"
+    }
+  ],
+  "integrity": {
+    "capacity_zip_sha256_independently_verified": "9fc38cf90dcfe65859a1f9b7ee7a164c4ffb3e36d408244b11ef226696ee04ba",
+    "download_ledger_path": "out/final-ci/download-receipt.json",
+    "all_consumed_capacity_members_equal_zip_bytes": true,
+    "native_matrix_receipts_equal_zip_bytes": true,
+    "comparison_sources_match_application_commit": true,
+    "verified_inputs": [
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/receipt.json",
+        "bytes": 47698,
+        "sha256": "297d3f8d7676fe588deac13c09e9b992af442e7394f489fb6fd14a6f51441325",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "comparative/phase-garden.json",
+        "bytes": 4282,
+        "sha256": "4982ffa0568cc5db2abf4eb1fcd38440af41eb8538f65e71d60d4b8f75ab260b",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "comparative/modal-glass.json",
+        "bytes": 2032,
+        "sha256": "3473a20fa2d8e6a1a82e708f775c48d38c2cbbe3dd682722f90abf620317b3c9",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-01A/benchmark.csv",
+        "bytes": 24057,
+        "sha256": "7a72485089d14ee18849dabfa2aba4713599107faab3080d2a94faeed8a4214c",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-01A/clock-calibration.json",
+        "bytes": 819,
+        "sha256": "01d559f18f6a3e156350b861dbfba7c67db77b67dc15f9ca3a0c2811e07910b5",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-01B/benchmark.csv",
+        "bytes": 23788,
+        "sha256": "f4d52f849047f7d513bc86845cffde7c460c6ae20ad258ea39d9eb2dccf1b939",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-01B/clock-calibration.json",
+        "bytes": 819,
+        "sha256": "18471386e1bc6ceff8c9b95a18b95c3e0b82ac3e359ccad6ddcfa36e9837b7e6",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-02A/benchmark.csv",
+        "bytes": 28760,
+        "sha256": "60a6d9b2576db53abfe82dabf7a935ecaf93da25e74edaec57be9c306beae25f",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-02A/clock-calibration.json",
+        "bytes": 818,
+        "sha256": "0bfe3fe19e6151e4155f6ef0045a2aa17a37796d2964d35427f42bfb47070aef",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-03A/benchmark.csv",
+        "bytes": 27975,
+        "sha256": "5dc2562f53d841c894afd6581d0309fb5023f85f7a99364dd2a76040e3a35d97",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-03A/clock-calibration.json",
+        "bytes": 818,
+        "sha256": "e674edab3024bce0ae6a844c3502495a8c818654b9f3ab29eca911270a7d969c",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-03B/benchmark.csv",
+        "bytes": 23078,
+        "sha256": "cb26394de3c4097581421ec584bddce1621667560a3179faebcdf466a7ce8ed7",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-03B/clock-calibration.json",
+        "bytes": 818,
+        "sha256": "cfdb61b67c85e55e25b08f630a448694ed4362ff2f11cd0e0a118f1e04261058",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-04A/benchmark.csv",
+        "bytes": 18763,
+        "sha256": "4d902c0b0af54f0d9575329b458ea0671826543e7f3f254cc07e50f5506c4a26",
+        "matches_verified_zip": true
+      },
+      {
+        "artifact_id": 15248292221,
+        "member": "native-audio/SYN-04A/clock-calibration.json",
+        "bytes": 821,
+        "sha256": "a1103b4138aa4a25400a57272c16e8e21fa34ad30f941dbe39f768494ccb283a",
+        "matches_verified_zip": true
+      }
+    ],
+    "verified_source_files": [
+      {
+        "path": "specimens/synth/SYN-02A-phase-garden/synth.c",
+        "sha256": "8a63824eb95468fad62e73707db9f528057b6b8673bd9d6571ba4804c6a41aa4",
+        "matches_application_commit": true
+      },
+      {
+        "path": "specimens/synth/SYN-02A-phase-garden/synth.h",
+        "sha256": "71cd5517dd5b1c83bbab5c045048c6f2e02ea74887fafcd367b3cdc50934ac15",
+        "matches_application_commit": true
+      },
+      {
+        "path": "specimens/synth/SYN-02A-phase-garden/tests/benchmark_sine.c",
+        "sha256": "7d2edb25f2d71175f2447e39010623d4dcaeefef6526232ff021d98e15c6b51d",
+        "matches_application_commit": true
+      },
+      {
+        "path": "specimens/synth/SYN-02A-phase-garden/tests/compare.py",
+        "sha256": "e93e79b0b78f1c36ea62e3f93c209ddc1b5ee0899448acbab5ac66c9dd07868b",
+        "matches_application_commit": true
+      },
+      {
+        "path": "specimens/synth/SYN-03A-modal-glass/tests/benchmark_layout.c",
+        "sha256": "b363b098361f76d48241c173a9e69a4cf3228498dd5f78d0099e100b7a235f59",
+        "matches_application_commit": true
+      },
+      {
+        "path": "specimens/synth/SYN-03A-modal-glass/tests/compare.py",
+        "sha256": "ce51bc4d4f17820688f6a01e50857f1bfbcec8c361fc5c2ef690ced1d7132ade",
+        "matches_application_commit": true
+      },
+      {
+        "path": "tools/synth/native_runner.c",
+        "sha256": "1a50868a789fa0debb6dfca3171575f8f8936a2b630ff4ac9fa283da2f78fb6e",
+        "matches_application_commit": true
+      }
+    ],
+    "all_six_native_and_audition_zip_sha256_independently_verified": true,
+    "artifact_scope": "Only the four native matrix artifacts, native capacity/comparison artifact and audition artifact are listed here; target firmware artifacts are outside this summary."
+  },
+  "native_matrix": [
+    {
+      "artifact_id": 15248327161,
+      "artifact_name": "synth-native-gcc-O2",
+      "status": "PASS",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "tracked_dirty": false,
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "command_flags": [
+        "gcc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O2"
+      ],
+      "specimens_passed": 6,
+      "pcm_transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "actual_adapter_control_flow": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "receipt_sha256": "8cb6708a90736681e065fcbe420b1289435fd27517bff6b504db8951e5edfae0"
+    },
+    {
+      "artifact_id": 15247689160,
+      "artifact_name": "synth-native-gcc-O3",
+      "status": "PASS",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "tracked_dirty": false,
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "command_flags": [
+        "gcc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O3"
+      ],
+      "specimens_passed": 6,
+      "pcm_transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "actual_adapter_control_flow": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "receipt_sha256": "9f42e350dab4e7163539bf5dee8c3de9c47cbe14e60b60f04488db74e729ad18"
+    },
+    {
+      "artifact_id": 15248108095,
+      "artifact_name": "synth-native-clang-O3",
+      "status": "PASS",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "tracked_dirty": false,
+      "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+      "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "command_flags": [
+        "clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O3"
+      ],
+      "specimens_passed": 6,
+      "pcm_transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "actual_adapter_control_flow": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "receipt_sha256": "9e7e613602ce761c8efcb1a4893ea068d7986c941d8d8efc15156d9f5d8798e6"
+    },
+    {
+      "artifact_id": 15248536665,
+      "artifact_name": "synth-native-sanitizers",
+      "status": "PASS",
+      "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+      "tracked_dirty": false,
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "command_flags": [
+        "gcc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ],
+      "specimens_passed": 6,
+      "pcm_transition": {
+        "suite": "pcm-transition",
+        "checks": 7,
+        "failures": 0,
+        "physical_usb": "NOT-RUN"
+      },
+      "actual_adapter_control_flow": {
+        "suite": "actual-adapter-control-flow",
+        "checks": 39,
+        "failures": 0,
+        "producer_iterations": 55,
+        "external_apis": "native deterministic stubs",
+        "timing": "synthetic scope assertions, not hardware measurements",
+        "physical_usb": "NOT-RUN"
+      },
+      "receipt_sha256": "f1e341df41adfa07151c923de92c3b226565835e7144bfb48448dd5300268474"
+    }
+  ],
+  "engine_benchmark_campaign": {
+    "artifact_id": 15248292221,
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "host_cpu_model": "NOT-RECORDED",
+    "command_flags": [
+      "gcc",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-ffp-contract=off",
+      "-O2"
+    ],
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "input_seed": 20261128,
+    "block_frames": [
+      48,
+      96,
+      128,
+      256
+    ],
+    "requested_notes": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "trial_indices": [
+      0,
+      1,
+      2
+    ],
+    "presets_total": 31,
+    "row_count": 1860,
+    "timed_blocks_represented": 476160,
+    "timed_sample_frames_represented": 62853120,
+    "audio_seconds_represented": 1309.44,
+    "warmup_blocks_per_row": 10,
+    "timed_blocks_per_row": 256,
+    "ordering": "preset then block size then request count then trial; sequential, not randomized",
+    "note_setup": "Before timing: init(seed), set preset, note_on(48+2*i,100-i) for each request; no note_off during measured interval. Ten warmup render blocks precede active_start.",
+    "engine_mode": "Manual held-note rendering; the generative demo scheduler is not invoked in this capacity benchmark.",
+    "statistics": "ns_per_frame is the sum of 256 timed intervals divided by rendered frames; p50 averages sorted positions 127/128 (zero based); p95 and p99 use nearest ranks at zero-based positions 243/253; max is position 255.",
+    "specimens": [
+      {
+        "id": "SYN-01A",
+        "name": "Copperline",
+        "family": "Subtractive",
+        "native_mutable_state_bytes": 1224,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Copper Bass"
+          },
+          {
+            "index": 1,
+            "name": "Glasswire Lead"
+          },
+          {
+            "index": 2,
+            "name": "Slow Orbit Pad"
+          },
+          {
+            "index": 3,
+            "name": "Plectrum Keys"
+          },
+          {
+            "index": 4,
+            "name": "Hollow Lantern"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-01A/benchmark.csv",
+          "row_count": 300,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4,
+              8
+            ],
+            "active_end": [
+              1,
+              2,
+              4,
+              8
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 76800,
+          "timed_sample_frames": 10137600,
+          "represented_audio_seconds": 211.2,
+          "active_count_changes": {
+            "row_count": 0,
+            "rows_ending_at_zero": 0,
+            "affected_presets": []
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-01A/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 30.018,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 181
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9281,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 110
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 31.0685,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 11702
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 11702,
+          "mean_of_equal_length_trial_means_ns": 30.3382,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Copper Bass",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 336.78714,
+              "p50_block_ns": 42684.5,
+              "p95_block_ns": 44223.0,
+              "p99_block_ns": 52248.0,
+              "max_block_ns": 62246.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.124568716
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 336.027496,
+              "p50_block_ns": 42649.0,
+              "p95_block_ns": 45164.0,
+              "p99_block_ns": 50074.0,
+              "max_block_ns": 56004.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.124568716
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 335.594543,
+              "p50_block_ns": 42620.0,
+              "p95_block_ns": 43451.0,
+              "p99_block_ns": 50394.0,
+              "max_block_ns": 51686.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.124568716
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 336.027496,
+          "median_of_trial_p50_block_ns": 42649.0,
+          "largest_observed_block_ns": 62246.0,
+          "active_start_values": [
+            8
+          ],
+          "active_end_values": [
+            8
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      },
+      {
+        "id": "SYN-01B",
+        "name": "Prismatic",
+        "family": "Wavetable",
+        "native_mutable_state_bytes": 15228,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Glass Bloom"
+          },
+          {
+            "index": 1,
+            "name": "Hollow Reed"
+          },
+          {
+            "index": 2,
+            "name": "Prism Pad"
+          },
+          {
+            "index": 3,
+            "name": "Liquid Bass"
+          },
+          {
+            "index": 4,
+            "name": "Vowel Motion"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-01B/benchmark.csv",
+          "row_count": 300,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4,
+              8
+            ],
+            "active_end": [
+              1,
+              2,
+              4,
+              8
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 76800,
+          "timed_sample_frames": 10137600,
+          "represented_audio_seconds": 211.2,
+          "active_count_changes": {
+            "row_count": 0,
+            "rows_ending_at_zero": 0,
+            "affected_presets": []
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-01B/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 34.0817,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 41508
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9398,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 61
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 30.0242,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 101
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 41508,
+          "mean_of_equal_length_trial_means_ns": 31.348566666666667,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Glass Bloom",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 211.709564,
+              "p50_block_ns": 26689.0,
+              "p95_block_ns": 27461.0,
+              "p99_block_ns": 37370.0,
+              "max_block_ns": 42338.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.114945732
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 211.125366,
+              "p50_block_ns": 26674.5,
+              "p95_block_ns": 27501.0,
+              "p99_block_ns": 36498.0,
+              "max_block_ns": 41848.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.114945732
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 211.55722,
+              "p50_block_ns": 26690.0,
+              "p95_block_ns": 27461.0,
+              "p99_block_ns": 39544.0,
+              "max_block_ns": 43551.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.114945732
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 211.55722,
+          "median_of_trial_p50_block_ns": 26689.0,
+          "largest_observed_block_ns": 43551.0,
+          "active_start_values": [
+            8
+          ],
+          "active_end_values": [
+            8
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      },
+      {
+        "id": "SYN-02A",
+        "name": "Phase Garden",
+        "family": "Phase modulation",
+        "native_mutable_state_bytes": 5020,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Velvet Keys"
+          },
+          {
+            "index": 1,
+            "name": "Bronze Chimes"
+          },
+          {
+            "index": 2,
+            "name": "Root Drive"
+          },
+          {
+            "index": 3,
+            "name": "Alloy Kit"
+          },
+          {
+            "index": 4,
+            "name": "Orbital Choir"
+          },
+          {
+            "index": 5,
+            "name": "Sine Reference"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-02A/benchmark.csv",
+          "row_count": 360,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4,
+              6
+            ],
+            "active_end": [
+              1,
+              2,
+              4,
+              6
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 92160,
+          "timed_sample_frames": 12165120,
+          "represented_audio_seconds": 253.44,
+          "active_count_changes": {
+            "row_count": 0,
+            "rows_ending_at_zero": 0,
+            "affected_presets": []
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-02A/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 33.8302,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 39404
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.986,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 101
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9204,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 31
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 39404,
+          "mean_of_equal_length_trial_means_ns": 31.245533333333334,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Velvet Keys",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 369.706909,
+              "p50_block_ns": 43141.0,
+              "p95_block_ns": 60443.0,
+              "p99_block_ns": 69840.0,
+              "max_block_ns": 70562.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.201826885
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 340.978485,
+              "p50_block_ns": 43100.0,
+              "p95_block_ns": 45434.0,
+              "p99_block_ns": 51305.0,
+              "max_block_ns": 51707.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.201826885
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 346.008545,
+              "p50_block_ns": 43080.0,
+              "p95_block_ns": 51045.0,
+              "p99_block_ns": 62386.0,
+              "max_block_ns": 73797.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.201826885
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 346.008545,
+          "median_of_trial_p50_block_ns": 43100.0,
+          "largest_observed_block_ns": 73797.0,
+          "active_start_values": [
+            6
+          ],
+          "active_end_values": [
+            6
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      },
+      {
+        "id": "SYN-03A",
+        "name": "Modal Glass",
+        "family": "Modal resonators",
+        "native_mutable_state_bytes": 1720,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Glass Drops"
+          },
+          {
+            "index": 1,
+            "name": "Copper Bowl"
+          },
+          {
+            "index": 2,
+            "name": "Wood Blocks"
+          },
+          {
+            "index": 3,
+            "name": "Plucked Wire"
+          },
+          {
+            "index": 4,
+            "name": "Impossible Plates"
+          },
+          {
+            "index": 5,
+            "name": "Single Mode Reference"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-03A/benchmark.csv",
+          "row_count": 360,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4
+            ],
+            "active_end": [
+              0,
+              1,
+              2,
+              4
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 92160,
+          "timed_sample_frames": 12165120,
+          "represented_audio_seconds": 253.44,
+          "active_count_changes": {
+            "row_count": 15,
+            "rows_ending_at_zero": 15,
+            "affected_presets": [
+              {
+                "preset": 2,
+                "name": "Wood Blocks",
+                "rows": 15,
+                "active_start_values": [
+                  1,
+                  2,
+                  4
+                ],
+                "active_end_values": [
+                  0
+                ],
+                "block_frames": [
+                  256
+                ]
+              }
+            ]
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-03A/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9252,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 101
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9332,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 91
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 30.7652,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 8356
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 8356,
+          "mean_of_equal_length_trial_means_ns": 30.207866666666668,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Glass Drops",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 4,
+              "active_end": 4,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 77.8006592,
+              "p50_block_ns": 9868.0,
+              "p95_block_ns": 9948.0,
+              "p99_block_ns": 16691.0,
+              "max_block_ns": 16872.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.120662235
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 4,
+              "active_end": 4,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 77.5278625,
+              "p50_block_ns": 9859.0,
+              "p95_block_ns": 9949.0,
+              "p99_block_ns": 10259.0,
+              "max_block_ns": 19366.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.120662235
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 4,
+              "active_end": 4,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 77.4465027,
+              "p50_block_ns": 9858.0,
+              "p95_block_ns": 9948.0,
+              "p99_block_ns": 10610.0,
+              "max_block_ns": 16681.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.120662235
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 77.5278625,
+          "median_of_trial_p50_block_ns": 9859.0,
+          "largest_observed_block_ns": 19366.0,
+          "active_start_values": [
+            4
+          ],
+          "active_end_values": [
+            4
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      },
+      {
+        "id": "SYN-03B",
+        "name": "String Field",
+        "family": "Physical model",
+        "native_mutable_state_bytes": 49784,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Nylon Courtyard"
+          },
+          {
+            "index": 1,
+            "name": "Steel Constellation"
+          },
+          {
+            "index": 2,
+            "name": "Muted Cedar"
+          },
+          {
+            "index": 3,
+            "name": "Glass Wire"
+          },
+          {
+            "index": 4,
+            "name": "Low Harp"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-03B/benchmark.csv",
+          "row_count": 300,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4,
+              6
+            ],
+            "active_end": [
+              1,
+              2,
+              4,
+              6
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 76800,
+          "timed_sample_frames": 10137600,
+          "represented_audio_seconds": 211.2,
+          "active_count_changes": {
+            "row_count": 0,
+            "rows_ending_at_zero": 0,
+            "affected_presets": []
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-03B/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9864,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 100
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9698,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 101
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 29.9316,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 101
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 101,
+          "mean_of_equal_length_trial_means_ns": 29.9626,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Nylon Courtyard",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 35.4733887,
+              "p50_block_ns": 4459.0,
+              "p95_block_ns": 4538.0,
+              "p99_block_ns": 5600.0,
+              "max_block_ns": 19076.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.060725186
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 35.4430847,
+              "p50_block_ns": 4458.0,
+              "p95_block_ns": 4538.0,
+              "p99_block_ns": 5229.0,
+              "max_block_ns": 14417.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.060725186
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 6,
+              "active_end": 6,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 35.2258606,
+              "p50_block_ns": 4458.0,
+              "p95_block_ns": 4529.0,
+              "p99_block_ns": 5230.0,
+              "max_block_ns": 14878.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.060725186
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 35.4430847,
+          "median_of_trial_p50_block_ns": 4458.0,
+          "largest_observed_block_ns": 19076.0,
+          "active_start_values": [
+            6
+          ],
+          "active_end_values": [
+            6
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      },
+      {
+        "id": "SYN-04A",
+        "name": "Seed Choir",
+        "family": "Stochastic / generative",
+        "native_mutable_state_bytes": 1232,
+        "presets": [
+          {
+            "index": 0,
+            "name": "Pentatonic Dew"
+          },
+          {
+            "index": 1,
+            "name": "Cellular Choir"
+          },
+          {
+            "index": 2,
+            "name": "Dust Loom"
+          },
+          {
+            "index": 3,
+            "name": "Orbital Crickets"
+          }
+        ],
+        "csv": {
+          "artifact_member": "native-audio/SYN-04A/benchmark.csv",
+          "row_count": 240,
+          "column_count": 15,
+          "columns": [
+            "preset",
+            "block_frames",
+            "requested_notes",
+            "active_start",
+            "active_end",
+            "trial",
+            "blocks",
+            "ns_per_frame",
+            "p50_block_ns",
+            "p95_block_ns",
+            "p99_block_ns",
+            "max_block_ns",
+            "rendered_frames",
+            "audio_duration_seconds",
+            "max_abs_sample"
+          ],
+          "dimensions": {
+            "preset": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "block_frames": [
+              48,
+              96,
+              128,
+              256
+            ],
+            "requested_notes": [
+              1,
+              2,
+              4,
+              8,
+              16
+            ],
+            "trial": [
+              0,
+              1,
+              2
+            ],
+            "blocks": [
+              256
+            ],
+            "active_start": [
+              1,
+              2,
+              4,
+              8
+            ],
+            "active_end": [
+              0,
+              1,
+              2,
+              4,
+              8
+            ]
+          },
+          "cartesian_product_complete": true,
+          "duplicate_rows_by_dimension": 0,
+          "timed_blocks": 61440,
+          "timed_sample_frames": 8110080,
+          "represented_audio_seconds": 168.96,
+          "active_count_changes": {
+            "row_count": 30,
+            "rows_ending_at_zero": 30,
+            "affected_presets": [
+              {
+                "preset": 2,
+                "name": "Dust Loom",
+                "rows": 30,
+                "active_start_values": [
+                  1,
+                  2,
+                  4,
+                  8
+                ],
+                "active_end_values": [
+                  0
+                ],
+                "block_frames": [
+                  128,
+                  256
+                ]
+              }
+            ]
+          },
+          "record_granularity": "One row aggregates 256 measured block intervals. Individual block times are not retained in this CSV."
+        },
+        "clock_observer": {
+          "artifact_member": "native-audio/SYN-04A/clock-calibration.json",
+          "clock": "CLOCK_MONOTONIC",
+          "resolution_ns": 1,
+          "warmup_pairs": 256,
+          "pairs_per_trial": 10000,
+          "trial_count": 3,
+          "observed_pairs": 30000,
+          "raw_trial_statistics": [
+            {
+              "trial": 0,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 30.0453,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 140
+            },
+            {
+              "trial": 1,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 31.7292,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 17042
+            },
+            {
+              "trial": 2,
+              "min_pair_ns": 20,
+              "mean_pair_ns": 31.793,
+              "p50_pair_ns": 30,
+              "p95_pair_ns": 31,
+              "p99_pair_ns": 31,
+              "max_pair_ns": 17763
+            }
+          ],
+          "median_of_trial_p50_ns": 30,
+          "largest_observed_pair_ns": 17763,
+          "mean_of_equal_length_trial_means_ns": 31.189166666666665,
+          "subtracted_from_benchmarks": false,
+          "scope": "Empty adjacent clock-call intervals; host timer and scheduling observer only. Not the full render instrumentation cost or target timing. Median averages middle pair; p95/p99 use nearest rank. Raw benchmark wall times retain this overhead."
+        },
+        "specified_128_frame_baseline": {
+          "selection": {
+            "preset": 0,
+            "preset_name": "Pentatonic Dew",
+            "block_frames": 128,
+            "requested_notes": 16,
+            "request_definition": "Largest request in the configured benchmark grid; this is not claimed polyphony.",
+            "seed": 20261128,
+            "note_numbers": [
+              48,
+              50,
+              52,
+              54,
+              56,
+              58,
+              60,
+              62,
+              64,
+              66,
+              68,
+              70,
+              72,
+              74,
+              76,
+              78
+            ],
+            "velocities": [
+              100,
+              99,
+              98,
+              97,
+              96,
+              95,
+              94,
+              93,
+              92,
+              91,
+              90,
+              89,
+              88,
+              87,
+              86,
+              85
+            ],
+            "warmup_blocks": 10,
+            "measured_blocks_per_trial": 256
+          },
+          "trials": [
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 0,
+              "blocks": 256,
+              "ns_per_frame": 76.0450134,
+              "p50_block_ns": 9668.0,
+              "p95_block_ns": 9749.0,
+              "p99_block_ns": 10470.0,
+              "max_block_ns": 16661.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.0589635596
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 1,
+              "blocks": 256,
+              "ns_per_frame": 78.3691406,
+              "p50_block_ns": 9848.0,
+              "p95_block_ns": 9988.0,
+              "p99_block_ns": 17382.0,
+              "max_block_ns": 24035.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.0589635596
+            },
+            {
+              "preset": 0,
+              "block_frames": 128,
+              "requested_notes": 16,
+              "active_start": 8,
+              "active_end": 8,
+              "trial": 2,
+              "blocks": 256,
+              "ns_per_frame": 77.635437,
+              "p50_block_ns": 9858.0,
+              "p95_block_ns": 9969.0,
+              "p99_block_ns": 16711.0,
+              "max_block_ns": 16971.0,
+              "rendered_frames": 32768,
+              "audio_duration_seconds": 0.682666667,
+              "max_abs_sample": 0.0589635596
+            }
+          ],
+          "median_of_trial_mean_ns_per_frame": 77.635437,
+          "median_of_trial_p50_block_ns": 9848.0,
+          "largest_observed_block_ns": 24035.0,
+          "active_start_values": [
+            8
+          ],
+          "active_end_values": [
+            8
+          ],
+          "interpretation": "Same host, runner dimensions and preset index, but different synthesis, voice allocation and sound. This row is an individual reproducible baseline, not a matched-quality ranking or S3 prediction."
+        }
+      }
+    ]
+  },
+  "phase_modulation_sine_comparison": {
+    "artifact_id": 15248292221,
+    "artifact_member": "comparative/phase-garden.json",
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "scope": "Actual Phase Garden sine kernel; table interpolation versus libm-sinf alternatives on identical phase vectors. Not a whole-instrument benchmark.",
+    "reference": "Independent double-precision analytic sine over 100,003 float phase values in one cycle. Absolute sample-amplitude error.",
+    "timed_input": "1,048,576 calls per repeat cycling a 4096-phase input array after 100,000 warmup calls; nine trials per build.",
+    "configurations": [
+      {
+        "name": "table-256",
+        "table_entries": 256,
+        "libm_sinf": false,
+        "native_persistent_bytes": 1948,
+        "maximum_absolute_error": 7.53193845e-05,
+        "rms_error": 3.88852001e-05,
+        "maximum_absolute_error_gate": 5e-06,
+        "quality_status": "FAIL",
+        "calls_per_repeat": 1048576,
+        "warmup_calls": 100000,
+        "trial_count": 9,
+        "raw_repeat_seconds": [
+          0.004349987,
+          0.00434083,
+          0.004347091,
+          0.004444765,
+          0.004329148,
+          0.004337925,
+          0.004336371,
+          0.004331562,
+          0.004338936
+        ],
+        "recomputed_median_seconds": 0.004338936,
+        "recomputed_median_milliseconds": 4.3389359999999995,
+        "compile_options": [
+          "-std=c11",
+          "-O3",
+          "-Wall",
+          "-Wextra",
+          "-Wpedantic",
+          "-Werror",
+          "-ffp-contract=off",
+          "-DPG_TABLE_BITS=8"
+        ]
+      },
+      {
+        "name": "table-1024",
+        "table_entries": 1024,
+        "libm_sinf": false,
+        "native_persistent_bytes": 5020,
+        "maximum_absolute_error": 4.74664034e-06,
+        "rms_error": 2.43116728e-06,
+        "maximum_absolute_error_gate": 5e-06,
+        "quality_status": "PASS",
+        "calls_per_repeat": 1048576,
+        "warmup_calls": 100000,
+        "trial_count": 9,
+        "raw_repeat_seconds": [
+          0.004381907,
+          0.004383229,
+          0.004376096,
+          0.004368992,
+          0.004372539,
+          0.00435696,
+          0.004358784,
+          0.004377439,
+          0.004368912
+        ],
+        "recomputed_median_seconds": 0.004372539,
+        "recomputed_median_milliseconds": 4.372539,
+        "compile_options": [
+          "-std=c11",
+          "-O3",
+          "-Wall",
+          "-Wextra",
+          "-Wpedantic",
+          "-Werror",
+          "-ffp-contract=off",
+          "-DPG_TABLE_BITS=10"
+        ]
+      },
+      {
+        "name": "table-4096",
+        "table_entries": 4096,
+        "libm_sinf": false,
+        "native_persistent_bytes": 17308,
+        "maximum_absolute_error": 3.48249741e-07,
+        "rms_error": 1.54409009e-07,
+        "maximum_absolute_error_gate": 5e-06,
+        "quality_status": "PASS",
+        "calls_per_repeat": 1048576,
+        "warmup_calls": 100000,
+        "trial_count": 9,
+        "raw_repeat_seconds": [
+          0.00437288,
+          0.004405442,
+          0.004361158,
+          0.004357,
+          0.004365016,
+          0.004344126,
+          0.004336562,
+          0.004347161,
+          0.004453662
+        ],
+        "recomputed_median_seconds": 0.004361158,
+        "recomputed_median_milliseconds": 4.3611580000000005,
+        "compile_options": [
+          "-std=c11",
+          "-O3",
+          "-Wall",
+          "-Wextra",
+          "-Wpedantic",
+          "-Werror",
+          "-ffp-contract=off",
+          "-DPG_TABLE_BITS=12"
+        ]
+      },
+      {
+        "name": "libm-sinf",
+        "table_entries": 0,
+        "libm_sinf": true,
+        "native_persistent_bytes": 920,
+        "maximum_absolute_error": 4.12428952e-07,
+        "rms_error": 9.64066065e-08,
+        "maximum_absolute_error_gate": 5e-06,
+        "quality_status": "PASS",
+        "calls_per_repeat": 1048576,
+        "warmup_calls": 100000,
+        "trial_count": 9,
+        "raw_repeat_seconds": [
+          0.006628861,
+          0.006610165,
+          0.006550694,
+          0.006555973,
+          0.006541126,
+          0.006623781,
+          0.006555272,
+          0.006548881,
+          0.00654372
+        ],
+        "recomputed_median_seconds": 0.006555272,
+        "recomputed_median_milliseconds": 6.555272,
+        "compile_options": [
+          "-std=c11",
+          "-O3",
+          "-Wall",
+          "-Wextra",
+          "-Wpedantic",
+          "-Werror",
+          "-ffp-contract=off",
+          "-DPG_USE_LIBM_SINE=1"
+        ]
+      }
+    ],
+    "retained_negative_result": "table-256 fails the5e-6 maximum absolute error gate with7.53193845e-5; its smaller state is not treated as matched-quality success.",
+    "target_timing": "NOT-RUN"
+  },
+  "modal_layout_comparison": {
+    "artifact_id": 15248292221,
+    "artifact_member": "comparative/modal-glass.json",
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "compile_options": [
+      "-std=c11",
+      "-O3",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-ffp-contract=off"
+    ],
+    "modes": 64,
+    "frames_per_repeat": 48000,
+    "mode_updates_per_repeat": 3072000,
+    "layout_bytes_each": 1280,
+    "trial_count": 9,
+    "max_output_difference": 0,
+    "all_trial_checksums_equal": true,
+    "raw_trials": [
+      {
+        "aos_seconds": 0.003126798,
+        "soa_seconds": 0.001973259,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003148799,
+        "soa_seconds": 0.001984421,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003104616,
+        "soa_seconds": 0.001974511,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003137187,
+        "soa_seconds": 0.001973069,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003094907,
+        "soa_seconds": 0.001993968,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003126687,
+        "soa_seconds": 0.001951117,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003143358,
+        "soa_seconds": 0.001974792,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003125635,
+        "soa_seconds": 0.001963961,
+        "checksum_equal": true
+      },
+      {
+        "aos_seconds": 0.003092523,
+        "soa_seconds": 0.001963602,
+        "checksum_equal": true
+      }
+    ],
+    "recomputed_aos_median_seconds": 0.003126687,
+    "recomputed_soa_median_seconds": 0.001973259,
+    "recomputed_aos_median_milliseconds": 3.126687,
+    "recomputed_soa_median_milliseconds": 1.9732590000000003,
+    "matched_scope": "Identical coefficients, initialization, 64-mode damped recurrence and accumulation order; alternating AoS/SoA execution order. Separate kernel excludes stereo voice handling, notes and USB.",
+    "target_vectorization": "NOT-RUN",
+    "target_timing": "NOT-RUN"
+  },
+  "independent_summary_checks": {
+    "status": "PASS",
+    "complete_unique_csv_dimension_products": 6,
+    "csv_row_count": 1860,
+    "csv_columns": 15,
+    "positive_finite_timing_and_ordered_quantiles": true,
+    "rendered_frame_duration_arithmetic": true,
+    "pm_medians_and_error_gate_recomputed": true,
+    "modal_medians_and_checksum_consistency_recomputed": true,
+    "no_application_or_tool_files_modified": true
+  }
+}

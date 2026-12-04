@@ -1,0 +1,61 @@
+{
+  "application_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+  "evidence": "HOST-REPRODUCED",
+  "records": [
+    {
+      "specimen": "SYN-01A",
+      "type": "Voice",
+      "bytes": 144,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-01A-subtractive/synth.c",
+      "source_sha256": "8592188203724e07ffd4da5ee2cfa0e9615d1533bb7e98214348982215355fd1"
+    },
+    {
+      "specimen": "SYN-01B",
+      "type": "Voice",
+      "bytes": 96,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-01B-wavetable/synth.c",
+      "source_sha256": "934ad80700caf81126e5d3aa0639ca660300babcf61591fa3364c1656a4cc252"
+    },
+    {
+      "specimen": "SYN-02A",
+      "type": "Voice",
+      "bytes": 144,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-02A-phase-garden/synth.c",
+      "source_sha256": "8a63824eb95468fad62e73707db9f528057b6b8673bd9d6571ba4804c6a41aa4"
+    },
+    {
+      "specimen": "SYN-03A",
+      "type": "Object",
+      "bytes": 416,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-03A-modal-glass/synth.c",
+      "source_sha256": "4fbbdfaa11d6e5cfc5ca9946cbc334ec699f0134d29aafe8a9279440678038b1"
+    },
+    {
+      "specimen": "SYN-03B",
+      "type": "StringVoice",
+      "bytes": 8288,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-03B-string-field/synth.c",
+      "source_sha256": "daef4243ddf81e575611db671e90e8866da2798f638fec282c92c6ac2df6cc2e"
+    },
+    {
+      "specimen": "SYN-04A",
+      "type": "Grain",
+      "bytes": 144,
+      "scope": "Native GCC 14.2 sizeof private voice/object type; target full-state symbol measured separately",
+      "source": "specimens/synth/SYN-04A-seed-choir/synth.c",
+      "source_sha256": "4a1d7c8c704326785bf56f690c1f9b30c815a83bd70245d0a994cece4db234bb"
+    }
+  ],
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "compile_flags": [
+    "-std=c11",
+    "-O2",
+    "-lm"
+  ],
+  "method": "For each specimen separately, compile one translation unit including its actual synth.c, then print sizeof(the private Voice/Object/StringVoice/Grain type). No engine rendering or target performance measurement."
+}

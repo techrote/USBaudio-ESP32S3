@@ -2,6 +2,10 @@
 
 This handover applies to PR #30 after the corrective hosted qualification passes. It does **not** authorize flashing. The physical gate remains Draft/HOLD until the owner names a specific ESP32-S3 board/port for this mission and explicitly authorizes the write.
 
+## Current USB identity collision
+
+The exact PR #30 source build currently advertises MICROVOX 303A:80B1 and LPC-SPEAK 303A:80B2. These IDs collide with integrated synth profiles SYN-01A and SYN-01B. Do not use these unmodified TTS images alongside those synth devices on the same Windows host. The separate overlay tooling from merged PR #39 proposes repository-local TTS test IDs 80C1 and 80C2, but its retained artifacts were built from an older pinned source commit. Rebuild and validate an overlay against the exact current PR #30 head before using an overlay image for physical qualification; never substitute the older artifact or infer identity from its PID alone. These provisional values are not external VID/PID allocations.
+
 ## 1. Freeze the exact candidate
 
 1. Record `git rev-parse HEAD`; it must match the successful PR workflow head.
@@ -29,8 +33,8 @@ Use the exact flash tuple and settings in the schema-2 target receipt. Preserve 
 
 After flashing, verify Windows enumerates the expected composite device:
 
-- MICROVOX: VID `303A`, PID `80B1`, product `TTS-01 MICROVOX`.
-- LPC-SPEAK: VID `303A`, PID `80B2`, product `TTS-02 LPC-SPEAK`.
+- Unmodified MICROVOX source: VID 303A, PID 80B1, product TTS-01 MICROVOX; collides with SYN-01A. A rebuilt overlay candidate uses provisional PID 80C1 only when its exact-source receipt confirms it.
+- Unmodified LPC-SPEAK source: VID 303A, PID 80B2, product TTS-02 LPC-SPEAK; collides with SYN-01B. A rebuilt overlay candidate uses provisional PID 80C2 only when its exact-source receipt confirms it.
 - UAC2 capture: stereo PCM16, 48 kHz.
 - CDC control interface present and mapped to the newly identified candidate board.
 
