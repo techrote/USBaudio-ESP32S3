@@ -1,0 +1,79 @@
+# USB-INSTRUMENT-RENAISSANCE-001 — additive native studio
+
+Experimental / Draft/HOLD. Source intake: main 596ad69bb15f0238dc2642229acbdc3f1fc816cf (Campaign 016).
+Comparison question: can the existing independent engines form one useful
+desktop instrument with bounded stereo effects without requiring changes to
+their DSP, firmware, USB identities or independent ownership?
+
+## Native behavior
+
+Six original synth engines are linked from their existing C sources, with
+compile-time symbol renaming only; their global state remains independent.
+All original native preset names are discovered from the engines. No browser
+or substitute sound engine. Four original PCM16 stereo effects are available
+in fixed order: FX-08 -> FX-07 -> FX-06 -> FX-05. Each has three presets
+and an exact disabled path. An input-only graph route accepts stereo PCM16
+without quantization when unity gain and effects disabled. Mixed input is
+not currently wired to a live audio-input device in the studio.
+
+Only one graph and one active synth per process; a single serialized owner
+must perform configuration and processing. No dynamic graph allocation,
+locks or file I/O in render. 48/96/192-frame blocks at 48 kHz; generation
+fencing rejects stale MIDI and rendering. MIDI channel 1, Note On/Off,
+velocity-zero, CC and panic. Donor CC support differs by engine. CC1,
+CC7, CC64, CC71 and CC74 are sent unchanged; unsupported controls may be
+ignored by donors. FX preset changes and instrument changes are not claimed
+click-free. Gain ramp is 240 samples for full-scale change; clip counter
+covers pre-FX mix only, and FX retain their own internal limits.
+
+All synth and four effect states are resident; this is a deliberate desktop
+comparison, not a claim that the aggregate fits S3 SRAM. Target selection
+must eliminate unused engines and measure state, stack and deadline cost
+before selecting any embedded graph. No USB descriptors, firmware,
+transport or speech-worker source changed. No new USB PID assigned.
+No remote compute or radio required. Speech, FX-09/10/11, live input,
+full routing, preset-file persistence and hardware-control mode are
+deferred, not simulated. Source rights follow the existing repository
+donors; no additional third-party DSP copied.
+
+## Build and evaluate
+
+From this directory, with CMake >=3.20, GCC/G++ or compatible compiler:
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --config Release
+    ctest --test-dir build -C Release --output-on-failure
+
+Linux: build/instrument-evaluate benchmark or audition AUDITIONS.
+Windows (MinGW-w64): build/InstrumentStudio.exe and
+build/instrument-evaluate.exe (for multi-config builds, see Release/).
+Native executable has no dependency on an attached ESP32-S3.
+Windows desktop uses waveOut shared system playback, not WASAPI exclusive
+or S3 transport. MIDI input uses WinMM channel 1. GUI scheduling is
+best-effort, not a target deadline witness. Audio is stopped and queued
+buffers discarded before engine/preset changes. Recording retains at most
+30 seconds of generated PCM in pre-reserved memory, not a device-loopback
+capture. No host driver installation.
+
+Test output records actual graph execution, all donor presets, every
+PCM16 input code and four effect families with three presets each.
+Benchmark reports 512-block distributions for six engines, 1/2/4 ms
+blocks, requested 1/4/8 notes and dry versus four-effect chain. It includes
+conversion and graph diagnostics but not OS audio I/O. Audition produces
+original short chord performances, dry and two-effect variants.
+
+## Evidence boundary
+
+At source publication the new graph is IMPLEMENTED / NOT-RUN until an
+actual build and test receipt exists. Historical donor qualification is
+not this integration's qualification. Windows listening, device MIDI/UAC,
+speech and S3 target build/timing remain NOT-RUN. Do not install or flash
+firmware, alter eFuses, access serial ports, merge or change existing
+physical assignments. The existing evaluator #42 remains untouched.
+
+Physical next campaign (separate owner approval): establish bounded
+single-engine target footprint; allocate a new repository-local identity
+with active owners; verify compiled descriptors and pinned target image;
+then test enumerated MIDI/UAC, exclusive and shared audio, exact continuity
+oracle, block timing under USB load, generation/CC120/123/reconnect/suspend,
+and recorded musical response. No automatic installation or flash.
