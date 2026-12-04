@@ -4,12 +4,12 @@
   "purpose": "Compare the original independently adjudicated conditioned identity artifact with the current-main-synced exact-head rebuild.",
   "workflow": {
     "name": "NEUROVOX conditioned USB identity",
-    "exact_head_run": 47317310231,
-    "current_head": "cbeaf20e6bb538a19c5b7e2d7e5d652192059333",
+    "exact_head_run": 47320080443,
     "result": "PASS",
     "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
     "target": "esp32s3",
-    "psram": false
+    "psram": false,
+    "run_head": "22dfc6802ed215478e5c4591f6a5a3fd3303e90f"
   },
   "pinned_donor_source": "2000f4209cae74401e2f833df6547ef75ee58357",
   "overlay_commit_local": "9b129c839a0479fad4ece0774995f7dbe4ea4892",
@@ -24,18 +24,28 @@
       "bootloader_sha256": "781bd1ded593ba573aff5bae22325ae504adf1f0b13e67deaa1b8609ad49376d",
       "partition_table_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
     },
-    "current_exact_head": {
+    "intermediate_current_main_sync": {
       "run": 47317310231,
       "id": 15832220285,
       "bytes": 160066,
       "sha256": "786970e0a32636fd4c21911e81dc158f7fb1b4746674ad5bdeaef823b1207a88",
       "candidate": "cbeaf20e6bb538a19c5b7e2d7e5d652192059333",
       "application_sha256": "631c4e1b4cba0906ac3d0489eef47bde1d8fac5860466efe4aa98243e18a89c8",
+      "bootloader_sha256": "0df511bc2b3f9f2486dd25016b982f4fd937130a1731fc1c12d5a621c5c0319b",
+      "partition_table_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "final_source_build": {
+      "run": 47320080443,
+      "id": 15833547057,
+      "bytes": 160067,
+      "sha256": "f4b042e421cd47be45c27fea66431e5b122025b3fdda485a0eb1605a54461e82",
+      "candidate": "22dfc6802ed215478e5c4591f6a5a3fd3303e90f",
+      "application_sha256": "7095ded1ace343de4473181ecb9806dc15673c30d24c7b4fef8f36bf03fee8d8",
       "flash_tuple": [
         {
           "offset": "0x0",
           "bytes": 20464,
-          "sha256": "0df511bc2b3f9f2486dd25016b982f4fd937130a1731fc1c12d5a621c5c0319b"
+          "sha256": "872980cba0a802bb588cef8564db4a6ac57e196a19152a7978821d679e2fd437"
         },
         {
           "offset": "0x8000",
@@ -45,7 +55,7 @@
         {
           "offset": "0x10000",
           "bytes": 239024,
-          "sha256": "631c4e1b4cba0906ac3d0489eef47bde1d8fac5860466efe4aa98243e18a89c8"
+          "sha256": "7095ded1ace343de4473181ecb9806dc15673c30d24c7b4fef8f36bf03fee8d8"
         }
       ]
     }
@@ -62,8 +72,8 @@
     "bootloader": {
       "bytes": 20464,
       "prior_sha256": "781bd1ded593ba573aff5bae22325ae504adf1f0b13e67deaa1b8609ad49376d",
-      "current_sha256": "0df511bc2b3f9f2486dd25016b982f4fd937130a1731fc1c12d5a621c5c0319b",
-      "differing_byte_count": 40,
+      "current_sha256": "872980cba0a802bb588cef8564db4a6ac57e196a19152a7978821d679e2fd437",
+      "differing_byte_count": 39,
       "normalized_mask_ranges_hex": [
         {
           "start": "0x48",
@@ -82,8 +92,8 @@
     "application": {
       "bytes": 239024,
       "prior_sha256": "f445ae469acf6af3ec3dcc8494216b98071db05c472c19a7272ae2791066f553",
-      "current_sha256": "631c4e1b4cba0906ac3d0489eef47bde1d8fac5860466efe4aa98243e18a89c8",
-      "differing_byte_count": 72,
+      "current_sha256": "7095ded1ace343de4473181ecb9806dc15673c30d24c7b4fef8f36bf03fee8d8",
+      "differing_byte_count": 70,
       "normalized_mask_ranges_hex": [
         {
           "start": "0x70",
@@ -110,7 +120,26 @@
       "current_sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
       "byte_identical": true
     },
-    "interpretation": "Full firmware hashes differ because ESP-IDF embeds build time/date and derives ELF/image validation hashes. Exact byte comparison found no other differences outside the recorded timestamp and derived digest/checksum fields. Images are not byte-identical; retain and verify each full artifact hash."
+    "interpretation": "Full firmware hashes differ because ESP-IDF embeds build date/time and derives ELF/image validation hashes. Comparison of the final exact-head artifact with the Population-adjudicated artifact found no byte differences outside the recorded metadata masks; comparison of the two current-main replays found the same. Both normalized app and bootloader hashes match across all three builds; both partition tables are byte-identical. Images are not byte-identical; retain and verify each full artifact hash.",
+    "intermediate_to_final_replay": {
+      "from_run": 47317310231,
+      "to_run": 47320080443,
+      "bootloader": {
+        "from_sha256": "0df511bc2b3f9f2486dd25016b982f4fd937130a1731fc1c12d5a621c5c0319b",
+        "to_sha256": "872980cba0a802bb588cef8564db4a6ac57e196a19152a7978821d679e2fd437",
+        "differing_byte_count": 36,
+        "equal_after_metadata_mask": true,
+        "normalized_sha256": "f6fde1dd1c8f15b92230aa6aa597945560d11bfa91576dada25bb3edb5235dc0"
+      },
+      "application": {
+        "from_sha256": "631c4e1b4cba0906ac3d0489eef47bde1d8fac5860466efe4aa98243e18a89c8",
+        "to_sha256": "7095ded1ace343de4473181ecb9806dc15673c30d24c7b4fef8f36bf03fee8d8",
+        "differing_byte_count": 69,
+        "equal_after_metadata_mask": true,
+        "normalized_sha256": "a577f7046590fc2f42344619f91b9e275f8dade2158395ab021383f4d71f335e"
+      },
+      "partition_table_byte_identical": true
+    }
   },
   "independent_validation": {
     "identity_workflow_audit": "PASS; overlay/source pin, no-PSRAM target, three flash tuple hashes, unique 303A:80C3 descriptor, absent old PID and unchanged 211-byte configuration checked by identity.py.",
@@ -119,7 +148,9 @@
     "current_bootloader": "3 segments; checksum and validation hash valid",
     "prior_application": "6 segments; checksum and validation hash valid",
     "current_application": "6 segments; checksum and validation hash valid",
-    "population_adjudication": "Applies to prior exact artifact 15569085250 only (PR #38 comment 7336136059); it does not claim adjudication of current artifact 15832220285.",
-    "physical": "NOT-RUN; no enumeration, audio capture, installation, intelligibility, timing or release claim."
+    "population_adjudication": "Applies to prior exact artifact 15569085250 only (PR #38 comment 7336136059); it does not claim adjudication of either current-main artifact 15832220285 or 15833547057.",
+    "physical": "NOT-RUN; no enumeration, audio capture, installation, intelligibility, timing or release claim.",
+    "intermediate_bootloader": "3 segments; checksum and validation hash valid",
+    "intermediate_application": "6 segments; checksum and validation hash valid"
   }
 }
