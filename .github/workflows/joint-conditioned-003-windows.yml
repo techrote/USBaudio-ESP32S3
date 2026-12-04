@@ -1,0 +1,132 @@
+name: Exact joint conditioned 003 Windows admission
+on:
+  pull_request:
+    branches: ['delivery/joint-recovered-002-windows']
+    paths:
+      - '.github/workflows/joint-conditioned-003-windows.yml'
+      - 'delivery/USB-AUDIO-JOINT-CONDITIONED-003/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-input:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Consume exact joint 002 and conditioned donor, reconstruct 003
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: UTC
+        run: |
+          set -euo pipefail
+          umask 022
+          D="$RUNNER_TEMP/joint"
+          mkdir -p "$D/inputs" "$D/out" evidence
+          fetch() {
+            curl --fail --silent --show-error --location --retry 2 --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' --output "$2" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip"
+          }
+          fetch 15574660659 "$D/002-wrapper.zip"
+          echo "6a1b1683973c2866084216caa51dac47df7cc42b40fb3a4bf0529e4f66c97dc2  $D/002-wrapper.zip" | sha256sum -c -
+          python -B -c 'import zipfile,sys; from pathlib import Path; z=zipfile.ZipFile(sys.argv[1]); assert z.namelist()==["USBaudio-joint-recovered-002-HOLD.zip"]; z.extractall(sys.argv[2])' "$D/002-wrapper.zip" "$D"
+          echo "fa1c95473d5319ac65bd74708f46ff915b287278360e2a4560cc38e419536e6c  $D/USBaudio-joint-recovered-002-HOLD.zip" | sha256sum -c -
+          S=ebfbcb9bc35cc6c8580eaf06f2fc32d434299345
+          git cat-file -e "$S^{commit}" || git fetch --depth=1 origin "$S"
+          git show "$S:delivery/TTS-CONDITIONED-EVALUATOR-001/assemble.py" > "$D/speech.py"
+          echo "12272f17ceab362e8047ba445fab4200d072c73f61fc98f161a647ec43743b12  $D/speech.py" | sha256sum -c -
+          for id in 15421127860 15419174674 15569085250; do fetch "$id" "$D/inputs/github-actions-artifact-$id.zip"; done
+          python -B "$D/speech.py" "$D/USBaudio-joint-recovered-002-HOLD.zip" "$D/inputs" "$D/speech.zip"
+          echo "83ba31a110740296c90d54cf88a43cb3ef76398afaf88a2ce45d0ed27558d795  $D/speech.zip" | sha256sum -c -
+          A=delivery/USB-AUDIO-JOINT-CONDITIONED-003
+          echo "4939e6768b47dd9a8011d484be2292e27933e7c5acf8d38ac6f4ffa1d654ff33  $A/assemble003.py" | sha256sum -c -
+          python -B "$A/assemble003.py" "$D/USBaudio-joint-recovered-002-HOLD.zip" "$D/speech.zip" "$D/out/USBaudio-joint-conditioned-003-HOLD.zip" | tee evidence/assembly.json
+          echo "970c1dae7cfc66e092a0745758ce6aad89ae1c285655c438dd8ac0c241c9cc21  $D/out/USBaudio-joint-conditioned-003-HOLD.zip" | sha256sum -c -
+          git rev-parse HEAD > evidence/candidate.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: joint-003-reconstruction-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-joint-003-windows-input
+          path: ${{ runner.temp }}/joint/out/USBaudio-joint-conditioned-003-HOLD.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  windows:
+    needs: exact-input
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: exact-joint-003-windows-input
+          path: ${{ runner.temp }}/joint-input
+      - name: Native Windows extraction and unchanged offline recorder
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ev = Join-Path $env:GITHUB_WORKSPACE 'joint-windows-evidence'
+          New-Item -ItemType Directory -Path $ev | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'joint-input/USBaudio-joint-conditioned-003-HOLD.zip'
+          $clean = Join-Path $env:RUNNER_TEMP 'joint 003 clean'
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne '970c1dae7cfc66e092a0745758ce6aad89ae1c285655c438dd8ac0c241c9cc21') { throw 'Wrong archive' }
+          if (Test-Path -LiteralPath $clean) { throw 'Destination must be fresh' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $clean -ErrorAction Stop
+          function Verify-Extraction {
+            $manifest = Join-Path $clean 'SHA256SUMS'
+            $rows = @(Get-Content -LiteralPath $manifest -Encoding UTF8)
+            if ($rows.Count -ne 1671) { throw 'Wrong manifest count' }
+            $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($row in $rows) {
+              if ($row -cnotmatch '^([0-9a-f]{64})  (.+)$') { throw 'Malformed manifest' }
+              $hash = $Matches[1]; $rel = $Matches[2]
+              if (-not $seen.Add($rel)) { throw "Duplicate entry: $rel" }
+              $file = Join-Path $clean $rel
+              if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) { throw "Mismatch: $rel" }
+            }
+            if (@(Get-ChildItem -LiteralPath $clean -Recurse -Force -File).Count -ne 1672) { throw 'Wrong inventory' }
+            foreach ($rel in @('index.html','START-HERE.txt','speech/index.html','population/index.html','windows/START-HERE.md','windows/recorder/UsbAudioCapture.dll')) {
+              if (-not (Test-Path -LiteralPath (Join-Path $clean $rel) -PathType Leaf)) { throw "Missing entry: $rel" }
+            }
+          }
+          Verify-Extraction
+          $manifestHash = (Get-FileHash -LiteralPath (Join-Path $clean 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($manifestHash -cne '84a33a193a4aee88fab79f8cf7adf6fc6106bf2c955b248273df3833e4c8717e') { throw 'Wrong manifest digest' }
+          @{ archive_sha256='970c1dae7cfc66e092a0745758ce6aad89ae1c285655c438dd8ac0c241c9cc21'; manifest_sha256=$manifestHash; files=1672; manifest_entries=1671; outcome='PASS'; physical='HOLD' } | ConvertTo-Json | Set-Content "$ev/extraction.json"
+          dotnet --list-runtimes | Set-Content "$ev/dotnet-runtimes.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime inventory failed' }
+          Push-Location (Join-Path $clean 'windows')
+          try {
+            dotnet .\recorder\UsbAudioCapture.dll --self-check 1> "$ev/self-check.json" 2> "$ev/self-check.stderr"
+            if ($LASTEXITCODE -ne 0) { throw 'Native self-check failed' }
+          } finally { Pop-Location }
+          if ((Get-Item "$ev/self-check.stderr").Length -ne 0) { throw 'Native self-check stderr not empty' }
+          python -B -c "import json,sys; from pathlib import Path; a,b=(json.loads(Path(p).read_text(encoding='utf-8-sig')) for p in sys.argv[1:]); assert a==b and a['outcome']=='PASS' and a['hardwareAccessed'] is False and a['packetTrace']['cases']==5, 'native receipt mismatch'" "$ev/self-check.json" "$clean/windows/evidence/recorder-self-check.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Native receipt comparison failed' }
+          Verify-Extraction
+          if ((Get-FileHash -LiteralPath (Join-Path $clean 'SHA256SUMS') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $manifestHash) { throw 'Manifest changed' }
+          'PASS' | Set-Content "$ev/extraction-after-native.txt"
+          git rev-parse HEAD | Set-Content "$ev/candidate.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-joint-003-windows-evidence
+          path: joint-windows-evidence/
+          if-no-files-found: warn
+          retention-days: 30
