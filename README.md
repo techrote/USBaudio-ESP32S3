@@ -13,14 +13,16 @@ has a reported 180-second exclusive duplex identity trial with 8,616,000 compare
 frames and zero mismatches; strict shared-mode identity still fails and lifecycle,
 reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected
 recorder completed a 30-minute host capture with no reported host position gaps,
-but source-sample continuity remains unqualified. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+but source-sample continuity remains unqualified. A post-merge synth adapter review
+reproduced a stale CC120/CC123 panic barrier crossing stop/reopen. Corrective
+[PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) adds a generation-scoped
+barrier fix and native regression coverage; physical USB/MIDI lifecycle qualification
+remains NOT-RUN. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
 [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
 [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
-The post-merge synth adapter review also reproduced a stale CC120/CC123 panic
-barrier crossing stop/reopen. Corrective [PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56)
-contains a generation-scoped fix and native regression cases; its target builds and
-physical MIDI lifecycle qualification remain open.
 The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
+
+For TRN-01 build instructions and evidence, see the [specimen README](specimens/usb-transport/TRN-01-espressif-uac/README.md), [qualification record](specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), [instrument ports](specimens/usb-transport/TRN-01-espressif-uac/INSTRUMENT-PORTS.md) and [RAG record](docs/rag/USB-UAC-001-TRN-01.md). The source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) is merged; physical USB qualification remains separate and outstanding for the population.
 
 ## First instrument collection
 

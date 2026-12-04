@@ -1,0 +1,18 @@
+CONFIG_IDF_TARGET="esp32s3"
+# Make firmware images reproducible across CI jobs and artifact consumers.
+# ESP-IDF normalizes build paths and removes build-time stamps when enabled.
+CONFIG_APP_REPRODUCIBLE_BUILD=y
+CONFIG_USB_DEVICE_UAC_AS_PART=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_FREERTOS_HZ=1000
+# The native USB Serial/JTAG PHY is taken by UAC while this device is mounted.
+# Keep logs on UART0 so the firmware never assumes the shared USB PHY is still serial.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_UAC_SPEAKER_CHANNEL_NUM=2
+CONFIG_UAC_MIC_CHANNEL_NUM=2
+CONFIG_UAC_SAMPLE_RATE=48000
+CONFIG_UAC_BIT_RESOLUTION_16=y
+CONFIG_UAC_SPK_INTERVAL_MS=10
+CONFIG_UAC_MIC_INTERVAL_MS=10
+CONFIG_UAC_SPK_NEW_PLAY_INTERVAL=100

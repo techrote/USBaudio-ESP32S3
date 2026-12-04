@@ -1,0 +1,43 @@
+{
+  "schema": "trn01-windows-utility-build-receipt-v1",
+  "evidenceClass": "LOCAL-WINDOWS-UTILITY-BUILD-AND-SELF-CHECK",
+  "targetFramework": "net10.0-windows",
+  "dotnetSdk": "10.0.402",
+  "buildConfiguration": "Release",
+  "buildCommand": "dotnet build tools/windows-uac-control/windows-uac-control.csproj -c Release --no-restore",
+  "buildStatus": "PASS",
+  "warnings": 0,
+  "errors": 0,
+  "programCsSha256": "d9246781ed38d336fc66767823276c720b658e319c99eb54508dd203b2a25873",
+  "assembly": "tools/windows-uac-control/bin/Release/net10.0-windows/trn01-uac.dll",
+  "assemblySha256": "0f30628aafac6f9d32112e7e6c7494de7d968d9c089d6592fcacfaa9ecdc8732",
+  "packageLock": "tools/windows-uac-control/packages.lock.json",
+  "offlineSelfCheck": "PASS",
+  "selfCheckReceipt": "windows-utility-control-mode-self-check.json",
+  "selfCheckSummary": {
+    "validFirmwareModesAccepted": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "unsupportedMode5Rejected": true,
+    "channelAndGainReferences": {
+      "swap": true,
+      "leftToBoth": true,
+      "rightToBoth": true,
+      "monoSum": true,
+      "gain50": true,
+      "mute": true
+    },
+    "negativeChecksPassed": 36,
+    "hardwareAccessed": false
+  },
+  "hostedRerun": {
+    "status": "PASS",
+    "head": "272dc66316af9f6f2dc0c1b87462091bdeb14471",
+    "pullRequestRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140464387",
+    "pushRun": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46140457808"
+  }
+}

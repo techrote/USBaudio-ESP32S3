@@ -1,0 +1,33 @@
+{
+  "schema": "trn01-board-install-receipt-v1",
+  "evidenceClass": "PHYSICAL-FIRMWARE-INSTALL-READBACK",
+  "boardRole": "Board A primary USB audio specimen",
+  "sourceCommit": "ad7c26e7a21f8096bbcadaf35429a76238a30ce4",
+  "target": "esp32s3",
+  "chip": "ESP32-S3 QFN56 revision v0.2",
+  "detectedFlash": "XMC 4 MiB",
+  "securityPreflight": "PASS; secure boot and flash encryption disabled; USB/ROM recovery enabled; read-only",
+  "backup": "private full-flash backup verified before write; private receipt contains its SHA-256",
+  "bootloader": {
+    "offset": "0x000000",
+    "sizeBytes": 20464,
+    "sha256": "0b689a66228d127d4c8b10956410e8cff273d30360b5867bd13fa753cdeec569",
+    "readbackMatch": true
+  },
+  "partitionTable": {
+    "offset": "0x008000",
+    "sizeBytes": 3072,
+    "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "readbackMatch": true
+  },
+  "application": {
+    "offset": "0x010000",
+    "sizeBytes": 241936,
+    "sha256": "d1a162aff130f487f2b4e3137efa8c428b604c35306bd9d1c8b9307ff812e055",
+    "readbackMatch": true
+  },
+  "installReadback": "PASS",
+  "eFusesWritten": false,
+  "originalFlashContentsPublic": false,
+  "installedUtc": "2026-11-28T05:28:47.9497628Z"
+}

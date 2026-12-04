@@ -1,0 +1,161 @@
+{
+  "schema": "trn01-callback-interarrival-build-receipt-v1",
+  "evidenceClass": "LOCAL-SOFTWARE-BUILD-AND-TEST",
+  "physicalQualification": "NOT_RUN",
+  "generatedAtUtc": "2026-12-03T19:42:27Z",
+  "sourceCommit": "fc001801b8c7274b0ac1a7931529ad0cc803b217",
+  "sourceWorktreeCleanAtBuild": true,
+  "receiptCorrection": {
+    "correctedAtUtc": "2026-12-03T20:57:54Z",
+    "field": "profiles.perf-control.artifacts.elf.sizeBytes",
+    "previousValue": 4211176,
+    "correctValue": 4211184,
+    "reason": "The retained ELF with SHA-256 e477711c97c1a5357d37a9aa7d13122549fd9bb6477232a4e7c32eb123c04de5 is 4,211,184 bytes. This corrects the recorded size only; no historical artifact was replaced."
+  },
+  "target": "esp32s3",
+  "format": "48 kHz stereo PCM16",
+  "espIdf": {
+    "version": "5.5.6",
+    "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "python": "3.12.10",
+    "cmake": "3.30.2",
+    "ninja": "1.12.1",
+    "xtensaToolchain": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "esptool": "4.14.0"
+  },
+  "profiles": {
+    "perf": {
+      "micIntervalMs": 1,
+      "micTaskCore": 1,
+      "cpuMHz": 240,
+      "powerManagementEnabled": false,
+      "callbackMetricsEnabled": true,
+      "sdkconfigSha256": "e917e3d8f26564eb4a61a8cf695c77fa7b41f027157171fabda6093ddc04e7f6",
+      "sdkconfigNormalizedSha256": "39d78ba2fdaaa55ebe8ad096b6775baf0e0979764538fff5d4d1cc6b04520f80",
+      "descriptorEvidence": "perf-report4-descriptor-evidence.json",
+      "artifacts": {
+        "application": {
+          "path": "firmware/build-perf/trn01_uac.bin",
+          "sizeBytes": 246256,
+          "sha256": "61332e3877859b55dbc5af0abe99df3196519a933939f93c5c0c0519211cdea3",
+          "imageInfo": "PASS",
+          "imageValidationHash": "b1ee915692b2f6dcbe80ed8103d2338f1fad1a643412f37e7a36e6a096ed7100"
+        },
+        "elf": {
+          "sizeBytes": 4233912,
+          "sha256": "999e03efca690ac6aa432a7ac6154f0f252aa113ede38b13a6e78cd52bb557e0"
+        }
+      },
+      "descriptors": {
+        "configurationDescriptorBytes": 261,
+        "hidReportDescriptorBytes": 47,
+        "hidPayloadBits": {
+          "input": { "2": 384 },
+          "output": { "1": 64 },
+          "feature": { "3": 480, "4": 480 }
+        },
+        "profileValidation": "PASS"
+      },
+      "staticMemory": {
+        "flashCodeBytes": 128646,
+        "diramBytes": 96391,
+        "bssBytes": 41888,
+        "dataBytes": 12240,
+        "flashDataBytes": 46580,
+        "rodataBytes": 46324,
+        "iramBytes": 16384,
+        "iramCapacityBytes": 16384,
+        "reportedTotalImageBytes": 246145
+      }
+    },
+    "perf-control": {
+      "micIntervalMs": 1,
+      "micTaskCore": 1,
+      "cpuMHz": 240,
+      "powerManagementEnabled": false,
+      "callbackMetricsEnabled": false,
+      "sdkconfigSha256": "d58a1c8a36f5a635da974850b5aeaa07a06fe380e940725d36e0d21b3f1a755e",
+      "sdkconfigNormalizedSha256": "bbc3dad4fc74d6ddc9a11048f4df84199c005b40e3ff89165ffa4dcd204a76c6",
+      "descriptorEvidence": "perf-control-report4-descriptor-evidence.json",
+      "artifacts": {
+        "application": {
+          "path": "firmware/build-perf-control/trn01_uac.bin",
+          "sizeBytes": 244304,
+          "sha256": "531ee25d841857360a5233bf75d1eb23e34ac18842a285056c3c32c58548999b",
+          "imageInfo": "PASS",
+          "imageValidationHash": "8066727a2c03dd2e5fdb7f36a3697b23d6c8ed1978054c374eaf821b5e14d26a"
+        },
+        "elf": {
+          "sizeBytes": 4211184,
+          "sha256": "e477711c97c1a5357d37a9aa7d13122549fd9bb6477232a4e7c32eb123c04de5"
+        }
+      },
+      "descriptors": {
+        "configurationDescriptorBytes": 261,
+        "hidReportDescriptorBytes": 31,
+        "hidPayloadBits": {
+          "input": { "2": 384 },
+          "output": { "1": 64 },
+          "feature": {}
+        },
+        "profileValidation": "PASS"
+      },
+      "staticMemory": {
+        "flashCodeBytes": 126782,
+        "diramBytes": 96215,
+        "bssBytes": 41712,
+        "dataBytes": 12240,
+        "flashDataBytes": 46484,
+        "rodataBytes": 46228,
+        "iramBytes": 16384,
+        "iramCapacityBytes": 16384,
+        "reportedTotalImageBytes": 244185
+      }
+    }
+  },
+  "sharedArtifacts": {
+    "bootloader": {
+      "path": "firmware/build-perf/bootloader/bootloader.bin",
+      "sizeBytes": 20416,
+      "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+    },
+    "partitionTable": {
+      "path": "firmware/build-perf/partition_table/partition-table.bin",
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    }
+  },
+  "comparison": {
+    "applicationImageDeltaBytes": 1952,
+    "flashCodeDeltaBytes": 1864,
+    "flashDataDeltaBytes": 96,
+    "diramDeltaBytes": 176,
+    "interpretation": "Static footprint compares both callback reports 3 and 4 enabled against the telemetry-disabled perf-control profile. It does not isolate report 4 and does not measure runtime callback CPU cost or streaming continuity. The configured IRAM region is fully occupied in both profiles."
+  },
+  "softwareQualification": {
+    "perfFirmwareBuild": "PASS",
+    "perfControlFirmwareBuild": "PASS",
+    "descriptorAndSdkconfigValidation": "PASS",
+    "nativeCallbackMetricsTest": {
+      "status": "PASS",
+      "runner": "CTest Debug, callback_metrics",
+      "compiler": "MSVC 14.38.33130"
+    },
+    "windowsUtilityReleaseBuild": {
+      "status": "PASS",
+      "warnings": 0,
+      "errors": 0
+    },
+    "windowsUtilityOfflineSelfCheck": {
+      "status": "PASS",
+      "hardwareAccessed": false
+    },
+    "broadLocalNativeSuite": {
+      "status": "FAIL_LOCAL_TOOLCHAIN",
+      "failingTarget": "unmodified audio_core test target",
+      "reason": "MSVC compilation errors in vcruntime_c11_stdatomic.h while compiling the existing stdatomic-based audio_core sources; the focused callback_metrics target builds and passes."
+    }
+  },
+  "physicalQualificationNote": "Physical callback timing, USB delivery, host scheduling and runtime telemetry overhead were NOT-RUN. COM16 and COM27 were reserved by another agent; no physical board or USB serial port was accessed in this qualification pass.",
+  "artifactsPublished": false
+}

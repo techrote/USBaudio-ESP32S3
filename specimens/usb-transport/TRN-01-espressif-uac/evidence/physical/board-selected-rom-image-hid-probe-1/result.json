@@ -1,0 +1,23 @@
+{
+  "schema": "trn01-qualification-v2",
+  "outcome": "NOT-RUN",
+  "exitCode": 4,
+  "operation": "roundtrip",
+  "startedUtc": "2026-11-28T10:15:54.219719+00:00",
+  "reasons": [
+    "Selected audio endpoint and diagnostic HID interfaces resolve to different present PnP containers."
+  ],
+  "deviceAssociation": {
+    "method": "Compare PnP ContainerId values for selected render/capture endpoint property stores and selected present HID interface devnode.",
+    "renderAndHidSameContainer": "FALSE",
+    "captureAndHidSameContainer": "FALSE",
+    "renderAndCaptureSameContainer": "TRUE",
+    "outcome": "FAIL"
+  },
+  "audioStreaming": "NOT-RUN",
+  "artifacts": {
+    "playbackSource": null,
+    "recordingCapture": null,
+    "captureBlockMetadata": null
+  }
+}

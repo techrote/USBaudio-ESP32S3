@@ -1,0 +1,1738 @@
+{
+  "schema": "trn01-physical-audio-trial-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-WASAPI-AUDIO",
+  "trialId": "mic-1ms-exclusive-event-40ms-render-tail-100ms-180s",
+  "firmwareProfile": "mic-1ms",
+  "firmwareApplicationSha256": "690116c2bed1cd7339c8460ba580662927031f75209ab7d41684a870e7bee390",
+  "originalEvaluator": {
+    "schema": "trn01-qualification-v2",
+    "outcome": "PASS",
+    "reasons": [],
+    "startedUtc": "2026-11-28T08:59:05.6513727+00:00",
+    "operation": "sustained",
+    "requestedDurationSeconds": 180,
+    "windowsShareMode": "Exclusive",
+    "requestedBufferMs": 40,
+    "renderTailGuardMs": 100,
+    "playbackRunDurationMs": 180100
+  },
+  "currentDisposition": "PASS",
+  "dispositionReason": "The 180 s exclusive full-duplex run (179.5 s after pre-roll) compared every active PCM16 sample exactly with no steady-state firmware underflow or host capture-position gaps.",
+  "counterAttributionCaveat": "Counter increments use HID status report host-receive QPC times. HID sequence continuity and maximum 500 ms spacing are required. Pre-playback samples, intervals crossing playback start, startup, intervals crossing the startup or playback-stop boundaries, steady state, and post-playback are kept in separate buckets. HID reports are periodic cumulative snapshots, not per-sample firmware timestamps.",
+  "format": {
+    "encoding": "PCM",
+    "containerBits": 16,
+    "channels": 2,
+    "sampleRateHz": 48000,
+    "byteOrder": "little-endian",
+    "blockAlignBytes": 4
+  },
+  "playbackSourceFrames": 8736000,
+  "comparisonScope": "The first 500 ms are deterministic silence for startup. The exact comparison covers every active source frame through the requested playback window; the render-tail guard extends host playback after that window and is not part of the comparison.",
+  "measurement": {
+    "deviceAssociation": {
+      "method": "Compare PnP ContainerId values for selected render/capture endpoint property stores and selected present HID interface devnode.",
+      "renderAndHidSameContainer": "TRUE",
+      "captureAndHidSameContainer": "TRUE",
+      "renderAndCaptureSameContainer": "TRUE",
+      "outcome": "PASS"
+    },
+    "checks": {
+      "deviceAssociation": "PASS",
+      "exactRequestedFormat": "PASS",
+      "captureIntegrity": "PASS",
+      "finalHidStatusFresh": true
+    },
+    "renderFormat": {
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 16,
+      "blockAlign": 4,
+      "encoding": "Pcm",
+      "detail": "16 bit PCM: 48000Hz 2 channels"
+    },
+    "captureFormat": {
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitsPerSample": 16,
+      "blockAlign": 4,
+      "encoding": "Pcm",
+      "detail": "16 bit PCM: 48000Hz 2 channels"
+    },
+    "capture": {
+      "streamFormat": {
+        "sampleRate": 48000,
+        "channels": 2,
+        "bitsPerSample": 16,
+        "blockAlign": 4,
+        "encoding": "Pcm",
+        "detail": "16 bit PCM: 48000Hz 2 channels"
+      },
+      "exactRequestedFormat": true,
+      "frames": 8649600,
+      "alignedPcmBytes": 34598400,
+      "rawCaptureBytes": 34598400,
+      "unalignedBytes": 0,
+      "devicePositionGaps": 0,
+      "devicePositionOverlaps": 0,
+      "blocks": 4505,
+      "dataDiscontinuityFlagBlocks": 0,
+      "timestampErrorFlagBlocks": 0,
+      "silentFlagBlocks": 0,
+      "minimumComparedFrames": 8616000,
+      "enoughFramesForRequestedComparison": true,
+      "alignedComparedDurationSeconds": 179.5
+    },
+    "comparison": {
+      "comparedFrames": 8616000,
+      "comparedSamples": 17232000,
+      "exactSamples": 17232000,
+      "mismatchSamples": 0,
+      "maxAbsErrorLsb": 0,
+      "rmsErrorLsb": 0,
+      "unmatchedSourceFrames": 0,
+      "unmatchedCaptureFramesAfterAlignment": 33600,
+      "captureFramesBeforeAlignment": 25931,
+      "unalignedCaptureFrames": 0,
+      "alignedCaptureBlocks": 4492,
+      "unalignedCaptureBlocks": 0,
+      "exactSampleFraction": 1
+    },
+    "alignment": {
+      "method": "512-frame stereo PCM sample correlation; source starts at 24000 frames (500.00 ms) after playback stream position zero",
+      "state": "ALIGNED",
+      "capturedFrameOffset": 25931,
+      "correlation": 1,
+      "clockDrift": {
+        "state": "MEASURED_FROM_PCM_CORRELATION",
+        "method": "One 512-frame correlation window per second, searched by WASAPI device position; the search compensates for capture-file gaps and uses a \u00b1128-frame drift window.",
+        "estimatedRelativeDriftFramesPerSecond": 0,
+        "estimatedRelativeDriftPpm": 0,
+        "points": [
+          {
+            "elapsedSeconds": 0,
+            "sourceFrame": 24000,
+            "capturedFrameOffset": 25931,
+            "capturedDevicePosition": 27851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 1,
+            "sourceFrame": 72000,
+            "capturedFrameOffset": 73931,
+            "capturedDevicePosition": 75851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 2,
+            "sourceFrame": 120000,
+            "capturedFrameOffset": 121931,
+            "capturedDevicePosition": 123851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 3,
+            "sourceFrame": 168000,
+            "capturedFrameOffset": 169931,
+            "capturedDevicePosition": 171851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 4,
+            "sourceFrame": 216000,
+            "capturedFrameOffset": 217931,
+            "capturedDevicePosition": 219851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 5,
+            "sourceFrame": 264000,
+            "capturedFrameOffset": 265931,
+            "capturedDevicePosition": 267851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 6,
+            "sourceFrame": 312000,
+            "capturedFrameOffset": 313931,
+            "capturedDevicePosition": 315851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 7,
+            "sourceFrame": 360000,
+            "capturedFrameOffset": 361931,
+            "capturedDevicePosition": 363851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 8,
+            "sourceFrame": 408000,
+            "capturedFrameOffset": 409931,
+            "capturedDevicePosition": 411851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 9,
+            "sourceFrame": 456000,
+            "capturedFrameOffset": 457931,
+            "capturedDevicePosition": 459851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 10,
+            "sourceFrame": 504000,
+            "capturedFrameOffset": 505931,
+            "capturedDevicePosition": 507851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 11,
+            "sourceFrame": 552000,
+            "capturedFrameOffset": 553931,
+            "capturedDevicePosition": 555851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 12,
+            "sourceFrame": 600000,
+            "capturedFrameOffset": 601931,
+            "capturedDevicePosition": 603851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 13,
+            "sourceFrame": 648000,
+            "capturedFrameOffset": 649931,
+            "capturedDevicePosition": 651851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 14,
+            "sourceFrame": 696000,
+            "capturedFrameOffset": 697931,
+            "capturedDevicePosition": 699851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 15,
+            "sourceFrame": 744000,
+            "capturedFrameOffset": 745931,
+            "capturedDevicePosition": 747851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 16,
+            "sourceFrame": 792000,
+            "capturedFrameOffset": 793931,
+            "capturedDevicePosition": 795851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 17,
+            "sourceFrame": 840000,
+            "capturedFrameOffset": 841931,
+            "capturedDevicePosition": 843851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 18,
+            "sourceFrame": 888000,
+            "capturedFrameOffset": 889931,
+            "capturedDevicePosition": 891851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 19,
+            "sourceFrame": 936000,
+            "capturedFrameOffset": 937931,
+            "capturedDevicePosition": 939851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 20,
+            "sourceFrame": 984000,
+            "capturedFrameOffset": 985931,
+            "capturedDevicePosition": 987851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 21,
+            "sourceFrame": 1032000,
+            "capturedFrameOffset": 1033931,
+            "capturedDevicePosition": 1035851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 22,
+            "sourceFrame": 1080000,
+            "capturedFrameOffset": 1081931,
+            "capturedDevicePosition": 1083851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 23,
+            "sourceFrame": 1128000,
+            "capturedFrameOffset": 1129931,
+            "capturedDevicePosition": 1131851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 24,
+            "sourceFrame": 1176000,
+            "capturedFrameOffset": 1177931,
+            "capturedDevicePosition": 1179851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 25,
+            "sourceFrame": 1224000,
+            "capturedFrameOffset": 1225931,
+            "capturedDevicePosition": 1227851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 26,
+            "sourceFrame": 1272000,
+            "capturedFrameOffset": 1273931,
+            "capturedDevicePosition": 1275851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 27,
+            "sourceFrame": 1320000,
+            "capturedFrameOffset": 1321931,
+            "capturedDevicePosition": 1323851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 28,
+            "sourceFrame": 1368000,
+            "capturedFrameOffset": 1369931,
+            "capturedDevicePosition": 1371851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 29,
+            "sourceFrame": 1416000,
+            "capturedFrameOffset": 1417931,
+            "capturedDevicePosition": 1419851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 30,
+            "sourceFrame": 1464000,
+            "capturedFrameOffset": 1465931,
+            "capturedDevicePosition": 1467851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 31,
+            "sourceFrame": 1512000,
+            "capturedFrameOffset": 1513931,
+            "capturedDevicePosition": 1515851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 32,
+            "sourceFrame": 1560000,
+            "capturedFrameOffset": 1561931,
+            "capturedDevicePosition": 1563851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 33,
+            "sourceFrame": 1608000,
+            "capturedFrameOffset": 1609931,
+            "capturedDevicePosition": 1611851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 34,
+            "sourceFrame": 1656000,
+            "capturedFrameOffset": 1657931,
+            "capturedDevicePosition": 1659851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 35,
+            "sourceFrame": 1704000,
+            "capturedFrameOffset": 1705931,
+            "capturedDevicePosition": 1707851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 36,
+            "sourceFrame": 1752000,
+            "capturedFrameOffset": 1753931,
+            "capturedDevicePosition": 1755851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 37,
+            "sourceFrame": 1800000,
+            "capturedFrameOffset": 1801931,
+            "capturedDevicePosition": 1803851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 38,
+            "sourceFrame": 1848000,
+            "capturedFrameOffset": 1849931,
+            "capturedDevicePosition": 1851851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 39,
+            "sourceFrame": 1896000,
+            "capturedFrameOffset": 1897931,
+            "capturedDevicePosition": 1899851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 40,
+            "sourceFrame": 1944000,
+            "capturedFrameOffset": 1945931,
+            "capturedDevicePosition": 1947851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 41,
+            "sourceFrame": 1992000,
+            "capturedFrameOffset": 1993931,
+            "capturedDevicePosition": 1995851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 42,
+            "sourceFrame": 2040000,
+            "capturedFrameOffset": 2041931,
+            "capturedDevicePosition": 2043851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 43,
+            "sourceFrame": 2088000,
+            "capturedFrameOffset": 2089931,
+            "capturedDevicePosition": 2091851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 44,
+            "sourceFrame": 2136000,
+            "capturedFrameOffset": 2137931,
+            "capturedDevicePosition": 2139851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 45,
+            "sourceFrame": 2184000,
+            "capturedFrameOffset": 2185931,
+            "capturedDevicePosition": 2187851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 46,
+            "sourceFrame": 2232000,
+            "capturedFrameOffset": 2233931,
+            "capturedDevicePosition": 2235851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 47,
+            "sourceFrame": 2280000,
+            "capturedFrameOffset": 2281931,
+            "capturedDevicePosition": 2283851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 48,
+            "sourceFrame": 2328000,
+            "capturedFrameOffset": 2329931,
+            "capturedDevicePosition": 2331851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 49,
+            "sourceFrame": 2376000,
+            "capturedFrameOffset": 2377931,
+            "capturedDevicePosition": 2379851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 50,
+            "sourceFrame": 2424000,
+            "capturedFrameOffset": 2425931,
+            "capturedDevicePosition": 2427851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 51,
+            "sourceFrame": 2472000,
+            "capturedFrameOffset": 2473931,
+            "capturedDevicePosition": 2475851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 52,
+            "sourceFrame": 2520000,
+            "capturedFrameOffset": 2521931,
+            "capturedDevicePosition": 2523851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 53,
+            "sourceFrame": 2568000,
+            "capturedFrameOffset": 2569931,
+            "capturedDevicePosition": 2571851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 54,
+            "sourceFrame": 2616000,
+            "capturedFrameOffset": 2617931,
+            "capturedDevicePosition": 2619851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 55,
+            "sourceFrame": 2664000,
+            "capturedFrameOffset": 2665931,
+            "capturedDevicePosition": 2667851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 56,
+            "sourceFrame": 2712000,
+            "capturedFrameOffset": 2713931,
+            "capturedDevicePosition": 2715851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 57,
+            "sourceFrame": 2760000,
+            "capturedFrameOffset": 2761931,
+            "capturedDevicePosition": 2763851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 58,
+            "sourceFrame": 2808000,
+            "capturedFrameOffset": 2809931,
+            "capturedDevicePosition": 2811851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 59,
+            "sourceFrame": 2856000,
+            "capturedFrameOffset": 2857931,
+            "capturedDevicePosition": 2859851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 60,
+            "sourceFrame": 2904000,
+            "capturedFrameOffset": 2905931,
+            "capturedDevicePosition": 2907851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 61,
+            "sourceFrame": 2952000,
+            "capturedFrameOffset": 2953931,
+            "capturedDevicePosition": 2955851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 62,
+            "sourceFrame": 3000000,
+            "capturedFrameOffset": 3001931,
+            "capturedDevicePosition": 3003851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 63,
+            "sourceFrame": 3048000,
+            "capturedFrameOffset": 3049931,
+            "capturedDevicePosition": 3051851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 64,
+            "sourceFrame": 3096000,
+            "capturedFrameOffset": 3097931,
+            "capturedDevicePosition": 3099851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 65,
+            "sourceFrame": 3144000,
+            "capturedFrameOffset": 3145931,
+            "capturedDevicePosition": 3147851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 66,
+            "sourceFrame": 3192000,
+            "capturedFrameOffset": 3193931,
+            "capturedDevicePosition": 3195851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 67,
+            "sourceFrame": 3240000,
+            "capturedFrameOffset": 3241931,
+            "capturedDevicePosition": 3243851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 68,
+            "sourceFrame": 3288000,
+            "capturedFrameOffset": 3289931,
+            "capturedDevicePosition": 3291851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 69,
+            "sourceFrame": 3336000,
+            "capturedFrameOffset": 3337931,
+            "capturedDevicePosition": 3339851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 70,
+            "sourceFrame": 3384000,
+            "capturedFrameOffset": 3385931,
+            "capturedDevicePosition": 3387851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 71,
+            "sourceFrame": 3432000,
+            "capturedFrameOffset": 3433931,
+            "capturedDevicePosition": 3435851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 72,
+            "sourceFrame": 3480000,
+            "capturedFrameOffset": 3481931,
+            "capturedDevicePosition": 3483851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 73,
+            "sourceFrame": 3528000,
+            "capturedFrameOffset": 3529931,
+            "capturedDevicePosition": 3531851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 74,
+            "sourceFrame": 3576000,
+            "capturedFrameOffset": 3577931,
+            "capturedDevicePosition": 3579851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 75,
+            "sourceFrame": 3624000,
+            "capturedFrameOffset": 3625931,
+            "capturedDevicePosition": 3627851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 76,
+            "sourceFrame": 3672000,
+            "capturedFrameOffset": 3673931,
+            "capturedDevicePosition": 3675851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 77,
+            "sourceFrame": 3720000,
+            "capturedFrameOffset": 3721931,
+            "capturedDevicePosition": 3723851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 78,
+            "sourceFrame": 3768000,
+            "capturedFrameOffset": 3769931,
+            "capturedDevicePosition": 3771851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 79,
+            "sourceFrame": 3816000,
+            "capturedFrameOffset": 3817931,
+            "capturedDevicePosition": 3819851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 80,
+            "sourceFrame": 3864000,
+            "capturedFrameOffset": 3865931,
+            "capturedDevicePosition": 3867851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 81,
+            "sourceFrame": 3912000,
+            "capturedFrameOffset": 3913931,
+            "capturedDevicePosition": 3915851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 82,
+            "sourceFrame": 3960000,
+            "capturedFrameOffset": 3961931,
+            "capturedDevicePosition": 3963851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 83,
+            "sourceFrame": 4008000,
+            "capturedFrameOffset": 4009931,
+            "capturedDevicePosition": 4011851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 84,
+            "sourceFrame": 4056000,
+            "capturedFrameOffset": 4057931,
+            "capturedDevicePosition": 4059851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 85,
+            "sourceFrame": 4104000,
+            "capturedFrameOffset": 4105931,
+            "capturedDevicePosition": 4107851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 86,
+            "sourceFrame": 4152000,
+            "capturedFrameOffset": 4153931,
+            "capturedDevicePosition": 4155851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 87,
+            "sourceFrame": 4200000,
+            "capturedFrameOffset": 4201931,
+            "capturedDevicePosition": 4203851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 88,
+            "sourceFrame": 4248000,
+            "capturedFrameOffset": 4249931,
+            "capturedDevicePosition": 4251851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 89,
+            "sourceFrame": 4296000,
+            "capturedFrameOffset": 4297931,
+            "capturedDevicePosition": 4299851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 90,
+            "sourceFrame": 4344000,
+            "capturedFrameOffset": 4345931,
+            "capturedDevicePosition": 4347851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 91,
+            "sourceFrame": 4392000,
+            "capturedFrameOffset": 4393931,
+            "capturedDevicePosition": 4395851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 92,
+            "sourceFrame": 4440000,
+            "capturedFrameOffset": 4441931,
+            "capturedDevicePosition": 4443851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 93,
+            "sourceFrame": 4488000,
+            "capturedFrameOffset": 4489931,
+            "capturedDevicePosition": 4491851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 94,
+            "sourceFrame": 4536000,
+            "capturedFrameOffset": 4537931,
+            "capturedDevicePosition": 4539851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 95,
+            "sourceFrame": 4584000,
+            "capturedFrameOffset": 4585931,
+            "capturedDevicePosition": 4587851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 96,
+            "sourceFrame": 4632000,
+            "capturedFrameOffset": 4633931,
+            "capturedDevicePosition": 4635851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 97,
+            "sourceFrame": 4680000,
+            "capturedFrameOffset": 4681931,
+            "capturedDevicePosition": 4683851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 98,
+            "sourceFrame": 4728000,
+            "capturedFrameOffset": 4729931,
+            "capturedDevicePosition": 4731851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 99,
+            "sourceFrame": 4776000,
+            "capturedFrameOffset": 4777931,
+            "capturedDevicePosition": 4779851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 100,
+            "sourceFrame": 4824000,
+            "capturedFrameOffset": 4825931,
+            "capturedDevicePosition": 4827851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 101,
+            "sourceFrame": 4872000,
+            "capturedFrameOffset": 4873931,
+            "capturedDevicePosition": 4875851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 102,
+            "sourceFrame": 4920000,
+            "capturedFrameOffset": 4921931,
+            "capturedDevicePosition": 4923851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 103,
+            "sourceFrame": 4968000,
+            "capturedFrameOffset": 4969931,
+            "capturedDevicePosition": 4971851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 104,
+            "sourceFrame": 5016000,
+            "capturedFrameOffset": 5017931,
+            "capturedDevicePosition": 5019851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 105,
+            "sourceFrame": 5064000,
+            "capturedFrameOffset": 5065931,
+            "capturedDevicePosition": 5067851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 106,
+            "sourceFrame": 5112000,
+            "capturedFrameOffset": 5113931,
+            "capturedDevicePosition": 5115851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 107,
+            "sourceFrame": 5160000,
+            "capturedFrameOffset": 5161931,
+            "capturedDevicePosition": 5163851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 108,
+            "sourceFrame": 5208000,
+            "capturedFrameOffset": 5209931,
+            "capturedDevicePosition": 5211851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 109,
+            "sourceFrame": 5256000,
+            "capturedFrameOffset": 5257931,
+            "capturedDevicePosition": 5259851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 110,
+            "sourceFrame": 5304000,
+            "capturedFrameOffset": 5305931,
+            "capturedDevicePosition": 5307851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 111,
+            "sourceFrame": 5352000,
+            "capturedFrameOffset": 5353931,
+            "capturedDevicePosition": 5355851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 112,
+            "sourceFrame": 5400000,
+            "capturedFrameOffset": 5401931,
+            "capturedDevicePosition": 5403851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 113,
+            "sourceFrame": 5448000,
+            "capturedFrameOffset": 5449931,
+            "capturedDevicePosition": 5451851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 114,
+            "sourceFrame": 5496000,
+            "capturedFrameOffset": 5497931,
+            "capturedDevicePosition": 5499851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 115,
+            "sourceFrame": 5544000,
+            "capturedFrameOffset": 5545931,
+            "capturedDevicePosition": 5547851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 116,
+            "sourceFrame": 5592000,
+            "capturedFrameOffset": 5593931,
+            "capturedDevicePosition": 5595851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 117,
+            "sourceFrame": 5640000,
+            "capturedFrameOffset": 5641931,
+            "capturedDevicePosition": 5643851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 118,
+            "sourceFrame": 5688000,
+            "capturedFrameOffset": 5689931,
+            "capturedDevicePosition": 5691851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 119,
+            "sourceFrame": 5736000,
+            "capturedFrameOffset": 5737931,
+            "capturedDevicePosition": 5739851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 120,
+            "sourceFrame": 5784000,
+            "capturedFrameOffset": 5785931,
+            "capturedDevicePosition": 5787851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 121,
+            "sourceFrame": 5832000,
+            "capturedFrameOffset": 5833931,
+            "capturedDevicePosition": 5835851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 122,
+            "sourceFrame": 5880000,
+            "capturedFrameOffset": 5881931,
+            "capturedDevicePosition": 5883851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 123,
+            "sourceFrame": 5928000,
+            "capturedFrameOffset": 5929931,
+            "capturedDevicePosition": 5931851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 124,
+            "sourceFrame": 5976000,
+            "capturedFrameOffset": 5977931,
+            "capturedDevicePosition": 5979851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 125,
+            "sourceFrame": 6024000,
+            "capturedFrameOffset": 6025931,
+            "capturedDevicePosition": 6027851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 126,
+            "sourceFrame": 6072000,
+            "capturedFrameOffset": 6073931,
+            "capturedDevicePosition": 6075851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 127,
+            "sourceFrame": 6120000,
+            "capturedFrameOffset": 6121931,
+            "capturedDevicePosition": 6123851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 128,
+            "sourceFrame": 6168000,
+            "capturedFrameOffset": 6169931,
+            "capturedDevicePosition": 6171851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 129,
+            "sourceFrame": 6216000,
+            "capturedFrameOffset": 6217931,
+            "capturedDevicePosition": 6219851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 130,
+            "sourceFrame": 6264000,
+            "capturedFrameOffset": 6265931,
+            "capturedDevicePosition": 6267851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 131,
+            "sourceFrame": 6312000,
+            "capturedFrameOffset": 6313931,
+            "capturedDevicePosition": 6315851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 132,
+            "sourceFrame": 6360000,
+            "capturedFrameOffset": 6361931,
+            "capturedDevicePosition": 6363851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 133,
+            "sourceFrame": 6408000,
+            "capturedFrameOffset": 6409931,
+            "capturedDevicePosition": 6411851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 134,
+            "sourceFrame": 6456000,
+            "capturedFrameOffset": 6457931,
+            "capturedDevicePosition": 6459851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 135,
+            "sourceFrame": 6504000,
+            "capturedFrameOffset": 6505931,
+            "capturedDevicePosition": 6507851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 136,
+            "sourceFrame": 6552000,
+            "capturedFrameOffset": 6553931,
+            "capturedDevicePosition": 6555851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 137,
+            "sourceFrame": 6600000,
+            "capturedFrameOffset": 6601931,
+            "capturedDevicePosition": 6603851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 138,
+            "sourceFrame": 6648000,
+            "capturedFrameOffset": 6649931,
+            "capturedDevicePosition": 6651851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 139,
+            "sourceFrame": 6696000,
+            "capturedFrameOffset": 6697931,
+            "capturedDevicePosition": 6699851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 140,
+            "sourceFrame": 6744000,
+            "capturedFrameOffset": 6745931,
+            "capturedDevicePosition": 6747851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 141,
+            "sourceFrame": 6792000,
+            "capturedFrameOffset": 6793931,
+            "capturedDevicePosition": 6795851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 142,
+            "sourceFrame": 6840000,
+            "capturedFrameOffset": 6841931,
+            "capturedDevicePosition": 6843851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 143,
+            "sourceFrame": 6888000,
+            "capturedFrameOffset": 6889931,
+            "capturedDevicePosition": 6891851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 144,
+            "sourceFrame": 6936000,
+            "capturedFrameOffset": 6937931,
+            "capturedDevicePosition": 6939851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 145,
+            "sourceFrame": 6984000,
+            "capturedFrameOffset": 6985931,
+            "capturedDevicePosition": 6987851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 146,
+            "sourceFrame": 7032000,
+            "capturedFrameOffset": 7033931,
+            "capturedDevicePosition": 7035851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 147,
+            "sourceFrame": 7080000,
+            "capturedFrameOffset": 7081931,
+            "capturedDevicePosition": 7083851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 148,
+            "sourceFrame": 7128000,
+            "capturedFrameOffset": 7129931,
+            "capturedDevicePosition": 7131851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 149,
+            "sourceFrame": 7176000,
+            "capturedFrameOffset": 7177931,
+            "capturedDevicePosition": 7179851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 150,
+            "sourceFrame": 7224000,
+            "capturedFrameOffset": 7225931,
+            "capturedDevicePosition": 7227851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 151,
+            "sourceFrame": 7272000,
+            "capturedFrameOffset": 7273931,
+            "capturedDevicePosition": 7275851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 152,
+            "sourceFrame": 7320000,
+            "capturedFrameOffset": 7321931,
+            "capturedDevicePosition": 7323851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 153,
+            "sourceFrame": 7368000,
+            "capturedFrameOffset": 7369931,
+            "capturedDevicePosition": 7371851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 154,
+            "sourceFrame": 7416000,
+            "capturedFrameOffset": 7417931,
+            "capturedDevicePosition": 7419851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 155,
+            "sourceFrame": 7464000,
+            "capturedFrameOffset": 7465931,
+            "capturedDevicePosition": 7467851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 156,
+            "sourceFrame": 7512000,
+            "capturedFrameOffset": 7513931,
+            "capturedDevicePosition": 7515851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 157,
+            "sourceFrame": 7560000,
+            "capturedFrameOffset": 7561931,
+            "capturedDevicePosition": 7563851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 158,
+            "sourceFrame": 7608000,
+            "capturedFrameOffset": 7609931,
+            "capturedDevicePosition": 7611851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 159,
+            "sourceFrame": 7656000,
+            "capturedFrameOffset": 7657931,
+            "capturedDevicePosition": 7659851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 160,
+            "sourceFrame": 7704000,
+            "capturedFrameOffset": 7705931,
+            "capturedDevicePosition": 7707851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 161,
+            "sourceFrame": 7752000,
+            "capturedFrameOffset": 7753931,
+            "capturedDevicePosition": 7755851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 162,
+            "sourceFrame": 7800000,
+            "capturedFrameOffset": 7801931,
+            "capturedDevicePosition": 7803851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 163,
+            "sourceFrame": 7848000,
+            "capturedFrameOffset": 7849931,
+            "capturedDevicePosition": 7851851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 164,
+            "sourceFrame": 7896000,
+            "capturedFrameOffset": 7897931,
+            "capturedDevicePosition": 7899851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 165,
+            "sourceFrame": 7944000,
+            "capturedFrameOffset": 7945931,
+            "capturedDevicePosition": 7947851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 166,
+            "sourceFrame": 7992000,
+            "capturedFrameOffset": 7993931,
+            "capturedDevicePosition": 7995851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 167,
+            "sourceFrame": 8040000,
+            "capturedFrameOffset": 8041931,
+            "capturedDevicePosition": 8043851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 168,
+            "sourceFrame": 8088000,
+            "capturedFrameOffset": 8089931,
+            "capturedDevicePosition": 8091851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 169,
+            "sourceFrame": 8136000,
+            "capturedFrameOffset": 8137931,
+            "capturedDevicePosition": 8139851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 170,
+            "sourceFrame": 8184000,
+            "capturedFrameOffset": 8185931,
+            "capturedDevicePosition": 8187851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 171,
+            "sourceFrame": 8232000,
+            "capturedFrameOffset": 8233931,
+            "capturedDevicePosition": 8235851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 172,
+            "sourceFrame": 8280000,
+            "capturedFrameOffset": 8281931,
+            "capturedDevicePosition": 8283851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 173,
+            "sourceFrame": 8328000,
+            "capturedFrameOffset": 8329931,
+            "capturedDevicePosition": 8331851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 174,
+            "sourceFrame": 8376000,
+            "capturedFrameOffset": 8377931,
+            "capturedDevicePosition": 8379851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 175,
+            "sourceFrame": 8424000,
+            "capturedFrameOffset": 8425931,
+            "capturedDevicePosition": 8427851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 176,
+            "sourceFrame": 8472000,
+            "capturedFrameOffset": 8473931,
+            "capturedDevicePosition": 8475851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 177,
+            "sourceFrame": 8520000,
+            "capturedFrameOffset": 8521931,
+            "capturedDevicePosition": 8523851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 178,
+            "sourceFrame": 8568000,
+            "capturedFrameOffset": 8569931,
+            "capturedDevicePosition": 8571851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          },
+          {
+            "elapsedSeconds": 179,
+            "sourceFrame": 8616000,
+            "capturedFrameOffset": 8617931,
+            "capturedDevicePosition": 8619851,
+            "deltaFramesFromNominal": 0,
+            "correlation": 1
+          }
+        ],
+        "reason": null,
+        "semantics": "Relative sample-position drift inferred from Windows playback/capture PCM correlation; this does not isolate either endpoint's oscillator or USB feedback loop."
+      }
+    },
+    "firmwareCounters": {
+      "armed": {
+        "playbackFrames": 0,
+        "captureFrames": 0,
+        "generatedFrames": 0,
+        "loopbackUnderflowFrames": 0,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 0,
+        "ringMinFrames": 0,
+        "ringMaxFrames": 0,
+        "ringCurrentFrames": 0,
+        "commandSequence": 15,
+        "appliedSequence": 15,
+        "statusSequence": 4995,
+        "lifecycleGeneration": 29,
+        "mode": "identity",
+        "route": 0,
+        "gainLevel": 100,
+        "muted": false,
+        "usbMounted": true,
+        "usbSuspended": false,
+        "playbackActive": true,
+        "captureActive": false,
+        "version": 2
+      },
+      "final": {
+        "playbackFrames": 8645184,
+        "captureFrames": 8658720,
+        "generatedFrames": 0,
+        "loopbackUnderflowFrames": 13536,
+        "playbackDroppedFrames": 0,
+        "malformedBytes": 0,
+        "staleFrames": 0,
+        "ringMinFrames": 0,
+        "ringMaxFrames": 240,
+        "ringCurrentFrames": 0,
+        "commandSequence": 15,
+        "appliedSequence": 15,
+        "statusSequence": 6801,
+        "lifecycleGeneration": 36,
+        "mode": "identity",
+        "route": 0,
+        "gainLevel": 100,
+        "muted": false,
+        "usbMounted": true,
+        "usbSuspended": false,
+        "playbackActive": true,
+        "captureActive": true,
+        "version": 2
+      },
+      "timing": {
+        "state": "MEASURED_FROM_CUMULATIVE_HID_STATUS_INTERVALS",
+        "samples": 1806,
+        "startupBoundarySeconds": 0.5,
+        "playbackStopQpc100ns": 3914528996516,
+        "prePlayback": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "playbackStartBoundary": {
+          "underflowFrames": 624,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "startup": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "startupBoundary": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "steadyState": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "playbackStopBoundary": {
+          "underflowFrames": 1248,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "postPlayback": {
+          "underflowFrames": 11664,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "issues": [],
+        "semantics": "Counter increments use HID status report host-receive QPC times. HID sequence continuity and maximum 500 ms spacing are required. Pre-playback samples, intervals crossing playback start, startup, intervals crossing the startup or playback-stop boundaries, steady state, and post-playback are kept in separate buckets. HID reports are periodic cumulative snapshots, not per-sample firmware timestamps."
+      },
+      "discontinuities": {
+        "usbPlaybackFrames": 8645184,
+        "usbCaptureFrames": 8658720,
+        "usbLoopbackUnderflowFrames": 13536,
+        "usbPlaybackDroppedFrames": 0,
+        "usbMalformedBytes": 0,
+        "usbStaleFrames": 0,
+        "startupCounterDeltas": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "startupBoundaryCounterDeltas": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "steadyStateCounterDeltas": {
+          "underflowFrames": 0,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "playbackStopBoundaryCounterDeltas": {
+          "underflowFrames": 1248,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "postPlaybackCounterDeltas": {
+          "underflowFrames": 11664,
+          "droppedFrames": 0,
+          "invalidBytes": 0,
+          "staleFrames": 0
+        },
+        "captureDevicePositionGapFrames": 0,
+        "captureDevicePositionOverlapFrames": 0,
+        "captureDataDiscontinuityFlagBlocks": 0,
+        "captureTimestampErrorFlagBlocks": 0,
+        "captureUnalignedBytes": 0
+      }
+    },
+    "hostLatencyEstimate": {
+      "state": "HOST_SIDE_ESTIMATE_NOT_HARDWARE_LATENCY",
+      "estimatedRoundtripMs": 61.5586,
+      "source": "Capture packet QPC position minus a linear interpolation between host-poll timestamps around the WASAPI playback audio-clock position at the generated signal start.",
+      "limitations": [
+        "The playback QPC values are sampled immediately after GetPosition polling calls and are not hardware presentation timestamps.",
+        "Capture QPC values are WASAPI packet timestamps; host, driver, Windows Audio Engine and endpoint buffering contribute to the estimate.",
+        "This is not USB frame time, firmware-only latency, or a calibrated acoustic/electrical roundtrip measurement."
+      ],
+      "interpretation": "Host-side estimate only; not calibrated USB, firmware, or hardware roundtrip latency."
+    }
+  },
+  "artifacts": {
+    "playback-source.pcm": {
+      "path": "playback-source.pcm",
+      "sizeBytes": 34944000,
+      "sha256": "449fd1e607fae5a9b1d0a89b9a47e99d15ed03ee8dc2c96fd846a26020e24cf6"
+    },
+    "recording-capture.pcm": {
+      "path": "recording-capture.pcm",
+      "sizeBytes": 34598400,
+      "sha256": "44d662795d70c1d890b1212a0f4efb41367efe88fb39ba97d93ba96ee8ecba98"
+    },
+    "capture-blocks.json.gz": {
+      "path": "capture-blocks.json.gz",
+      "sizeBytes": 79669,
+      "sha256": "f4adeee13d6000aed38358b5e88104c3587f378552b93060cdbc226dfb40ba6b"
+    }
+  },
+  "originalPrivateArtifactHashes": {
+    "playbackPcmSha256": "449fd1e607fae5a9b1d0a89b9a47e99d15ed03ee8dc2c96fd846a26020e24cf6",
+    "capturePcmSha256": "44d662795d70c1d890b1212a0f4efb41367efe88fb39ba97d93ba96ee8ecba98",
+    "captureBlocksSha256": "cf36d80727d1418fdaa22e7874734744e11637796a61a13b8d95a96f88b1dda2"
+  },
+  "redaction": "Endpoint identifiers, PnP container GUIDs, HID paths, user paths, and machine-specific identifiers are omitted.",
+  "captureBlockMetadataEncoding": "gzip-compressed UTF-8 JSON; decompress capture-blocks.json.gz to recover the exact private capture-blocks.json bytes."
+}

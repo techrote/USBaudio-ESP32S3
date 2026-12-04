@@ -1,0 +1,28 @@
+{
+  "outcome": "PASS",
+  "status": {
+    "playbackFrames": 611904,
+    "captureFrames": 612720,
+    "generatedFrames": 0,
+    "loopbackUnderflowFrames": 816,
+    "playbackDroppedFrames": 0,
+    "malformedBytes": 0,
+    "staleFrames": 0,
+    "ringMinFrames": 0,
+    "ringMaxFrames": 240,
+    "ringCurrentFrames": 0,
+    "commandSequence": 100,
+    "appliedSequence": 100,
+    "statusSequence": 23308,
+    "lifecycleGeneration": 228,
+    "mode": "identity",
+    "route": 0,
+    "gainLevel": 100,
+    "muted": false,
+    "usbMounted": true,
+    "usbSuspended": false,
+    "playbackActive": false,
+    "captureActive": false,
+    "version": 2
+  }
+}

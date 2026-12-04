@@ -1,0 +1,80 @@
+{
+  "schema": "trn01-wasapi-identity-trial-v1",
+  "startedUtc": "2026-11-28T21:31:51.9326757+00:00",
+  "firmware": {
+    "profile": "phy-diag",
+    "applicationSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9"
+  },
+  "hostUtility": {
+    "sourceCommit": "a8dfea976249e2715db743077bb1c3dbeaf0f7db",
+    "assemblySha256": "52B52840A5BC5BA19579E8AC5204ED6E3FE242080326963876E000F047850BF8"
+  },
+  "association": "Render, capture and HID endpoints share the selected PnP container; private IDs omitted.",
+  "format": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "shareMode": "Exclusive",
+    "requestedBufferMs": 3,
+    "negotiatedCaptureBufferFrames": 144,
+    "negotiatedCaptureBufferMs": 3
+  },
+  "duration": {
+    "requestedSeconds": 300,
+    "comparedFrames": 14375712,
+    "minimumComparedFrames": 14376000,
+    "comparedSeconds": 299.494
+  },
+  "outcome": {
+    "disposition": "FAIL",
+    "mismatchSamples": 25917961,
+    "maxErrorLsb": 13103,
+    "capturePositionGapFrames": 288,
+    "capturePositionOverlaps": 0,
+    "gap": {
+      "previousDeviceFrame": 1440000,
+      "nextDeviceFrame": 1440288,
+      "gapFrames": 288,
+      "previousQpc100ns": 4364647161225,
+      "nextQpc100ns": 4364647251222,
+      "qpcIntervalUs": 8999.7
+    },
+    "steadyStateFirmwareCounters": {
+      "underflowFrames": 0,
+      "droppedFrames": 0,
+      "invalidBytes": 0,
+      "staleFrames": 0
+    },
+    "captureEventWaitTimeouts": 0,
+    "captureServiceDeadlineMisses": 0,
+    "getBufferErrors": 0,
+    "maxCaptureServiceUs": 1403,
+    "maxCapturePacketQpcInterarrivalUs": 8999,
+    "renderProviderReads": 100040,
+    "renderProviderShortReads": 0,
+    "renderProviderFramesRequested": 14405760,
+    "renderProviderFramesReturned": 14405760,
+    "renderProviderMaxInterarrivalMs": 9.0238,
+    "renderProviderIntervalsAbove4_5ms": 10,
+    "clockDriftState": "PARTIAL_MEASUREMENT",
+    "clockDriftObservedPoints": 30,
+    "clockDriftRequestedPoints": 300,
+    "clockDriftReason": "Only 30 of 300 requested one-second correlation points were available; the observed prefix ends at 29 s. The reported slope, if present, does not describe the full run.",
+    "hostSideLatencyEstimateMs": 25.0554
+  },
+  "artifacts": {
+    "resultSha256": "4C9775505A9DB11971543512B16B4323308BE6DB14BEB74CB55712A9F4D2A918",
+    "captureRawSha256": "d88a46416fa1baa62491118907c396de092711664a5a4512288e88be5e01f25a",
+    "sourcePcmSha256": "a4a248b1367ef4ee30515931a3704654de4e5b2cca8922fefc1af40e147cf9b8",
+    "captureBlocksSha256": "D4139FCC794886F0697921B723571FF2A1E138D57216A5D4EA1E64EB819F3F81",
+    "captureRawBytes": 57644352,
+    "sourceRawBytes": 57984000
+  },
+  "interpretation": "The run fails exact continuity. At about 30 seconds, Windows capture device positions skip 288 frames while capture service has no deadline miss, GetBuffer error, or event timeout; the maximum captured-packet QPC interval is 8.999 ms. Render provider maximum inter-read is 9.024 ms and it returns all requested frames. Firmware steady-state underflow, dropped, invalid-byte and stale counters are zero. The source discontinuity is confirmed, but its origin between USB IN delivery, device callback accounting and Windows endpoint processing is not isolated.",
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-3ms-5min-20261128.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/trn01-exclusive-buffer-3ms-5min-20261128.zip",
+    "sha256": "3b509d07f78d072923f1fa2a7e6722a6f4e6663782324fa08a78c4d7ce09efc4",
+    "sizeBytes": 110255677
+  }
+}

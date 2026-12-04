@@ -1,0 +1,125 @@
+{
+  "schema": "trn01-wasapi-identity-trial-v1",
+  "startedUtc": "2026-11-28T22:09:01.010469+00:00",
+  "firmware": {
+    "profile": "phy-diag",
+    "applicationSha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9"
+  },
+  "hostUtility": {
+    "sourceCommit": "1c4847568fef4ff2023882de8977446cfd587355",
+    "assemblySha256": "49c349dabae7439ff2298470751278067981c2c9cad3c0a29b2e18b5353bce15"
+  },
+  "association": "Render, capture and HID endpoints share the selected PnP container; private IDs omitted.",
+  "format": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "shareMode": "Exclusive",
+    "requestedBufferMs": 5,
+    "negotiatedCaptureBufferFrames": 240,
+    "negotiatedCaptureBufferMs": 5
+  },
+  "duration": {
+    "requestedSeconds": 300,
+    "capturedFramesIncludingTails": 14411280,
+    "requiredComparedFrames": 14376000,
+    "comparedFrames": 14376000,
+    "comparedSeconds": 299.5
+  },
+  "outcome": {
+    "disposition": "PASS",
+    "mismatchSamples": 0,
+    "maxErrorLsb": 0,
+    "rmsErrorLsb": 0,
+    "capturePositionGapFrames": 0,
+    "capturePositionOverlaps": 0,
+    "silentFlagBlocks": 0,
+    "activeSilentFlagBlocks": 0,
+    "captureEventWaitTimeouts": 0,
+    "getBufferErrors": 0,
+    "captureServiceDeadlineMisses": 0,
+    "steadyStateFirmwareCounters": {
+      "underflowFrames": 0,
+      "droppedFrames": 0,
+      "invalidBytes": 0,
+      "staleFrames": 0
+    },
+    "firmwareBoundaryCounters": {
+      "playbackStartUnderflowFrames": 864,
+      "playbackStopUnderflowFrames": 432,
+      "playbackStopStaleFrames": 0,
+      "postPlaybackUnderflowFrames": 5856
+    },
+    "hostSideLatencyEstimateMs": 27.0668,
+    "clockDrift": {
+      "state": "MEASURED_FROM_PCM_CORRELATION",
+      "observedPoints": 300,
+      "requestedPoints": 300,
+      "estimatedRelativeDriftPpm": 0
+    }
+  },
+  "hostTiming": {
+    "captureEventWait": {
+      "waitCalls": 60048,
+      "signalReturns": 60048,
+      "longerThan1_5RequestedPeriodCount": 1,
+      "maxElapsedUs": 8318,
+      "p50UpperBoundUs": 5000,
+      "p95UpperBoundUs": 10000,
+      "p99UpperBoundUs": 10000,
+      "over10msCount": 0,
+      "semantics": "QPC time inside WaitOne, including OS wake and scheduling delay; not a USB transfer timestamp."
+    },
+    "captureEventLoopReturn": {
+      "intervals": 60047,
+      "longerThan1_5RequestedPeriodCount": 1,
+      "maxElapsedUs": 7973,
+      "p50UpperBoundUs": 5000,
+      "p95UpperBoundUs": 10000,
+      "p99UpperBoundUs": 10000,
+      "over10msCount": 0,
+      "semantics": "QPC between successive WaitOne returns, including packet drain and scheduling; not a USB transfer timestamp."
+    },
+    "capturePacketService": {
+      "samples": 60047,
+      "maxUs": 1143,
+      "p50UpperBoundUs": 25,
+      "p95UpperBoundUs": 25,
+      "p99UpperBoundUs": 50
+    },
+    "capturePacketQpcInterarrival": {
+      "samples": 60046,
+      "maxUs": 6078,
+      "p50UpperBoundUs": 5000,
+      "p95UpperBoundUs": 10000,
+      "p99UpperBoundUs": 10000,
+      "over10msCount": 0
+    },
+    "renderProvider": {
+      "reads": 60024,
+      "shortReads": 0,
+      "framesRequested": 14405760,
+      "framesReturned": 14405760,
+      "maxInterarrivalMs": 8.8919,
+      "intervalsAbove7_5ms": 1,
+      "maxProviderServiceUs": 457.7
+    }
+  },
+  "artifacts": {
+    "resultSha256": "a05fe814cda2d00446c990d4a5a6311b2aae60aa45ab34f30a5accb11c40fff0",
+    "captureRawSha256": "af54c2a78c68f23a19c3a2c8c8bc0e09d72af9ccc6ef8615400d0aee3f03cc25",
+    "sourcePcmSha256": "a4a248b1367ef4ee30515931a3704654de4e5b2cca8922fefc1af40e147cf9b8",
+    "captureBlocksSha256": "b9c990f71d0f32ba07733690ab5964df8d2b4bec27a8e2193171b01ed85c3d39",
+    "captureRawBytes": 57645120,
+    "sourceRawBytes": 57984000,
+    "captureBlocksBytes": 17129632,
+    "fullResultBytes": 2703643
+  },
+  "artifactBundle": {
+    "name": "trn01-exclusive-buffer-5ms-5min-repeat3-20261128.zip",
+    "downloadUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/trn01-exclusive-buffer-5ms-5min-repeat3-20261128.zip",
+    "sha256": "d7e8d461c456d0dbfec91d37a4f6f54bce4805e13f2867d2482ecb25a3d96c17",
+    "sizeBytes": 109479543
+  },
+  "interpretation": "This provenance-pinned five-minute full-duplex exclusive identity run passed the strict source comparison: 14,376,000 of 14,376,000 required frames matched bit-for-bit. Capture positions were continuous; no active silent flags, host capture deadline misses, GetBuffer errors, or steady-state firmware faults were observed. One WaitOne interval exceeded 1.5 times the requested 5 ms period, with an 8.318 ms maximum; packet service peaked at 1.143 ms and packet QPC interarrival at 6.078 ms. Relative correlation drift measured 0 ppm over 300 one-second points. The 27.0668 ms value is a host-side roundtrip estimate, not calibrated hardware latency."
+}

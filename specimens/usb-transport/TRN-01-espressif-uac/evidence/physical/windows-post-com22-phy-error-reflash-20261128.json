@@ -1,0 +1,19 @@
+{
+  "schema": "trn01-physical-windows-enumeration-v1",
+  "evidenceClass": "PHYSICAL-WINDOWS-PNP-OBSERVATION",
+  "observationStartedUtc": "2026-11-28T12:06:13.5420689Z",
+  "observationFinishedUtc": "2026-11-28T12:06:15.2442300Z",
+  "targetPort": "COM22",
+  "serialJtagPortsPresent": [
+    "COM22",
+    "COM23"
+  ],
+  "uacCompositeInterfacesPresent": 0,
+  "uacDiagnosticHidInterfacesPresent": 0,
+  "renderEndpointsInUacContainer": 0,
+  "captureEndpointsInUacContainer": 0,
+  "outcome": "FAIL_UAC_NOT_ENUMERATED",
+  "interpretation": "After the USB PHY error-propagation image was verified and reset, Windows still showed COM22 and COM23 Serial/JTAG ports but no UAC composite interfaces, diagnostic HID, render endpoint or capture endpoint associated with the TRN-01 USB container. The application uses UART logging, so the returned usb_new_phy status was not captured in this observation.",
+  "eFusesWritten": false,
+  "rawPnpInstanceIdsPublished": false
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "trn01-firmware-build-receipt-v1",
+  "evidenceClass": "LOCAL-FIRMWARE-BUILD",
+  "physicalQualification": "PASS; see windows-com22-uac-physical-reset-20261128.json",
+  "buildStatus": "PASS",
+  "sourceCommit": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+  "profile": "phy-diag",
+  "target": "esp32s3",
+  "micIntervalMs": 1,
+  "espIdfVersion": "ESP-IDF v5.5.6",
+  "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "sdkconfigSha256": "72a184eed841a5e79a0a9fd34e5b1e7907a7c8c646e1a38c2ee72f364ef31a4c",
+  "consoleConfiguration": {
+    "primary": "UART0",
+    "secondary": "USB Serial/JTAG",
+    "note": "ROM/monitor USB reset leaves the S3 in DOWNLOAD mode; a physical RESET without BOOT launches the application. Once UAC claims the shared PHY, the USB Serial/JTAG console is no longer available."
+  },
+  "componentPatches": [
+    "apply_uac_lifecycle_patch.py",
+    "apply_uac_bus_lifecycle_patch.py",
+    "apply_uac_buffer_safety_patch.py",
+    "apply_uac_capture_pacing_patch.py",
+    "apply_uac_usb_phy_result_patch.py"
+  ],
+  "artifacts": {
+    "application": {
+      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-phy-diag.bin",
+      "sizeBytes": 247200,
+      "sha256": "75a5024ac251db04f9a483c4b14bed6d4d7d4a0be97c067f9e7641c800c7ded9"
+    },
+    "bootloader": {
+      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-phy-diag-bootloader.bin",
+      "sizeBytes": 20464,
+      "sha256": "952fddf0de8f33527957a691991e588ad2d47b815624e8a5787ca0c90d2df3c1"
+    },
+    "partitionTable": {
+      "path": "evidence/artifacts/trn01-uac2-48k-stereo-pcm16-phy-diag-partition.bin",
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "applicationElf": {
+      "path": "firmware/build-phy-diag/trn01_uac.elf",
+      "sizeBytes": 4395700,
+      "sha256": "0e1ca9af6e53509ef0ba0685ce8a534f4a8fb3837c3aa048c89e22c8aef6be44"
+    }
+  },
+  "descriptorEvidence": {
+    "path": "evidence/phy-diag-descriptor-evidence.json",
+    "descriptorBytes": 261,
+    "onWireCapture": "NOT_CAPTURED"
+  },
+  "hostedBuild": {
+    "state": "PASS",
+    "workflowPath": ".github/workflows/usb-uac-qualification.yml",
+    "workflowRunId": 46147133067,
+    "workflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147133067",
+    "testedCommit": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+    "matrixProfiles": [
+      "baseline",
+      "mic-1ms",
+      "phy-diag"
+    ],
+    "phyDiagApplicationSha256": "0b2033e40d12a55430ca2903ec314016354cafc4e0f1dcb48c77dd985b9feded",
+    "phyDiagBootloaderSha256": "520293e292f433f90d98bea12181d131ed4c88cbf0e8e6aad4a3423b1c77b8e5",
+    "phyDiagPartitionTableSha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "crossHostByteIdentity": "NOT_ESTABLISHED; hosted app/bootloader hashes differ from the installed local artifacts; see phy-diag-build-comparison.json.",
+    "pullRequestWorkflowRunId": 46147145817,
+    "pullRequestWorkflowUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46147145817",
+    "ragConvergenceRunId": 46147145845
+  },
+  "installedOn": "Board A, privately identity-matched COM22",
+  "physicalInstallReceipt": "evidence/hardware/board-a-phy-diag-reflash-com22-20261128.json",
+  "toolchain": {
+    "xtensaCompiler": "xtensa-esp-elf-gcc 14.2.0_20260121",
+    "pythonVersion": "3.12.10",
+    "esptoolVersion": "4.14.0"
+  },
+  "sourceSnapshot": {
+    "headAtLocalBuild": "2a6e82d650f3a192ec5a9a671f494b4a12b23b9a",
+    "profileDefaultsCommittedWithQualification": "260f88418aee6ff8ac98a73194e7ddbe7e99b941",
+    "note": "The local phy-diag build used the same profile-defaults content now committed in the qualification snapshot; the local build receipt retains the actual HEAD and SDKCONFIG identity from its build invocation."
+  },
+  "buildComparisonReceipt": "evidence/phy-diag-build-comparison.json",
+  "effectiveSdkconfigValueCount": 1698,
+  "effectiveSdkconfigValuesSha256": "cf34047599f28b4148ce8c44cbc22e19cd0bc2bd1253b291eebfe93623fb1beb"
+}

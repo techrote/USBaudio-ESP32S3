@@ -1,0 +1,49 @@
+menu "TRN-01 audio renderer"
+
+choice TRN01_RENDER_PROFILE
+    prompt "Capture renderer profile"
+    default TRN01_RENDER_BUILTIN
+    help
+        Select one renderer for the standard TRN-01 USB audio transport.
+
+config TRN01_RENDER_BUILTIN
+    bool "TRN-01 built-in deterministic generator and synthesizer"
+
+config TRN01_RENDER_SYN_R1
+    bool "SYN-PHY-001 R1 eight-voice phase modulation"
+
+config TRN01_RENDER_SYN_R2
+    bool "SYN-PHY-001 R2 Fault Toaster"
+
+config TRN01_RENDER_SYN_R3
+    bool "SYN-PHY-001 R3 Arcing Toaster in the Bath"
+
+endchoice
+
+config TRN01_CALLBACK_METRICS
+    bool "Expose callback service telemetry over HID Feature report 3"
+    default n
+    help
+        Measures capture callback work with the CPU cycle counter and reports
+        bounded utilization buckets, maximum work time, observer cost, core
+        mask, and deadline misses. Report 3 is disabled in ordinary profiles.
+
+config TRN01_CALLBACK_INTERVAL_METRICS
+    bool "Expose callback interarrival telemetry over HID Feature report 4"
+    depends on TRN01_CALLBACK_METRICS
+    default n
+    help
+        Measures callback-start intervals using the core-local cycle counter.
+        This optional report is compiled separately so its incremental static
+        firmware footprint can be compared against report 3 alone.
+
+config TRN01_CALLBACK_BOUNDARY_METRICS
+    bool "Expose input callback caller-boundary timing over HID Feature report 5"
+    depends on TRN01_CALLBACK_INTERVAL_METRICS
+    default n
+    help
+        Measures elapsed CCOUNT cycles around the pinned UAC mic task's input
+        callback call, including preemption. Report 5 is separate from Reports
+        3 and 4 and is enabled only by the perf-boundary profile.
+
+endmenu

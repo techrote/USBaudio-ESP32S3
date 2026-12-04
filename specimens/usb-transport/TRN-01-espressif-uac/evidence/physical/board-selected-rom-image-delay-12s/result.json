@@ -1,0 +1,23 @@
+{
+  "schema": "trn01-qualification-v2",
+  "outcome": "NOT-RUN",
+  "exitCode": 4,
+  "operation": "roundtrip",
+  "startedUtc": "2026-11-28T10:16:54.5853129+00:00",
+  "reasons": [
+    "HID command arming failed before streaming (IOException)."
+  ],
+  "deviceAssociation": {
+    "method": "Compare PnP ContainerId values for selected render/capture endpoint property stores and selected present HID interface devnode.",
+    "renderAndHidSameContainer": "TRUE",
+    "captureAndHidSameContainer": "TRUE",
+    "renderAndCaptureSameContainer": "TRUE",
+    "outcome": "PASS"
+  },
+  "audioStreaming": "NOT-RUN",
+  "artifacts": {
+    "playbackSource": null,
+    "recordingCapture": null,
+    "captureBlockMetadata": null
+  }
+}

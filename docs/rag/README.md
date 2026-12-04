@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
 version: 0.2.0
-as_of: 2026-12-03
+as_of: 2026-12-04
 status: convergence-draft-hold
 ---
 
@@ -13,6 +13,7 @@ status: convergence-draft-hold
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
 | [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Research and derived calculations are separate from physical evidence: [PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) reports UAC2 enumeration and 180 s exclusive duplex identity; [PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) reports a 30 min host capture while source-sample continuity remains unqualified |
+| [USB-UAC-001 TRN-01](USB-UAC-001-TRN-01.md) | ESP32-S3 UAC2 stereo duplex, compiled descriptors, app reproducibility, buffer/lifecycle and USB-paced capture correction, Windows evaluator, runtime PHY, physical DSP, R1/R2/R3 renderers, Report 3/4 static footprint | Recorded Board A UAC2/HID enumeration and 180 s exclusive duplex at a requested 10 ms WASAPI buffer; DSP, synthesis and controls demonstrated; shared exactness fails; runtime callback cost, physical R1/R2/R3, reconnect/suspend, DAW and on-wire descriptor capture remain open |
 | [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |

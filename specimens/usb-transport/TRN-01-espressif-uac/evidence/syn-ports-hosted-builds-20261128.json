@@ -1,0 +1,104 @@
+{
+  "schema": "trn01-instrument-profile-hosted-qualification-v1",
+  "sourceCommit": "fd96a02313cadba6991a31aa4a82c80654575693",
+  "target": "esp32s3",
+  "idf": {
+    "version": "ESP-IDF v5.5.6",
+    "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+  },
+  "hostedWorkflow": {
+    "outcome": "PASS",
+    "runId": "46157323047",
+    "runUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047",
+    "artifactRetentionDays": 90
+  },
+  "profiles": {
+    "syn-r1": {
+      "app": {
+        "name": "trn01_uac-syn-r1.bin",
+        "sizeBytes": 250336,
+        "sha256": "93753e68f1a1cc204190d1295eb827b4dd55b43e4f8fab38add8012a54f14f58"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r1.bin",
+        "sizeBytes": 20416,
+        "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r1.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047/artifacts/15267849143"
+    },
+    "syn-r2": {
+      "app": {
+        "name": "trn01_uac-syn-r2.bin",
+        "sizeBytes": 251120,
+        "sha256": "c963c8746214fade26b95651c4fadd0b0d7b7d6ba7781738377e6411c146575f"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r2.bin",
+        "sizeBytes": 20416,
+        "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r2.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047/artifacts/15267959059"
+    },
+    "syn-r3": {
+      "app": {
+        "name": "trn01_uac-syn-r3.bin",
+        "sizeBytes": 252384,
+        "sha256": "fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d"
+      },
+      "bootloader": {
+        "name": "bootloader-syn-r3.bin",
+        "sizeBytes": 20416,
+        "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+      },
+      "partitionTable": {
+        "name": "partition-table-syn-r3.bin",
+        "sizeBytes": 3072,
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+      },
+      "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047/artifacts/15267948809"
+    }
+  },
+  "compiledDescriptors": {
+    "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+    "deviceDescriptorBytes": 18,
+    "deviceDescriptorSha256": "156c40c92eecc71039dc09509bc09fcc613087eec5031735f98226d12bce669f",
+    "configurationDescriptorBytes": 261,
+    "configurationDescriptorSha256": "a9a6ac11b754f84551d1c365d21ad635d52bac771580c327dc59cb5a579b788a",
+    "sameAcrossAllProfiles": true,
+    "onWireCapture": "NOT_RUN"
+  },
+  "physicalQualification": "NOT_RUN",
+  "additionalHostedArtifacts": {
+    "nativeTestsUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047/artifacts/15267838957",
+    "windowsUtilityUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157323047/artifacts/15267718862"
+  },
+  "reproducibilityComparison": {
+    "outcome": "PASS",
+    "comparisonRunId": "46157329011",
+    "comparisonRunUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46157329011",
+    "profiles": ["syn-r1", "syn-r2", "syn-r3"],
+    "comparedFiles": ["application", "bootloader", "partition-table"],
+    "byteIdentical": true,
+    "comparisonArtifactIds": {
+      "syn-r1": "15268033531",
+      "syn-r2": "15267459826",
+      "syn-r3": "15267694681"
+    }
+  },
+  "notes": [
+    "Hosted artifact links are retained for 90 days by Actions.",
+    "ESP-IDF reproducible-build mode is enabled. Two independent hosted workflow runs at this firmware source produced byte-identical R1/R2/R3 app, bootloader and partition images.",
+    "Descriptor validation is derived from compiled ELF symbols and is not a USB bus capture.",
+    "The pre-fix PR28 consumer build mismatch remains preserved in its receipt. The post-reproducibility PR28 consumer run is independently compared against these hosted images in the PR28 reproducibility receipt."
+  ]
+}

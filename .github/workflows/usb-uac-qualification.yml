@@ -1,0 +1,397 @@
+name: TRN-01 hosted USB audio qualification
+
+on:
+  pull_request:
+    paths:
+      - 'specimens/usb-transport/TRN-01-espressif-uac/**'
+      - 'tools/windows-uac-control/**'
+      - '.github/workflows/usb-uac-qualification.yml'
+  push:
+    paths:
+      - 'specimens/usb-transport/TRN-01-espressif-uac/**'
+      - 'tools/windows-uac-control/**'
+      - '.github/workflows/usb-uac-qualification.yml'
+
+concurrency:
+  group: trn01-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SPECIMEN: specimens/usb-transport/TRN-01-espressif-uac
+  FIRMWARE: specimens/usb-transport/TRN-01-espressif-uac/firmware
+
+jobs:
+  firmware-build:
+    name: Pinned ESP-IDF build and ELF descriptors (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: baseline
+            build_dir: build
+            sdkconfig: sdkconfig
+            sdkconfig_defaults: sdkconfig.defaults
+            mic_interval_ms: 10
+          - profile: mic-1ms
+            build_dir: build-mic-1ms
+            sdkconfig: sdkconfig.mic-1ms
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults
+            mic_interval_ms: 1
+          - profile: phy-diag
+            build_dir: build-phy-diag
+            sdkconfig: sdkconfig.phy-diag
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.phy-diag.defaults
+            mic_interval_ms: 1
+          - profile: perf-control
+            build_dir: build-perf-control
+            sdkconfig: sdkconfig.perf-control
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults
+            mic_interval_ms: 1
+          - profile: perf-report3
+            build_dir: build-perf-report3
+            sdkconfig: sdkconfig.perf-report3
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults
+            mic_interval_ms: 1
+          - profile: perf
+            build_dir: build-perf
+            sdkconfig: sdkconfig.perf
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults;sdkconfig.callback-interval-metrics.defaults
+            mic_interval_ms: 1
+          - profile: perf-boundary
+            build_dir: build-perf-boundary
+            sdkconfig: sdkconfig.perf-boundary
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults;sdkconfig.callback-interval-metrics.defaults;sdkconfig.callback-boundary-metrics.defaults
+            mic_interval_ms: 1
+          - profile: syn-r1
+            build_dir: build-syn-r1
+            sdkconfig: sdkconfig.syn-r1
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r1.defaults
+            mic_interval_ms: 10
+          - profile: syn-r2
+            build_dir: build-syn-r2
+            sdkconfig: sdkconfig.syn-r2
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r2.defaults
+            mic_interval_ms: 10
+          - profile: syn-r3
+            build_dir: build-syn-r3
+            sdkconfig: sdkconfig.syn-r3
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.syn-r3.defaults
+            mic_interval_ms: 10
+    env:
+      PROFILE: ${{ matrix.profile }}
+      BUILD_DIR_NAME: ${{ matrix.build_dir }}
+      SDKCONFIG_NAME: ${{ matrix.sdkconfig }}
+      SDKCONFIG_DEFAULTS_NAMES: ${{ matrix.sdkconfig_defaults }}
+      MIC_INTERVAL_MS: ${{ matrix.mic_interval_ms }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Reconfigure, apply version-checked lifecycle, buffer, and pacing patches, and build ESP32-S3
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD | tee evidence/source-commit.txt
+          source "$IDF_PATH/export.sh"
+          idf.py --version | tee evidence/idf-version.txt
+          git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf-commit.txt
+          xtensa-esp32s3-elf-gcc --version | tee evidence/xtensa-toolchain-version.txt
+          python -m esptool version | tee evidence/esptool-version.txt
+          FIRMWARE_PATH="$GITHUB_WORKSPACE/$FIRMWARE"
+          BUILD_PATH="$FIRMWARE_PATH/$BUILD_DIR_NAME"
+          SDKCONFIG_PATH="$FIRMWARE_PATH/$SDKCONFIG_NAME"
+          IFS=';' read -ra DEFAULT_NAMES <<< "$SDKCONFIG_DEFAULTS_NAMES"
+          DEFAULT_PATHS=()
+          for default_name in "${DEFAULT_NAMES[@]}"; do DEFAULT_PATHS+=("$FIRMWARE_PATH/$default_name"); done
+          SDKCONFIG_DEFAULTS_PATHS="$(IFS=';'; echo "${DEFAULT_PATHS[*]}")"
+          test "$(cat evidence/idf-version.txt)" = "ESP-IDF v5.5.6"
+          test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" set-target esp32s3
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" reconfigure 2>&1 | tee evidence/reconfigure.log
+          python "$SPECIMEN/evidence/verify-profile-config.py" \
+            --header "$BUILD_PATH/config/sdkconfig.h" \
+            --profile "$PROFILE" \
+            --mic-interval-ms "$MIC_INTERVAL_MS"
+          grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
+          grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$SDKCONFIG_PATH"
+          case "$PROFILE" in
+            perf-control|perf-report3|perf|perf-boundary)
+              grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y' "$SDKCONFIG_PATH"
+              grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240' "$SDKCONFIG_PATH"
+              grep -Fx '# CONFIG_PM_ENABLE is not set' "$SDKCONFIG_PATH"
+              grep -Fx 'CONFIG_UAC_MIC_TASK_CORE=1' "$SDKCONFIG_PATH"
+              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-report3 ] || [ "$PROFILE" = perf-boundary ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-boundary ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              if [ "$PROFILE" = perf-boundary ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              ;;
+            syn-r1) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R1=y' "$SDKCONFIG_PATH" ;;
+            syn-r2) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R2=y' "$SDKCONFIG_PATH" ;;
+            syn-r3) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R3=y' "$SDKCONFIG_PATH" ;;
+          esac
+          python "$FIRMWARE_PATH/patches/apply_uac_lifecycle_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/lifecycle-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_bus_lifecycle_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/bus-lifecycle-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_buffer_safety_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/buffer-safety-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_capture_pacing_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/capture-pacing-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_callback_boundary_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/callback-boundary-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_usb_phy_result_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/usb-phy-result-patch.log
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" build 2>&1 | tee evidence/build.log
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size 2>&1 | tee evidence/size.txt
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size --format json --output-file "$GITHUB_WORKSPACE/evidence/size.json" 2>&1 | tee evidence/size-json.log
+          python -m json.tool evidence/size.json >/dev/null
+
+      - name: Validate descriptors from the built ELF and write build receipt
+        shell: bash
+        run: |
+          set -euxo pipefail
+          source "$IDF_PATH/export.sh"
+          python -m pip install --require-hashes -r "$SPECIMEN/evidence/requirements.lock.txt"
+          python "$SPECIMEN/evidence/test-extract-descriptors.py"
+          FIRMWARE_PATH="$GITHUB_WORKSPACE/$FIRMWARE"
+          BUILD_PATH="$FIRMWARE_PATH/$BUILD_DIR_NAME"
+          SDKCONFIG_PATH="$FIRMWARE_PATH/$SDKCONFIG_NAME"
+          mkdir -p evidence/firmware
+          python -c 'import elftools'
+          python "$SPECIMEN/evidence/extract-descriptors.py" \
+            --elf "$BUILD_PATH/trn01_uac.elf" \
+            --firmware-image "$BUILD_PATH/trn01_uac.bin" \
+            --out "$GITHUB_WORKSPACE/evidence/descriptor-evidence.json" \
+            --source-commit "$(cat evidence/source-commit.txt)" \
+            --profile "$PROFILE" \
+            --mic-interval-ms "$MIC_INTERVAL_MS" \
+            --sdkconfig "$SDKCONFIG_PATH"
+
+          cp "$BUILD_PATH/trn01_uac.bin" "evidence/firmware/trn01_uac-$PROFILE.bin"
+          cp "$BUILD_PATH/trn01_uac.elf" "evidence/firmware/trn01_uac-$PROFILE.elf"
+          cp "$BUILD_PATH/bootloader/bootloader.bin" "evidence/firmware/bootloader-$PROFILE.bin"
+          cp "$BUILD_PATH/partition_table/partition-table.bin" "evidence/firmware/partition-table-$PROFILE.bin"
+          cp "$SDKCONFIG_PATH" evidence/firmware/sdkconfig
+          (cd evidence/firmware && sha256sum *.bin *.elf > SHA256SUMS)
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          files = sorted(p for p in Path("evidence/firmware").iterdir() if p.is_file())
+          sdkconfig = Path("evidence/firmware/sdkconfig").read_bytes()
+          sdkconfig_normalized = sdkconfig.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+          receipt = {
+              "schema": "trn01-hosted-build-receipt-v1",
+              "evidenceClass": "HOSTED-SOFTWARE-BUILD",
+              "physicalQualification": "NOT_RUN",
+              "buildStatus": "PASS",
+              "profile": os.environ["PROFILE"],
+              "micIntervalMs": int(os.environ["MIC_INTERVAL_MS"]),
+              "sdkconfigSha256": hashlib.sha256(Path("evidence/firmware/sdkconfig").read_bytes()).hexdigest(),
+              "sdkconfigNormalizedSha256": hashlib.sha256(sdkconfig_normalized).hexdigest(),
+              "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
+              "target": "esp32s3",
+              "espIdfVersion": Path("evidence/idf-version.txt").read_text().strip(),
+              "espIdfCommit": Path("evidence/idf-commit.txt").read_text().strip(),
+              "xtensaToolchainVersion": Path("evidence/xtensa-toolchain-version.txt").read_text().splitlines()[0],
+              "esptoolVersion": Path("evidence/esptool-version.txt").read_text().strip(),
+              "staticSizeReport": {
+                  "format": "idf.py size --format json",
+                  "sizeBytes": Path("evidence/size.json").stat().st_size,
+                  "sha256": hashlib.sha256(Path("evidence/size.json").read_bytes()).hexdigest(),
+              },
+              "artifacts": {
+                  p.name: {
+                      "sizeBytes": p.stat().st_size,
+                      "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                  }
+                  for p in files
+                  if p.suffix in {".bin", ".elf"}
+              },
+          }
+          Path("evidence/build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Upload hosted firmware evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-firmware-${{ matrix.profile }}-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+
+  native-audio-core:
+    name: Native audio-core regression tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Configure, build, and run CTest
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/source-commit.txt
+          python "$FIRMWARE/tests/test_capture_pacing_patch.py" 2>&1 | tee evidence/capture-pacing-patch-test.log
+          python "$FIRMWARE/tests/test_callback_boundary_patch.py" 2>&1 | tee evidence/callback-boundary-patch-test.log
+          python "$FIRMWARE/tests/test_usb_phy_result_patch.py" 2>&1 | tee evidence/usb-phy-result-patch-test.log
+          python "$FIRMWARE/tests/test_profile_config.py" 2>&1 | tee evidence/profile-config-test.log
+          cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
+          ctest --test-dir build/trn01-audio-core --output-on-failure \
+            --output-junit "$GITHUB_WORKSPACE/evidence/ctest-junit.xml" \
+            2>&1 | tee evidence/ctest.log
+          cp build/trn01-audio-core/trn01_audio_core_test evidence/
+          cp build/trn01-audio-core/trn01_instrument_render_test evidence/
+          cp build/trn01-audio-core/trn01_callback_metrics_test evidence/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          receipt = {
+              "schema": "trn01-hosted-native-test-receipt-v1",
+              "evidenceClass": "HOSTED-SOFTWARE-TEST",
+              "physicalQualification": "NOT_RUN",
+              "testStatus": "PASS",
+              "tests": ["audio_core", "instrument_renderers", "callback_metrics", "callback_boundary_patch"],
+              "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
+              "machineReadableResults": "ctest-junit.xml",
+          }
+          Path("evidence/test-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Upload hosted native test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-native-tests-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+
+  static-footprint:
+    name: Matched static footprint comparison for Reports 3, 4, and 5
+    needs: firmware-build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: trn01-hosted-firmware-perf*-${{ github.run_id }}
+          path: artifacts
+          merge-multiple: false
+
+      - name: Validate matched profiles and compare linker size reports
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          python "$SPECIMEN/evidence/test-profile-footprints.py" | tee evidence/profile-footprint-tests.json
+          python "$SPECIMEN/evidence/compare-profile-footprints.py" \
+            --artifact-root artifacts \
+            --run-id "$GITHUB_RUN_ID" \
+            --out evidence/static-footprint-comparison.json
+
+      - name: Upload static footprint comparison
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-static-footprint-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
+
+  windows-utility:
+    name: Locked Windows utility build and offline self-check
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.402
+
+      - name: Locked restore, build, and hardware-free self-check
+        shell: pwsh
+        working-directory: tools/windows-uac-control
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'evidence/windows-utility'
+          New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          git -C $env:GITHUB_WORKSPACE rev-parse HEAD | Set-Content -Encoding utf8 (Join-Path $evidence 'source-commit.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet --version | Tee-Object -FilePath (Join-Path $evidence 'dotnet-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Content (Join-Path $evidence 'dotnet-version.txt') -Raw).Trim() -ne '10.0.402') {
+            throw 'The locked Windows utility build requires .NET SDK 10.0.402.'
+          }
+          dotnet restore windows-uac-control.csproj --locked-mode --verbosity minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build windows-uac-control.csproj --configuration Release --no-restore --verbosity minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project windows-uac-control.csproj --configuration Release --no-build -- self-check |
+            Tee-Object -FilePath (Join-Path $evidence 'self-check.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $selfCheck = Get-Content (Join-Path $evidence 'self-check.json') -Raw | ConvertFrom-Json
+          if ($selfCheck.outcome -ne 'PASS' -or $selfCheck.hardwareAccessed -ne $false) {
+            throw 'Offline self-check did not report PASS without hardware access.'
+          }
+          $binary = Join-Path $env:GITHUB_WORKSPACE 'tools/windows-uac-control/bin/Release/net10.0-windows/trn01-uac.exe'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $binary).Hash.ToLowerInvariant()
+          $receipt = [ordered]@{
+            schema = 'trn01-hosted-windows-utility-receipt-v1'
+            evidenceClass = 'HOSTED-SOFTWARE-TEST'
+            physicalQualification = 'NOT_RUN'
+            buildStatus = 'PASS'
+            offlineSelfCheck = 'PASS'
+            hardwareAccessed = $false
+            sourceCommit = (Get-Content (Join-Path $evidence 'source-commit.txt') -Raw).Trim()
+            dotnetSdk = (Get-Content (Join-Path $evidence 'dotnet-version.txt') -Raw).Trim()
+            executable = 'trn01-uac.exe'
+            executableSha256 = $hash
+          }
+          $receipt | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'test-receipt.json')
+          Copy-Item -LiteralPath $binary -Destination $evidence
+
+      - name: Upload hosted Windows utility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-hosted-windows-utility-${{ github.run_id }}
+          path: evidence/windows-utility/
+          if-no-files-found: warn

@@ -6,3 +6,27 @@
 **/__pycache__/
 out/
 *.pyc
+
+# ESP-IDF local profile builds and generated diagnostics.
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-mic-1ms/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-phy-diag/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf-boundary/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf-control/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/tests/build-callback-metrics/
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.mic-1ms
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.phy-diag
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.perf
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.perf-boundary
+specimens/usb-transport/TRN-01-espressif-uac/firmware/sdkconfig.perf-control
+specimens/usb-transport/TRN-01-espressif-uac/firmware/log.trn01_uac.*.txt
+specimens/usb-transport/TRN-01-espressif-uac/firmware/build-perf-boundary-last.log
+
+# .NET local build products and captured host output.
+**/bin/
+**/obj/
+**/captures/
+
+# Local physical evidence is private unless explicitly curated.
+private-backups/
+specimens/usb-transport/TRN-01-espressif-uac/evidence/physical/*-20261128/
