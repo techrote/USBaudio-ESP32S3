@@ -89,6 +89,14 @@ static void custom(const char *command,const char *name,const char *scenario){
     assert(atomic_load(&stale_audio_packets)>stale_before);
     assert(!atomic_load(&cancel_silence_pending));
 }
+static uint16_t compiled_phone_duration_ms(const char *symbol){
+    for(unsigned i=0;i<pg_default[4];++i){
+        const uint8_t *phone=pg_default+12u+16u*i;
+        if(!strcmp((const char*)phone,symbol))
+            return (uint16_t)(phone[6]|((uint16_t)phone[7]<<8));
+    }
+    return 0;
+}
 static void shared_replacement_does_not_resume_custom(void){
     custom("PGPHON AA1 AA1 AA1 AA1\n"," PGPHON units=",
            "long-custom-before-shared-replacement");
@@ -96,13 +104,22 @@ static void shared_replacement_does_not_resume_custom(void){
     send("PHON AE1\n");assert(strstr(tx," PHON units=1"));
     assert(tts_transport_utterance(&transport)!=before);
     assert(audio_window()>0);
-    unsigned blocks=0;
-    while(blocks<240u&&tts_engine_binding_active()){
-        step();(void)receive();++blocks;
-    }
-    printf("replacement completed_blocks=%u active=%u\n",
-           blocks,(unsigned)tts_engine_binding_active());
+    const uint16_t duration_ms=compiled_phone_duration_ms("AE");
+    assert(duration_ms>=16u);
+    const uint32_t shared_frames=(uint32_t)duration_ms*TTS_AUDIO_PACKET_FRAMES;
+    const unsigned shared_blocks=(unsigned)((shared_frames+TTS_AUDIO_PACKET_FRAMES-1u)/
+                                            TTS_AUDIO_PACKET_FRAMES);
+    assert(shared_blocks>=16u);
+    /* send() plus audio_window() have rendered 16 blocks. Render through the
+     * profile-derived end and one boundary block that advances the engine to
+     * idle; a surviving long custom utterance must still be active here. */
+    const unsigned finish_blocks=shared_blocks-16u+1u;
+    for(unsigned i=0;i<finish_blocks;++i){step();(void)receive();}
+    printf("replacement profile_duration_ms=%u boundary_blocks=%u active=%u\n",
+           (unsigned)duration_ms,shared_blocks+1u,
+           (unsigned)tts_engine_binding_active());
     assert(!tts_engine_binding_active());
+    for(unsigned i=0;i<16u;++i){step();assert(receive()==0);}
 }
 static void control(const char *command,const char *expect){
     uint32_t generation=tts_transport_utterance(&transport);
