@@ -283,3 +283,23 @@ All four receipts identify ESP32-S3, ESP-IDF commit `880a203ae603d08a94d06aa01e0
 No physical board was accessed or flashed during this documentation/mergedown refresh; the available COM16/COM27 ports were reserved by another agent. Current installed firmware and board identity therefore remain unverified here. Preserve all historical physical receipts at their original image hashes; do not infer current installation from a past receipt.
 
 Next sequence: finish #28's exact-head CI and document that result; qualify the predeclared R3 sequence oracle and integrated profiles when the USB boards are available; resolve stale/conflicting bases (#40, #44, #46, #47, #49); complete owner auditions/admission for #42/#43 and the TTS specimens; then obtain the applicable independent reviews and owner acceptance before promoting implementation branches. Keep the merged #38 issue umbrellas open until their finite physical acceptance is met or they are explicitly rescoped into successor issues.
+
+## Campaign 007 — PR #57 merge and PR #56 exact-head refresh
+
+**Date:** 2026-12-04. **Main snapshot:** `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+
+This entry appends a new status snapshot without changing earlier dated inventories or recommendations.
+
+### Mainline merges and portfolio state
+
+- [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) remains merged at `4a255b390e7eda34517271bbedbd873eb94d2800`, carrying the cumulative synth/FX source integration.
+- [Documentation PR #57](https://github.com/techrote/USBaudio-ESP32S3/pull/57) merged at `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+- The current repository snapshot has 26 open issues and 13 open PRs. All 13 open PRs remain Draft/HOLD; none is reported merge-ready. This snapshot supersedes only the current PR count and the merge status of #57 above.
+
+### PR #56 exact-head evidence
+
+- Current head: [`aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`](https://github.com/techrote/USBaudio-ESP32S3/pull/56).
+- Local host results: six synth specimens passed; transport passed with 9,604,774 assertions, 100,000 concurrent packets and 4,096 MIDI cases; transition suite passed 7/7; production-adapter fixture passed 62/62; adapter AddressSanitizer/UndefinedBehaviorSanitizer passed 62/62.
+- Exact-head hosted CI passed 17/17 in [run 47298827599](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47298827599) on PR #56 head `aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`, targeting base `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+- Physical USB/MIDI qualification remains NOT-RUN. Host tests and sanitizer runs do not establish device timing or hardware stop/reopen behavior.
+- Disposition: keep PR #56 Draft/HOLD and not merge-ready while physical USB/MIDI qualification remains outstanding. Reassess the remaining review and physical gates after the hosted pass.

@@ -110,3 +110,15 @@ Copy this section for each later campaign, fill every applicable field, and keep
 - **Hosted target status:** exact-head run [47294697923](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47294697923) was at 5/17 success, six running, six queued at observation; no failures were reported. Target atomic implementation/linkage and profile builds are not yet qualified until the run completes.
 - **Documentation PR:** PR #57 head `00494dab3a719bff406c4d30b1873c6f3d9393f4` had passed its initial 3/3 checks. This follow-up changes its content, so its new exact head must be rechecked before a docs-only merge.
 - **Hardware/review:** no board was accessed. Physical USB/MIDI lifecycle remains NOT-RUN. Independent code review found and drove the future-generation correction; a final read-only review of revision `e219972` is still pending. Keep #56 Draft/HOLD until target checks and final review pass, then schedule physical MIDI stop/reopen qualification.
+
+## Campaign 007 — record PR #56 exact-head qualification and mergedown refresh
+
+- **Date:** 2026-12-04.
+- **Purpose:** Append the post-merge repository state and completed local and exact-head hosted evidence for the revised synth panic-lifecycle candidate.
+- **Mainline merges:** PR #38 remains merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Documentation PR #57 merged at `baa1d1b079f39f3fd405149cc368c2ea77b89158`, the current `origin/main` snapshot used for this documentation branch.
+- **Repository snapshot:** 26 open issues and 13 open PRs. All 13 open PRs are Draft/HOLD; none is reported merge-ready.
+- **PR #56:** current head [`aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`](https://github.com/techrote/USBaudio-ESP32S3/pull/56). Local host results: all six synth specimens passed; transport passed with 9,604,774 assertions, 100,000 concurrent packets and 4,096 MIDI cases; transition suite passed 7/7; production-adapter fixture passed 62/62; the adapter AddressSanitizer/UndefinedBehaviorSanitizer run passed 62/62.
+- **Exact-head hosted checks:** PASS 17/17 in [run 47298827599](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47298827599) on head `aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`, base `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+- **Documentation checks:** repository retrieval checker PASS (82 corpus claims, 34 questions, 48 relative file links; all 34 required claim sets in top 12 and 28/34 in top 5). All 11 local file targets in the two updated records resolved. External URL reachability and heading-anchor correctness are not covered by these checks.
+- **Physical/review boundary:** physical USB/MIDI qualification remains NOT-RUN. The local host and sanitizer fixtures do not establish target timing, device MIDI behavior, or stop/reopen behavior on hardware.
+- **Disposition and next action:** PR #56 remains Draft/HOLD and is not merge-ready. Reassess the remaining review and physical USB/MIDI gates. The already-merged PRs #38 and #57 do not close issues #24/#25.
