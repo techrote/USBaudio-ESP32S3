@@ -1,0 +1,6 @@
+set(TTS_PRODUCT "TTS-04 POLYGLOT")
+set(TTS_PID 0x80C4)
+set(TTS_ENGINE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../../polyglot.c")
+set(TTS_ENGINE_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+set(TTS_ENGINE_CONTROL 1)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../../../support/tts-uac-cdc/component.cmake")

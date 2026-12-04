@@ -13,6 +13,8 @@ This is a staged historical source successor, not a universal firmware graph or 
 
 VID 303A retained from the existing development firmware. These are repository-local provisional lab reservations only, NOT an external vendor allocation or permission to ship. Known other source allocations: TRN-01 8001, SYN-PHY 8051; retained compiled synth 80A1–A6 and 80B1–B6, FX 80F5–FA. #38 handoff posted. Broader USB ecosystem identity rights and on-wire enumeration remain unqualified.
 
+The current POLYGLOT source in PR #36 defaults to `303A:80C4`; this is also a repository-local provisional identity. Its physical qualification is **NOT-RUN**. The exact-head compiled application receipt, rather than this historical overlay's pinned artifact, is required for any later device selection.
+
 ## Reproduction
 
 Use a separate clean checkout at the exact source pin listed in identity.py; never run prepare in a working author branch. Python 3.10+, Git, original pinned ESP-IDF 5.5.6 at 880a203ae603d08a94d06aa01e0d6761958e5e9e. Original dependency locks and build scripts retained. Run identity.py selftest, then identity.py prepare --specimen NAME --root SOURCE --out OUT; execute SOURCE/specimens/tts/NAME/firmware/build.sh in the original pinned IDF environment. Run the original target_receipt.py with --source set to the resulting local overlay commit, then identity.py audit --specimen NAME --out OUT. The workflow provides exact commands and uploads all receipts even on failure. Candidate commit, donor pin, overlay tree and deterministic local commit are distinct identities.

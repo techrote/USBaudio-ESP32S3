@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "name": "Vesper invented phonology",
+  "stress": "last",
+  "phones": [
+    {
+      "symbol": "PAU",
+      "class": 0,
+      "ms": 90,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 0,
+      "amp": 0
+    },
+    {
+      "symbol": "M",
+      "class": 2,
+      "ms": 130,
+      "pitch": -1,
+      "open": 35,
+      "front": 25,
+      "round": 75,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "AA",
+      "class": 1,
+      "ms": 157,
+      "pitch": 0,
+      "open": 85,
+      "front": 35,
+      "round": 75,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "S",
+      "class": 2,
+      "ms": 184,
+      "pitch": 1,
+      "open": 35,
+      "front": 45,
+      "round": 75,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "IY",
+      "class": 1,
+      "ms": 211,
+      "pitch": 2,
+      "open": 20,
+      "front": 55,
+      "round": 75,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "KHA",
+      "class": 2,
+      "ms": 115,
+      "pitch": -2,
+      "open": 30,
+      "front": 10,
+      "round": 35,
+      "voice": 15,
+      "amp": 65
+    },
+    {
+      "symbol": "LU",
+      "class": 1,
+      "ms": 210,
+      "pitch": 4,
+      "open": 35,
+      "front": 12,
+      "round": 95,
+      "voice": 98,
+      "amp": 85
+    },
+    {
+      "symbol": "ZE",
+      "class": 1,
+      "ms": 175,
+      "pitch": 2,
+      "open": 48,
+      "front": 90,
+      "round": 15,
+      "voice": 80,
+      "amp": 70
+    }
+  ],
+  "rules": {
+    "m": [
+      "M"
+    ],
+    "a": [
+      "AA"
+    ],
+    "s": [
+      "S"
+    ],
+    "i": [
+      "IY"
+    ],
+    "kh": [
+      "KHA"
+    ],
+    "l": [
+      "LU"
+    ],
+    "z": [
+      "ZE"
+    ]
+  },
+  "overrides": {
+    "sala": [
+      "S",
+      "AA",
+      "LU",
+      "AA"
+    ]
+  }
+}
