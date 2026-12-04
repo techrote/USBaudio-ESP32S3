@@ -12,12 +12,12 @@ static unsigned demo_render_count,live_render_count,last_on_preset;
 static unsigned event_log[256],log_count;
 static bool note_active[128],engine_demo;
 static uint32_t note_event_cost=250;
-static bool inspect_panic_midpoint,midpoint_demo,midpoint_switch_pending;
+static bool inspect_panic_midpoint,inspect_same_serial_midpoint,midpoint_demo,midpoint_switch_pending;
 static bool check_deferred_producer;
 static uint32_t midpoint_generation,midpoint_seen,midpoint_seen_after;
 static uint32_t midpoint_panic_count_before;
 static unsigned deferred_render_count,deferred_panic_count;
-static uint32_t deferred_event_head,deferred_event_tail;
+static uint32_t deferred_event_head,deferred_event_tail,deferred_panic_sequence;
 static panic_status_t midpoint_status;
 static pending_mode_t midpoint_pending_mode;
 static synth_fade_t midpoint_fade;
@@ -39,6 +39,24 @@ static void check(int ok,const char *message) {
     if(!ok){++failures;fprintf(stderr,"FAIL step %u: %s\n",step,message);}
 }
 void synth_adapter_test_panic_publication_midpoint(void) {
+    if(inspect_same_serial_midpoint) {
+        inspect_same_serial_midpoint=false;
+        midpoint_seen_after=midpoint_seen;
+        check(atomic_load(&panic_serial)==midpoint_seen,
+              "first panic publication midpoint has not advanced the serial");
+        check(atomic_load(&panic_version)&1u,
+              "first panic publication midpoint exposes an odd seqlock version");
+        midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+            &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+        check(midpoint_status==PANIC_DEFER,
+              "consumer defers when the first same-generation publication is odd and serial is unchanged");
+        check(midpoint_seen_after==midpoint_seen&&midpoint_demo&&
+              panic_count==midpoint_panic_count_before,
+              "unchanged-serial in-progress publication cannot alter barrier or synth state");
+        check(!panic_barrier_quiet(midpoint_seen),
+              "event admission is closed while first panic publication is incomplete");
+        return;
+    }
     if(!inspect_panic_midpoint) return;
     inspect_panic_midpoint=false;
     midpoint_seen_after=midpoint_seen;
@@ -65,6 +83,9 @@ void synth_adapter_test_panic_deferred(void) {
           "deferred producer waits without applying a mixed panic snapshot");
     /* Complete the test publication so the bounded producer can exit on its
      * next deterministic tick. */
+    check(atomic_load(&panic_serial)==deferred_panic_sequence,
+          "producer defers while the panic serial still equals its seen value");
+    atomic_store_explicit(&panic_serial,deferred_panic_sequence+1u,memory_order_seq_cst);
     atomic_store_explicit(&panic_version,2u,memory_order_seq_cst);
 }
 static unsigned sounding(void) {
@@ -82,6 +103,7 @@ void synth_adapter_test_before_events(uint32_t generation) {
         atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
         atomic_store_explicit(&panic_generation,generation,memory_order_seq_cst);
         atomic_store_explicit(&panic_serial,1u,memory_order_seq_cst);
+        deferred_panic_sequence=atomic_load(&panic_serial);
         deferred_render_count=demo_render_count+live_render_count;
         deferred_panic_count=panic_count;
         deferred_event_head=atomic_load(&event_head);
@@ -318,7 +340,7 @@ bool synth_adapter_test_tick(void) {
     case 64:
         atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
         atomic_store_explicit(&panic_generation,atomic_load(&epoch),memory_order_seq_cst);
-        atomic_store_explicit(&panic_serial,1u,memory_order_seq_cst);
+        deferred_panic_sequence=atomic_load(&panic_serial);
         deferred_render_count=demo_render_count+live_render_count;
         deferred_panic_count=panic_count;
         deferred_event_head=atomic_load(&event_head);
@@ -341,6 +363,21 @@ bool synth_adapter_test_tick(void) {
 }
 int main(void) {
     audio_queue_init(&audio_queue);synth_init(1);synth_task(NULL);
+    midpoint_generation=atomic_load(&epoch);
+    midpoint_seen=atomic_load(&panic_serial);
+    midpoint_panic_count_before=panic_count;
+    midpoint_demo=true;midpoint_switch_pending=false;
+    midpoint_pending_mode=MODE_UNCHANGED;
+    synth_fade_reset(&midpoint_fade,0);
+    inspect_same_serial_midpoint=true;
+    publish_panic(midpoint_generation); /* callback runs before the first serial increment */
+    check(atomic_load(&panic_serial)==midpoint_seen+1u,
+          "first panic publication advances the serial only after its midpoint check");
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_READY&&midpoint_seen_after==midpoint_seen+1u&&
+          !midpoint_demo&&panic_count==midpoint_panic_count_before+1u,
+          "consumer applies the first coherent barrier after publication completes");
     midpoint_generation=atomic_load(&epoch);
     midpoint_seen=atomic_load(&panic_serial);
     midpoint_panic_count_before=panic_count;

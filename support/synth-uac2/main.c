@@ -28,8 +28,8 @@ typedef enum { MODE_UNCHANGED, MODE_LIVE, MODE_DEMO } pending_mode_t;
 static queued_event_t events[EVENT_CAPACITY];
 static _Atomic uint32_t event_head, event_tail, panic_serial;
 /* One MIDI-task writer publishes a coherent (generation, serial) pair through
- * a small seqlock. The normal event path reads only the aligned 32-bit serial;
- * the pair is read only after a change or immediately before event admission. */
+ * a small seqlock. The fast barrier path confirms the aligned serial under a
+ * stable version; the pair is read only after a change or before event admission. */
 static _Atomic uint32_t panic_version, panic_generation;
 static _Atomic uint32_t epoch;
 static _Atomic bool active;
@@ -105,8 +105,17 @@ static void publish_panic(uint32_t generation) {
 static panic_status_t apply_panic_barrier(uint32_t generation,uint32_t *seen_panic, bool *demo,
                                           bool *switch_pending, pending_mode_t *pending_mode,
                                           synth_fade_t *fade) {
+    /* The writer marks the pair odd before advancing panic_serial. An unchanged
+     * serial by itself is therefore insufficient: confirm it across a stable
+     * even version so an in-progress first publication defers this producer pass. */
+    uint32_t before=atomic_load_explicit(&panic_version,memory_order_seq_cst);
+    if(before&1u) return PANIC_DEFER;
     uint32_t fast=atomic_load_explicit(&panic_serial,memory_order_seq_cst);
-    if(fast==*seen_panic) return PANIC_READY;
+    if(fast==*seen_panic) {
+        uint32_t after=atomic_load_explicit(&panic_version,memory_order_seq_cst);
+        if(before!=after) return PANIC_DEFER;
+        return PANIC_READY;
+    }
     panic_snapshot_t snapshot;
     if(!read_panic_snapshot(&snapshot) || snapshot.sequence!=fast) return PANIC_DEFER;
     if(snapshot.generation!=generation) {
