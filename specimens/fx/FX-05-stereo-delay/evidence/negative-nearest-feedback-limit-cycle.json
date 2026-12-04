@@ -1,0 +1,31 @@
+{
+  "specimen":"FX-05","scope":"native numerical execution; physical NOT-RUN",
+  "checks":[
+    {"name":"bit_exact_bypass_all_65536_codes_per_channel","pass":true,"metric":0},
+    {"name":"bit_exact_inplace_bypass","pass":true,"metric":0},
+    {"name":"integer_delay_left_48_right_96_frames_exact","pass":true,"metric":0},
+    {"name":"half_frame_impulse_two_equal_taps","pass":true,"metric":0},
+    {"name":"geometric_feedback_half_amplitude_ten_repeats","pass":true,"metric":0},
+    {"name":"cross_feedback_alternates_channels_exactly","pass":true,"metric":0},
+    {"name":"feedback_damping_matches_analytic_pole","pass":true,"metric":0},
+    {"name":"delay_change_has_bounded_quarter_frame_slew","pass":true,"metric":0},
+    {"name":"linear_fractional_delay_measured_high_frequency_droop","pass":true,"metric":0.707107},
+    {"name":"nearest_comparator_preserves_tone_gain_but_quantizes_delay","pass":true,"metric":1},
+    {"name":"stereo_isolation_without_cross_feedback","pass":true,"metric":0},
+    {"name":"arbitrary_block_segmentation_exact","pass":true,"metric":0},
+    {"name":"wet_processing_inplace_exact","pass":true,"metric":0},
+    {"name":"reset_replay_is_deterministic","pass":true,"metric":0},
+    {"name":"stream_reset_erases_all_old_audio","pass":true,"metric":0},
+    {"name":"bypass_reengagement_erases_old_tail","pass":true,"metric":0},
+    {"name":"extreme_feedback_delay_and_parameter_change_stress","pass":true,"metric":0.980011},
+    {"name":"nonfinite_and_out_of_range_controls_sanitized","pass":true,"metric":0},
+    {"name":"silence_after_invalid_control_recovery","pass":true,"metric":0},
+    {"name":"maximum_delay_ring_wrap_impulse_exact","pass":true,"metric":0},
+    {"name":"max_feedback_tail_reaches_exact_silence_by_120_native_seconds","pass":false,"metric":0},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":0},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":1},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":2},
+    {"name":"derived_history_storage_sizes","pass":true,"metric":131176}
+  ],
+  "total":25,"failed":1,"physical":"NOT-RUN"
+}

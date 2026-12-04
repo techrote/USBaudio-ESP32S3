@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
 version: 0.2.0
-as_of: 2026-12-03
+as_of: 2026-12-04
 status: convergence-draft-hold
 ---
 
@@ -12,11 +12,14 @@ status: convergence-draft-hold
 | Document | Retrieval topics | Evidence boundary |
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
-| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; TRN-01 Board A passed 180 s exclusive identity at a 10 ms request; Board A shared exactness failed |
-| [USB-UAC-001 TRN-01](USB-UAC-001-TRN-01.md) | ESP32-S3 UAC2 stereo duplex, compiled descriptors, app reproducibility, source/buffer/lifecycle and USB-paced capture correction, Windows evaluator checks, Board A runtime PHY, physical DSP, compile-time R1/R2/R3 renderers, Report 3/4 static footprint | Board A COM22 enumerates UAC2/HID after physical RESET; 180 s exclusive duplex at a 10 ms request, DSP, synth and controls pass with silicon association; `USB_PHY_SEL=0` demonstrates runtime PHY routing; shared exactness fails; hosted matched builds attribute +1,152 B app image to Report 3 and +816 B incremental app image to Report 4, with no IRAM delta; this is static-only and runtime callback cost remains NOT-RUN; renderer profiles pass native host checks only pending physical trials; a second UAC device remains unassigned; reconnect/suspend/DAW/wire capture remain open |
+| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; see the separate TRN-01 physical results and open failures below |
+| [USB-UAC-001 TRN-01](USB-UAC-001-TRN-01.md) | ESP32-S3 UAC2 stereo duplex, compiled descriptors, app reproducibility, buffer/lifecycle and USB-paced capture correction, Windows evaluator, runtime PHY, physical DSP, R1/R2/R3 renderers, Report 3/4 static footprint | Recorded Board A UAC2/HID enumeration and 180 s exclusive duplex at a requested 10 ms WASAPI buffer; DSP, synthesis and controls demonstrated; shared exactness fails; runtime callback cost, physical R1/R2/R3, reconnect/suspend, DAW and on-wire descriptor capture remain open |
+| [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
+| [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
+| [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
@@ -74,10 +77,8 @@ Do not silently change historical claim values, suppress failures or collapse di
 - Can S3 replace a CYD audio callback over ESP-NOW? Retrieve EMP-DSP-001, EMP-RADIO-001, EMP-OFFLOAD-001; current answer is no demonstrated deadline-critical offload win, not a proof of impossibility.
 - Is 98.9 °C invalid because the driver requested 10–80 °C? EMP-THERMAL-001: no, initial range can auto-switch; accuracy and thermal causation unverified.
 - Does UAC2 imply USB high speed or ASIO support? USB-HW-001, USB-HOST-001: no.
-- Has Board A currently enumerated as UAC and sustained exclusive digital identity? Yes. COM22-matched Board A enumerated UAC2/HID after physical RESET and passed 8,616,000 exact active frames over 179.5 s at a 10 ms requested exclusive WASAPI buffer. The host QPC estimate is 31.3558 ms, not calibrated hardware latency. Shared-mode identity FAILS strict exactness on Board A: raw-capture repeats had 412,970 mismatched scalar samples (max 2 LSB) and one WASAPI discontinuity flag; the default shared capture path did not correlate.
-- Have channel routing, gain and mute been physically qualified on Board A? Yes. Swap, left/right-to-both, mono-sum and 50% gain each matched an independent reference for 168,000 frames; mute matched exact silence; fresh HID acknowledgements passed. The device was restored to identity/unmuted.
 - Can a 4×4 48 kHz 32-bit-slot interface fit S3 full-speed USB? USB-BUDGET-001: nominal PCM alone exceeds 12 Mbit/s, reject that single-bus configuration.
-- Has an ESP32-S3 been demonstrated as a PC USB FX processor? Yes. Board A's waveshaper and 120 ms delay each matched independent PCM references over 552,000 frames; its stereo synth captured 262.5/392.5 Hz channel tones. This is physical USB audio DSP evidence, distinct from serial PCM and RF experiments.
+- Has ESP32-S3 been demonstrated as a PC USB FX processor? USB-FX-001 and USB-PHYSICAL-001: not in this corpus yet. Distinguish prior serial PCM and raw RF evidence.
 - Can the initial 4.416 Mbaud SDR result support four continuous audio channels? EMP-SDR-001: finite source-matched recovery with conditional BER; continuous playout not demonstrated.
 
 Future prompts should target missing evidence with reproducible experiments and real implementations, then update this corpus with results rather than merely expand the prose.

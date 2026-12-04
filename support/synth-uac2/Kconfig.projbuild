@@ -1,0 +1,16 @@
+menu "Independent USB instrument adapter"
+config SYNTH_USB_MIDI
+    bool "Experimental standard USB MIDI companion"
+    default n
+    help
+        Separately build-qualified only. Windows enumeration and actual
+        simultaneous MIDI/audio remain NOT-RUN until owner evaluation.
+config SYNTH_DEFAULT_PRESET
+    int "Default preset index"
+    range 0 127
+    default 0
+config SYNTH_DEMO_SEED
+    int "Deterministic demo seed"
+    range 1 2147483647
+    default 20261128
+endmenu

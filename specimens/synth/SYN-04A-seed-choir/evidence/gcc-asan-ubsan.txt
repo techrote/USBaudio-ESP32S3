@@ -1,0 +1,6 @@
+population preset=0 seconds=40 sparse_events=37 dense_events=173 max_events=642
+population preset=1 seconds=40 sparse_events=21 dense_events=109 max_events=322
+population preset=2 seconds=40 sparse_events=53 dense_events=326 max_events=962
+population preset=3 seconds=40 sparse_events=33 dense_events=159 max_events=482
+oscillator expected_hz=440 measured_hz=440.00000 cents=0.000000
+{"specimen":"SYN-04A","status":"PASS","checks":62,"native_peak":0.0748881027,"state_bytes":1232,"physical":"NOT-RUN"}

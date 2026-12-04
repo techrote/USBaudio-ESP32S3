@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "evidence_class": "HOST-REPRODUCED",
+  "created_utc": "2026-11-28T04:11:30.941240+00:00",
+  "scope": "Native engine correctness and numerical reference comparisons only; no subjective listening or physical USB/target timing.",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "sample_rate_hz": 48000,
+  "source_sha256": {
+    "synth.c": "8592188203724e07ffd4da5ee2cfa0e9615d1533bb7e98214348982215355fd1",
+    "synth.h": "a53cec240c04e5434492e3feeccae56534780ebace1f1413251e5c8cb2530c07",
+    "tests/test_synth.c": "e05b35639fe3b478bd1d250629d938986785d98dac239fffb9380cdb86df6458"
+  },
+  "build_command_template": "gcc -std=c11 PROFILE -Wall -Wextra -Wpedantic -Werror -DSYNTH_TEST synth.c tests/test_synth.c -lm -o TEST_BINARY",
+  "executed_profiles": [
+    {
+      "flags": [
+        "-O0",
+        "-g"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01A",
+        "checks": 26733256,
+        "failures": 0,
+        "peak": 0.383131891,
+        "measured_A4_hz": 439.999728,
+        "naive_saw_reference_rms_error": 0.211777632,
+        "polyblep_reference_rms_error": 0.0847134514,
+        "state_bytes": 1224,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 10
+      },
+      "binary_sha256": "831eae0f9125b21074779242915575fcefe261b86b01f1313d231ed24bed8681"
+    },
+    {
+      "flags": [
+        "-O2"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01A",
+        "checks": 26733256,
+        "failures": 0,
+        "peak": 0.383131891,
+        "measured_A4_hz": 439.999728,
+        "naive_saw_reference_rms_error": 0.211777632,
+        "polyblep_reference_rms_error": 0.0847134514,
+        "state_bytes": 1224,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 10
+      },
+      "binary_sha256": "b4b5e199b144c7943979ec3252a12c0d619ac549dc9993a0f7f79ae9d39f700a"
+    },
+    {
+      "flags": [
+        "-O3"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01A",
+        "checks": 26733256,
+        "failures": 0,
+        "peak": 0.383131891,
+        "measured_A4_hz": 439.999728,
+        "naive_saw_reference_rms_error": 0.211777632,
+        "polyblep_reference_rms_error": 0.0847134514,
+        "state_bytes": 1224,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 10
+      },
+      "binary_sha256": "2b3f7ed3022c13f4872d813587a0f4d230801cee3627a916a66a1c3073b29373"
+    },
+    {
+      "flags": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fsanitize=address,undefined"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01A",
+        "checks": 26733256,
+        "failures": 0,
+        "peak": 0.383131891,
+        "measured_A4_hz": 439.999728,
+        "naive_saw_reference_rms_error": 0.211777632,
+        "polyblep_reference_rms_error": 0.0847134514,
+        "state_bytes": 1224,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 10
+      },
+      "binary_sha256": "beeaaf4b06251de580fa8e3aa7d1cce6fd70eb45a90a2c0565bb672edf535c9e",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      }
+    }
+  ],
+  "retained_negative_results": [
+    {
+      "profile": "ASan+UBSan with default LeakSanitizer",
+      "status": "ENVIRONMENT-FAIL",
+      "exit_code": 1,
+      "message": "LeakSanitizer has encountered a fatal error. LeakSanitizer does not work under ptrace (strace, gdb, etc).",
+      "interpretation": "Local leak detector unavailable. Address/undefined checks rerun with only leak detection disabled; default leak checks required on hosted CI."
+    }
+  ],
+  "adversarial_frames_per_preset": 485000,
+  "adversarial_presets": 5,
+  "adversarial_seconds_total": 50.520833333333336,
+  "target_firmware_build": "See population target receipts; not represented by this native record.",
+  "physical_usb": "NOT-RUN",
+  "target_performance": "NOT-RUN",
+  "subjective_listening": "NOT-RUN",
+  "review_corrections": [
+    {
+      "defect": "Panic cleared voices but left the demo scheduler running.",
+      "fix": "Explicit running state enabled only by demo_reset; panic/preset/all-notes-off stop future scheduling.",
+      "regression": "Every preset stays silent across 38,800 frames after panic, exceeding two event periods."
+    },
+    {
+      "defect": "Additive held-output tails recursively accumulated during one-frame retrigger storms.",
+      "fix": "Convex crossfade of old and new voice signals.",
+      "regression": "1,000,000 consecutive per-frame retriggers check internal pre-limiter output remains at initial held value, followed by normal audio recovery and panic."
+    }
+  ],
+  "post_qualification_comment_change": "Source-header license wording only changed after executed numerical qualification; DSP tokens/behavior unchanged. Source hash refreshed without unnecessary rerun."
+}

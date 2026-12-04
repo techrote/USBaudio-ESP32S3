@@ -1,0 +1,74 @@
+{
+  "schema": "usb-synth-audition-independent-review-v1",
+  "reviewer": "physical-generative specialist",
+  "reviewed_utc": "2026-11-28T04:35:20.782381+00:00",
+  "artifact_directory": "out/final-ci/synth-audition-31-presets",
+  "status": "PASS",
+  "scope": "Independent extracted-package hash, receipt, WAV-format, source-identity and HTML-structure review. No audio regeneration, subjective listening, physical USB testing or connected-browser use.",
+  "source_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+  "tracked_dirty": false,
+  "checksums": {
+    "status": "PASS",
+    "listed_files": 35,
+    "total_package_files": 36,
+    "exact_membership": true,
+    "self_hash_excluded": true
+  },
+  "receipt_and_wav_consistency": {
+    "status": "PASS",
+    "specimens": 6,
+    "wavs": 31,
+    "frames_per_wav": 1152000,
+    "duration_seconds": 24,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "pcm_bits": 16,
+    "seed": 20261128,
+    "all_render_and_audit_hashes_match_files": true,
+    "all_upstream_invalid_and_clipped_counts_zero": true
+  },
+  "source_identity": {
+    "status": "PASS",
+    "source_file_hashes_matched_to_git_commit": 45
+  },
+  "html_source_review": {
+    "status": "PASS",
+    "cards": 6,
+    "selects": 6,
+    "audio_players": 6,
+    "preset_options": 31,
+    "all_local_references_resolve": true,
+    "correct_per_card_wav_mapping": true,
+    "autoplay": false,
+    "selector_one_player_and_stop_all_handlers": "SOURCE-REVIEW ONLY; browser runtime NOT-RUN"
+  },
+  "evidence_files": {
+    "SHA256SUMS": "131fd4d366242feb036026d68da74ae38862f70e9ad0b3c4af898cdea60590bc",
+    "receipt.json": "297d3f8d7676fe588deac13c09e9b992af442e7394f489fb6fd14a6f51441325",
+    "audio-analysis.json": "8811724bdbcca20744dae1030bbda3080e7cae5b145926a8dc54b26286339e77",
+    "index.html": "3a10a2cdeba2d5e5eae0fffc9d8a7da984db0dfbd008a87c72e55860e2f6e448",
+    "OPEN-ME.txt": "5663fa86efaaa10f071fa5640fe0177ec384c5fa4486f0ec0b8f6826243dacf2"
+  },
+  "browser_runtime": {
+    "status": "NOT-RUN",
+    "reason": "Headless Chromium could not launch: wrapper exists but its actual executable is absent. Structural/source checks do not establish layout or runtime behavior.",
+    "attempted_launcher": "/usr/bin/chromium",
+    "exact_relevant_stderr": [
+      "/usr/bin/chromium: 9: [: 5225713664: unexpected operator",
+      "/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found"
+    ],
+    "process_exit_code": 127,
+    "full_launch_failure_path": "out/audition-qa/launch-failure.json",
+    "full_launch_failure_sha256": "5d7670fc8c78a1fda3e07ce7dfc3e8d70458bffe4e1cc217708feaa909e242e3",
+    "bounded_dependency_attempt": "Headless-shell download returned HTTP 403; stopped on parent instruction; no browser installed.",
+    "desktop_layout": "NOT-RUN",
+    "mobile_layout": "NOT-RUN",
+    "selector_runtime": "NOT-RUN",
+    "one_player_runtime": "NOT-RUN",
+    "stop_all_runtime": "NOT-RUN",
+    "screenshots": []
+  },
+  "subjective_listening": "NOT-RUN",
+  "physical_usb": "NOT-RUN",
+  "github_artifact_zip_digest": "Not independently rechecked in this review; root owns ZIP verification."
+}
