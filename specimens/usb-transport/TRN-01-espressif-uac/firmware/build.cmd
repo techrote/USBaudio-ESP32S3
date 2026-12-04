@@ -107,13 +107,23 @@ call "%IDF_PATH%\export.bat"
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0"
 echo Building TRN-01 profile "%TRN01_PROFILE%"
-idf.py -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" set-target esp32s3
+rem Each profile build directory already targets esp32s3 through the pinned defaults.
+rem Avoid set-target on every run because it forces a fullclean. Reconfigure with
+rem the selected profile and use the pinned Python entrypoint to preserve -D args.
+python "%IDF_PATH%\tools\idf.py" -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" reconfigure
 if errorlevel 1 (
   popd
   exit /b 1
 )
-idf.py -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" reconfigure
+python -c "import json, os, sys; description=json.load(open(sys.argv[1], encoding='utf-8')); actual=os.path.normcase(os.path.abspath(description['config_file'])); expected=os.path.normcase(os.path.abspath(sys.argv[2])); print('Effective sdkconfig: ' + description['config_file']); print('Expected sdkconfig: ' + sys.argv[2]); sys.exit(0 if actual == expected else 1)" "%TRN01_BUILD_DIR%\project_description.json" "%TRN01_SDKCONFIG%"
 if errorlevel 1 (
+  echo ESP-IDF configured the wrong sdkconfig file. Refusing to build profile "%TRN01_PROFILE%". 1>&2
+  popd
+  exit /b 1
+)
+python "%~dp0..\evidence\verify-profile-config.py" --header "%TRN01_BUILD_DIR%\config\sdkconfig.h" --profile "%TRN01_PROFILE%" --mic-interval-ms "%TRN01_EXPECTED_MIC_INTERVAL_MS%"
+if errorlevel 1 (
+  echo Effective compiled configuration does not match profile "%TRN01_PROFILE%". 1>&2
   popd
   exit /b 1
 )
@@ -233,7 +243,12 @@ if errorlevel 1 (
   popd
   exit /b 1
 )
-idf.py -B "%TRN01_BUILD_DIR%" build
+python "%IDF_PATH%\tools\idf.py" -B "%TRN01_BUILD_DIR%" build
+if errorlevel 1 (
+  popd
+  exit /b 1
+)
+python "%~dp0..\evidence\extract-descriptors.py" --elf "%TRN01_BUILD_DIR%\trn01_uac.elf" --firmware-image "%TRN01_BUILD_DIR%\trn01_uac.bin" --out "%TRN01_BUILD_DIR%\descriptor-evidence.json" --profile "%TRN01_PROFILE%" --mic-interval-ms "%TRN01_EXPECTED_MIC_INTERVAL_MS%" --sdkconfig "%TRN01_SDKCONFIG%"
 set "BUILD_EXIT=%errorlevel%"
 popd
 exit /b %BUILD_EXIT%

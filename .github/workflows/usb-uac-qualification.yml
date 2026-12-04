@@ -117,6 +117,10 @@ jobs:
           test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" set-target esp32s3
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" reconfigure 2>&1 | tee evidence/reconfigure.log
+          python "$FIRMWARE_PATH/evidence/verify-profile-config.py" \
+            --header "$BUILD_PATH/config/sdkconfig.h" \
+            --profile "$PROFILE" \
+            --mic-interval-ms "$MIC_INTERVAL_MS"
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$SDKCONFIG_PATH"
           case "$PROFILE" in
@@ -262,6 +266,7 @@ jobs:
           python "$FIRMWARE/tests/test_capture_pacing_patch.py" 2>&1 | tee evidence/capture-pacing-patch-test.log
           python "$FIRMWARE/tests/test_callback_boundary_patch.py" 2>&1 | tee evidence/callback-boundary-patch-test.log
           python "$FIRMWARE/tests/test_usb_phy_result_patch.py" 2>&1 | tee evidence/usb-phy-result-patch-test.log
+          python "$FIRMWARE/tests/test_profile_config.py" 2>&1 | tee evidence/profile-config-test.log
           cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
           ctest --test-dir build/trn01-audio-core --output-on-failure \
