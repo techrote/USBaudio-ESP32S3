@@ -52,6 +52,20 @@ class ProfileConfigTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("requires --mic-interval-ms 10", json.loads(result.stdout)["mismatches"][0])
 
+    def test_rejects_performance_settings_in_baseline(self) -> None:
+        perf_baseline = """\
+#define CONFIG_UAC_MIC_INTERVAL_MS 10
+#define CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ 240
+#define CONFIG_UAC_MIC_TASK_CORE 1
+#define CONFIG_PM_ENABLE 1
+"""
+        result = self.run_verifier(perf_baseline, "baseline", 10)
+        self.assertEqual(result.returncode, 1)
+        mismatches = json.loads(result.stdout)["mismatches"]
+        self.assertTrue(any("CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ" in item for item in mismatches))
+        self.assertTrue(any("CONFIG_UAC_MIC_TASK_CORE" in item for item in mismatches))
+        self.assertTrue(any("CONFIG_PM_ENABLE" in item for item in mismatches))
+
     def test_rejects_missing_enabled_metric(self) -> None:
         header = PERF_BOUNDARY_HEADER.replace("#define CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS 1\n", "")
         result = self.run_verifier(header, "perf-boundary", 1)
@@ -59,13 +73,23 @@ class ProfileConfigTests(unittest.TestCase):
         self.assertIn("CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS", json.loads(result.stdout)["mismatches"][0])
 
     def test_rejects_metrics_leaking_into_baseline(self) -> None:
-        header = "#define CONFIG_UAC_MIC_INTERVAL_MS 10\n#define CONFIG_TRN01_CALLBACK_METRICS 1\n"
+        header = """\
+#define CONFIG_UAC_MIC_INTERVAL_MS 10
+#define CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ 160
+#define CONFIG_UAC_MIC_TASK_CORE -1
+#define CONFIG_TRN01_CALLBACK_METRICS 1
+"""
         result = self.run_verifier(header, "baseline", 10)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("expected disabled", json.loads(result.stdout)["mismatches"][0])
+        self.assertTrue(any("expected disabled" in item for item in json.loads(result.stdout)["mismatches"]))
 
     def test_checks_compiled_instrument_selection(self) -> None:
-        selected = "#define CONFIG_UAC_MIC_INTERVAL_MS 10\n#define CONFIG_TRN01_RENDER_SYN_R2 1\n"
+        selected = """\
+#define CONFIG_UAC_MIC_INTERVAL_MS 10
+#define CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ 160
+#define CONFIG_UAC_MIC_TASK_CORE -1
+#define CONFIG_TRN01_RENDER_SYN_R2 1
+"""
         accepted = self.run_verifier(selected, "syn-r2", 10)
         rejected = self.run_verifier(selected, "syn-r1", 10)
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)

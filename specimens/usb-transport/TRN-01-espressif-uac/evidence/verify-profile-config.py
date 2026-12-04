@@ -11,16 +11,16 @@ from pathlib import Path
 
 
 PROFILES: dict[str, dict[str, object]] = {
-    "baseline": {"mic_ms": 10, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (False, False, False)},
-    "mic-1ms": {"mic_ms": 1, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (False, False, False)},
-    "phy-diag": {"mic_ms": 1, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (False, False, False)},
-    "perf-control": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "metrics": (False, False, False), "render": (False, False, False)},
-    "perf-report3": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "metrics": (True, False, False), "render": (False, False, False)},
-    "perf": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "metrics": (True, True, False), "render": (False, False, False)},
-    "perf-boundary": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "metrics": (True, True, True), "render": (False, False, False)},
-    "syn-r1": {"mic_ms": 10, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (True, False, False)},
-    "syn-r2": {"mic_ms": 10, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (False, True, False)},
-    "syn-r3": {"mic_ms": 10, "cpu_mhz": None, "mic_core": None, "metrics": (False, False, False), "render": (False, False, True)},
+    "baseline": {"mic_ms": 10, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, False, False)},
+    "mic-1ms": {"mic_ms": 1, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, False, False)},
+    "phy-diag": {"mic_ms": 1, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, False, False)},
+    "perf-control": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, False, False)},
+    "perf-report3": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "pm_enabled": False, "metrics": (True, False, False), "render": (False, False, False)},
+    "perf": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "pm_enabled": False, "metrics": (True, True, False), "render": (False, False, False)},
+    "perf-boundary": {"mic_ms": 1, "cpu_mhz": 240, "mic_core": 1, "pm_enabled": False, "metrics": (True, True, True), "render": (False, False, False)},
+    "syn-r1": {"mic_ms": 10, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (True, False, False)},
+    "syn-r2": {"mic_ms": 10, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, True, False)},
+    "syn-r3": {"mic_ms": 10, "cpu_mhz": 160, "mic_core": -1, "pm_enabled": False, "metrics": (False, False, False), "render": (False, False, True)},
 }
 
 METRIC_MACROS = (
@@ -57,10 +57,8 @@ def main() -> int:
         mismatches = [f"{args.profile} requires --mic-interval-ms {expected_mic_ms}, got {args.mic_interval_ms}"]
     else:
         mismatches = []
-    if profile["cpu_mhz"] is not None:
-        expected["CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ"] = str(profile["cpu_mhz"])
-    if profile["mic_core"] is not None:
-        expected["CONFIG_UAC_MIC_TASK_CORE"] = str(profile["mic_core"])
+    expected["CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ"] = str(profile["cpu_mhz"])
+    expected["CONFIG_UAC_MIC_TASK_CORE"] = str(profile["mic_core"])
 
     for name, value in expected.items():
         actual = macros.get(name)
@@ -81,6 +79,10 @@ def main() -> int:
         if not enabled and actual is not None:
             mismatches.append(f"{name}: expected disabled, got {actual!r}")
 
+    power_management = macros.get("CONFIG_PM_ENABLE") == "1"
+    if power_management != profile["pm_enabled"]:
+        mismatches.append(f"CONFIG_PM_ENABLE: expected {profile['pm_enabled']}, got {power_management}")
+
     if mismatches:
         print(json.dumps({"outcome": "FAIL", "profile": args.profile, "mismatches": mismatches}, indent=2))
         return 1
@@ -91,6 +93,7 @@ def main() -> int:
         "micIntervalMs": args.mic_interval_ms,
         "cpuMHz": profile["cpu_mhz"],
         "micTaskCore": profile["mic_core"],
+        "powerManagementEnabled": profile["pm_enabled"],
         "metrics": dict(zip(METRIC_MACROS, profile["metrics"], strict=True)),
         "renderers": dict(zip(RENDER_MACROS, profile["render"], strict=True)),
     }, indent=2))
