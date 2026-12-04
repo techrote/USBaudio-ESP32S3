@@ -1,0 +1,2072 @@
+{
+    "libesp_app_format.a:esp_app_desc.c.obj": {
+        ".dram0.bss": 10,
+        ".flash.appdesc": 256,
+        ".flash.rodata": 30559,
+        ".flash.text": 314,
+        "flash_total": 31129,
+        "ram_st_total": 10
+    },
+    "libc.a:libc_a-svfprintf.o": {
+        ".flash.rodata": 856,
+        ".flash.text": 12573,
+        "flash_total": 13429,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-vfprintf.o": {
+        ".flash.rodata": 572,
+        ".flash.text": 12849,
+        "flash_total": 13421,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:tasks.c.obj": {
+        ".dram0.bss": 696,
+        ".dram0.data": 24,
+        ".flash.rodata": 547,
+        ".iram0.text": 7972,
+        "flash_total": 8543,
+        "ram_st_total": 8692
+    },
+    "libesp_hw_support.a:esp_memprot.c.obj": {
+        ".dram0.data": 24,
+        ".flash.rodata": 56,
+        ".flash.text": 7457,
+        "flash_total": 7537,
+        "ram_st_total": 24
+    },
+    "libheap.a:tlsf.c.obj": {
+        ".dram0.data": 0,
+        ".flash.rodata": 260,
+        ".flash.text": 944,
+        ".iram0.text": 4400,
+        "flash_total": 5604,
+        "ram_st_total": 4400
+    },
+    "libmain.a:adapter.c.obj": {
+        ".dram0.bss": 16140,
+        ".dram0.data": 16,
+        ".flash.rodata": 73,
+        ".flash.text": 5337,
+        "flash_total": 5426,
+        "ram_st_total": 16156
+    },
+    "libfreertos.a:port.c.obj": {
+        ".dram0.bss": 48,
+        ".dram0.data": 3084,
+        ".flash.rodata": 74,
+        ".iram0.text": 1063,
+        "flash_total": 4221,
+        "ram_st_total": 4195
+    },
+    "libhal.a:cache_hal.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 3357,
+        ".iram0.text": 831,
+        "flash_total": 4188,
+        "ram_st_total": 4192
+    },
+    "libespressif__tinyusb.a:usbd.c.obj": {
+        ".dram0.bss": 346,
+        ".dram0.data": 93,
+        ".flash.rodata": 72,
+        ".flash.text": 3970,
+        "flash_total": 4135,
+        "ram_st_total": 439
+    },
+    "libesp_driver_uart.a:uart_vfs.c.obj": {
+        ".dram0.bss": 20,
+        ".dram0.data": 128,
+        ".flash.rodata": 296,
+        ".flash.text": 3582,
+        "flash_total": 4006,
+        "ram_st_total": 148
+    },
+    "libespressif__tinyusb.a:dcd_dwc2.c.obj": {
+        ".dram0.bss": 244,
+        ".flash.rodata": 16,
+        ".flash.text": 3749,
+        "flash_total": 3765,
+        "ram_st_total": 244
+    },
+    "libmain.a:lpc_speak.c.obj": {
+        ".flash.rodata": 1040,
+        ".flash.text": 2620,
+        "flash_total": 3660,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-dtoa.o": {
+        ".flash.rodata": 0,
+        ".flash.text": 3631,
+        "flash_total": 3631,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_generic.c.obj": {
+        ".dram0.data": 250,
+        ".iram0.text": 2930,
+        "flash_total": 3180,
+        "ram_st_total": 3180
+    },
+    "libmain.a:tts_frontend.c.obj": {
+        ".flash.rodata": 200,
+        ".flash.text": 2957,
+        "flash_total": 3157,
+        "ram_st_total": 0
+    },
+    "libvfs.a:vfs.c.obj": {
+        ".dram0.bss": 40,
+        ".dram0.data": 192,
+        ".flash.rodata": 15,
+        ".flash.text": 2843,
+        "flash_total": 3050,
+        "ram_st_total": 232
+    },
+    "libhal.a:spi_flash_hal_iram.c.obj": {
+        ".iram0.text": 3010,
+        "flash_total": 3010,
+        "ram_st_total": 3010
+    },
+    "libfreertos.a:queue.c.obj": {
+        ".flash.rodata": 315,
+        ".iram0.text": 2536,
+        "flash_total": 2851,
+        "ram_st_total": 2536
+    },
+    "libesp_driver_uart.a:uart.c.obj": {
+        ".dram0.bss": 12,
+        ".dram0.data": 176,
+        ".flash.rodata": 228,
+        ".flash.text": 2426,
+        "flash_total": 2830,
+        "ram_st_total": 188
+    },
+    "libesp_hw_support.a:rtc_clk.c.obj": {
+        ".dram0.bss": 12,
+        ".dram0.data": 70,
+        ".iram0.text": 2528,
+        "flash_total": 2598,
+        "ram_st_total": 2610
+    },
+    "libesp_mm.a:esp_mmu_map.c.obj": {
+        ".dram0.bss": 48,
+        ".dram0.data": 4,
+        ".flash.rodata": 142,
+        ".flash.text": 2044,
+        ".iram0.text": 348,
+        "flash_total": 2538,
+        "ram_st_total": 400
+    },
+    "libesp_hw_support.a:intr_alloc.c.obj": {
+        ".dram0.bss": 22,
+        ".dram0.data": 8,
+        ".flash.rodata": 105,
+        ".flash.text": 1769,
+        ".iram0.text": 454,
+        "flash_total": 2336,
+        "ram_st_total": 484
+    },
+    "libusb.a:usb_phy.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 8,
+        ".flash.rodata": 209,
+        ".flash.text": 2105,
+        "flash_total": 2322,
+        "ram_st_total": 12
+    },
+    "libc.a:libc_a-mprec.o": {
+        ".flash.rodata": 252,
+        ".flash.text": 2015,
+        "flash_total": 2267,
+        "ram_st_total": 0
+    },
+    "libesp_driver_gpio.a:gpio.c.obj": {
+        ".dram0.data": 36,
+        ".flash.rodata": 321,
+        ".flash.text": 1863,
+        "flash_total": 2220,
+        "ram_st_total": 36
+    },
+    "libesp_system.a:task_wdt.c.obj": {
+        ".dram0.bss": 5,
+        ".dram0.data": 33,
+        ".flash.rodata": 115,
+        ".flash.text": 2051,
+        "flash_total": 2199,
+        "ram_st_total": 38
+    },
+    "libesp_hw_support.a:rtc_init.c.obj": {
+        ".dram0.data": 16,
+        ".flash.rodata": 0,
+        ".flash.text": 2160,
+        "flash_total": 2176,
+        "ram_st_total": 16
+    },
+    "libxtensa.a:xtensa_vectors.S.obj": {
+        ".dram0.data": 36,
+        ".flash.rodata": 48,
+        ".iram0.text": 1582,
+        ".iram0.vectors": 427,
+        "flash_total": 2093,
+        "ram_st_total": 2045
+    },
+    "libespressif__tinyusb.a:tusb_fifo.c.obj": {
+        ".flash.text": 2004,
+        "flash_total": 2004,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:esp_flash_api.c.obj": {
+        ".dram0.data": 30,
+        ".flash.rodata": 856,
+        ".flash.text": 24,
+        ".iram0.text": 997,
+        "flash_total": 1907,
+        "ram_st_total": 1027
+    },
+    "libesp_common.a:esp_err_to_name.c.obj": {
+        ".flash.rodata": 1822,
+        ".flash.text": 47,
+        "flash_total": 1869,
+        "ram_st_total": 0
+    },
+    "libhal.a:spi_flash_hal_gpspi.c.obj": {
+        ".iram0.text": 1859,
+        "flash_total": 1859,
+        "ram_st_total": 1859
+    },
+    "libspi_flash.a:spi_flash_chip_mxic_opi.c.obj": {
+        ".dram0.data": 222,
+        ".iram0.text": 1522,
+        "flash_total": 1744,
+        "ram_st_total": 1744
+    },
+    "libesp_system.a:panic.c.obj": {
+        ".dram0.bss": 5,
+        ".dram0.data": 20,
+        ".flash.rodata": 16,
+        ".flash.text": 1657,
+        ".iram0.text": 30,
+        "flash_total": 1723,
+        "ram_st_total": 55
+    },
+    "libespressif__tinyusb.a:audio_device.c.obj": {
+        ".dram0.bss": 1076,
+        ".flash.text": 1700,
+        "flash_total": 1700,
+        "ram_st_total": 1076
+    },
+    "libm.a:libm_a-ef_pow.o": {
+        ".flash.rodata": 24,
+        ".flash.text": 1613,
+        "flash_total": 1637,
+        "ram_st_total": 0
+    },
+    "libmain.a:transport_core.c.obj": {
+        ".flash.rodata": 0,
+        ".flash.text": 1635,
+        "flash_total": 1635,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:cpu_start.c.obj": {
+        ".dram0.bss": 5,
+        ".flash.rodata": 24,
+        ".flash.text": 1021,
+        ".iram0.text": 586,
+        "flash_total": 1631,
+        "ram_st_total": 591
+    },
+    "libespressif__tinyusb.a:cdc_device.c.obj": {
+        ".dram0.bss": 1376,
+        ".dram0.data": 1,
+        ".flash.text": 1463,
+        "flash_total": 1464,
+        "ram_st_total": 1377
+    },
+    "libspi_flash.a:flash_mmap.c.obj": {
+        ".dram0.bss": 28,
+        ".flash.rodata": 87,
+        ".flash.text": 1073,
+        ".iram0.text": 169,
+        "flash_total": 1329,
+        "ram_st_total": 197
+    },
+    "libesp_hw_support.a:periph_ctrl.c.obj": {
+        ".dram0.bss": 42,
+        ".dram0.data": 8,
+        ".flash.rodata": 21,
+        ".flash.text": 1198,
+        ".iram0.text": 93,
+        "flash_total": 1320,
+        "ram_st_total": 143
+    },
+    "libsoc.a:rtc_io_periph.c.obj": {
+        ".flash.rodata": 1281,
+        "flash_total": 1281,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:rtc_time.c.obj": {
+        ".flash.rodata": 39,
+        ".iram0.text": 1231,
+        "flash_total": 1270,
+        "ram_st_total": 1231
+    },
+    "libnewlib.a:locks.c.obj": {
+        ".dram0.bss": 168,
+        ".dram0.data": 8,
+        ".flash.rodata": 93,
+        ".flash.text": 122,
+        ".iram0.text": 929,
+        "flash_total": 1152,
+        "ram_st_total": 1105
+    },
+    "libesp_system.a:panic_arch.c.obj": {
+        ".flash.rodata": 288,
+        ".flash.text": 852,
+        "flash_total": 1140,
+        "ram_st_total": 0
+    },
+    "libesp_ringbuf.a:ringbuf.c.obj": {
+        ".flash.rodata": 97,
+        ".iram0.text": 1041,
+        "flash_total": 1138,
+        "ram_st_total": 1041
+    },
+    "libesp_system.a:clk.c.obj": {
+        ".flash.rodata": 17,
+        ".flash.text": 1064,
+        ".iram0.text": 26,
+        "flash_total": 1107,
+        "ram_st_total": 26
+    },
+    "libxtensa.a:xtensa_intr_asm.S.obj": {
+        ".dram0.data": 1024,
+        ".iram0.text": 51,
+        "flash_total": 1075,
+        "ram_st_total": 1075
+    },
+    "libesp_system.a:esp_ipc.c.obj": {
+        ".dram0.bss": 66,
+        ".dram0.data": 336,
+        ".flash.rodata": 26,
+        ".flash.text": 381,
+        ".iram0.text": 267,
+        "flash_total": 1010,
+        "ram_st_total": 669
+    },
+    "libspi_flash.a:memspi_host_driver.c.obj": {
+        ".dram0.data": 257,
+        ".iram0.text": 748,
+        "flash_total": 1005,
+        "ram_st_total": 1005
+    },
+    "libspi_flash.a:spi_flash_chip_winbond.c.obj": {
+        ".dram0.data": 140,
+        ".iram0.text": 845,
+        "flash_total": 985,
+        "ram_st_total": 985
+    },
+    "libbootloader_support.a:bootloader_flash.c.obj": {
+        ".flash.rodata": 40,
+        ".iram0.text": 924,
+        "flash_total": 964,
+        "ram_st_total": 924
+    },
+    "libheap.a:heap_caps_base.c.obj": {
+        ".flash.rodata": 62,
+        ".iram0.text": 876,
+        "flash_total": 938,
+        "ram_st_total": 876
+    },
+    "libefuse.a:esp_efuse_utility.c.obj": {
+        ".dram0.bss": 4,
+        ".flash.rodata": 141,
+        ".flash.text": 764,
+        "flash_total": 905,
+        "ram_st_total": 4
+    },
+    "libheap.a:heap_caps_init.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 1,
+        ".flash.rodata": 37,
+        ".flash.text": 866,
+        "flash_total": 904,
+        "ram_st_total": 5
+    },
+    "libesp_partition.a:partition.c.obj": {
+        ".dram0.bss": 8,
+        ".flash.rodata": 37,
+        ".flash.text": 854,
+        "flash_total": 891,
+        "ram_st_total": 8
+    },
+    "libespressif__tinyusb.a:dwc2_common.c.obj": {
+        ".flash.text": 841,
+        "flash_total": 841,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:mac_addr.c.obj": {
+        ".dram0.data": 56,
+        ".flash.rodata": 43,
+        ".flash.text": 737,
+        "flash_total": 836,
+        "ram_st_total": 56
+    },
+    "libheap.a:multi_heap.c.obj": {
+        ".dram0.data": 0,
+        ".flash.rodata": 49,
+        ".flash.text": 282,
+        ".iram0.text": 501,
+        "flash_total": 832,
+        "ram_st_total": 501
+    },
+    "libvfs.a:nullfs.c.obj": {
+        ".dram0.bss": 4,
+        ".flash.rodata": 128,
+        ".flash.text": 671,
+        "flash_total": 799,
+        "ram_st_total": 4
+    },
+    "libm.a:libm_a-sf_expm1.o": {
+        ".flash.text": 768,
+        "flash_total": 768,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_oct_flash_init.c.obj": {
+        ".dram0.bss": 8,
+        ".dram0.data": 164,
+        ".iram0.text": 584,
+        "flash_total": 748,
+        "ram_st_total": 756
+    },
+    "libhal.a:mmu_hal.c.obj": {
+        ".dram0.data": 86,
+        ".iram0.text": 656,
+        "flash_total": 742,
+        "ram_st_total": 742
+    },
+    "libc.a:libc_a-svfiprintf.o": {
+        ".flash.rodata": 472,
+        ".flash.text": 265,
+        "flash_total": 737,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:cache_err_int.c.obj": {
+        ".dram0.bss": 12,
+        ".flash.rodata": 112,
+        ".flash.text": 619,
+        "flash_total": 731,
+        "ram_st_total": 12
+    },
+    "libheap.a:heap_caps.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 4,
+        ".flash.rodata": 103,
+        ".flash.text": 225,
+        ".iram0.text": 384,
+        "flash_total": 716,
+        "ram_st_total": 392
+    },
+    "libc.a:libc_a-fseeko.o": {
+        ".flash.text": 714,
+        "flash_total": 714,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fvwrite.o": {
+        ".flash.text": 695,
+        "flash_total": 695,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:cache_utils.c.obj": {
+        ".dram0.bss": 6,
+        ".dram0.data": 4,
+        ".flash.rodata": 119,
+        ".flash.text": 100,
+        ".iram0.text": 472,
+        "flash_total": 695,
+        "ram_st_total": 482
+    },
+    "libesp_system.a:debug_helpers.c.obj": {
+        ".flash.rodata": 0,
+        ".iram0.text": 639,
+        "flash_total": 639,
+        "ram_st_total": 639
+    },
+    "libheap.a:memory_layout_utils.c.obj": {
+        ".flash.rodata": 27,
+        ".flash.text": 605,
+        "flash_total": 632,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_os_func_app.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 131,
+        ".flash.rodata": 34,
+        ".flash.text": 69,
+        ".iram0.text": 393,
+        "flash_total": 627,
+        "ram_st_total": 528
+    },
+    "libesp_hw_support.a:esp_cpu_intr.c.obj": {
+        ".flash.rodata": 534,
+        ".flash.text": 81,
+        "flash_total": 615,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:esp_flash_spi_init.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 84,
+        ".flash.rodata": 38,
+        ".flash.text": 492,
+        "flash_total": 614,
+        "ram_st_total": 88
+    },
+    "libesp_system.a:system_internal.c.obj": {
+        ".flash.rodata": 16,
+        ".iram0.text": 586,
+        "flash_total": 602,
+        "ram_st_total": 586
+    },
+    "libesp_vfs_console.a:vfs_console.c.obj": {
+        ".dram0.bss": 16,
+        ".flash.rodata": 180,
+        ".flash.text": 420,
+        "flash_total": 600,
+        "ram_st_total": 16
+    },
+    "libesp_hw_support.a:sleep_gpio.c.obj": {
+        ".flash.rodata": 8,
+        ".flash.text": 577,
+        "flash_total": 585,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:portasm.S.obj": {
+        ".iram0.text": 578,
+        "flash_total": 578,
+        "ram_st_total": 578
+    },
+    "libhal.a:systimer_hal.c.obj": {
+        ".dram0.data": 29,
+        ".iram0.text": 547,
+        "flash_total": 576,
+        "ram_st_total": 576
+    },
+    "libesp_system.a:panic_handler.c.obj": {
+        ".dram0.bss": 8,
+        ".flash.rodata": 0,
+        ".flash.text": 479,
+        ".iram0.text": 92,
+        "flash_total": 571,
+        "ram_st_total": 100
+    },
+    "libc.a:libc_a-findfp.o": {
+        ".dram0.bss": 316,
+        ".dram0.data": 12,
+        ".flash.text": 543,
+        "flash_total": 555,
+        "ram_st_total": 328
+    },
+    "libhal.a:spi_flash_hal.c.obj": {
+        ".flash.rodata": 0,
+        ".flash.text": 540,
+        "flash_total": 540,
+        "ram_st_total": 0
+    },
+    "libnewlib.a:time.c.obj": {
+        ".dram0.bss": 20,
+        ".flash.text": 537,
+        "flash_total": 537,
+        "ram_st_total": 20
+    },
+    "libfreertos.a:port_systick.c.obj": {
+        ".dram0.bss": 20,
+        ".flash.rodata": 23,
+        ".iram0.text": 494,
+        "flash_total": 517,
+        "ram_st_total": 514
+    },
+    "libespressif__tinyusb.a:usbd_control.c.obj": {
+        ".dram0.bss": 84,
+        ".flash.text": 508,
+        "flash_total": 508,
+        "ram_st_total": 84
+    },
+    "libmain.a:usb_descriptors.c.obj": {
+        ".dram0.bss": 141,
+        ".flash.rodata": 261,
+        ".flash.text": 213,
+        "flash_total": 474,
+        "ram_st_total": 141
+    },
+    "libesp_hw_support.a:rtc_module.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 24,
+        ".flash.text": 232,
+        ".iram0.text": 210,
+        "flash_total": 466,
+        "ram_st_total": 238
+    },
+    "libhal.a:clk_tree_hal.c.obj": {
+        ".flash.rodata": 54,
+        ".flash.text": 398,
+        "flash_total": 452,
+        "ram_st_total": 0
+    },
+    "libespressif__tinyusb.a:tusb.c.obj": {
+        ".dram0.bss": 8,
+        ".flash.text": 451,
+        "flash_total": 451,
+        "ram_st_total": 8
+    },
+    "liblog.a:log_binary_heap.c.obj": {
+        ".dram0.bss": 260,
+        ".flash.rodata": 24,
+        ".flash.text": 424,
+        "flash_total": 448,
+        "ram_st_total": 260
+    },
+    "libesp_system.a:crosscore_int.c.obj": {
+        ".dram0.bss": 8,
+        ".dram0.data": 8,
+        ".flash.rodata": 46,
+        ".flash.text": 138,
+        ".iram0.text": 251,
+        "flash_total": 443,
+        "ram_st_total": 267
+    },
+    "libesp_hw_support.a:rtc_sleep.c.obj": {
+        ".iram0.text": 425,
+        "flash_total": 425,
+        "ram_st_total": 425
+    },
+    "libesp_hw_support.a:sleep_modes.c.obj": {
+        ".dram0.data": 112,
+        ".flash.rodata": 32,
+        ".flash.text": 278,
+        "flash_total": 422,
+        "ram_st_total": 112
+    },
+    "libxtensa.a:xtensa_context.S.obj": {
+        ".iram0.text": 406,
+        "flash_total": 406,
+        "ram_st_total": 406
+    },
+    "libnewlib.a:newlib_init.c.obj": {
+        ".dram0.data": 156,
+        ".flash.rodata": 0,
+        ".flash.text": 248,
+        "flash_total": 404,
+        "ram_st_total": 156
+    },
+    "libesp_system.a:int_wdt.c.obj": {
+        ".dram0.bss": 9,
+        ".flash.text": 274,
+        ".iram0.text": 124,
+        "flash_total": 398,
+        "ram_st_total": 133
+    },
+    "libc.a:libc_a-fflush.o": {
+        ".flash.text": 397,
+        "flash_total": 397,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:esp_clk_tree_common.c.obj": {
+        ".dram0.bss": 8,
+        ".flash.text": 397,
+        "flash_total": 397,
+        "ram_st_total": 8
+    },
+    "libsoc.a:interrupts.c.obj": {
+        ".flash.rodata": 396,
+        "flash_total": 396,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:flash_ops.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 8,
+        ".flash.rodata": 27,
+        ".flash.text": 278,
+        ".iram0.text": 78,
+        "flash_total": 391,
+        "ram_st_total": 90
+    },
+    "libfreertos.a:app_startup.c.obj": {
+        ".flash.rodata": 32,
+        ".flash.text": 357,
+        "flash_total": 389,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_gd.c.obj": {
+        ".dram0.data": 127,
+        ".iram0.text": 250,
+        "flash_total": 377,
+        "ram_st_total": 377
+    },
+    "libesp_hw_support.a:brownout.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 47,
+        ".flash.rodata": 5,
+        ".flash.text": 81,
+        ".iram0.text": 242,
+        "flash_total": 375,
+        "ram_st_total": 293
+    },
+    "libesp_hw_support.a:esp_clk.c.obj": {
+        ".dram0.data": 9,
+        ".flash.text": 279,
+        ".iram0.text": 82,
+        "flash_total": 370,
+        "ram_st_total": 91
+    },
+    "libc.a:libc_a-locale.o": {
+        ".dram0.data": 4,
+        ".flash.rodata": 364,
+        "flash_total": 368,
+        "ram_st_total": 4
+    },
+    "libesp_system.a:startup.c.obj": {
+        ".dram0.bss": 11,
+        ".flash.rodata": 8,
+        ".flash.text": 292,
+        ".iram0.text": 65,
+        "flash_total": 365,
+        "ram_st_total": 76
+    },
+    "libm.a:libm_a-sf_tanh.o": {
+        ".flash.rodata": 12,
+        ".flash.text": 341,
+        "flash_total": 353,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:esp_clk_tree.c.obj": {
+        ".flash.rodata": 29,
+        ".flash.text": 316,
+        "flash_total": 345,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:startup_funcs.c.obj": {
+        ".flash.rodata": 80,
+        ".flash.text": 257,
+        "flash_total": 337,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:task_wdt_impl_timergroup.c.obj": {
+        ".dram0.bss": 12,
+        ".flash.text": 332,
+        "flash_total": 332,
+        "ram_st_total": 12
+    },
+    "libheap.a:memory_layout.c.obj": {
+        ".flash.rodata": 324,
+        "flash_total": 324,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:cpu.c.obj": {
+        ".dram0.data": 0,
+        ".flash.rodata": 30,
+        ".flash.text": 36,
+        ".iram0.text": 251,
+        "flash_total": 317,
+        "ram_st_total": 251
+    },
+    "libxt_hal.a:windowspill_asm.o": {
+        ".iram0.text": 311,
+        "flash_total": 311,
+        "ram_st_total": 311
+    },
+    "libnewlib.a:esp_time_impl.c.obj": {
+        ".dram0.bss": 12,
+        ".flash.text": 308,
+        "flash_total": 308,
+        "ram_st_total": 12
+    },
+    "libesp_hw_support.a:mspi_timing_config.c.obj": {
+        ".dram0.data": 70,
+        ".iram0.text": 231,
+        "flash_total": 301,
+        "ram_st_total": 301
+    },
+    "libhal.a:brownout_hal.c.obj": {
+        ".flash.text": 300,
+        "flash_total": 300,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:list.c.obj": {
+        ".iram0.text": 292,
+        "flash_total": 292,
+        "ram_st_total": 292
+    },
+    "libesp_system.a:freertos_hooks.c.obj": {
+        ".dram0.bss": 128,
+        ".dram0.data": 8,
+        ".flash.text": 235,
+        ".iram0.text": 40,
+        "flash_total": 283,
+        "ram_st_total": 176
+    },
+    "libnewlib.a:assert.c.obj": {
+        ".dram0.data": 0,
+        ".iram0.text": 281,
+        "flash_total": 281,
+        "ram_st_total": 281
+    },
+    "libhal.a:spi_flash_encrypt_hal_iram.c.obj": {
+        ".dram0.data": 36,
+        ".iram0.text": 243,
+        "flash_total": 279,
+        "ram_st_total": 279
+    },
+    "libc.a:libc_a-refill.o": {
+        ".flash.text": 277,
+        "flash_total": 277,
+        "ram_st_total": 0
+    },
+    "libhal.a:uart_hal.c.obj": {
+        ".flash.text": 271,
+        "flash_total": 271,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-ctype_.o": {
+        ".flash.rodata": 257,
+        "flash_total": 257,
+        "ram_st_total": 0
+    },
+    "libesp_rom.a:esp_rom_spiflash.c.obj": {
+        ".iram0.text": 247,
+        "flash_total": 247,
+        "ram_st_total": 247
+    },
+    "libc.a:libc_a-makebuf.o": {
+        ".flash.text": 246,
+        "flash_total": 246,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-impure.o": {
+        ".dram0.data": 244,
+        "flash_total": 244,
+        "ram_st_total": 244
+    },
+    "libesp_timer.a:esp_timer_impl_systimer.c.obj": {
+        ".dram0.bss": 12,
+        ".flash.rodata": 8,
+        ".flash.text": 210,
+        ".iram0.text": 26,
+        "flash_total": 244,
+        "ram_st_total": 38
+    },
+    "libmain.a:audio_queue.c.obj": {
+        ".flash.text": 244,
+        "flash_total": 244,
+        "ram_st_total": 0
+    },
+    "libefuse.a:esp_efuse_startup.c.obj": {
+        ".flash.rodata": 24,
+        ".flash.text": 212,
+        "flash_total": 236,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_mxic.c.obj": {
+        ".dram0.data": 129,
+        ".iram0.text": 101,
+        "flash_total": 230,
+        "ram_st_total": 230
+    },
+    "libm.a:libm_a-sf_scalbn.o": {
+        ".flash.text": 227,
+        "flash_total": 227,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_issi.c.obj": {
+        ".dram0.data": 129,
+        ".iram0.text": 96,
+        "flash_total": 225,
+        "ram_st_total": 225
+    },
+    "libesp_mm.a:esp_cache_utils.c.obj": {
+        ".dram0.data": 51,
+        ".iram0.text": 168,
+        "flash_total": 219,
+        "ram_st_total": 219
+    },
+    "libc.a:libc_a-fclose.o": {
+        ".flash.text": 213,
+        "flash_total": 213,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:mspi_timing_tuning.c.obj": {
+        ".dram0.data": 36,
+        ".iram0.text": 175,
+        "flash_total": 211,
+        "ram_st_total": 211
+    },
+    "libc.a:libc_a-fopen.o": {
+        ".flash.text": 207,
+        "flash_total": 207,
+        "ram_st_total": 0
+    },
+    "libhal.a:efuse_hal.c.obj": {
+        ".iram0.text": 206,
+        "flash_total": 206,
+        "ram_st_total": 206
+    },
+    "libm.a:libm_a-wf_pow.o": {
+        ".flash.text": 201,
+        "flash_total": 201,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-reent.o": {
+        ".flash.text": 200,
+        "flash_total": 200,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:regi2c_ctrl.c.obj": {
+        ".dram0.data": 8,
+        ".iram0.text": 191,
+        "flash_total": 199,
+        "ram_st_total": 199
+    },
+    "libhal.a:usb_wrap_hal.c.obj": {
+        ".flash.text": 198,
+        "flash_total": 198,
+        "ram_st_total": 0
+    },
+    "libsoc.a:gpio_periph.c.obj": {
+        ".flash.rodata": 196,
+        "flash_total": 196,
+        "ram_st_total": 0
+    },
+    "libapp_update.a:esp_ota_ops.c.obj": {
+        ".dram0.bss": 4,
+        ".flash.rodata": 30,
+        ".flash.text": 158,
+        "flash_total": 188,
+        "ram_st_total": 4
+    },
+    "libc.a:libc_a-stdio.o": {
+        ".flash.text": 185,
+        "flash_total": 185,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:heap_idf.c.obj": {
+        ".iram0.text": 176,
+        "flash_total": 176,
+        "ram_st_total": 176
+    },
+    "libm.a:libm_a-sf_floor.o": {
+        ".flash.text": 170,
+        "flash_total": 170,
+        "ram_st_total": 0
+    },
+    "libefuse.a:esp_efuse_api.c.obj": {
+        ".flash.text": 169,
+        "flash_total": 169,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_boya.c.obj": {
+        ".dram0.data": 129,
+        ".iram0.text": 38,
+        "flash_total": 167,
+        "ram_st_total": 167
+    },
+    "libspi_flash.a:spi_flash_chip_th.c.obj": {
+        ".dram0.data": 127,
+        ".iram0.text": 38,
+        "flash_total": 165,
+        "ram_st_total": 165
+    },
+    "libc.a:libc_a-wsetup.o": {
+        ".flash.text": 164,
+        "flash_total": 164,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:highint_hdl.S.obj": {
+        ".iram0.text": 159,
+        "flash_total": 159,
+        "ram_st_total": 159
+    },
+    "libhal.a:usb_serial_jtag_hal.c.obj": {
+        ".flash.text": 155,
+        "flash_total": 155,
+        "ram_st_total": 0
+    },
+    "libm.a:libm_a-sf_lrint.o": {
+        ".flash.rodata": 8,
+        ".flash.text": 142,
+        "flash_total": 150,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_ipc_isr_handler.S.obj": {
+        ".dram0.data": 16,
+        ".iram0.text": 131,
+        "flash_total": 147,
+        "ram_st_total": 147
+    },
+    "libesp_system.a:esp_err.c.obj": {
+        ".dram0.data": 0,
+        ".iram0.text": 145,
+        "flash_total": 145,
+        "ram_st_total": 145
+    },
+    "libnewlib.a:abort.c.obj": {
+        ".dram0.data": 0,
+        ".iram0.text": 145,
+        "flash_total": 145,
+        "ram_st_total": 145
+    },
+    "libesp_mm.a:heap_align_hw.c.obj": {
+        ".iram0.text": 143,
+        "flash_total": 143,
+        "ram_st_total": 143
+    },
+    "libesp_rom.a:esp_rom_cache_esp32s2_esp32s3.c.obj": {
+        ".iram0.text": 142,
+        "flash_total": 142,
+        "ram_st_total": 142
+    },
+    "libnewlib.a:heap.c.obj": {
+        ".iram0.text": 142,
+        "flash_total": 142,
+        "ram_st_total": 142
+    },
+    "libesp_timer.a:system_time.c.obj": {
+        ".dram0.bss": 8,
+        ".flash.rodata": 0,
+        ".flash.text": 110,
+        ".iram0.text": 31,
+        "flash_total": 141,
+        "ram_st_total": 39
+    },
+    "libesp_hw_support.a:esp_memory_utils.c.obj": {
+        ".iram0.text": 138,
+        "flash_total": 138,
+        "ram_st_total": 138
+    },
+    "libesp_mm.a:esp_cache_msync.c.obj": {
+        ".dram0.data": 32,
+        ".iram0.text": 106,
+        "flash_total": 138,
+        "ram_st_total": 138
+    },
+    "libesp_partition.a:partition_target.c.obj": {
+        ".flash.text": 136,
+        "flash_total": 136,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-flags.o": {
+        ".flash.text": 129,
+        "flash_total": 129,
+        "ram_st_total": 0
+    },
+    "libxtensa.a:xtensa_intr.c.obj": {
+        ".flash.rodata": 0,
+        ".flash.text": 99,
+        ".iram0.text": 26,
+        "flash_total": 125,
+        "ram_st_total": 26
+    },
+    "libmain.a:engine_binding.c.obj": {
+        ".dram0.bss": 1656,
+        ".flash.rodata": 0,
+        ".flash.text": 120,
+        "flash_total": 120,
+        "ram_st_total": 1656
+    },
+    "libc.a:libc_a-snprintf.o": {
+        ".flash.text": 115,
+        "flash_total": 115,
+        "ram_st_total": 0
+    },
+    "libhal.a:uart_hal_iram.c.obj": {
+        ".flash.text": 115,
+        "flash_total": 115,
+        "ram_st_total": 0
+    },
+    "liblog.a:log_timestamp.c.obj": {
+        ".dram0.bss": 4,
+        ".iram0.text": 108,
+        "flash_total": 108,
+        "ram_st_total": 112
+    },
+    "libsoc.a:usb_dwc_periph.c.obj": {
+        ".flash.rodata": 108,
+        "flash_total": 108,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:port_common.c.obj": {
+        ".flash.rodata": 30,
+        ".iram0.text": 77,
+        "flash_total": 107,
+        "ram_st_total": 77
+    },
+    "libc.a:libm_a-s_frexp.o": {
+        ".flash.text": 99,
+        "flash_total": 99,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_sqrtf.o": {
+        ".flash.text": 98,
+        "flash_total": 98,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_system.c.obj": {
+        ".dram0.bss": 20,
+        ".flash.text": 95,
+        "flash_total": 95,
+        "ram_st_total": 20
+    },
+    "libpthread.a:pthread_local_storage.c.obj": {
+        ".dram0.bss": 4,
+        ".dram0.data": 8,
+        ".flash.text": 82,
+        "flash_total": 90,
+        "ram_st_total": 12
+    },
+    "libspi_flash.a:spi_flash_os_func_noos.c.obj": {
+        ".dram0.data": 40,
+        ".iram0.text": 50,
+        "flash_total": 90,
+        "ram_st_total": 90
+    },
+    "libm.a:libm_a-math_errf.o": {
+        ".flash.text": 85,
+        "flash_total": 85,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:panic_handler_asm.S.obj": {
+        ".iram0.text": 83,
+        "flash_total": 83,
+        "ram_st_total": 83
+    },
+    "libesp_hw_support.a:esp_memprot_conv.c.obj": {
+        ".flash.text": 82,
+        "flash_total": 82,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_globals.o": {
+        ".dram0.bss": 5,
+        ".flash.rodata": 4,
+        ".flash.text": 77,
+        "flash_total": 81,
+        "ram_st_total": 5
+    },
+    "liblog.a:log_lock.c.obj": {
+        ".dram0.bss": 4,
+        ".iram0.text": 79,
+        "flash_total": 79,
+        "ram_st_total": 83
+    },
+    "libc.a:libc_a-sysopen.o": {
+        ".flash.text": 76,
+        "flash_total": 76,
+        "ram_st_total": 0
+    },
+    "libhal.a:mpu_hal.c.obj": {
+        ".flash.text": 75,
+        "flash_total": 75,
+        "ram_st_total": 0
+    },
+    "liblog.a:tag_log_level.c.obj": {
+        ".iram0.text": 75,
+        "flash_total": 75,
+        "ram_st_total": 75
+    },
+    "libesp_system.a:apb_backup_dma.c.obj": {
+        ".dram0.data": 8,
+        ".flash.text": 29,
+        ".iram0.text": 36,
+        "flash_total": 73,
+        "ram_st_total": 44
+    },
+    "liblog.a:log.c.obj": {
+        ".iram0.text": 72,
+        "flash_total": 72,
+        "ram_st_total": 72
+    },
+    "libesp_hw_support.a:cpu_region_protect.c.obj": {
+        ".flash.rodata": 20,
+        ".flash.text": 48,
+        "flash_total": 68,
+        "ram_st_total": 0
+    },
+    "libnewlib.a:stdatomic.c.obj": {
+        ".dram0.data": 8,
+        ".iram0.text": 59,
+        "flash_total": 67,
+        "ram_st_total": 67
+    },
+    "libefuse.a:esp_efuse_table.c.obj": {
+        ".dram0.data": 36,
+        ".flash.rodata": 28,
+        "flash_total": 64,
+        "ram_st_total": 36
+    },
+    "libesp_rom.a:esp_rom_efuse.c.obj": {
+        ".flash.text": 64,
+        "flash_total": 64,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:flash_brownout_hook.c.obj": {
+        ".dram0.bss": 2,
+        ".iram0.text": 62,
+        "flash_total": 62,
+        "ram_st_total": 64
+    },
+    "libesp_rom.a:esp_rom_sys.c.obj": {
+        ".dram0.data": 4,
+        ".iram0.text": 54,
+        "flash_total": 58,
+        "ram_st_total": 58
+    },
+    "libesp_system.a:esp_ipc_isr.c.obj": {
+        ".dram0.bss": 16,
+        ".dram0.data": 4,
+        ".flash.text": 35,
+        ".iram0.text": 19,
+        "flash_total": 58,
+        "ram_st_total": 39
+    },
+    "libc.a:libc_a-fwalk.o": {
+        ".flash.text": 55,
+        "flash_total": 55,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fprintf.o": {
+        ".flash.text": 52,
+        "flash_total": 52,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-printf.o": {
+        ".flash.text": 50,
+        "flash_total": 50,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sar_periph_ctrl.c.obj": {
+        ".flash.text": 50,
+        "flash_total": 50,
+        "ram_st_total": 0
+    },
+    "liblog.a:log_linked_list.c.obj": {
+        ".dram0.bss": 4,
+        ".flash.text": 49,
+        "flash_total": 49,
+        "ram_st_total": 4
+    },
+    "libnewlib.a:init.c.obj": {
+        ".flash.rodata": 16,
+        ".flash.text": 32,
+        "flash_total": 48,
+        "ram_st_total": 0
+    },
+    "libxt_hal.a:state_asm--restore_extra_nw.o": {
+        ".iram0.text": 47,
+        "flash_total": 47,
+        "ram_st_total": 47
+    },
+    "libxt_hal.a:state_asm--save_extra_nw.o": {
+        ".iram0.text": 47,
+        "flash_total": 47,
+        "ram_st_total": 47
+    },
+    "libnewlib.a:reent_init.c.obj": {
+        ".flash.text": 45,
+        "flash_total": 45,
+        "ram_st_total": 0
+    },
+    "libspi_flash.a:spi_flash_chip_drivers.c.obj": {
+        ".dram0.data": 40,
+        ".flash.text": 5,
+        "flash_total": 45,
+        "ram_st_total": 40
+    },
+    "libesp_hw_support.a:chip_info.c.obj": {
+        ".flash.text": 40,
+        "flash_total": 40,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:esp_gpio_reserve.c.obj": {
+        ".dram0.data": 8,
+        ".flash.text": 32,
+        "flash_total": 40,
+        "ram_st_total": 8
+    },
+    "libc.a:libc_a-vprintf.o": {
+        ".flash.text": 36,
+        "flash_total": 36,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-wctomb_r.o": {
+        ".flash.text": 35,
+        "flash_total": 35,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_ipc_isr_port.c.obj": {
+        ".flash.text": 35,
+        "flash_total": 35,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-vfiprintf.o": {
+        ".flash.text": 34,
+        "flash_total": 34,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-mbtowc_r.o": {
+        ".flash.text": 32,
+        "flash_total": 32,
+        "ram_st_total": 0
+    },
+    "libxt_hal.a:interrupts--intlevel.o": {
+        ".flash.rodata": 32,
+        "flash_total": 32,
+        "ram_st_total": 0
+    },
+    "libesp_driver_gpio.a:rtc_io.c.obj": {
+        ".flash.text": 30,
+        "flash_total": 30,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:systimer.c.obj": {
+        ".iram0.text": 30,
+        "flash_total": 30,
+        "ram_st_total": 30
+    },
+    "libesp_system.a:debug_helpers_asm.S.obj": {
+        ".iram0.text": 29,
+        "flash_total": 29,
+        "ram_st_total": 29
+    },
+    "libnewlib.a:syscalls.c.obj": {
+        ".flash.text": 29,
+        "flash_total": 29,
+        "ram_st_total": 0
+    },
+    "libesp_timer.a:esp_timer_init.c.obj": {
+        ".flash.rodata": 8,
+        ".flash.text": 20,
+        "flash_total": 28,
+        "ram_st_total": 0
+    },
+    "liblog.a:log_level.c.obj": {
+        ".dram0.data": 4,
+        ".flash.text": 23,
+        "flash_total": 27,
+        "ram_st_total": 4
+    },
+    "libbootloader_support.a:bootloader_flash_config_esp32s3.c.obj": {
+        ".flash.text": 26,
+        "flash_total": 26,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-sysfcntl.o": {
+        ".flash.text": 25,
+        "flash_total": 25,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-sysread.o": {
+        ".flash.text": 25,
+        "flash_total": 25,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-syswrite.o": {
+        ".flash.text": 25,
+        "flash_total": 25,
+        "ram_st_total": 0
+    },
+    "libnewlib.a:reent_syscalls.c.obj": {
+        ".flash.text": 25,
+        "flash_total": 25,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-sysgettod.o": {
+        ".flash.text": 24,
+        "flash_total": 24,
+        "ram_st_total": 0
+    },
+    "libesp_mm.a:ext_mem_layout.c.obj": {
+        ".flash.rodata": 24,
+        "flash_total": 24,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fseek.o": {
+        ".flash.text": 21,
+        "flash_total": 21,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-sysclose.o": {
+        ".flash.text": 21,
+        "flash_total": 21,
+        "ram_st_total": 0
+    },
+    "libm.a:libm_a-sf_finite.o": {
+        ".flash.text": 21,
+        "flash_total": 21,
+        "ram_st_total": 0
+    },
+    "libesp_security.a:init.c.obj": {
+        ".flash.rodata": 8,
+        ".flash.text": 12,
+        "flash_total": 20,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-localeconv.o": {
+        ".flash.text": 19,
+        "flash_total": 19,
+        "ram_st_total": 0
+    },
+    "libcxx.a:cxx_exception_stubs.cpp.obj": {
+        ".flash.text": 18,
+        "flash_total": 18,
+        "ram_st_total": 0
+    },
+    "liblog.a:util.c.obj": {
+        ".dram0.bss": 4,
+        ".iram0.text": 14,
+        "flash_total": 14,
+        "ram_st_total": 18
+    },
+    "libc.a:libc_a-errno.o": {
+        ".flash.text": 13,
+        "flash_total": 13,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:flash_encrypt.c.obj": {
+        ".iram0.text": 10,
+        "flash_total": 10,
+        "ram_st_total": 10
+    },
+    "libm.a:libm_a-sf_fabs.o": {
+        ".flash.text": 10,
+        "flash_total": 10,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_mem.c.obj": {
+        ".flash.text": 8,
+        "flash_total": 8,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_system_chip.c.obj": {
+        ".iram0.text": 8,
+        "flash_total": 8,
+        "ram_st_total": 8
+    },
+    "libspi_flash.a:spi_flash_hpm_enable.c.obj": {
+        ".iram0.text": 7,
+        "flash_total": 7,
+        "ram_st_total": 7
+    },
+    "libcxx.a:cxx_guards.cpp.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libcxx.a:cxx_init.cpp.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libesp_phy.a:phy_override.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:ubsan.c.obj": {
+        ".iram0.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 5
+    },
+    "libnewlib.a:getentropy.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libnewlib.a:pthread.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libnvs_sec_provider.a:nvs_sec_provider.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libpthread.a:pthread.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libpthread.a:pthread_cond_var.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libpthread.a:pthread_rwlock.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libpthread.a:pthread_semaphore.c.obj": {
+        ".flash.text": 5,
+        "flash_total": 5,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-environ.o": {
+        ".dram0.bss": 4,
+        ".dram0.data": 4,
+        "flash_total": 4,
+        "ram_st_total": 8
+    },
+    "libesp_hw_support.a:spi_bus_lock.c.obj": {
+        ".flash.rodata": 4,
+        "flash_total": 4,
+        "ram_st_total": 0
+    },
+    "liblog.a:log_write.c.obj": {
+        ".dram0.data": 4,
+        "flash_total": 4,
+        "ram_st_total": 4
+    },
+    "(exe):project_elf_src_esp32s3.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_common_loader.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_random_esp32s3.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_sha.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:bootloader_utility.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:esp_image_format.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libbootloader_support.a:flash_partitions.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-bzero.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-div.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fputc.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fputs.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-fwrite.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-itoa.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-memchr.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-memcmp.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-memcpy.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-memmove.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-memset.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-putc.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-puts.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-qsort.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-sprintf.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strcat.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strcmp.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strcpy.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strcspn.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strerror.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strerror_r.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strlcat.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strlcpy.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strlen.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strncmp.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strncpy.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strnlen.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strstr.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-strtol.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-u_strerr.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-utoa.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libc.a:libc_a-wbuf.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libefuse.a:esp_efuse_api_key.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libefuse.a:esp_efuse_fields.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libefuse.a:esp_efuse_rtc_calib.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_driver_spi.a:spi_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:adc_share_hw_ctrl.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:clk_ctrl_os.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:clk_utils.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:gdma.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:hw_random.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:io_mux.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sar_periph_ctrl_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sleep_console.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sleep_cpu.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sleep_event.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:sleep_modem.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_hw_support.a:spi_share_hw_ctrl.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_rom.a:esp_rom_cache_writeback_esp32s3.S.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_security.a:esp_crypto_lock.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_security.a:esp_crypto_periph_clk.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_security.a:esp_hmac.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_ipc_isr_routines.S.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_system.a:esp_system_console.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libesp_timer.a:esp_timer_impl_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:idf_additions.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libfreertos.a:stream_buffer.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_addsubdf3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_cmpdf2.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_divdf3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_divdi3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_divsf3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_fixdfsi.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_floatsidf.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_moddi3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_muldf3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_popcountsi2.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_udivdi3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libgcc.a:_umoddi3.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:adc_hal_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:aes_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:gdma_hal_ahb_v1.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:gdma_hal_top.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:gpio_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:hmac_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:rtc_cntl_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:rtc_io_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:sha_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libhal.a:touch_sens_hal.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_aes.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_aes_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_aes_dma_core.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_aes_gdma_impl.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_aes_xts.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_crypto_shared_gdma.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_mem.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_sha.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_sha1.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_sha256.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_sha512.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:esp_sha_gdma_impl.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:platform.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:platform_util.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libmbedcrypto.a:sha.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnewlib.a:random.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_api.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_encrypted_partition.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_handle_simple.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_item_hash_list.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_page.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_pagemanager.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_partition.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_partition_lookup.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_partition_manager.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_platform.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_storage.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libnvs_flash.a:nvs_types.cpp.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libsoc.a:dport_access_common.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libsoc.a:gdma_periph.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libsoc.a:spi_periph.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libsoc.a:temperature_sensor_periph.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libsoc.a:uart_periph.c.obj": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:bad_alloc.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:class_type_info.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:del_op.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:del_ops.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:del_opv.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_catch.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_exception.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_term_handler.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_terminate.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:eh_unex_handler.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:new_handler.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:new_op.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:new_opv.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:new_opvnt.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:si_class_type_info.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libstdc++.a:tinfo.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    },
+    "libxt_hal.a:int_asm--set_intclear.o": {
+        "flash_total": 0,
+        "ram_st_total": 0
+    }
+}

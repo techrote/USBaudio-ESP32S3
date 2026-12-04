@@ -1,0 +1,106 @@
+{
+  "schema": "techrote.tts-target-build-receipt/v1",
+  "disposition": "PASS_BUILD_ONLY",
+  "physicalExecution": "NOT-RUN",
+  "profile": "lpc-speak-float",
+  "engine": "lpc-speak",
+  "tanhImplementation": "float",
+  "generatedUtc": "2026-12-03T06:27:58.3760884Z",
+  "source": {
+    "candidateCommit": "40626e2adf9e8c58db4c3e81929655ced5bfd1eb",
+    "referenceCommit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+    "candidateInputs": {
+      "research/tts-target-optimization-001/.gitignore": "902666304eafd445d855b2e05e22882397221aeb2c6661313dd41fa38c9489cc",
+      "research/tts-target-optimization-001/firmware/CMakeLists.txt": "68379b9dbda8b8667051f96f7623c41bfa8632ea658f0d32849fb3cf34d5910e",
+      "research/tts-target-optimization-001/firmware/sdkconfig.defaults": "ab1b838bd01256bdc8963a14bd8a9c9d54bf91c6bc8b80b438a9941136977d4d",
+      "research/tts-target-optimization-001/firmware/dependencies.lock": "cb42493d38f477d268d3dd259c5cb9b3ce4b7a53fd9012fa514ddee1cc6c092c",
+      "research/tts-target-optimization-001/firmware/main/CMakeLists.txt": "e1e6b69823d8a84dc68845523147524a4755f0b999d3c24a06ce17e0c1474c8b",
+      "research/tts-target-optimization-001/firmware/main/engine_binding.c": "4943865d70d98981cc9ad61a6bb61117069afb4ea4ec9d2a034e2aaef529a462",
+      "research/tts-target-optimization-001/firmware/main/engine_binding_path.h.in": "0d1f72ac3585fde6850635a46c815e142e81693e4f417b51399ee52bbbfbf6a5",
+      "research/tts-target-optimization-001/firmware/main/idf_component.yml": "8b33863b7c6dac0f67eb6399b0889f30de8d6b1d8ff8ffe6c0e5462659bab735",
+      "research/tts-target-optimization-001/firmware/tools/build_target_profiles.ps1": "f6e1a988cc3a64876f6e7c696f551d9bdd425872b263d2c444f9567ef05bebe4"
+    },
+    "referenceInputs": {
+      "specimens/tts/TTS-02-lpc-speak/firmware/main/engine_binding.c": "2c2e73b2b72f196e4b89da61285c83f9007c1ed123bb0192a2dce1b8832b204d",
+      "specimens/tts/TTS-02-lpc-speak/lpc_speak.c": "2a2f3eb732295e2defcf588d3ac0b4deba319383c19b242ae25ef09c9891af1e",
+      "specimens/tts/TTS-02-lpc-speak/lpc_speak.h": "11b426800863af3895317ff9edfb7e76d1d1f8b39376afaf94791be74de225e5",
+      "specimens/tts/TTS-02-lpc-speak/tests/test_lpc.c": "bc50ef476d1918b4339b958d7bc45b5d0ae06e4c691353c24d788a750ec8a2bc",
+      "support/tts-frontend/tts_frontend.c": "d5848be21e8e1339620248e99f761be555334e29046a853ad48fbb8bc55ece38",
+      "support/tts-frontend/tts_frontend.h": "c552afdba1a1a6db99fe23f66b9fc3f9947c0956983ad47a436ff657fa0e4083",
+      "support/tts-uac-cdc/adapter.c": "98a5142b8aa853235faa36364cafd76e2f09972c57b0afcab2c6abbd6b040a5d",
+      "support/tts-uac-cdc/audio_queue.c": "bd63873b3d0f8db1a48284ac19956d9316634d9750d99f8d6df27f42d1cb620b",
+      "support/tts-uac-cdc/audio_queue.h": "5e1906d41428325c4bc668e9c4116a0b0394262212e691f78eebc660f2672353",
+      "support/tts-uac-cdc/component.cmake": "1377a2723772f0b50478973baee4e081c2aca14c29b5c5d5425eed83d5804d4f",
+      "support/tts-uac-cdc/engine_binding.h": "dff8269105c86320e47955df764a0bec16d202e611c29630907f4f8f49b10767",
+      "support/tts-uac-cdc/transport_core.c": "47dd131ee7ff7e5118e4bba09299d264827fb443ff9995fd4b9522dbc0b24804",
+      "support/tts-uac-cdc/transport_core.h": "b19dc4964afcecbb30fcff6472f7ff9b75034f66a45713f2f3a678aa77549ff3",
+      "support/tts-uac-cdc/tusb_config.h": "2e21db01a4c1467adfc53b125197bc179ef90f9a5e76d18f13fccde33a6b3f7e",
+      "support/tts-uac-cdc/usb_descriptors.c": "3e7f55c5471fe70bb7de2f732951b031bdc8a0e99497be261edf843446b6f36b"
+    }
+  },
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "tinyusbVersion": "0.19.0~3",
+    "tinyusbComponentHash": "a40b7f67df6ac254a4afd96c6401cc56f2059ae747d6d7e66b568bca53ad0edc"
+  },
+  "optimizationLinkProof": {
+    "linkWrapOption": false,
+    "wrapperSymbol": false,
+    "q15TableSymbol": false,
+    "wrapperUsesQ15Table": false,
+    "q15TableBytes": null,
+    "engineTanhRelocation": true
+  },
+  "sizes": {
+    "idfReportedImageBytes": 236199,
+    "applicationPartitionBytes": 1048576,
+    "flashCodeBytes": 122876,
+    "flashDataBytes": 46464,
+    "diramUsedBytes": 73795,
+    "diramFreeBytes": 267965,
+    "diramTotalBytes": 341760,
+    "iramUsedBytes": 16384,
+    "iramFreeBytes": 0,
+    "iramTotalBytes": 16384
+  },
+  "artifacts": {
+    "application": {
+      "bytes": 236320,
+      "sha256": "3d7094714e2470d43412ea143dd33260d74e8edb6151983fb64fa904b053c674"
+    },
+    "bootloader": {
+      "bytes": 20464,
+      "sha256": "fae02dbc625e4d8a0908eff32b6f1f29b7d7b1a22f3b95835e64cf94ff07e965"
+    },
+    "partitionTable": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "elf": {
+      "bytes": 4556744,
+      "sha256": "79cf26509740ede530125cd996e7d125e28b3d21eb568cd47b8107116cc55c71"
+    },
+    "map": {
+      "bytes": 3150805,
+      "sha256": "aba74688943b6e7b72bcba5c414186755b3090c49dadc8afdc3708d09bc21196"
+    },
+    "sdkconfig": {
+      "bytes": 76481,
+      "sha256": "2581384f38cb4fa33a73be32f23a6c0df6cf8746863f79284b5cf2e590c06445"
+    },
+    "sdkconfigHeader": {
+      "bytes": 50493,
+      "sha256": "12d0c866f757d70a6557d738f586e1cd7883fa3a3ff15f0632ec7b5afb3930ba"
+    },
+    "sizeReport": {
+      "bytes": 4346,
+      "sha256": "15589b1ad73cb8dae5cc6a8038b79b4d275a58a36f330d15285c593e15861a72"
+    },
+    "componentSizeReport": {
+      "bytes": 44608,
+      "sha256": "7710284732cb2d93cd1acc13a874b8fae1457de918ce4a4c9995d194f1a78454"
+    }
+  }
+}

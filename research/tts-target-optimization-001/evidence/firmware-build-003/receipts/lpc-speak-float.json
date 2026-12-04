@@ -1,0 +1,77 @@
+{
+  "artifacts": {
+    "bootloader.bin": {
+      "bytes": 20416,
+      "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+    },
+    "build.log": {
+      "bytes": 140311,
+      "sha256": "79627beee8f9e640c92440d79908427808fb220bc29b685159730d662ec37822"
+    },
+    "build.ninja": {
+      "bytes": 14836057,
+      "sha256": "84041f8bbbac44ade20fc3570e5821f0853ea0277fb17af4416b345d0feb0abb"
+    },
+    "partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "bytes": 73927,
+      "sha256": "e0a024e58defdf7f00ad00af21aa5213c433be8f279076251322073ba1559b09"
+    },
+    "sdkconfig.h": {
+      "bytes": 49451,
+      "sha256": "c271e2f82a3e33af87a60e25eef0294d1ad7b204f4796fae7b2fe6e17a3c0beb"
+    },
+    "size-components.txt": {
+      "bytes": 13046,
+      "sha256": "e163aba31b29605d3474cfefbbd1a3c77e9fcdbdda13e4d7c47dc964c5204e04"
+    },
+    "size.txt": {
+      "bytes": 4532,
+      "sha256": "26adeca0e531dc0f029186feed3caf270c1ee2ad3bae0cb78c8cd0bc6f3fa831"
+    },
+    "tts_target_optimization_float.bin": {
+      "bytes": 237728,
+      "sha256": "f294068704a865ed630f4aec399c8f9d461891cde58aee451c286eb074c56eb1"
+    },
+    "tts_target_optimization_float.elf": {
+      "bytes": 4486936,
+      "sha256": "7a8c6fc96e1b670194351e088fd04acfccf19728d1c10d0ff5a650cf075a2bb4"
+    },
+    "tts_target_optimization_float.map": {
+      "bytes": 3099529,
+      "sha256": "5dd904b4ca699c21bd7373d1a92b1a9f54275a8970799d9edda7108c75163b0f"
+    },
+    "usb-descriptor-proof.json": {
+      "bytes": 332,
+      "sha256": "6f678f3242652c3b8f68b20824a6ead0529ad528a3da8daf55667e89b9bc3389"
+    }
+  },
+  "engine": "lpc-speak",
+  "linkProof": {
+    "engineTanhRelocation": true,
+    "q15TableSymbol": false,
+    "wrapLinkOption": false,
+    "wrapperDisassemblyPresent": false,
+    "wrapperSymbol": false,
+    "wrapperUsesQ15Table": false
+  },
+  "physicalExecution": "NOT-RUN",
+  "profile": "lpc-speak-float",
+  "schema": "techrote.tts-target-ci-receipt/v1",
+  "source": {
+    "candidateCommit": "691733f39071a708abb9907e31c5a79144c3935b",
+    "referenceCommit": "56f01b9a0a1a11b73469cc58bc196d736e70adf3"
+  },
+  "sourceDateEpoch": 1796306379,
+  "status": "PASS_BUILD_ONLY",
+  "tanhImplementation": "float",
+  "toolchain": {
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "espIdfVersion": "ESP-IDF v5.5.6",
+    "xtensaCompiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "xtensaCompilerSha256": "004e294577ab054218508eaba90f92f9c2d504217ba6b78ecbd1d81f58f6ae73"
+  }
+}

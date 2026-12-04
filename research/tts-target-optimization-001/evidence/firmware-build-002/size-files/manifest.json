@@ -1,0 +1,82 @@
+{
+  "schema": "techrote.tts-target-size-files-manifest/v1",
+  "candidateCommit": "80f4943e990138e98be3a89d5d8980da39f9ec30",
+  "referenceCommit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+  "target": "esp32s3",
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "espIdfSizeVersion": "1.8.0"
+  },
+  "resourceTelemetryUnitBasis": {
+    "sdkconfigSha256": "40AB0579B4D6F4785B3527AC43A78CA7712B2BF3EEC4BA63DEBD44C82EE0EFB2",
+    "freertosOptions": [
+      "# CONFIG_FREERTOS_SMP is not set",
+      "# CONFIG_FREERTOS_UNICORE is not set",
+      "CONFIG_FREERTOS_HZ=1000"
+    ],
+    "selectedHeader": {
+      "path": "components/freertos/FreeRTOS-Kernel/include/freertos/task.h",
+      "sha256": "E5D2DD8CD12A077E42C2B3EB5E07D97AC9657591EFB2AF759DD99672C54436FA",
+      "api": "uxTaskGetStackHighWaterMark",
+      "documentedUnit": "bytes",
+      "documentationLines": "1490-1513"
+    },
+    "appliesToProfiles": [
+      "microvox-float",
+      "microvox-q15",
+      "lpc-speak-float",
+      "lpc-speak-q15"
+    ],
+    "scope": "The stack unit statement is bound to the pinned ESP-IDF source header and generated sdkconfig used by these four builds. Recheck if the ESP-IDF or FreeRTOS configuration changes."
+  },
+  "command": "python -m esp_idf_size --files --format json --target esp32s3 <map> --output-file <output>",
+  "diffCommand": "python -m esp_idf_size --files --format json --target esp32s3 --diff <float.map> <q15.map> --output-file <output>",
+  "diffDirection": "current=q15, reference=float, diff=current-reference",
+  "maps": {
+    "microvox-float": {
+      "bytes": 3189762,
+      "sha256": "19c772c1b765656a15140c3766a0aad4b91e2a6baf3bacdb8fb62c8fb3c8f8e4"
+    },
+    "microvox-q15": {
+      "bytes": 3180819,
+      "sha256": "6839fd81bc3d63a5f99d6f7ceb6cb46241b7e0a60913f3f3e9c14b9fbf6dc5d4"
+    },
+    "lpc-speak-float": {
+      "bytes": 3150845,
+      "sha256": "0d3779dafb2726d8f36a7b84b1a6a99873ec121ece83d800c519e8f435c2fc82"
+    },
+    "lpc-speak-q15": {
+      "bytes": 3141901,
+      "sha256": "17c71e7ddea58a5ea7389b447eb34a662dafef079a2bb938f21a49f34ee20b9e"
+    }
+  },
+  "outputs": {
+    "lpc-speak-float-vs-q15-diff.json": {
+      "bytes": 184342,
+      "sha256": "7509afe47520d7625c1f4347aa01782420f81f3e79dba545b7e53a3165211af1"
+    },
+    "lpc-speak-float.json": {
+      "bytes": 53597,
+      "sha256": "53a6a2a7beb8addd030468996c56ea03d92fa9d3775f75709c543e28687e570f"
+    },
+    "lpc-speak-q15.json": {
+      "bytes": 53478,
+      "sha256": "0381f02ce24a269fa19cc4332981795b4ba24fc08c011829f47044ca35e33a5c"
+    },
+    "microvox-float-vs-q15-diff.json": {
+      "bytes": 187596,
+      "sha256": "bb75fc7b140464d03a973796699fef2546609d9513ea1dce0e1918636bac2c3a"
+    },
+    "microvox-float.json": {
+      "bytes": 54541,
+      "sha256": "6cc1d35e3deafdea045fc312ed1cdcce59f6acbfda6a85506bed16eaed7c017b"
+    },
+    "microvox-q15.json": {
+      "bytes": 54422,
+      "sha256": "f2af343bebcb21825a348ae6c28293f85355fffe079d62db947288bd321c3058"
+    }
+  },
+  "scope": "Static map-file object attribution only; no runtime or target execution evidence.",
+  "serialization": "UTF-8 JSON, LF line endings, exactly one final LF; esp_idf_size output normalized for stable text diffs."
+}

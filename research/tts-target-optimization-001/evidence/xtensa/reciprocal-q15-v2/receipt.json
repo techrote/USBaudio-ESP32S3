@@ -1,0 +1,80 @@
+{
+  "build_script": {
+    "path": "tools/build_xtensa_tanh.py",
+    "sha256": "9c2c20b20e3bf727c5ae4c0a618d9299692cae65e6083b5e2f3ddddf27775f00"
+  },
+  "codegen_check": {
+    "objdump": "xtensa-esp32s3-elf-objdump.exe",
+    "relocations_sha256": "2d7ece2eb4c4154e455506326be47a162503502c7dc395dace4b2a82048b299e",
+    "software_float_division_helper": "__divsf3",
+    "software_float_division_helper_found": false
+  },
+  "command": [
+    "xtensa-esp32s3-elf-gcc.exe",
+    "-std=c11",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fno-builtin-tanhf",
+    "-c",
+    "research/tts-target-optimization-001/tanh_q15.c",
+    "-I",
+    "research/tts-target-optimization-001",
+    "-o",
+    "<object-output>"
+  ],
+  "created_utc": "2026-12-03T05:39:18.140949+00:00",
+  "evidence_class": "BUILD-REPORTED",
+  "firmware_integration": "NOT-RUN",
+  "object": {
+    "bytes": 3300,
+    "name": "tanh_q15_esp32s3.o",
+    "q15_table_bytes": 1026,
+    "sections_bytes": {
+      ".bss": 0,
+      ".comment": 48,
+      ".data": 0,
+      ".literal": 64,
+      ".rodata": 1026,
+      ".text": 256,
+      ".xt.lit": 8,
+      ".xt.prop": 156,
+      ".xtensa.info": 56
+    },
+    "sha256": "9386d96b66065c8389816966da8460fc7f77ade9d32347f616e95fe8088ea1f6"
+  },
+  "physical_audio": "NOT-RUN",
+  "schema": "techrote.usbaudio.tts-target-opt.xtensa-kernel-build.v1",
+  "scope": "Single-kernel ESP32-S3 Xtensa object compilation only. This is not a complete TTS firmware build, target execution, cycle timing, UAC streaming, or physical qualification.",
+  "source": {
+    "harness_commit": "97329f8dcc24556613659f6cfe984291b8ef81e6",
+    "inputs": {
+      "header": {
+        "path": "tanh_q15.h",
+        "sha256": "9a1cc39a8378196e7604ac1cd746396da5f9df00926207eadcf8d677e7eda2f3"
+      },
+      "source": {
+        "path": "tanh_q15.c",
+        "sha256": "d047e303a8f37eabd30d23f778a2fddd42539a6da6331cd30e7fb4043b44239b"
+      },
+      "table": {
+        "path": "tanh_q15_table.inc",
+        "sha256": "9cbeb4b9994d5d9ca7e1b74a1164ab499c90912e9b5b35a5133e818bd03cb2cb"
+      }
+    },
+    "pinned_tts_reference_commit": "beb2ec2848fc8a38d6114e6a23272c74b08365f1",
+    "repository": "https://github.com/techrote/USBaudio-ESP32S3"
+  },
+  "status": "PASS_BUILD_ONLY",
+  "target_execution": "NOT-RUN",
+  "toolchain": {
+    "compiler": "xtensa-esp32s3-elf-gcc.exe",
+    "compiler_version": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "idf_version": "5.5.6",
+    "optimization": "-O3",
+    "target": "esp32s3"
+  },
+  "usb_uac": "NOT-RUN"
+}
