@@ -52,10 +52,15 @@ jobs:
             sdkconfig: sdkconfig.perf-control
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults
             mic_interval_ms: 1
+          - profile: perf-report3
+            build_dir: build-perf-report3
+            sdkconfig: sdkconfig.perf-report3
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults
+            mic_interval_ms: 1
           - profile: perf
             build_dir: build-perf
             sdkconfig: sdkconfig.perf
-            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults;sdkconfig.callback-interval-metrics.defaults
             mic_interval_ms: 1
           - profile: syn-r1
             build_dir: build-syn-r1
@@ -110,15 +115,20 @@ jobs:
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$SDKCONFIG_PATH"
           case "$PROFILE" in
-            perf-control|perf)
+            perf-control|perf-report3|perf)
               grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y' "$SDKCONFIG_PATH"
               grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240' "$SDKCONFIG_PATH"
               grep -Fx '# CONFIG_PM_ENABLE is not set' "$SDKCONFIG_PATH"
               grep -Fx 'CONFIG_UAC_MIC_TASK_CORE=1' "$SDKCONFIG_PATH"
-              if [ "$PROFILE" = perf ]; then
+              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-report3 ]; then
                 grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
               else
                 ! grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              if [ "$PROFILE" = perf ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
               fi
               ;;
             syn-r1) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R1=y' "$SDKCONFIG_PATH" ;;
@@ -142,6 +152,8 @@ jobs:
             2>&1 | tee evidence/usb-phy-result-patch.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" build 2>&1 | tee evidence/build.log
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size 2>&1 | tee evidence/size.txt
+          idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" size --format json --output-file "$GITHUB_WORKSPACE/evidence/size.json" 2>&1 | tee evidence/size-json.log
+          python -m json.tool evidence/size.json >/dev/null
 
       - name: Validate descriptors from the built ELF and write build receipt
         shell: bash
@@ -194,6 +206,11 @@ jobs:
               "espIdfCommit": Path("evidence/idf-commit.txt").read_text().strip(),
               "xtensaToolchainVersion": Path("evidence/xtensa-toolchain-version.txt").read_text().splitlines()[0],
               "esptoolVersion": Path("evidence/esptool-version.txt").read_text().strip(),
+              "staticSizeReport": {
+                  "format": "idf.py size --format json",
+                  "sizeBytes": Path("evidence/size.json").stat().st_size,
+                  "sha256": hashlib.sha256(Path("evidence/size.json").read_bytes()).hexdigest(),
+              },
               "artifacts": {
                   p.name: {
                       "sizeBytes": p.stat().st_size,
@@ -262,6 +279,40 @@ jobs:
           name: trn01-hosted-native-tests-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
+
+  static-footprint:
+    name: Matched static footprint comparison for Reports 3 and 4
+    needs: firmware-build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          pattern: trn01-hosted-firmware-perf*-${{ github.run_id }}
+          path: artifacts
+          merge-multiple: false
+
+      - name: Validate matched profiles and compare linker size reports
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p evidence
+          python "$SPECIMEN/evidence/test-profile-footprints.py" | tee evidence/profile-footprint-tests.json
+          python "$SPECIMEN/evidence/compare-profile-footprints.py" \
+            --artifact-root artifacts \
+            --run-id "$GITHUB_RUN_ID" \
+            --out evidence/static-footprint-comparison.json
+
+      - name: Upload static footprint comparison
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trn01-static-footprint-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
 
   windows-utility:
     name: Locked Windows utility build and offline self-check

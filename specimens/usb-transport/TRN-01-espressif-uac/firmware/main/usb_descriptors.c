@@ -50,7 +50,7 @@ enum {
 #define EPNUM_HID_IN        0x83
 #define HID_REPORT_IN_LEN   48
 #define HID_REPORT_OUT_LEN  8
-#if CONFIG_TRN01_CALLBACK_METRICS
+#if CONFIG_TRN01_CALLBACK_METRICS || CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 #define HID_REPORT_PERF_LEN 60
 #endif
 
@@ -96,10 +96,12 @@ static uint8_t const hid_report_desc[] = {
     0x09, 0x12,                   // Usage (callback performance)
     0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
     0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     0x85, 0x04,                   // Report ID 4: callback interarrival snapshot
     0x09, 0x13,                   // Usage (callback interarrival)
     0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
     0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+#endif
 #endif
     0xC0,                         // End Collection
 };

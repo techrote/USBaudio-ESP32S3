@@ -1,16 +1,25 @@
 #include "trn01_callback_metrics.h"
 
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
+
 #include <limits.h>
 #include <string.h>
 
+#if CONFIG_TRN01_CALLBACK_METRICS
 const uint16_t trn01_callback_utilization_upper_permille[TRN01_CALLBACK_METRIC_BUCKETS] = {
     100u, 250u, 500u, 750u, 1000u, 1500u, 2000u, UINT16_MAX,
 };
+#endif
 
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 const uint16_t trn01_callback_interval_upper_permille[TRN01_CALLBACK_INTERVAL_BUCKETS] = {
     750u, 900u, 975u, 1025u, 1100u, 1500u, 2000u, UINT16_MAX,
 };
+#endif
 
+#if CONFIG_TRN01_CALLBACK_METRICS || CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 static void put_u16_le(uint8_t *output, uint16_t value)
 {
     output[0] = (uint8_t)value;
@@ -24,7 +33,9 @@ static void put_u32_le(uint8_t *output, uint32_t value)
     output[2] = (uint8_t)(value >> 16);
     output[3] = (uint8_t)(value >> 24);
 }
+#endif
 
+#if CONFIG_TRN01_CALLBACK_METRICS
 static uint32_t saturating_add_u32(trn01_callback_metrics_t *metrics,
                                    uint32_t value, uint32_t increment)
 {
@@ -39,7 +50,9 @@ static uint16_t clamp_u16(uint64_t value)
 {
     return value > UINT16_MAX ? UINT16_MAX : (uint16_t)value;
 }
+#endif
 
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 static uint32_t saturating_interval_add(trn01_callback_interval_metrics_t *metrics,
                                         uint32_t value, uint32_t increment)
 {
@@ -49,7 +62,9 @@ static uint32_t saturating_interval_add(trn01_callback_interval_metrics_t *metri
     }
     return value + increment;
 }
+#endif
 
+#if CONFIG_TRN01_CALLBACK_METRICS
 void trn01_callback_metrics_init(trn01_callback_metrics_t *metrics,
                                 uint32_t sample_rate_hz, uint32_t cpu_mhz)
 {
@@ -171,6 +186,14 @@ size_t trn01_callback_metrics_encode(const trn01_callback_metrics_t *metrics,
     return TRN01_CALLBACK_METRIC_REPORT_BYTES;
 }
 
+bool trn01_callback_metrics_generation_matches(uint32_t generation_at_start,
+                                               uint32_t generation_now)
+{
+    return generation_at_start == generation_now;
+}
+#endif
+
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 void trn01_callback_interval_metrics_init(trn01_callback_interval_metrics_t *metrics,
                                           uint32_t sample_rate_hz, uint32_t cpu_mhz,
                                           uint32_t nominal_interval_us)
@@ -210,12 +233,6 @@ void trn01_callback_interval_metrics_reset(trn01_callback_interval_metrics_t *me
     const uint32_t nominal_interval_us = metrics->nominal_interval_us;
     trn01_callback_interval_metrics_init(metrics, sample_rate_hz, cpu_mhz,
                                          nominal_interval_us);
-}
-
-bool trn01_callback_metrics_generation_matches(uint32_t generation_at_start,
-                                               uint32_t generation_now)
-{
-    return generation_at_start == generation_now;
 }
 
 void trn01_callback_interval_metrics_record_start(trn01_callback_interval_metrics_t *metrics,
@@ -307,3 +324,4 @@ size_t trn01_callback_interval_metrics_encode(const trn01_callback_interval_metr
     }
     return TRN01_CALLBACK_INTERVAL_REPORT_BYTES;
 }
+#endif

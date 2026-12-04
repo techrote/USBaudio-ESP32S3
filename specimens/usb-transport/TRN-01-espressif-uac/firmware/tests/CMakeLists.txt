@@ -26,6 +26,9 @@ add_executable(trn01_callback_metrics_test
     callback_metrics_test.c
     "${FIRMWARE_ROOT}/main/trn01_callback_metrics.c")
 target_include_directories(trn01_callback_metrics_test PRIVATE "${FIRMWARE_ROOT}/main")
+target_compile_definitions(trn01_callback_metrics_test PRIVATE
+    CONFIG_TRN01_CALLBACK_METRICS=1
+    CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=1)
 if(NOT MSVC)
     target_compile_options(trn01_audio_core_test PRIVATE -Wall -Wextra -Werror)
     target_link_libraries(trn01_audio_core_test PRIVATE m)

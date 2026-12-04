@@ -34,6 +34,7 @@ cmd /d /c build.cmd baseline
 cmd /d /c build.cmd mic-1ms
 cmd /d /c build.cmd phy-diag
 cmd /d /c build.cmd perf-control
+cmd /d /c build.cmd perf-report3
 cmd /d /c build.cmd perf
 cmd /d /c build.cmd syn-r1
 cmd /d /c build.cmd syn-r2
@@ -48,7 +49,7 @@ Hosted IDF CI builds each renderer as a separate profile and checks the active K
 
 ## Callback-budget diagnostic profile
 
-The `perf-control` and `perf` profiles share the 48 kHz stereo PCM16 transport, 1 ms capture callback, microphone task pinned to core 1, fixed 240 MHz CPU clock and disabled power management. `perf-control` leaves timing collection off; `perf` enables HID Feature report 3 for elapsed PCM-processing cycles, processed frames, deadline misses and a bounded service-budget histogram, plus optional report 4 for callback-entry interarrival timing. This matched pair exposes any continuity change caused by measurement instrumentation. The Windows utility reads these reports with `trn01-uac perf --hid-id <exact HID path>`. Resetting HID counters also clears both timing snapshots. Cross-core callback samples are excluded and flagged because the ESP32-S3 cycle counter is core-local. Report 3's elapsed cycles include interrupt and higher-priority preemption, so they are not exclusive CPU time. Its additional callback-to-metrics-lock-entry observation includes lock acquisition delay and preemption but stops before counter and histogram updates. Deadline classification therefore uses a lower-bound service estimate that excludes the rest of metrics collection and callback return. Service utilization is rounded up to the next whole permille, so any positive overrun is reported above the `<=1000` bin instead of being truncated into it. Both reports saturate wire-format fields and set a flag; the host returns INCONCLUSIVE for saturation and withholds affected percentiles. No host or physical timing measurements are claimed.
+The `perf-control`, `perf-report3` and `perf` profiles share the 48 kHz stereo PCM16 transport, 1 ms capture callback, microphone task pinned to core 1, fixed 240 MHz CPU clock and disabled power management. They form a matched build ladder: `perf-control` disables telemetry, `perf-report3` enables only HID Feature report 3, and `perf` enables both report 3 and report 4. Hosted CI checks that their effective `sdkconfig` values match except for those two telemetry switches, validates each compiled HID Feature layout, and compares the exact application, ELF and ESP-IDF static size reports. The resulting machine-readable comparison attributes Report 3's linked footprint against the control and Report 4's incremental linked footprint against Report 3. It measures static image/link-map size only; it does not measure runtime CPU cost, USB delivery or streaming continuity. The Windows utility reads reports 3/4 with `trn01-uac perf --hid-id <exact HID path>`. Resetting HID counters clears both timing snapshots. Cross-core callback samples are excluded and flagged because the ESP32-S3 cycle counter is core-local. Report 3's elapsed cycles include interrupt and higher-priority preemption, so they are not exclusive CPU time. Its additional callback-to-metrics-lock-entry observation includes lock acquisition delay and preemption but stops before counter and histogram updates. Deadline classification therefore uses a lower-bound service estimate that excludes the rest of metrics collection and callback return. Service utilization is rounded up to the next whole permille, so any positive overrun is reported above the `<=1000` bin instead of being truncated into it. Both reports saturate wire-format fields and set a flag; the host returns INCONCLUSIVE for saturation and withholds affected percentiles. No host or physical timing measurements are claimed.
 
 ### HID Feature report 4: protocol v1
 
@@ -77,7 +78,9 @@ Both `perf` and `perf-control` were rebuilt from a staged local source snapshot 
 
 Focused callback-metrics CTest passed in Debug and Release; the Release target explicitly undefines `NDEBUG`, keeping its assertion-based checks active. The Windows utility Release build and offline `self-check` passed with 0 warnings and 0 errors. A broader local MSVC native-suite build still fails in the existing `audio_core` target on `vcruntime_c11_stdatomic.h`; the focused callback-metrics target builds and passes. No physical board or serial port was accessed. Physical callback overhead, on-wire delivery, Windows streaming and continuity under this instrumentation remain NOT-RUN.
 
-#### Rebuilt local profile comparison
+#### Historical rebuilt local profile comparison
+
+The following local receipt predates the Report 3-only build profile. Its `perf` versus `perf-control` size delta combines Reports 3 and 4 and cannot be used to attribute Report 4 alone. The exact-source hosted workflow now emits the separate three-profile comparison artifact described above.
 
 The local `perf` and telemetry-disabled `perf-control` v2 artifacts have these software build identities:
 

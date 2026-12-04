@@ -176,12 +176,12 @@ def main() -> int:
     parser.add_argument("--firmware-image", type=Path)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--source-commit")
-    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag", "perf-control", "perf", "syn-r1", "syn-r2", "syn-r3"), default="baseline")
+    parser.add_argument("--profile", choices=("baseline", "mic-1ms", "phy-diag", "perf-control", "perf-report3", "perf", "syn-r1", "syn-r2", "syn-r3"), default="baseline")
     parser.add_argument("--mic-interval-ms", type=int, choices=(1, 10))
     parser.add_argument("--sdkconfig", type=Path)
     args = parser.parse_args()
 
-    expected_interval_ms = 1 if args.profile in ("mic-1ms", "phy-diag", "perf-control", "perf") else 10
+    expected_interval_ms = 1 if args.profile in ("mic-1ms", "phy-diag", "perf-control", "perf-report3", "perf") else 10
     mic_interval_ms = args.mic_interval_ms if args.mic_interval_ms is not None else expected_interval_ms
     if mic_interval_ms != expected_interval_ms:
         raise ValueError(f"Profile {args.profile} requires MIC_INTERVAL_MS={expected_interval_ms}, got {mic_interval_ms}")
@@ -189,6 +189,7 @@ def main() -> int:
     sdkconfig_sha256 = None
     sdkconfig_normalized_sha256 = None
     performance_profile_config_valid: bool | None = None
+    interval_metrics_profile_config_valid: bool | None = None
     if sdkconfig_path is not None:
         config_text = sdkconfig_path.read_text(encoding="utf-8")
         config_lines = [line.strip() for line in config_text.splitlines()
@@ -197,7 +198,9 @@ def main() -> int:
         if config_lines != [expected_line]:
             raise ValueError(f"Effective sdkconfig does not match profile: expected exactly {expected_line}, got {config_lines}")
         metrics_enabled = "CONFIG_TRN01_CALLBACK_METRICS=y" in config_text.splitlines()
-        if args.profile in ("perf-control", "perf"):
+        interval_metrics_enabled = "CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y" in config_text.splitlines()
+        performance_profiles = ("perf-control", "perf-report3", "perf")
+        if args.profile in performance_profiles:
             required_lines = (
                 "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y",
                 "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240",
@@ -207,16 +210,19 @@ def main() -> int:
             missing = [line for line in required_lines if line not in config_text.splitlines()]
             if missing:
                 raise ValueError(f"Performance profile sdkconfig is missing required settings: {missing}")
-            if args.profile == "perf" and not metrics_enabled:
-                raise ValueError("Perf profile sdkconfig must enable callback metrics")
-            if args.profile == "perf-control" and metrics_enabled:
-                raise ValueError("Perf-control profile sdkconfig must leave callback metrics disabled")
+            expected_metrics_enabled = args.profile in ("perf-report3", "perf")
+            expected_interval_metrics_enabled = args.profile == "perf"
+            if metrics_enabled != expected_metrics_enabled:
+                raise ValueError(f"Profile {args.profile} has unexpected Report 3 callback metrics setting")
+            if interval_metrics_enabled != expected_interval_metrics_enabled:
+                raise ValueError(f"Profile {args.profile} has unexpected Report 4 callback interval metrics setting")
             performance_profile_config_valid = True
-        elif metrics_enabled:
-            raise ValueError("Callback metrics must be absent from non-perf profiles")
+            interval_metrics_profile_config_valid = True
+        elif metrics_enabled or interval_metrics_enabled:
+            raise ValueError("Callback metrics must be absent from non-performance profiles")
         sdkconfig_sha256 = sha256(sdkconfig_path)
         sdkconfig_normalized_sha256 = sha256_normalized_config(sdkconfig_path)
-    elif args.profile in ("perf-control", "perf"):
+    elif args.profile in ("perf-control", "perf-report3", "perf"):
         raise ValueError("Performance descriptor validation requires --sdkconfig to verify the CPU clock and power settings")
 
     elf_path = args.elf.resolve()
@@ -276,7 +282,11 @@ def main() -> int:
     if ac_controls != [0] or len(clocks) != 1 or clocks[0]["attributes"] != "0x01" or clocks[0]["controls"] != "0x05":
         raise ValueError(f"AudioControl/clock controls do not match the implemented fixed-rate clock: ac={ac_controls}, clock={clocks}")
     hid_layout = parse_hid_report_layout(hid_report)
-    expected_feature = {"3": 480, "4": 480} if args.profile == "perf" else {}
+    expected_feature = (
+        {"3": 480, "4": 480} if args.profile == "perf" else
+        {"3": 480} if args.profile == "perf-report3" else
+        {}
+    )
     expected_hid_layout = {"input": {"2": 384}, "output": {"1": 64}, "feature": expected_feature}
     if hid_layout != expected_hid_layout:
         raise ValueError(f"Unexpected HID report payload layout: {hid_layout}")
@@ -328,7 +338,12 @@ def main() -> int:
             "fixedClockAndSupportedControlsMatchComponent": True,
             "hidReportLengthsMatchFirmware": True,
             "callbackMetricsFeatureMatchesProfile": hid_layout["feature"] == expected_feature,
+            "callbackIntervalMetricsFeatureMatchesProfile": (
+                hid_layout["feature"].get("4") == 480
+                if args.profile == "perf" else "4" not in hid_layout["feature"]
+            ),
             "performanceProfileCpuClockAndPowerSettingsMatch": performance_profile_config_valid,
+            "callbackIntervalMetricsProfileConfigMatches": interval_metrics_profile_config_valid,
             "allIsochronousPayloadsWithinFullSpeedLimit": True,
         },
     }

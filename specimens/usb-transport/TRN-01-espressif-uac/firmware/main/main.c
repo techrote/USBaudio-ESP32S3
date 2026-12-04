@@ -89,7 +89,11 @@ static uint32_t s_loopback_epochs[TRN01_RING_CAPACITY_FRAMES];
 static trn01_lifecycle_t s_lifecycle;
 #if CONFIG_TRN01_CALLBACK_METRICS
 static trn01_callback_metrics_t s_callback_metrics;
+#endif
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 static trn01_callback_interval_metrics_t s_callback_interval_metrics;
+#endif
+#if CONFIG_TRN01_CALLBACK_METRICS
 static _Atomic uint32_t s_callback_metrics_reset_generation;
 #endif
 
@@ -212,6 +216,7 @@ static void record_callback_metrics(uint32_t callback_start_cycles, uint8_t call
             trn01_callback_metrics_record_preupdate_observation(
                 &s_callback_metrics, work_cycles, frames, preupdate_observation_cycles);
         }
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
         // Keep report 3's pre-update observation boundary unchanged; report 4 is collected afterward.
         trn01_callback_interval_metrics_record_start(&s_callback_interval_metrics,
                                                       callback_start_cycles,
@@ -219,6 +224,7 @@ static void record_callback_metrics(uint32_t callback_start_cycles, uint8_t call
                                                       callback_start_core,
                                                       metrics_reset_generation_at_start,
                                                       reset_generation_now);
+#endif
     }
     portEXIT_CRITICAL(&s_state_lock);
 }
@@ -389,7 +395,9 @@ static void reset_counters(void)
 #if CONFIG_TRN01_CALLBACK_METRICS
     (void)atomic_fetch_add_explicit(&s_callback_metrics_reset_generation, 1u, memory_order_release);
     trn01_callback_metrics_reset(&s_callback_metrics);
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     trn01_callback_interval_metrics_reset(&s_callback_interval_metrics);
+#endif
 #endif
     portEXIT_CRITICAL(&s_state_lock);
 }
@@ -521,6 +529,7 @@ uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_t
         memcpy(buffer, report, length);
         return length;
     }
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     if (report_id == TRN01_CALLBACK_INTERVAL_REPORT_ID &&
         report_type == HID_REPORT_TYPE_FEATURE && buffer != NULL && reqlen > 0) {
         trn01_callback_interval_metrics_t snapshot;
@@ -536,6 +545,7 @@ uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_t
         memcpy(buffer, report, length);
         return length;
     }
+#endif
 #endif
     if (report_id != 2 || report_type != HID_REPORT_TYPE_INPUT || reqlen == 0) {
         return 0;
@@ -636,6 +646,8 @@ void app_main(void)
 #if CONFIG_TRN01_CALLBACK_METRICS
     trn01_callback_metrics_init(&s_callback_metrics, TRN01_SAMPLE_RATE,
                                 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
+#endif
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     trn01_callback_interval_metrics_init(&s_callback_interval_metrics, TRN01_SAMPLE_RATE,
                                          CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
                                          CONFIG_UAC_MIC_INTERVAL_MS * 1000u);
@@ -661,7 +673,11 @@ void app_main(void)
     ESP_LOGI(TAG, "UAC 2.0 full-speed stereo PCM16 %u Hz; OUT sink, IN generator/identity; frame ring %u frames; HID controls v2 active%s",
              (unsigned)TRN01_SAMPLE_RATE, (unsigned)TRN01_RING_CAPACITY_FRAMES,
 #if CONFIG_TRN01_CALLBACK_METRICS
+#if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
              "; callback Feature reports 3 and 4 enabled"
+#else
+             "; callback Feature report 3 enabled"
+#endif
 #else
              ""
 #endif

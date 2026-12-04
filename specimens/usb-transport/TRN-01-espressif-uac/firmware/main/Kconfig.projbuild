@@ -21,12 +21,20 @@ config TRN01_RENDER_SYN_R3
 endchoice
 
 config TRN01_CALLBACK_METRICS
-    bool "Expose callback timing telemetry over HID Feature reports 3 and 4"
+    bool "Expose callback service telemetry over HID Feature report 3"
     default n
     help
         Measures capture callback work with the CPU cycle counter and reports
         bounded utilization buckets, maximum work time, observer cost, core
-        mask, and deadline misses. It adds a small callback timing cost and
-        is disabled in ordinary TRN-01 firmware profiles.
+        mask, and deadline misses. Report 3 is disabled in ordinary profiles.
+
+config TRN01_CALLBACK_INTERVAL_METRICS
+    bool "Expose callback interarrival telemetry over HID Feature report 4"
+    depends on TRN01_CALLBACK_METRICS
+    default n
+    help
+        Measures callback-start intervals using the core-local cycle counter.
+        This optional report is compiled separately so its incremental static
+        firmware footprint can be compared against report 3 alone.
 
 endmenu

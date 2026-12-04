@@ -36,6 +36,20 @@ def main() -> int:
     if actual != expected:
         raise AssertionError(f"Unexpected HID payload layout: {actual!r}")
 
+    report3_only = bytes((
+        0x85, 0x02, 0x75, 0x08, 0x96, 0x30, 0x00, 0x81, 0x02,
+        0x85, 0x01, 0x95, 0x08, 0x91, 0x02,
+        0x85, 0x03, 0x95, 0x3C, 0xB1, 0x02,
+    ))
+    report3_expected = {
+        "input": {"2": 384},
+        "output": {"1": 64},
+        "feature": {"3": 480},
+    }
+    report3_actual = MODULE.parse_hid_report_layout(report3_only)
+    if report3_actual != report3_expected:
+        raise AssertionError(f"Unexpected Report 3-only HID payload layout: {report3_actual!r}")
+
     malformed = report[:-1]
     try:
         MODULE.parse_hid_report_layout(malformed)
