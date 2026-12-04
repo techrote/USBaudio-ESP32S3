@@ -6,6 +6,7 @@ internal readonly record struct ContinuityOracleResult(
     long CompleteFrames,
     long ValidSequenceFrames,
     long CorruptedFrames,
+    long AmbiguousCorruptFrames,
     long MissingFrames,
     long DuplicateFrames,
     long ReorderedFrames,
@@ -20,6 +21,7 @@ internal readonly record struct ContinuityOracleResult(
         completeFrames = CompleteFrames,
         validSequenceFrames = ValidSequenceFrames,
         corruptedFrames = CorruptedFrames,
+        ambiguousCorruptFrames = AmbiguousCorruptFrames,
         missingFrames = MissingFrames,
         duplicateFrames = DuplicateFrames,
         reorderedFrames = ReorderedFrames,
@@ -27,7 +29,7 @@ internal readonly record struct ContinuityOracleResult(
         trailingBytes = TrailingBytes,
         firstSequence = FirstSequence,
         lastSequence = LastSequence,
-        description = "Stereo PCM16 frame counter: each left/right sample pair stores one 24-bit modulo sequence and CRC-8. The analyzer buffers a 64-frame reorder window and detects a reset to zero away from the natural modulo boundary. This full-range diagnostic must not be monitored audibly.",
+        description = "Stereo PCM16 frame counter: each left/right sample pair stores one 24-bit modulo sequence and CRC-8. CRC-invalid frames are counted as corrupted; their sequence attribution is ambiguous. When adjacent valid indices bound those frames, the analyzer subtracts only that many slots from the observed forward gap, so missingFrames is a conservative lower bound. The analyzer also buffers a 64-frame reorder window and detects a reset to zero away from the natural modulo boundary. This full-range diagnostic must not be monitored audibly.",
     };
 }
 
@@ -56,6 +58,8 @@ internal static class ContinuityOracle
         var trailingBytes = pcm.Length % 4;
         long validSequenceFrames = 0;
         long corruptedFrames = 0;
+        long ambiguousCorruptFrames = 0;
+        long pendingCorruptFrames = 0;
         long missingFrames = 0;
         long duplicateFrames = 0;
         long reorderedFrames = 0;
@@ -74,6 +78,7 @@ internal static class ContinuityOracle
             if (!TryReadSequence(pcm, frame, out var sequence))
             {
                 corruptedFrames++;
+                pendingCorruptFrames++;
                 continue;
             }
 
@@ -83,6 +88,9 @@ internal static class ContinuityOracle
 
             if (!expectedSequence.HasValue)
             {
+                // The initial sequence anchor cannot place earlier CRC-invalid frames.
+                ambiguousCorruptFrames += pendingCorruptFrames;
+                pendingCorruptFrames = 0;
                 expectedSequence = (sequence + 1) & SequenceMask;
                 RememberSequence(sequence, recentSequenceOrder, recentSequenceSet);
                 continue;
@@ -94,12 +102,39 @@ internal static class ContinuityOracle
                 lastAccepted < SequenceMask - ReorderWindowFrames && expected != 0)
             {
                 unexpectedSequenceResets++;
+                ambiguousCorruptFrames += pendingCorruptFrames;
+                pendingCorruptFrames = 0;
                 pendingSequenceCount = 0;
                 recentSequenceOrder.Clear();
                 recentSequenceSet.Clear();
                 expectedSequence = 1;
                 RememberSequence(0, recentSequenceOrder, recentSequenceSet);
                 continue;
+            }
+
+            if (pendingCorruptFrames > 0)
+            {
+                // The PCM frame is known to exist, but its sequence word is untrusted.
+                // If a later valid sequence jumps forward by at least the number of
+                // corrupted slots, those slots can account for part of that gap. Keep
+                // the attribution ambiguity explicit and count only the residual gap.
+                ambiguousCorruptFrames += pendingCorruptFrames;
+                var forwardDistanceAcrossCorruption = (sequence - expected) & SequenceMask;
+                if (forwardDistanceAcrossCorruption < SequenceHalfRange &&
+                    forwardDistanceAcrossCorruption >= pendingCorruptFrames &&
+                    pendingCorruptFrames < SequenceHalfRange)
+                {
+                    expected = (expected + (uint)pendingCorruptFrames) & SequenceMask;
+                    while (TryRemovePending(expected, pendingSequences, ref pendingSequenceCount))
+                    {
+                        reorderedFrames++;
+                        expected = (expected + 1) & SequenceMask;
+                    }
+                    expectedSequence = expected;
+                }
+                // Otherwise the corrupted slots cannot safely bridge the sequence
+                // order. Drop only the ambiguity marker; it must not mask later gaps.
+                pendingCorruptFrames = 0;
             }
 
             if (recentSequenceSet.Contains(sequence))
@@ -139,6 +174,9 @@ internal static class ContinuityOracle
             }
         }
 
+        // No later valid frame arrived to bound these corrupted sequence slots.
+        ambiguousCorruptFrames += pendingCorruptFrames;
+
         if (expectedSequence.HasValue && pendingSequenceCount > 0)
         {
             var maxForwardDistance = 0u;
@@ -158,7 +196,7 @@ internal static class ContinuityOracle
                 ? "FAIL"
                 : "PASS";
         return new ContinuityOracleResult(outcome, completeFrames, validSequenceFrames, corruptedFrames,
-            missingFrames, duplicateFrames, reorderedFrames, unexpectedSequenceResets, trailingBytes,
+            ambiguousCorruptFrames, missingFrames, duplicateFrames, reorderedFrames, unexpectedSequenceResets, trailingBytes,
             firstSequence, lastObservedSequence);
     }
 
@@ -188,11 +226,61 @@ internal static class ContinuityOracle
         if (reordered.Outcome != "FAIL" || reordered.ReorderedFrames == 0 || reordered.MissingFrames != 0)
             throw new InvalidOperationException("The continuity oracle did not classify reordered frames independently of loss.");
 
-        var corrupted = (byte[])reference.Clone();
-        corrupted[701 * 4] ^= 0x01;
-        var corruptedResult = AnalyzePcm16Stereo(corrupted);
-        if (corruptedResult.Outcome != "FAIL" || corruptedResult.CorruptedFrames == 0)
-            throw new InvalidOperationException("The continuity oracle did not identify a corrupted frame.");
+        var corruptedSequence = (byte[])reference.Clone();
+        corruptedSequence[701 * 4] ^= 0x01;
+        var corruptedSequenceResult = AnalyzePcm16Stereo(corruptedSequence);
+        if (corruptedSequenceResult.Outcome != "FAIL" || corruptedSequenceResult.CorruptedFrames != 1 ||
+            corruptedSequenceResult.AmbiguousCorruptFrames != 1 || corruptedSequenceResult.MissingFrames != 0 ||
+            corruptedSequenceResult.DuplicateFrames != 0 || corruptedSequenceResult.ReorderedFrames != 0)
+            throw new InvalidOperationException("A sequence-bit corruption cascaded into false missing, duplicate, or reordered counts.");
+
+        var corruptedChecksum = (byte[])reference.Clone();
+        corruptedChecksum[701 * 4 + 3] ^= 0x01;
+        var corruptedChecksumResult = AnalyzePcm16Stereo(corruptedChecksum);
+        if (corruptedChecksumResult.Outcome != "FAIL" || corruptedChecksumResult.CorruptedFrames != 1 ||
+            corruptedChecksumResult.AmbiguousCorruptFrames != 1 || corruptedChecksumResult.MissingFrames != 0 ||
+            corruptedChecksumResult.DuplicateFrames != 0 || corruptedChecksumResult.ReorderedFrames != 0)
+            throw new InvalidOperationException("A CRC-byte corruption cascaded into false missing, duplicate, or reordered counts.");
+
+        var wrapCorrupted = (byte[])reference.Clone();
+        wrapCorrupted[1023 * 4 + 3] ^= 0x01; // Corrupt sequence 0xFFFFFF immediately before natural wrap.
+        var wrapCorruptedResult = AnalyzePcm16Stereo(wrapCorrupted);
+        if (wrapCorruptedResult.Outcome != "FAIL" || wrapCorruptedResult.CorruptedFrames != 1 ||
+            wrapCorruptedResult.AmbiguousCorruptFrames != 1 || wrapCorruptedResult.MissingFrames != 0 ||
+            wrapCorruptedResult.UnexpectedSequenceResets != 0)
+            throw new InvalidOperationException("A corrupted frame adjacent to modulo wrap was misclassified as loss or reset.");
+
+        var consecutiveCorruptions = (byte[])reference.Clone();
+        consecutiveCorruptions[701 * 4 + 3] ^= 0x01;
+        consecutiveCorruptions[702 * 4 + 3] ^= 0x01;
+        var consecutiveCorruptionsResult = AnalyzePcm16Stereo(consecutiveCorruptions);
+        if (consecutiveCorruptionsResult.Outcome != "FAIL" || consecutiveCorruptionsResult.CorruptedFrames != 2 ||
+            consecutiveCorruptionsResult.AmbiguousCorruptFrames != 2 || consecutiveCorruptionsResult.MissingFrames != 0 ||
+            consecutiveCorruptionsResult.DuplicateFrames != 0 || consecutiveCorruptionsResult.ReorderedFrames != 0)
+            throw new InvalidOperationException("Consecutive corrupted frames cascaded into false loss or reorder counts.");
+
+        var corruptedDuplicate = InsertFrame(reference, 700, 701);
+        corruptedDuplicate[701 * 4 + 3] ^= 0x01;
+        var corruptedDuplicateResult = AnalyzePcm16Stereo(corruptedDuplicate);
+        if (corruptedDuplicateResult.Outcome != "FAIL" || corruptedDuplicateResult.CorruptedFrames != 1 ||
+            corruptedDuplicateResult.AmbiguousCorruptFrames != 1 || corruptedDuplicateResult.MissingFrames != 0 ||
+            corruptedDuplicateResult.DuplicateFrames != 0 || corruptedDuplicateResult.ReorderedFrames != 0)
+            throw new InvalidOperationException("A corrupted duplicate slot followed by the expected sequence was misclassified.");
+
+        var reorderedThenCorrupt = SwapAdjacentFrames(reference, 701);
+        reorderedThenCorrupt[702 * 4 + 3] ^= 0x01; // The moved sequence 701 is CRC-invalid after sequence 702.
+        var reorderedThenCorruptResult = AnalyzePcm16Stereo(reorderedThenCorrupt);
+        if (reorderedThenCorruptResult.Outcome != "FAIL" || reorderedThenCorruptResult.CorruptedFrames != 1 ||
+            reorderedThenCorruptResult.AmbiguousCorruptFrames != 1 || reorderedThenCorruptResult.MissingFrames != 0 ||
+            reorderedThenCorruptResult.ReorderedFrames != 1)
+            throw new InvalidOperationException("A pending reordered frame was not drained when a corrupted slot bridged the gap.");
+
+        var corruptionAndLossSource = (byte[])reference.Clone();
+        corruptionAndLossSource[701 * 4 + 3] ^= 0x01;
+        var corruptionAndLoss = AnalyzePcm16Stereo(DeleteFrames(corruptionAndLossSource, 702, 1));
+        if (corruptionAndLoss.Outcome != "FAIL" || corruptionAndLoss.CorruptedFrames != 1 ||
+            corruptionAndLoss.AmbiguousCorruptFrames != 1 || corruptionAndLoss.MissingFrames != 1)
+            throw new InvalidOperationException("A corrupted frame adjacent to a real deletion did not retain the corruption and residual missing-frame evidence.");
 
         var channelSwapped = AnalyzePcm16Stereo(SwapChannels(reference));
         if (channelSwapped.Outcome != "FAIL" || channelSwapped.CorruptedFrames == 0)
@@ -220,7 +308,22 @@ internal static class ContinuityOracle
                 missing2880FrameRunRejected = missing2880.MissingFrames == 2880,
                 duplicateFrameRejected = duplicated.DuplicateFrames == 1,
                 reorderedFramesSeparatedFromLoss = reordered.ReorderedFrames > 0 && reordered.MissingFrames == 0,
-                corruptedFrameRejected = corruptedResult.CorruptedFrames > 0,
+                corruptedSequenceBitRejectedWithoutCascade = corruptedSequenceResult.CorruptedFrames == 1 &&
+                    corruptedSequenceResult.MissingFrames == 0 && corruptedSequenceResult.DuplicateFrames == 0 &&
+                    corruptedSequenceResult.ReorderedFrames == 0,
+                corruptedCrcByteRejectedWithoutCascade = corruptedChecksumResult.CorruptedFrames == 1 &&
+                    corruptedChecksumResult.MissingFrames == 0 && corruptedChecksumResult.DuplicateFrames == 0 &&
+                    corruptedChecksumResult.ReorderedFrames == 0,
+                corruptionAdjacentToWrap = wrapCorruptedResult.CorruptedFrames == 1 &&
+                    wrapCorruptedResult.MissingFrames == 0 && wrapCorruptedResult.UnexpectedSequenceResets == 0,
+                consecutiveCorruptionsDoNotCascade = consecutiveCorruptionsResult.CorruptedFrames == 2 &&
+                    consecutiveCorruptionsResult.MissingFrames == 0,
+                corruptedDuplicateFollowedByExpectedFrame = corruptedDuplicateResult.CorruptedFrames == 1 &&
+                    corruptedDuplicateResult.MissingFrames == 0 && corruptedDuplicateResult.ReorderedFrames == 0,
+                pendingReorderDrainsAfterCorruptBridge = reorderedThenCorruptResult.ReorderedFrames == 1 &&
+                    reorderedThenCorruptResult.MissingFrames == 0,
+                corruptionAndTrueLossRemainSeparate = corruptionAndLoss.CorruptedFrames == 1 &&
+                    corruptionAndLoss.MissingFrames == 1,
                 channelSwapRejected = channelSwapped.CorruptedFrames > 0,
                 truncatedFrameRejected = truncated.TrailingBytes == 3,
                 sequenceResetRejected = resetResult.UnexpectedSequenceResets == 1,

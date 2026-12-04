@@ -286,7 +286,7 @@ internal static class DirectWasapiCapture
 
         var receipt = new
         {
-            schema = "usb-audio-capture-direct-v3",
+            schema = "usb-audio-capture-direct-v4",
             tool = "UsbAudioCapture",
             toolVersion = "1.4.0-strict-verdict-gates",
             outcome = strictContinuity ? strictOutcome : "NOT-RUN",

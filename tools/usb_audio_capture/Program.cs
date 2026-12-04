@@ -17,7 +17,7 @@ if (args.Length == 1 && args[0] == "--self-check")
     var endpointChecks = EndpointSelection.SelfCheck();
     Console.WriteLine(JsonSerializer.Serialize(new
     {
-        schema = "usb-audio-capture-self-check-v3",
+        schema = "usb-audio-capture-self-check-v4",
         outcome = "PASS",
         hardwareAccessed = false,
         continuityOracle = sequenceChecks,
@@ -34,7 +34,7 @@ if (args.Length == 2 && args[0] == "--analyze-sequence")
     var analysis = ContinuityOracle.AnalyzePcm16Stereo(pcm);
     var analysisReceipt = new
     {
-        schema = "usb-audio-continuity-oracle-analysis-v1",
+        schema = "usb-audio-continuity-oracle-analysis-v2",
         evidenceClass = "HOST-ANALYSIS",
         input = Path.GetFileName(rawPath),
         inputBytes = pcm.Length,
