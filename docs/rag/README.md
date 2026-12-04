@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
 version: 0.2.0
-as_of: 2026-11-28
+as_of: 2026-12-03
 status: convergence-draft-hold
 ---
 
@@ -17,6 +17,7 @@ status: convergence-draft-hold
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology, channel screens and CLU-05 software RPC specimen | CLU-05 native tests/firmware builds reproduced in CI; physical connection and measurements NOT-RUN |
 | [CLU-05 direct USB RPC](CLU05-DIRECT-USB-RPC-001.md) | Pinned host/worker images, portable protocol oracle, timeout handling, performance instrumentation and physical gates | CI artifacts individually rehashed; direct peer operation NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
+| [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
