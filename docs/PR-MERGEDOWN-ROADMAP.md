@@ -1,17 +1,17 @@
 # PR completion and mainline mergedown roadmap
 
-**Snapshot:** 2026-12-04 15:25 UTC  
+**Latest repository status:** 2026-12-04 20:57 UTC
 **Repository:** [`techrote/USBaudio-ESP32S3`](https://github.com/techrote/USBaudio-ESP32S3)  
-**Observed `main`:** [`c3cc225d5517b4f4b63c520efaf030b985abd843`](https://github.com/techrote/USBaudio-ESP32S3/commit/c3cc225d5517b4f4b63c520efaf030b985abd843)  
-**Disposition:** all 13 open PRs remain Draft/HOLD. No implementation PR is recommended for merge at this snapshot.
+**Observed `main`:** [`c9bd7ec60801b4e53736dbdb6fd1209324aea7a0`](https://github.com/techrote/USBaudio-ESP32S3/commit/c9bd7ec60801b4e53736dbdb6fd1209324aea7a0)
+**Disposition:** 26 issues and 15 open PRs; all 15 PRs remain Draft/HOLD. The Campaign 016 head/base snapshot and current candidate evidence are in the [mergedown ledger](PR-COMPLETION-MERGEDOWN-002.md#campaign-016--post-pr-70-publication-and-candidate-syncs). No implementation PR is recommended for merge at this snapshot.
 
 This is a point-in-time roadmap. It extends the historical [completion epic](PR-COMPLETION-MERGEDOWN-002.md) and [execution log](PR-COMPLETION-EXECUTION-LOG.md); it does not replace their dated evidence. Continue to follow [AGENTS.md](../AGENTS.md), the [specimen contract](SPECIMEN-CONTRACT.md), the [experimental lanes](EXPERIMENTAL-LANES.md), and the [RAG evidence contract](rag/README.md). Preserve independent specimens and their provenance; mainline promotion does not imply physical qualification or product release.
 
 ## Observed GitHub state
 
-At the snapshot, `gh` queries to the live repository returned **13 open PRs and 26 open issues**. Every open PR is Draft. GitHub returned no submitted reviews or reviewer requests for these PRs; none has an assignee. The open issue list likewise returned no assignees or labels. The PR `closingIssuesReferences` field was empty for all 13; all 26 issues remain open. A clean merge state or successful check rollup is not a review, owner acceptance, or physical pass.
+The portfolio table below is the original 2026-12-04 15:25 UTC snapshot at main `c3cc225d`; it is retained as historical evidence and is superseded for live heads/bases by Campaign 016. At the latest 20:57 UTC check, `gh` returned **15 open PRs and 26 open issues**; all open PRs remain Draft. Campaign 016 records the 20:49 UTC head/base inventory and the later 20:57 UTC completion of PR #56's exact-head checks. A clean merge state or successful check rollup is not a review, owner acceptance, or physical pass.
 
-The PR table records the full current head and target-base object IDs, GitHub's merge-state result, and the status-check rollup associated with that live PR head. `SUCCESS × N` means GitHub returned N successful check statuses and no failing, pending, or cancelled status in that rollup. `No checks` means no rollup was returned. The “main drift” values are read-only GitHub compare results from current `main` to the PR head; they show commits in current `main` absent from the head, not estimated effort to sync. The delivery PRs intentionally target their stack branches rather than `main`.
+For this 15:25 historical PR table, the head/base IDs, merge-state results, and status-check rollups are the values observed at that snapshot. `SUCCESS × N` means GitHub returned N successful check statuses and no failing, pending, or cancelled status in that rollup. `No checks` means no rollup was returned. The “main drift” values are read-only GitHub compare results from `main` at `c3cc225d` to each PR head at the 15:25 snapshot; they show commits in that mainline absent from the head, not estimated effort to sync. The delivery PRs intentionally target their stack branches rather than `main`.
 
 | PR | Candidate | Exact head SHA | Exact base | Merge state | Current check rollup | Observed blocker or next gate |
 |---:|---|---|---|---|---|---|
@@ -105,5 +105,4 @@ If software verification regresses, stop further promotion, preserve logs/artifa
 
 ## Snapshot provenance
 
-Observed from live GitHub `gh pr list`, `gh pr view`, `gh issue list`, `gh issue view`, PR `statusCheckRollup`/review metadata, and GitHub compare API responses on 2026-12-04. The requested source worktree started from exact `origin/main` `c3cc225d5517b4f4b63c520efaf030b985abd843`. The latest mainline campaign record is PR #63, merged to this SHA as a documentation-only update; prior merged source integration #38 remains the population source on main. Re-query all heads, bases, checks, reviews, issue states and physical owner allocation before acting on this roadmap.
-
+The preceding provenance describes the original 15:25 historical snapshot: GitHub observations were collected on 2026-12-04 from a worktree based on `origin/main` `c3cc225d5517b4f4b63c520efaf030b985abd843`, after documentation-only PR #63 and with merged source integration #38 on main. Campaign 016, linked above, records the later main `c9bd7ec` snapshot after documentation-only PR #70 and the candidate syncs. Re-query all heads, bases, checks, reviews, issue states and physical owner allocation before acting on either dated snapshot.
