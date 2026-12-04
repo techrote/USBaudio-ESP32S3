@@ -40,8 +40,8 @@ Do not present the internal task workload as USB streaming evidence. Actual audi
 
 ## Current status
 
-- Native numerical/reference tests and host timing: local WSL Ubuntu 24.04 / GCC 13.3.0 O2, O3 and ASan/UBSan PASS; hosted exact-head runs pending.
-- ESP32-S3 firmware build: hosted exact-head job pending; no local ESP-IDF installation was available.
+- Native numerical/reference tests and host timing: local WSL Ubuntu 24.04 / GCC 13.3.0 O2, O3 and ASan/UBSan PASS; hosted GCC 14 O2/O3 and Clang 18 O3/ASan/UBSan each PASS with 227,540 checks and zero failures in [exact-head run 47385540675](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47385540675). Host oracle artifact: [15867721395](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47385540675/artifacts/15867721395).
+- ESP32-S3 firmware build: PASS on PR head `a2c8500363a8705908350137966561249a3ac9b0`, ESP-IDF v5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, Xtensa GCC 14.2.0. The app image is 190,016 bytes, SHA-256 `685edc16a9151fda74710b52e2d1170bf0e7f9e77568fa303a7d780aad7b1e65`; exact build receipt and binaries are in [artifact 15866812265](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47385540675/artifacts/15866812265).
 - S3 execution and physical timing: NOT-RUN.
 - UAC enumeration, USB streaming, playback/capture continuity, audio latency, suspend/resume and reconnect: NOT-RUN.
 - DSP under USB, cache/PSRAM, thermal, observer and audio deadline comparisons: NOT-RUN.
