@@ -2,8 +2,10 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Current status (2026-12-04):** [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
-is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main now contains six
+**Mainline status (2026-12-04):** Experimental implementations are tracked per
+specimen; no USB Audio Class firmware has been merged to `main`. USB Audio Class
+support and physical qualification remain specimen-specific. [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main contains six
 independent synthesizers and six effects through the cumulative source integration;
 their native and ESP32-S3 build evidence is retained, while physical USB
 qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR
@@ -13,7 +15,8 @@ has a reported 180-second exclusive duplex identity trial with 8,616,000 compare
 frames and zero mismatches; strict shared-mode identity still fails and lifecycle,
 reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected
 recorder completed a 30-minute host capture with no reported host position gaps,
-but source-sample continuity remains unqualified. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+but source-sample continuity remains unqualified. For live issue coverage and
+promotion gates, see the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
 [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
 [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
 The post-merge synth adapter review also reproduced a stale CC120/CC123 panic
