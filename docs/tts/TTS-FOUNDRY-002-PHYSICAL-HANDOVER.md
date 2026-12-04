@@ -10,16 +10,16 @@ The corrective PR #30 source now assigns repository-local provisional identities
 
 ### Corrected hosted build artifacts
 
-At exact source `4a7f76bfd259a6a9d4fe0420d7cf7eb35def80a2`, hosted [TTS run 47286070032](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47286070032) passed all six jobs, including both pinned ESP-IDF no-PSRAM builds. The uploaded target receipts report:
+At exact source `7bfe5a401b10668b2796f7724a20aead0f6aca0b`, hosted [TTS run 47286939031](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47286939031) passed all six jobs, including both pinned ESP-IDF no-PSRAM builds. The uploaded target receipts report:
 
 | Specimen | VID:PID | App bytes | App SHA-256 | Configuration SHA-256 |
 |---|---:|---:|---|---|
-| MICROVOX | `303A:80C1` | 241,552 | `9b5be32d64a5d860e1daf77579ec1b2265fe5a0e716d42315fefd85d31d0131c` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
-| LPC-SPEAK | `303A:80C2` | 237,840 | `baeb48695e2cd9b034e1d1f5feb656e01f67d7c0d710f6b2f1488923fec1b8be` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
+| MICROVOX | `303A:80C1` | 241,552 | `61c894a44c99ad3e948f797ebefc1717db5d3b2a5d41344f0e81a438b24adfbf` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
+| LPC-SPEAK | `303A:80C2` | 237,840 | `f15d5318b8a6fb320a015254ef84d0698d58f502f31f0ca04f61f27679fe99ab` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
 
 Downloaded CI bundle hashes and lengths matched every bootloader, partition-table and application entry in both receipts. This establishes build artifact and descriptor bytes only; it does not establish Windows enumeration or physical audio behavior.
 
-Both receipts identify target `esp32s3`, report `no_psram: true`, and record ESP-IDF commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`; the compiler receipt reports Xtensa GCC `14.2.0` (`esp-14.2.0_20260121`).
+Both receipts identify target `esp32s3`, report `no_psram: true`, and record ESP-IDF commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`; the compiler receipt reports Xtensa GCC `14.2.0` (`esp-14.2.0_20260121`). Rebuilding the same source at earlier head `4a7f76b` produced different app hashes because the image embeds its short source revision and build time. The source code otherwise matched; always distribute the exact image whose full receipt and SHA-256 accompany the selected CI run.
 
 ## 1. Freeze the exact candidate
 
