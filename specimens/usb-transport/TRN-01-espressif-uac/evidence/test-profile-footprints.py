@@ -116,7 +116,7 @@ def test_loader_checks_artifact_hash() -> None:
         }
         config_bytes = config_path.read_bytes()
         receipt["sdkconfigSha256"] = hashlib.sha256(config_bytes).hexdigest()
-        receipt["sdkconfigNormalizedSha256"] = hashlib.sha256(MODULE.normalized_config(config_bytes)).hexdigest()
+        receipt["sdkconfigNormalizedSha256"] = hashlib.sha256(MODULE.normalized_newlines(config_bytes)).hexdigest()
         (root / "build-receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         descriptor = {
             "schema": "trn01-usb-descriptor-evidence-v1",
@@ -156,6 +156,23 @@ def test_loader_checks_artifact_hash() -> None:
         raise AssertionError("Profile loader accepted a tampered application artifact")
 
 
+def test_sdkconfig_hash_normalization_is_distinct_from_comparison() -> None:
+    data = (
+        b"CONFIG_UAC_MIC_INTERVAL_MS=1\r\n"
+        b"# CONFIG_TRN01_CALLBACK_METRICS is not set\r\n"
+        b"# CONFIG_TRN01_CALLBACK_INTERVAL_METRICS is not set\r\n"
+    )
+    expected_receipt_bytes = (
+        b"CONFIG_UAC_MIC_INTERVAL_MS=1\n"
+        b"# CONFIG_TRN01_CALLBACK_METRICS is not set\n"
+        b"# CONFIG_TRN01_CALLBACK_INTERVAL_METRICS is not set\n"
+    )
+    if MODULE.normalized_newlines(data) != expected_receipt_bytes:
+        raise AssertionError("Receipt newline normalization changed")
+    if MODULE.comparable_config(data) != b"CONFIG_UAC_MIC_INTERVAL_MS=1\n":
+        raise AssertionError("Comparison normalization failed to exclude only telemetry options")
+
+
 def main() -> int:
     result = MODULE.compare_profiles(fixture())
     report3_delta = result["staticDeltas"]["report3VsControl"]
@@ -174,11 +191,12 @@ def main() -> int:
     expect_rejected("wrong Report 4 sdkconfig", lambda p: p["perf-report3"].__setitem__("sdkconfigText", "CONFIG_TRN01_CALLBACK_METRICS=y\nCONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y\n"))
     expect_rejected("configuration descriptor length mismatch", lambda p: p["perf"].__setitem__("configurationDescriptorBytes", 262))
     test_loader_checks_artifact_hash()
+    test_sdkconfig_hash_normalization_is_distinct_from_comparison()
 
     print(json.dumps({
         "schema": "trn01-callback-report-footprint-tests-v1",
         "outcome": "PASS",
-        "cases": 8,
+        "cases": 9,
         "hardwareAccessed": False,
     }, indent=2))
     return 0

@@ -46,8 +46,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def normalized_config(data: bytes) -> bytes:
-    normalized = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+def normalized_newlines(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def comparable_config(data: bytes) -> bytes:
+    normalized = normalized_newlines(data)
     kept = []
     for raw_line in normalized.splitlines():
         line = raw_line.decode("utf-8")
@@ -81,7 +85,7 @@ def load_profile(artifact_dir: Path, profile: str) -> dict[str, Any]:
     sdkconfig_bytes = sdkconfig_path.read_bytes()
     sdkconfig_text = sdkconfig_bytes.decode("utf-8")
     sdkconfig_hash = hashlib.sha256(sdkconfig_bytes).hexdigest()
-    normalized_hash = hashlib.sha256(normalized_config(sdkconfig_bytes)).hexdigest()
+    normalized_hash = hashlib.sha256(normalized_newlines(sdkconfig_bytes)).hexdigest()
 
     _require(receipt.get("schema") == "trn01-hosted-build-receipt-v1", f"{profile}: unexpected build receipt schema")
     _require(receipt.get("evidenceClass") == "HOSTED-SOFTWARE-BUILD", f"{profile}: receipt is not hosted build evidence")
@@ -159,7 +163,7 @@ def load_profile(artifact_dir: Path, profile: str) -> dict[str, Any]:
         "receipt": receipt,
         "descriptor": descriptor,
         "sdkconfigText": sdkconfig_text,
-        "sdkconfigComparable": normalized_config(sdkconfig_bytes).decode("utf-8"),
+        "sdkconfigComparable": comparable_config(sdkconfig_bytes).decode("utf-8"),
         "sdkconfigSha256": sdkconfig_hash,
         "sdkconfigNormalizedSha256": normalized_hash,
         "applicationImageBytes": app_identity["sizeBytes"],
