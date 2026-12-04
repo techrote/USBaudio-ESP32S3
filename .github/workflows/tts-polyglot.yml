@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'specimens/tts/TTS-04-polyglot/**'
+      - 'support/tts-uac-cdc/**'
+      - 'tools/tts/target_receipt.py'
+      - 'tests/tts/test_target_receipt.py'
       - '.github/workflows/tts-polyglot.yml'
   workflow_dispatch:
 permissions:
@@ -40,6 +43,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Test compiled target receipt validators
+        run: python3 tests/tts/test_target_receipt.py
       - name: Build and record exact no-PSRAM flash tuple
         shell: bash
         run: |

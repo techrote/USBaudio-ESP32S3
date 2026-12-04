@@ -1,7 +1,9 @@
-import copy,hashlib,json,math,os,pathlib,shlex,struct,subprocess,sys,time,wave
+import argparse,copy,hashlib,json,math,os,pathlib,shlex,struct,subprocess,sys,time,wave
 from compile_profile import compile_profile,load
 root=pathlib.Path(__file__).resolve().parents[3];here=pathlib.Path(__file__).resolve().parent
-out=root/"out"/"polyglot";out.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser()
+parser.add_argument("--out",type=pathlib.Path,default=root/"out"/"polyglot")
+out=parser.parse_args().out.resolve();out.mkdir(parents=True,exist_ok=True)
 base=load(here/"profiles/base.json");invented=load(here/"profiles/vesper.json")
 for name,p in (("base",base),("vesper",invented)):
  (out/(name+".pgp")).write_bytes(compile_profile(p))

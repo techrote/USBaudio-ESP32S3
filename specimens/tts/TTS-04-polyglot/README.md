@@ -37,7 +37,9 @@ The exact-head workflow builds the no-PSRAM ESP32-S3 image and runs GCC, Clang, 
 
 ## Windows / device evaluation boundary
 
-No physical upload, USB capture, human audition, target deadline, heap/stack, or intelligibility result is claimed by this specimen. The current base descriptor uses VID/PID `303A:80B4`, which has a known cross-population identity collision. Do not deploy that identity as if it uniquely selects POLYGLOT. Use the separately reviewed TTS identity correction and its exact artifact before device testing.
+The base USB device descriptor defaults to VID/PID `303A:80C4`. `80C4` is a repository-local provisional identity, not an external vendor allocation. The shared target receipt checks the compiled application image for the expected device descriptor and authenticated UAC2+CDC configuration descriptor; use a receipt and firmware artifact from the same exact successful PR #36 workflow head.
+
+Physical qualification is **NOT-RUN**. No physical upload, USB capture, Windows enumeration, human audition, target deadline, heap/stack, or intelligibility result is claimed by this specimen. Do not flash or select a device based on the provisional PID alone; follow the issue-specific owner evaluation plan above after the exact artifact and board are authorized.
 
 Physical testing remains under issue [#34](https://github.com/techrote/USBaudio-ESP32S3/issues/34). Only after a specific board, firmware artifact, and test are authorized and positively identified:
 

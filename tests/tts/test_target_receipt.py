@@ -45,6 +45,15 @@ class TargetReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected PID"):
             find_device_descriptor(device_descriptor(0x80B1), "TTS-01-microvox")
 
+    def test_polyglot_expected_pid_is_repository_local_c4(self):
+        self.assertEqual(EXPECTED_PIDS["TTS-04-polyglot"], 0x80C4)
+        result = find_device_descriptor(device_descriptor(0x80C4), "TTS-04-polyglot")
+        self.assertEqual(result["pid"], "80C4")
+
+    def test_polyglot_old_b4_pid_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unexpected PID"):
+            find_device_descriptor(device_descriptor(0x80B4), "TTS-04-polyglot")
+
     def test_duplicate_device_descriptors_are_rejected(self):
         descriptor = device_descriptor(0x80C2)
         with self.assertRaisesRegex(ValueError, "found 2"):
