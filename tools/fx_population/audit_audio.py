@@ -9,6 +9,9 @@ import wave
 
 import numpy as np
 
+INDEX=json.loads(pathlib.Path(__file__).with_name("specimens.json").read_text())
+EXPECTED_IDS={spec["id"] for spec in INDEX["specimens"]}
+
 
 def wav(path):
     with wave.open(str(path), "rb") as w:
@@ -56,14 +59,16 @@ def main():
                 "p95":float(np.percentile(values,95)),"p99":float(np.percentile(values,99)),
                 "max":int(values.max()),"scope":"host steady_clock; includes timer overhead; not S3 timing"}
         report["specimens"].append(row)
-    assert len(report["specimens"]) == 6
+    actual_ids={row["id"] for row in report["specimens"]}
+    assert actual_ids == EXPECTED_IDS, (actual_ids,EXPECTED_IDS)
     report["status"]="PASS"
     report["limitations"]=[
         "Audible differences are objectively present; subjective listening and physical USB audition remain owner gates",
         "PCM16 impulse response includes quantization; algorithm-specific float decay/oracle tests are separate",
         "Native throughput must not be extrapolated to ESP32-S3"]
     (root/"audition-audit.json").write_text(json.dumps(report,indent=2)+"\n")
-    print(json.dumps({"status":"PASS","specimens":6,"preset_wavs":18,"physical_capture":False}))
+    print(json.dumps({"status":"PASS","specimens":len(EXPECTED_IDS),
+                      "preset_wavs":3*len(EXPECTED_IDS),"physical_capture":False}))
 
 
 if __name__ == "__main__":

@@ -57,7 +57,7 @@ def main():
             assert row["status"]=="PASS"
             assert row["dsp_sha256"]==digest(ROOT/"specimens/fx"/spec["directory"]/"dsp.hpp")
     audition=json.loads((native/"audition-audit.json").read_text())
-    assert audition["status"]=="PASS" and len(audition["specimens"])==6
+    assert audition["status"]=="PASS" and len(audition["specimens"])==len(expected_ids)
     assert {s["id"] for s in audition["specimens"]}==expected_ids
     for row in audition["specimens"]:
         assert len(row["presets"])==3 and {p["index"] for p in row["presets"]}=={0,1,2}
@@ -169,8 +169,8 @@ h2{font-size:24px;line-height:1.2;margin:10px 0}article p{font-size:14px;color:#
 audio{width:100%;height:36px}a{color:#9ae4ce}code{word-break:break-all;font-size:12px}.links{line-height:1.9}.dry{max-width:700px;margin:28px 0}
 footer{margin-top:30px;color:#9eb3ad}button{font:inherit}
 </style><main><header><div class="eyebrow">USBaudio-ESP32S3 · USB-FX-POPULATION-001</div>
-<h1>Six effects.<br>One board at a time.</h1>
-<p>A stereo delay, orbital modulation, nonlinear saturation, resonant filtering, a feedback-delay reverb and a granular cloud.
+<h1>Seven effects.<br>One board at a time.</h1>
+<p>A stereo delay, orbital modulation, nonlinear saturation, resonant filtering, a feedback-delay reverb, a granular cloud and a stereo-linked compressor.
 Each has its own DSP and buildable firmware. These auditions use the same original stereo source, with eight seconds of silence at the end to expose tails.</p>
 </header><div class="notice"><strong>Draft / HOLD.</strong> Native numerical tests, firmware compilation, compiled descriptors and actual linkage have passed.
 Physical USB streaming, Windows routing, target deadlines and latency remain <strong>NOT-RUN</strong>.
@@ -192,7 +192,7 @@ Default firmware uses internal RAM, 48 kHz stereo PCM16 UAC2, ordinary playback/
             if file.is_file():z.write(file,file.relative_to(out.parent))
     archive.with_suffix(".zip.sha256").write_text(f"{digest(archive)}  {archive.name}\n")
     print(json.dumps({"archive":str(archive),"sha256":digest(archive),"source":source,
-                      "specimens":6,"physical_usb":"NOT-RUN"}))
+                      "specimens":len(records),"physical_usb":"NOT-RUN"}))
 
 
 if __name__=="__main__":

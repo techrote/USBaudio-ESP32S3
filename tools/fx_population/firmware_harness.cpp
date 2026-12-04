@@ -73,7 +73,7 @@ int main(){
     check(zeros(dest)&&state.count==0,"disconnected input cannot be queued for next session");
     uint8_t status[40]={};
     check(tud_hid_get_report_cb(0,2,HID_REPORT_TYPE_INPUT,status,40)==40,"status packet is complete");
-    check(status[0]==1&&status[1]>=5&&status[1]<=10,"status names specimen and protocol");
+    check(status[0]==1&&status[1]>=5&&status[1]<=11,"status names specimen and protocol");
 #ifdef FX_TEST_GRANULAR
     tud_mount_cb();alternate(1,1);alternate(2,1);command(2,0);command(1,2);
     src.fill(37);

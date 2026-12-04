@@ -69,6 +69,7 @@ jobs:
           - FX-08-resonant-filter
           - FX-09-fdn-reverb
           - FX-10-granular-cloud
+          - FX-11-stereo-compressor
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

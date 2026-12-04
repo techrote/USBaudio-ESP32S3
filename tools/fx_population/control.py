@@ -25,7 +25,7 @@ def report(command,value):
 
 def status(data):
     data=bytes(data)
-    if len(data)!=41 or data[0]!=2 or data[1]!=1 or not 5<=data[2]<=10:
+    if len(data)!=41 or data[0]!=2 or data[1]!=1 or not 5<=data[2]<=11:
         raise ValueError("Unexpected FX status report")
     p=data[1:]
     names=["playback_frames","capture_frames","underflow_frames","dropped_frames",
