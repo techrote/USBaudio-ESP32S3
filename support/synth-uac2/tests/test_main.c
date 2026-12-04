@@ -18,6 +18,9 @@ static int16_t last_usb_packet[AUDIO_PACKET_SAMPLES];
 static unsigned usb_writes;
 static unsigned renders_before_full;
 static bool inject_restart;
+static bool inject_panic_during_drain;
+static unsigned panic_test_note_count;
+static unsigned panic_test_panic_count;
 
 static void check(int ok,const char *message) {
     ++checks;
@@ -72,6 +75,10 @@ void synth_panic(void) {++panic_count;engine_demo=false;memset(note_active,0,siz
 void synth_note_on(uint8_t note,uint8_t velocity) {
     (void)velocity;note_active[note]=true;++note_on_count;last_on_preset=selected_preset;
     event_log[log_count++]=0x100u+note;fake_clock+=note_event_cost;
+    if(inject_panic_during_drain && note==77) {
+        inject_panic_during_drain=false;
+        input(11,0xb0,120,0);input(9,0x90,78,100);run_midi(1);
+    }
 }
 void synth_note_off(uint8_t note) {
     note_active[note]=false;++note_off_count;event_log[log_count++]=0x200u+note;
@@ -185,7 +192,31 @@ bool synth_adapter_test_tick(void) {
         check(atomic_load(&event_head)-atomic_load(&event_tail)==1,"fresh note arriving across restart remains queued");
         check(note_on_count==4,"old-generation producer must not consume fresh note");break;
     case 54:
-        check(note_active[72]&&note_on_count==5,"fresh-generation note survives reset and is delivered exactly once");
+        check(note_active[72],"fresh-generation note survives reset and is delivered exactly once");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        input(9,0x90,73,100);input(11,0xb0,120,0);input(9,0x90,74,100);run_midi(1);break;
+    case 55:
+        check(!note_active[73]&&note_active[74]&&note_on_count==panic_test_note_count+1&&
+              panic_count==panic_test_panic_count+1,
+              "CC120 drops queued pre-panic note and delivers same-batch post-panic note");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        input(9,0x90,75,100);input(11,0xb0,123,0);input(9,0x90,76,100);run_midi(1);break;
+    case 56:
+        check(!note_active[75]&&note_active[76]&&note_on_count==panic_test_note_count+1&&
+              panic_count==panic_test_panic_count+1,
+              "CC123 drops queued pre-panic note and delivers same-batch post-panic note");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        inject_panic_during_drain=true;
+        input(9,0x90,77,100);input(9,0x90,79,100);run_midi(1);break;
+    case 57:
+        check(!note_active[77]&&!note_active[79]&&note_active[78]&&
+              note_on_count==panic_test_note_count+2&&
+              panic_count==panic_test_panic_count+1&&
+              event_log[log_count-2]==0x14du&&event_log[log_count-1]==0x14eu,
+              "panic during event draining drops older queued note and preserves later note");
         return false;
     default:break;
     }

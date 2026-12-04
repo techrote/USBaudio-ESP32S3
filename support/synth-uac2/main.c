@@ -23,7 +23,8 @@
 #define EVENT_CAPACITY 64u
 #define FADE_FRAMES 192u
 #define PRESET_FRAMES (24u*48000u)
-typedef struct { uint32_t epoch; synth_event_t event; } queued_event_t;
+typedef struct { uint32_t epoch, panic_serial; synth_event_t event; } queued_event_t;
+typedef enum { MODE_UNCHANGED, MODE_LIVE, MODE_DEMO } pending_mode_t;
 static queued_event_t events[EVENT_CAPACITY];
 static _Atomic uint32_t event_head, event_tail, panic_serial;
 static _Atomic uint32_t epoch;
@@ -54,6 +55,17 @@ static void next_stream(bool enabled) {
     atomic_store_explicit(&active,false,memory_order_release);
     atomic_fetch_add_explicit(&epoch,1u,memory_order_acq_rel);
     atomic_store_explicit(&active,enabled,memory_order_release);
+}
+static uint32_t apply_panic_barrier(uint32_t seen_panic, bool *demo,
+                                    bool *switch_pending, pending_mode_t *pending_mode,
+                                    synth_fade_t *fade) {
+    uint32_t panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
+    if(panic!=seen_panic) {
+        seen_panic=panic; synth_panic(); *demo=false;
+        *switch_pending=false; *pending_mode=MODE_UNCHANGED;
+        synth_fade_reset(fade,0); synth_fade_to(fade,1,FADE_FRAMES);
+    }
+    return seen_panic;
 }
 void tud_mount_cb(void) { resume_stream=false; next_stream(false); }
 void tud_umount_cb(void) { resume_stream=false; next_stream(false); }
@@ -144,7 +156,8 @@ static void midi_task(void *arg) {
                 atomic_fetch_add(&synth_transport_stats.midi_overflow,1);
                 atomic_fetch_add(&panic_serial,1); continue;
             }
-            events[head%EVENT_CAPACITY]=(queued_event_t){generation,event};
+            uint32_t barrier=atomic_load_explicit(&panic_serial,memory_order_acquire);
+            events[head%EVENT_CAPACITY]=(queued_event_t){generation,barrier,event};
             atomic_store_explicit(&event_head,head+1,memory_order_release);
         }
         vTaskDelay(pdMS_TO_TICKS(1));
@@ -157,7 +170,7 @@ static void synth_task(void *arg) {
     uint32_t seen_epoch=UINT32_MAX, seen_panic=0, frame=0;
     unsigned preset=CONFIG_SYNTH_DEFAULT_PRESET%synth_preset_count();
     bool demo=true, cycle=true, switch_pending=false, pending_cycle=true, stream_ready=false;
-    enum {MODE_UNCHANGED,MODE_LIVE,MODE_DEMO} pending_mode=MODE_UNCHANGED;
+    pending_mode_t pending_mode=MODE_UNCHANGED;
     unsigned pending_preset=preset;
     synth_fade_t fade;
     synth_fade_reset(&fade,0); synth_fade_to(&fade,1,FADE_FRAMES);
@@ -193,14 +206,7 @@ static void synth_task(void *arg) {
             update_max(&synth_transport_stats.lifecycle_max_us,
                 (uint32_t)(esp_timer_get_time()-lifecycle_start));
         }
-        uint32_t panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
-        if(panic!=seen_panic) {
-            seen_panic=panic; synth_panic(); demo=false;
-            switch_pending=false; pending_mode=MODE_UNCHANGED;
-            synth_fade_reset(&fade,0); synth_fade_to(&fade,1,FADE_FRAMES);
-            /* Discard queued commands after overflow, including older note-ons. */
-            atomic_store(&event_tail,atomic_load(&event_head));
-        }
+        seen_panic=apply_panic_barrier(seen_panic,&demo,&switch_pending,&pending_mode,&fade);
         if(audio_queue_count(&audio_queue)>=AUDIO_QUEUE_PACKETS) {
             vTaskDelay(pdMS_TO_TICKS(1)); continue;
         }
@@ -209,6 +215,9 @@ static void synth_task(void *arg) {
         synth_adapter_test_before_events(generation);
 #endif
         for(unsigned k=0;k<EVENT_CAPACITY && pending_mode==MODE_UNCHANGED && !switch_pending;++k) {
+            /* Recheck before every event so a panic observed while draining a
+             * block separates old queued events from later accepted events. */
+            seen_panic=apply_panic_barrier(seen_panic,&demo,&switch_pending,&pending_mode,&fade);
             uint32_t tail=atomic_load_explicit(&event_tail,memory_order_relaxed);
             uint32_t head=atomic_load_explicit(&event_head,memory_order_acquire);
             if(tail==head) break;
@@ -218,6 +227,20 @@ static void synth_task(void *arg) {
                  * snapshot. Preserve a fresh-generation event for the next
                  * iteration instead of discarding it as an old command. */
                 if(generation!=atomic_load_explicit(&epoch,memory_order_acquire)) break;
+                atomic_store_explicit(&event_tail,tail+1,memory_order_release); continue;
+            }
+            /* A producer can publish a panic after the loop's first check.
+             * Apply that barrier before consuming this event. If it advances
+             * again concurrently, leave the event queued for the next pass. */
+            uint32_t latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
+            if(latest_panic!=seen_panic) {
+                seen_panic=apply_panic_barrier(seen_panic,&demo,&switch_pending,&pending_mode,&fade);
+                latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
+            }
+            if(latest_panic!=seen_panic) continue;
+            if(item.panic_serial!=seen_panic) {
+                /* Events before the latest panic are stale; later events carry
+                 * the new serial and remain queued for ordered delivery. */
                 atomic_store_explicit(&event_tail,tail+1,memory_order_release); continue;
             }
             synth_event_t e=item.event;
