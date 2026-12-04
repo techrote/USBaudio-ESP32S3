@@ -1,0 +1,64 @@
+{
+  "specimen": "CMP-01",
+  "qualification": "BUILD-REPRODUCED; no device executed",
+  "target": "esp32s3",
+  "esp_idf": {
+    "version": "5.5.6",
+    "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+  },
+  "component_lock_sha256": "3a7623db80538599a8944b61c5c8c09367701da0aed01fbb584e187e5556974d",
+  "component_manifest_sha256": "a470afb3a12e2acdfdab56a57f00c6a9cbe20044aaa49c12d0ef86806081ffc3",
+  "build_source_sha256": "d70519a12c20bd38477bf64082a53ca7787bab1aa883e3fc3c20ea3825773c4f",
+  "repository_head": "3b590a5f95cf449bb751a8bfa535c5ad0277f3c3",
+  "compiler": "xtensa-esp-elf-gcc.EXE (crosstool-NG esp-14.2.0_20260121) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "usb_class": "CDC-ACM default descriptors from pinned Espressif TinyUSB wrapper",
+  "artifacts": {
+    "application.bin": {
+      "bytes": 223376,
+      "sha256": "020a58b720de7c38d996769db001485cadd0be26ac98c08c8146cf157ca3255a"
+    },
+    "application.elf": {
+      "bytes": 4181220,
+      "sha256": "5e8b1875ad54d053660959246005fd50213abba181f6f019661a93bf09a23030"
+    },
+    "application.map": {
+      "bytes": 2861573,
+      "sha256": "024c09d2d52cb14f5bcafe788189da58802ae12c01009f625a54a72d12377f07"
+    },
+    "bootloader.bin": {
+      "bytes": 20464,
+      "sha256": "884679c8ce5bcc201b93979a22fd7c4f3717e6902988215cac89398314786fa8"
+    },
+    "partition-table.bin": {
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "flasher_args.json": {
+      "bytes": 941,
+      "sha256": "0f8a947fdd6f7646d96902bd624e86d94703d4b21fae42eb603acb322102a23a"
+    },
+    "sdkconfig": {
+      "bytes": 61180,
+      "sha256": "e089cfa703a0f2d3aed582bb65025247392d71478d753d1b9538a8546ea23dc1"
+    },
+    "dependencies.lock": {
+      "bytes": 1133,
+      "sha256": "3a7623db80538599a8944b61c5c8c09367701da0aed01fbb584e187e5556974d"
+    },
+    "configuration_descriptor.bin": {
+      "bytes": 75,
+      "sha256": "112317bd7cafaf6634e4c5b5ebcf0b391fe0e401ba8f0976ce8a95ef7deb21b8"
+    },
+    "device_descriptor.bin": {
+      "bytes": 18,
+      "sha256": "c2b4519484218cfa3f88e6c82688620898859fb3791e0de0b11428800cbb01aa"
+    },
+    "usb-profile.json": {
+      "bytes": 1482,
+      "sha256": "cf8beaf1ea28a32b2082c9e82c1497da4401f1ff106a0855e38eaed34e66ba8f"
+    }
+  },
+  "flashing": "NOT-PERFORMED",
+  "physical_usb": "NOT-RUN",
+  "created_utc": "2026-12-03T04:15:07.491529+00:00"
+}

@@ -1,0 +1,59 @@
+{
+  "source": "descriptor_fs_cfg_default and descriptor_dev_default in linked ELF",
+  "not_wire_capture": true,
+  "configuration_length": 75,
+  "configuration_descriptor_hex": "09024b00020100a032080b000202020000090400000102020004052400200105240100010424020605240600010705810308000109040100020a0000000705020240000007058202400000",
+  "device_descriptor_hex": "12010002ef0201403a300140000101020301",
+  "usb_vid": "0x303a",
+  "usb_pid": "0x4001",
+  "device_class": "0xef",
+  "interfaces": [
+    {
+      "type": 4,
+      "length": 9,
+      "offset": 17,
+      "interface": 0,
+      "alternate": 0,
+      "endpoint_count": 1,
+      "class": 2,
+      "subclass": 2,
+      "protocol": 0
+    },
+    {
+      "type": 4,
+      "length": 9,
+      "offset": 52,
+      "interface": 1,
+      "alternate": 0,
+      "endpoint_count": 2,
+      "class": 10,
+      "subclass": 0,
+      "protocol": 0
+    }
+  ],
+  "endpoints": [
+    {
+      "address": "0x81",
+      "direction": "IN",
+      "transfer_type": "interrupt",
+      "max_packet_bytes": 8,
+      "interval": 1
+    },
+    {
+      "address": "0x02",
+      "direction": "OUT",
+      "transfer_type": "bulk",
+      "max_packet_bytes": 64,
+      "interval": 0
+    },
+    {
+      "address": "0x82",
+      "direction": "IN",
+      "transfer_type": "bulk",
+      "max_packet_bytes": 64,
+      "interval": 0
+    }
+  ],
+  "usb_full_speed_bulk_mps": 64,
+  "usb_physical_enumeration": "NOT-RUN"
+}
