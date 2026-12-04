@@ -6,8 +6,10 @@ Research and experimental engineering for ESP32-S3 as a native USB audio device,
 candidate provides six independent synthesizers and six effects with native and
 target-build evidence; their physical USB qualification remains NOT-RUN.
 Separate transport experiments have been physically exercised in open Draft/HOLD
-PRs. See the dated [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md)
-and [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
+PRs. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+[execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
+[specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
+The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
 
 ## First instrument collection
 
@@ -35,7 +37,9 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
-- [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): point-in-time status, dependency order, and merge acceptance gates for open work.
+- [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md): current issue-to-PR coverage, dependencies, completion order and merge runbook.
+- [PR completion execution log](docs/PR-COMPLETION-EXECUTION-LOG.md): append-only campaign records and post-merge verification.
+- [First PR mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): historical 2026-12-04 baseline, preserved unchanged.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
