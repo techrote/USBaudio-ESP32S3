@@ -12,7 +12,7 @@ INPUTS = {
     'receipt/README.md': ('63cf7dabec1bba28d46d9f0c20afd2375b8f5aec', 'tools/receipt/README.md'),
     'receipt/test_validate.py': ('8ba278947e5f68309d7caeee548fbf333bd1af9e', 'tools/receipt/test_validate.py'),
     'session/tts_serial.py': ('391fe022e7de1e912719af507ee1ad0be26170d5', 'tools/tts/tts_serial.py'),
-    'session/README.md': ('2aa715d92ca41505b3f9c801ec804df1c576b029', 'tools/tts/SESSION.md'),
+    'session/README.md': ('0a857e7bc25c343d2c1809d418a0db381aff2b76', 'tools/tts/SESSION.md'),
     'session/test_session.py': ('517dc97d432edd47205828e2eadec3993ac87cb3', 'tools/tts/test_session.py'),
 }
 

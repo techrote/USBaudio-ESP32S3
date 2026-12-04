@@ -1,0 +1,44 @@
+name: Evaluator 004 bounded CDC Windows host witness
+on:
+  push:
+    branches: ['delivery/joint-004-riff-prep-001']
+    paths:
+      - '.github/workflows/joint-004-cdc-windows.yml'
+      - 'delivery/JOINT-COMMISSIONING-PREP-001/test_pyserial_loopback.py'
+      - 'delivery/JOINT-COMMISSIONING-PREP-001/inputs/session/**'
+permissions:
+  contents: read
+jobs:
+  windows-host:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Exact staged controller and regression identities
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = 'delivery/JOINT-COMMISSIONING-PREP-001/inputs/session'
+          if ((git rev-parse "HEAD:$p/tts_serial.py") -cne '391fe022e7de1e912719af507ee1ad0be26170d5') { throw 'wrong controller' }
+          if ((git rev-parse "HEAD:$p/test_session.py") -cne '517dc97d432edd47205828e2eadec3993ac87cb3') { throw 'wrong regression source' }
+          if ((git rev-parse "HEAD:$p/README.md") -cne '0a857e7bc25c343d2c1809d418a0db381aff2b76') { throw 'wrong session guide' }
+          python -m pip install --disable-pip-version-check pyserial==3.5
+          if ($LASTEXITCODE -ne 0) { throw 'dependency install failed' }
+          New-Item -ItemType Directory -Path cdc-windows-evidence | Out-Null
+          git rev-parse HEAD | Set-Content cdc-windows-evidence/candidate.txt
+          python -B -m unittest discover -s $p -p test_session.py -v 2>&1 | Tee-Object cdc-windows-evidence/scripted.txt
+          if ($LASTEXITCODE -ne 0) { throw 'scripted suite failed' }
+          python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_pyserial_loopback.py' | Tee-Object cdc-windows-evidence/pyserial.json
+          if ($LASTEXITCODE -ne 0) { throw 'actual pyserial loopback failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-004-cdc-windows-host-evidence
+          path: cdc-windows-evidence/
+          if-no-files-found: warn
+          retention-days: 30
