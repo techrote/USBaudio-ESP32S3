@@ -5,7 +5,10 @@
 **Repository:** `techrote/USBaudio-ESP32S3`
 
 **Default branch at snapshot:** `main` at [`09c8351f25dd70d5349a8b0076b2c46757a4d366`](https://github.com/techrote/USBaudio-ESP32S3/commit/09c8351f25dd70d5349a8b0076b2c46757a4d366)
+
 **Disposition:** active completion plan; no open PR was merge-ready at this snapshot.
+
+**Inventory scope:** captured immediately before opening PR #51. It covers the 16 then-open specimen, implementation and delivery PRs; #51 is this documentation-only ledger and is intentionally excluded from that frozen inventory.
 
 This ledger gives the open pull requests a shared completion order while preserving the repository's independent specimen model. It is a dated status record, not a requirement to merge every candidate or turn every specimen into a common platform.
 
