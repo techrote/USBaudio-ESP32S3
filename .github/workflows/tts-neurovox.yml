@@ -3,11 +3,22 @@ on:
   pull_request:
     paths:
       - 'specimens/tts/TTS-03-neurovox/**'
+      - 'tools/tts/target_receipt.py'
+      - 'tests/tts/test_target_receipt.py'
       - '.github/workflows/tts-neurovox.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  target-receipt:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Test shared target-receipt positive and negative cases
+        run: python3 tests/tts/test_target_receipt.py
   native:
     strategy:
       fail-fast: false

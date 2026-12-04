@@ -1,5 +1,5 @@
 set(TTS_PRODUCT "TTS-03 NEUROVOX")
-set(TTS_PID 0x80b3)
+set(TTS_PID 0x80c3)
 set(TTS_ENGINE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../../neurovox.c")
 set(TTS_ENGINE_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 include("${CMAKE_CURRENT_LIST_DIR}/../../../../../support/tts-uac-cdc/component.cmake")

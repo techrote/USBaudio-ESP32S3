@@ -5,7 +5,7 @@ Original synthetic teacher: hand-authored 40-phone spectral target table plus co
 
 Candidate A: 41x4 INT16 weights, 328 B; B: 121x4 INT16, 968 B, sparse <=16 MACs per control frame at 200 Hz (~3200 MAC/s plus boundaries), no dense activation scratch or runtime model loader. Both candidate/control tables compiled into the research binary. Resonator coefficients updated every 240 samples and at phone boundaries; three recurrences, excitation and noise at 48 kHz. Target estimates are not measured timing. No PSRAM, network, external model loader, or claim of intelligibility. Model is immutable compile-time data.
 
-Native: python specimens/tts/TTS-03-neurovox/qualify.py. Modes 0 contextual, 1 small, 2 baseline, 3 randomized. Firmware mode 0, standard protocol v2, proposed PID 80B3. Exact target timing, acceleration, USB lifecycle, human listening and physical qualification remain gates. No automatic merge or flash.
+Native: python specimens/tts/TTS-03-neurovox/qualify.py. Modes 0 contextual, 1 small, 2 baseline, 3 randomized. Firmware mode 0, standard protocol v2, VID/PID `303A:80C3` (repository-local provisional identity). The target receipt validates the compiled application descriptor against PID `80C3` and the authenticated composite configuration descriptor. Physical qualification is **NOT-RUN**; target timing, acceleration, USB lifecycle, human listening, external allocation and deployment remain gates. See the [physical handover](../../../docs/tts/TTS-03-NEUROVOX-PHYSICAL-HANDOVER.md). No automatic merge or flash.
 
 
 ## Continuation: output conditioning
