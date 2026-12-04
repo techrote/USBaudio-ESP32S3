@@ -25,6 +25,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y g++-14 clang-18
       - name: Build and execute matched oracle
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p evidence
@@ -60,6 +61,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build pinned ESP32-S3 task-paced workload
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p evidence
