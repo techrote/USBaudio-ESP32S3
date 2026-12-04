@@ -2,9 +2,9 @@ name: DSP-01/02 matched FIR workload
 on:
   pull_request:
     paths:
-      - "specimens/dsp/DSP-01-02-fir-stream-001/**"
-      - "docs/SPECIMEN-CATALOG.md"
-      - "docs/rag/DSP-01-02-FIR-STREAM-001.md"
+      - "specimens/dsp/DSP-01-02-fir-stream-001/firmware/**"
+      - "specimens/dsp/DSP-01-02-fir-stream-001/src/**"
+      - "specimens/dsp/DSP-01-02-fir-stream-001/tests/**"
       - ".github/workflows/dsp01-02-fir-stream.yml"
   workflow_dispatch:
 permissions:
