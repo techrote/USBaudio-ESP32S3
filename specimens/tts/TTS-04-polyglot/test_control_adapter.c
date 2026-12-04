@@ -89,6 +89,21 @@ static void custom(const char *command,const char *name,const char *scenario){
     assert(atomic_load(&stale_audio_packets)>stale_before);
     assert(!atomic_load(&cancel_silence_pending));
 }
+static void shared_replacement_does_not_resume_custom(void){
+    custom("PGPHON AA1 AA1 AA1 AA1\n"," PGPHON units=",
+           "long-custom-before-shared-replacement");
+    uint32_t before=tts_transport_utterance(&transport);
+    send("PHON AE1\n");assert(strstr(tx," PHON units=1"));
+    assert(tts_transport_utterance(&transport)!=before);
+    assert(audio_window()>0);
+    unsigned blocks=0;
+    while(blocks<240u&&tts_engine_binding_active()){
+        step();(void)receive();++blocks;
+    }
+    printf("replacement completed_blocks=%u active=%u\n",
+           blocks,(unsigned)tts_engine_binding_active());
+    assert(!tts_engine_binding_active());
+}
 static void control(const char *command,const char *expect){
     uint32_t generation=tts_transport_utterance(&transport);
     send(command);assert(strstr(tx,expect));
@@ -151,6 +166,7 @@ int main(int argc,char **argv){
     upload(false);upload(true);
     custom(command,name,"after-upload-and-crc-rejection");
     send("CANCEL\n");assert(receive()==0);
+    shared_replacement_does_not_resume_custom();
     /* Deterministic direct production-binding and stale-session controls. */
     char direct[128];float mono[768];unsigned n=0;
     assert(tts_engine_binding_control(phon?"PGPHON AA1":"PGSAY hello",direct,sizeof direct)==TTS_CONTROL_STARTED);
