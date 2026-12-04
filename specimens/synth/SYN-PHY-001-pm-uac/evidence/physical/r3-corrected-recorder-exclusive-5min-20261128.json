@@ -1,0 +1,96 @@
+{
+  "schema": "syn-phy-r3-exclusive-host-capture-v1",
+  "outcome": "NOT-RUN",
+  "recordingDisposition": "PASS",
+  "strictContinuity": "NOT-RUN",
+  "source": {
+    "recorderSourceCommit": "e6af0a0e9e3dae131a68b920e48606b0d302b46b",
+    "recorderVersion": "1.3.0-exclusive-sequence-oracle",
+    "recorderAssemblySha256": "c5ced8e830bb46fe3c882a4a1d4570707288635078c377e46af4a02db8ee904c",
+    "api": "Direct WASAPI exclusive event-driven capture; one dedicated MTA thread; GetBuffer/ReleaseBuffer; no GetNextPacketSize"
+  },
+  "selectedEndpoint": {
+    "friendlyName": "Microphone (Audio control)",
+    "functionHardwareId": "VID_303A&PID_8051",
+    "selection": "Explicit exact active MMDevice endpoint ID with friendly-name cross-check and PnP-parent verification",
+    "privateEndpointIdentifierPublished": false,
+    "siliconIdentityRevalidated": false
+  },
+  "firmware": {
+    "profileAtCapture": "R3 musical capture-only profile, inferred from the selected function and emitted musical signal",
+    "imageSha256": null,
+    "imageHashReadDuringCapture": false
+  },
+  "format": {
+    "mode": "Exclusive",
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "encoding": "PCM signed 16-bit little-endian",
+    "eventDriven": true,
+    "requestedBufferMs": 10,
+    "initializedPeriodTicks": 100000,
+    "bufferFrames": 480,
+    "mmcssTask": "Pro Audio",
+    "mmcssRegistered": true
+  },
+  "recording": {
+    "requestedSeconds": 300,
+    "hostElapsedSeconds": 300.0476349,
+    "capturedFrames": 14401440,
+    "wavDurationSeconds": 300.03,
+    "packetCount": 30003,
+    "wavBytes": 57605806,
+    "rawPcmBytes": 57605760,
+    "minimumRequiredFrames": 13680000,
+    "enoughFrames": true
+  },
+  "continuityEvidence": {
+    "sequenceOracle": "NOT_RUN",
+    "reason": "The installed signal was the musical R3 render, not the frame-index/CRC diagnostic profile. Recording and device-position metadata do not establish source-sample continuity.",
+    "silentPacketCount": 0,
+    "wasapiDiscontinuityPacketCount": 0,
+    "timestampErrorPacketCount": 0,
+    "devicePositionDiscontinuityCount": 0,
+    "devicePositionGapFrames": 0,
+    "devicePositionOverlapFrames": 0,
+    "bufferErrorCount": 0,
+    "eventTimeoutCount": 0,
+    "hostServiceDeadlineMissCount": 0,
+    "firstDevicePosition": 480,
+    "lastDevicePositionEnd": 14401920,
+    "positionMetadataScope": "WASAPI capture device-position metadata only; it is not an independent on-wire USB delivery measurement"
+  },
+  "hostTiming": {
+    "packetServiceMaxUs": 670,
+    "packetServiceP50UpperBoundUs": 25,
+    "packetServiceP95UpperBoundUs": 50,
+    "packetServiceP99UpperBoundUs": 50,
+    "packetQpcInterarrivalMaxUs": 11097,
+    "packetQpcInterarrivalOver10msCount": 11892,
+    "interpretation": "QPC interarrival observations describe host notification timing; they are not proof of lost captured samples."
+  },
+  "signalAnalysis": {
+    "tool": "analyze_capture.py 1.1.0",
+    "finiteSampleFraction": 1.0,
+    "peakByChannelNormalized": [0.8399658203125, 0.8399658203125],
+    "rmsByChannelNormalized": [0.4480395313721054, 0.4484320226271326],
+    "clippedSampleCountAtAbsGe0_999": 0,
+    "allZeroFrameCount": 1037248,
+    "note": "Musical gaps/repeated quantized samples are not a continuity oracle."
+  },
+  "hashes": {
+    "wavSha256": "90f2f2f61aa7ec408f7bb315c2c33b76ece8740b12d09b78dfa24b7aafea7364",
+    "rawPcmSha256": "41f45f776283410a2ae906b79564b2f643764d23872e5a674acd3be668125094",
+    "flacSha256": "4395fa0dcb86d6109b4baeff7648327f8be19e3d9468405971f856c4ddbda3f0",
+    "flacBytes": 33770703,
+    "flacDecodedPcmSha256": "41f45f776283410a2ae906b79564b2f643764d23872e5a674acd3be668125094",
+    "losslessDecodeMatchesRawPcm": true
+  },
+  "archive": {
+    "draftReleaseUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-5458f70d65298db8ac4f",
+    "flacUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/r3-recorder-e6af0a0-exclusive-5min.flac",
+    "recorderReceiptUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/r3-recorder-e6af0a0-exclusive-5min.receipt.json",
+    "analysisUrl": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-5458f70d65298db8ac4f/r3-recorder-e6af0a0-exclusive-5min.analysis.json",
+    "releaseIsDraft": true
+  }
+}

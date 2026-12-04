@@ -1,0 +1,120 @@
+{
+  "specimen": "SYN-PHY-001",
+  "variant": "r2-fault-toaster",
+  "date": "2026-11-28",
+  "allocatedBoardConfirmedByOwnerForCurrentRomEnumeration": true,
+  "hardware": {
+    "family": "ESP32-S3",
+    "revision": "0.2",
+    "crystalMHz": 40,
+    "flash": "4 MiB XMC quad",
+    "flashManufacturer": "0x46",
+    "flashDevice": "0x4016",
+    "psram": "2 MiB AP_3v3",
+    "usbMode": "USB-OTG",
+    "uniqueIdentifiersPublished": false
+  },
+  "firmwareInstall": {
+    "appSha256": "85eb6ead42e1caff531d643304d06cc92afa41e46e91961d9deb9fd2b8760b75",
+    "bootloaderReadbackVerified": true,
+    "partitionTableReadbackVerified": true,
+    "appReadbackVerified": true,
+    "esptool": "4.14.0",
+    "esptoolExitCode": 1,
+    "exitExplanation": "All three images were written and read-back hashes verified. The automatic watchdog reset then returned a pySerial port-disappearance error while USB re-enumerated.",
+    "eFuseWrites": false,
+    "securityChanges": false,
+    "usbBcdDevice": "0x0200"
+  },
+  "postFlash": {
+    "usbAudioEndpoint": "Microphone (Audio control)",
+    "windowsClassDriver": true,
+    "sharedMode": true,
+    "endpointFormat": "48 kHz stereo PCM16",
+    "deviceReidentifiedAfterEnumerationChange": true
+  },
+  "shortCapture": {
+    "path": "fault-toaster-r2-shared-16s.wav",
+    "receipt": "fault-toaster-r2-shared-16s.receipt.json",
+    "analysis": "fault-toaster-r2-shared-16s-analysis.json",
+    "requestedSeconds": 16,
+    "hostElapsedSeconds": 16.0599978,
+    "wavDurationSeconds": 16.01,
+    "capturedFrames": 768480,
+    "callbackCount": 1601,
+    "sha256": "7d6c1bf045209f59c642601e2af45e9e5168ad9c03a9146995c13c84b9884589",
+    "peakByChannel": [
+      0.313812255859375,
+      0.324737548828125
+    ],
+    "rmsByChannel": [
+      0.053950067592685294,
+      0.05391479426248046
+    ],
+    "clippingSamples": 0,
+    "stereoCorrelation": 0.956143380828863,
+    "finiteSamples": true,
+    "nonSilent": true
+  },
+  "restartTrials": [
+    {
+      "requestedSeconds": 2,
+      "hostElapsedSeconds": 2.0589525,
+      "wavDurationSeconds": 2.01,
+      "callbacks": 201,
+      "capturedFrames": 96480,
+      "error": null
+    },
+    {
+      "requestedSeconds": 2,
+      "hostElapsedSeconds": 2.0476182,
+      "wavDurationSeconds": 2,
+      "callbacks": 200,
+      "capturedFrames": 96000,
+      "error": null
+    },
+    {
+      "requestedSeconds": 2,
+      "hostElapsedSeconds": 2.0580461,
+      "wavDurationSeconds": 2.01,
+      "callbacks": 201,
+      "capturedFrames": 96480,
+      "error": null
+    }
+  ],
+  "usbDescriptorProduct": "SYN-PHY-001 Fault Toaster r2",
+  "sustainedCapture": {
+    "path": "fault-toaster-r2-shared-five-minute.flac",
+    "rawWavStorage": "C:\\\\cyd-diviner\\\\build\\\\usb-dsp-physical-001\\\\syn-phy-001-r2 (outside Git)",
+    "receipt": "fault-toaster-r2-shared-5min.receipt.json",
+    "analysis": "fault-toaster-r2-shared-5min-analysis.json",
+    "requestedSeconds": 300,
+    "hostElapsedSeconds": 300.0698408,
+    "wavDurationSeconds": 300.03,
+    "capturedFrames": 14401440,
+    "callbackCount": 30003,
+    "pcmBytes": 57605760,
+    "rawWavSha256": "8c942e321329a4d24a21f2d47866d2b3fb5b186a300c790ccdc1740d5d91db19",
+    "peakByChannel": [
+      0.341400146484375,
+      0.345916748046875
+    ],
+    "rmsByChannel": [
+      0.053926955499410074,
+      0.05376812830360616
+    ],
+    "clippingSamples": 0,
+    "zeroFrames": 2809,
+    "longestZeroRunMs": 0.229,
+    "duplicateAdjacentFrames": 181791,
+    "longestDuplicateRunMs": 0.229,
+    "stereoCorrelation": 0.9556457574182851,
+    "finiteSamples": true,
+    "nonSilent": true,
+    "recorderError": null,
+    "deviceDiscontinuityCounter": "UNAVAILABLE",
+    "continuityDisposition": "INCONCLUSIVE; no WASAPI recorder error during the run, but no device-side discontinuity counter was retrieved and short zero/repeated-frame runs remain unclassified.",
+    "losslessPcmRoundTrip": true
+  },
+  "sustainedCaptureStatus": "PASS_CAPTURE_COMPLETED; CONTINUITY_INCONCLUSIVE"
+}

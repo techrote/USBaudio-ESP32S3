@@ -1,0 +1,58 @@
+{
+  "mission": "USB-DSP-PHYSICAL-001",
+  "allocatedBoard": "ESP32-S3 SuperMini",
+  "initialLocator": "COM13",
+  "identityVerifiedPrivately": true,
+  "chip": {
+    "family": "ESP32-S3",
+    "revision": "0.2",
+    "crystalMHz": 40,
+    "flash": "4 MiB XMC quad",
+    "psram": "2 MiB AP_3v3 embedded"
+  },
+  "privateOriginalFlashBackup": {
+    "storedOutsideGit": true,
+    "sizeBytes": 4194304,
+    "sha256Verified": true,
+    "hashPublished": false,
+    "privateHashReceiptStored": true
+  },
+  "securityReadOnlyInspection": {
+    "secureBootEnabled": false,
+    "flashEncryptionEnabled": false,
+    "romDownloadModeDisabled": false
+  },
+  "efuseChange": {
+    "ownerAuthorized": true,
+    "field": "USB_PHY_SEL",
+    "initial": 0,
+    "current": 1,
+    "onlyChangedField": true,
+    "irreversible": true
+  },
+  "currentFirmware": {
+    "specimen": "SYN-PHY-001",
+    "revision": "r1",
+    "applicationSha256": "a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443"
+  },
+  "currentEnumeration": {
+    "recordingEndpoint": "Microphone (Audio control)",
+    "usbFunction": "UAC2 capture-only",
+    "standardClassDriver": true,
+    "oldSerialComPortPresent": false
+  },
+  "recovery": {
+    "bootButtonSequence": "Hold BOOT, tap RESET, release RESET, then release BOOT after reset. Reidentify the newly enumerated ESP32-S3 before flashing.",
+    "romUsbOtgDownloadPhysicallyVerified": true,
+    "allocatedBoardReidentifiedAfterEnumerationChange": true,
+    "readOnlyFlashIdVerified": true,
+    "currentFirmwareReflashAndImageReadbackVerified": true,
+    "postRecoveryUacCaptureVerified": true,
+    "recoveryEvidence": "evidence/rom-recovery-2026-11-28.json",
+    "esptoolAutomaticResetReturnedPortDisappearanceErrorAfterVerifiedWrites": true,
+    "restoreOriginalFlashFromPrivateBackupAvailable": true,
+    "restoreOperationPhysicallyTested": false,
+    "restoringFlashDoesNotRestoreEfuse": true
+  },
+  "privatePnpPathsMacAndRawEfuseDumpsPublished": false
+}

@@ -1,0 +1,79 @@
+Executing action: size
+Running ninja in directory C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware-r3\build
+Executing "ninja all"...
+[1/4] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware-r3\build\esp-idf\esptool_py && C:\Espressif\python_env\idf5.5_py3.12_env\Scripts\python.exe C:/Espressif/frameworks/esp-idf-v5.5.6/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/cyd-diviner/USBaudio-ESP32S3-usb-dsp-physical-001/specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/partition_table/partition-table.bin C:/cyd-diviner/USBaudio-ESP32S3-usb-dsp-physical-001/specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.bin"
+
+syn_phy_001_arcing_toaster.bin binary size 0x387d0 bytes. Smallest app partition is 0x100000 bytes. 0xc7830 bytes (78%) free.
+
+
+[2/4] Performing build step for 'bootloader'
+
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware-r3\build\bootloader\esp-idf\esptool_py && C:\Espressif\python_env\idf5.5_py3.12_env\Scripts\python.exe C:/Espressif/frameworks/esp-idf-v5.5.6/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/cyd-diviner/USBaudio-ESP32S3-usb-dsp-physical-001/specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/bootloader/bootloader.bin"
+
+Bootloader binary size 0x4fe0 bytes. 0x3020 bytes (38%) free.
+
+
+
+[3/4] No install step for 'bootloader'
+
+[4/4] Completed 'bootloader'
+
+Running ninja in directory C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware-r3\build
+Executing "ninja size"...
+[0/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware-r3\build && C:\Espressif\tools\cmake\3.30.2\bin\cmake.exe -D IDF_SIZE_TOOL=C:/Espressif/python_env/idf5.5_py3.12_env/Scripts/python.exe;-m;esp_idf_size -D MAP_FILE=C:/cyd-diviner/USBaudio-ESP32S3-usb-dsp-physical-001/specimens/synth/SYN-PHY-001-pm-uac/firmware-r3/build/syn_phy_001_arcing_toaster.map -D OUTPUT_JSON= -P C:/Espressif/frameworks/esp-idf-v5.5.6/tools/cmake/run_size_tool.cmake"
+
+                           Memory Type Usage Summary
+
++------------------------------------------------------------------------------+
+
+| Memory            |              |          |                |               |
+
+| Type/Section      | Used [bytes] | Used [%] | Remain [bytes] | Total [bytes] |
+
+|-------------------+--------------+----------+----------------+---------------|
+
+| Flash Code        |       115782 |          |                |               |
+
+|    .text          |       115782 |          |                |               |
+
+| DIRAM             |        73059 |    21.38 |         268701 |        341760 |
+
+|    .text          |        43195 |    12.64 |                |               |
+
+|    .bss           |        17752 |     5.19 |                |               |
+
+|    .data          |        12112 |     3.54 |                |               |
+
+| Flash Data        |        43748 |          |                |               |
+
+|    .rodata        |        43492 |          |                |               |
+
+|    .appdesc       |          256 |          |                |               |
+
+| IRAM              |        16384 |    100.0 |              0 |         16384 |
+
+|    .text          |        15356 |    93.73 |                |               |
+
+|    .vectors       |         1028 |     6.27 |                |               |
+
+| RTC SLOW          |           32 |     0.39 |           8160 |          8192 |
+
+|    .force_slow    |           32 |     0.39 |                |               |
+
+| RTC FAST          |           24 |     0.29 |           8168 |          8192 |
+
+|    .rtc_reserved  |           24 |     0.29 |                |               |
+
++------------------------------------------------------------------------------+
+
+Total image size: 231253 bytes (.bin may be padded larger)
+
+Note: The reported total sizes may be smaller than those in the technical
+
+reference manual due to reserved memory and application configuration. The total
+
+flash size available for the application is not included by default, as it
+
+cannot be reliably determined due to the presence of other data like the
+
+bootloader, partition table, and application partition size.

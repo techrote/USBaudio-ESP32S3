@@ -1,0 +1,53 @@
+{
+  "schema": "USB-DSP-PHYSICAL-001.owner-reconnect-receipt.v1",
+  "specimen": "SYN-PHY-001",
+  "firmware": {
+    "revision": "r3",
+    "name": "Arcing Toaster in the Bath",
+    "application_sha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+    "application_bytes": 231376
+  },
+  "observation": {
+    "observed_utc": "2026-11-28T12:26:59Z",
+    "trigger": "Owner reported the board reconnected and booted.",
+    "usb_vid_pid": "303A:8051",
+    "usb_composite_status": "OK",
+    "capture_interface_status": "OK",
+    "windows_capture_endpoint": "Microphone (Audio control)",
+    "unique_hardware_identifiers": "Omitted"
+  },
+  "capture": {
+    "file": "arcing-toaster-r3-reconnect-2s-exclusive-2026-11-28.wav",
+    "receipt": "arcing-toaster-r3-reconnect-2s-exclusive-2026-11-28.receipt.json",
+    "analysis": "arcing-toaster-r3-reconnect-2s-exclusive-2026-11-28-analysis.json",
+    "mode": "WASAPI exclusive, direct IAudioClient on STA thread",
+    "format": "WAVEFORMATEXTENSIBLE PCM16, 48000 Hz, 2 channels",
+    "buffer_ms": 10,
+    "requested_seconds": 2,
+    "host_elapsed_seconds": 2.0334003,
+    "frames": 96000,
+    "packets": 200,
+    "silent_packets": 0,
+    "discontinuity_packets": 0,
+    "timestamp_error_packets": 0,
+    "device_position_gaps": 0,
+    "event_timeouts": 0,
+    "error": null
+  },
+  "audio_analysis": {
+    "finite_sample_fraction": 1.0,
+    "stereo": true,
+    "peak_by_channel": [0.8399658203125, 0.8399658203125],
+    "rms_by_channel": [0.4453686678456842, 0.4450867413552988],
+    "clipped_samples_at_abs_ge_0_999": 0,
+    "zero_valued_frames": 4991,
+    "longest_zero_run_ms": 39.146,
+    "note": "PCM-level zero-valued runs are retained in the analyzer output; the WASAPI receipt reported no silent packets or position gaps."
+  },
+  "sha256": {
+    "wav": "4eaffbd25d70734362141eb16377e92ac79ddf0af19e2e13c7a67f2cf0e3aa37",
+    "capture_receipt": "a62b89cab696711129e4296dbb36f7810157b04b1dbdbc9f0f73754d1ab87e7e",
+    "analysis": "ad3ed2fbc56ef4da5a0f98c5e14315c9d14a3c31afe03b44108217f4d39f12a8"
+  },
+  "disposition": "PASS for this short reconnect/restart capture only. This adds one independent short trial after the earlier 13; it does not resolve the two five-minute device-position-gap results or change the evidence-scoped sustained continuity failure."
+}

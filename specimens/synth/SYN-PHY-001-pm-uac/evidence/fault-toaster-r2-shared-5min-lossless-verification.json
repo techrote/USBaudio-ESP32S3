@@ -1,0 +1,14 @@
+{
+  "sourceWav": "fault-toaster-r2-shared-5min.wav (raw WAV retained outside Git)",
+  "sourceWavSha256": "8c942e321329a4d24a21f2d47866d2b3fb5b186a300c790ccdc1740d5d91db19",
+  "sourcePcmSha256": "8c022dac3d0f6b4b3344bc14cc21183687e0f8620577486935f6547b37b77d0c",
+  "flac": "fault-toaster-r2-shared-five-minute.flac",
+  "flacSha256": "31a604d34f15129f1c13ddb63f7a6dba6372e9e606d0884b73baac10ae5fbda3",
+  "decodedPcmSha256": "8c022dac3d0f6b4b3344bc14cc21183687e0f8620577486935f6547b37b77d0c",
+  "sourcePcmBytes": 57605760,
+  "decodedPcmBytes": 57605760,
+  "channels": 2,
+  "sampleRate": 48000,
+  "bitsPerSample": 16,
+  "bitExactLosslessRoundTrip": true
+}

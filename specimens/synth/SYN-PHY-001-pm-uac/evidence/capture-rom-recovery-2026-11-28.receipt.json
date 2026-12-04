@@ -1,0 +1,31 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Shared",
+  "requestedFormat": "mix",
+  "requestedSeconds": 5,
+  "bufferMilliseconds": 100,
+  "eventSync": true,
+  "hostElapsedSeconds": 5.0552852,
+  "startedUtc": "2026-11-28T07:20:58.3817269+00:00",
+  "waveFormat": {
+    "format": "32 bit IEEFloat: 48000Hz 2 channels",
+    "encoding": "IeeeFloat",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 32,
+    "blockAlign": 8
+  },
+  "callbackCount": 500,
+  "bytesWritten": 1920000,
+  "capturedFrames": 240000,
+  "wavDurationSeconds": 5,
+  "callbackDataSpanSeconds": 4.9814511,
+  "discontinuities": null,
+  "endpointId": null,
+  "errorType": null,
+  "errorHResult": null,
+  "error": null,
+  "wavPath": "capture-rom-recovery-2026-11-28.wav"
+}

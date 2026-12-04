@@ -1,0 +1,68 @@
+{
+  "base_commit": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "source_specimen": "specimens/dsp/DSP-03-rag-s3-accel-001",
+  "files": [
+    {
+      "original_git_blob": "d0270b475d9d9ed9f773e206471fd01f9fcd665a",
+      "sha256": "73958073df1daebe2459ba9c9157f63276cd06bf73487196c738b57f548519ee",
+      "name": "qualify.cpp"
+    },
+    {
+      "original_git_blob": "55451f68b7cdb064a49a45feef9e56c83973dbf0",
+      "sha256": "a7fd1faf2420a2e4411ccb1c611da4f0ca70fbe087c94e7d271f1ad60ee22ded",
+      "name": "kernels.hpp"
+    },
+    {
+      "original_git_blob": "21ecf084417adde0fa6e85c6435b7fce4029f83d",
+      "sha256": "040d98a51de79f6148bdb2515e57b9ebf4fea8b4b070ba9a8d2673b3fc9a89cd",
+      "name": "s3_backend.hpp"
+    }
+  ],
+  "build_inputs": [
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/CMakeLists.txt",
+      "size_bytes": 271,
+      "sha256": "1f687471fe8dcbe1f68c2ea7977e5285d9f1a396f22d2c3b6ae839d4776e7eec"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/main/CMakeLists.txt",
+      "size_bytes": 265,
+      "sha256": "0a256eaa32b581a7a783b54c5ab95836376c2304581d14012137bf3ce613da56"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/main/qualify.cpp",
+      "size_bytes": 20239,
+      "sha256": "73958073df1daebe2459ba9c9157f63276cd06bf73487196c738b57f548519ee"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/main/kernels.hpp",
+      "size_bytes": 9295,
+      "sha256": "a7fd1faf2420a2e4411ccb1c611da4f0ca70fbe087c94e7d271f1ad60ee22ded"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/main/s3_backend.hpp",
+      "size_bytes": 2078,
+      "sha256": "040d98a51de79f6148bdb2515e57b9ebf4fea8b4b070ba9a8d2673b3fc9a89cd"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/sdkconfig.defaults",
+      "size_bytes": 249,
+      "sha256": "bfbed751c54c3ce4631ad6806223de2be38f16484176790ac087ae21f79c5e6c"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/sdkconfig.psram-quad.defaults",
+      "size_bytes": 71,
+      "sha256": "eb1eac89fbda26e5ff093243a6e3988b0d1f3a49373d05437a86321ecfe4093e"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/firmware/dependencies.lock",
+      "size_bytes": 216,
+      "sha256": "0e830cc8f07c7b8e1d30461be2f317c5ea635634e231b67daab9880bacba2c3f"
+    },
+    {
+      "path": "specimens/dsp/DSP-PHY-001/evidence/sdkconfig-idf556-psram-r2.txt",
+      "size_bytes": 78361,
+      "sha256": "312bffb2ea98b5012a3c3f47e72ddb38c54be18c6a08beac4afd607e0378b70d"
+    }
+  ]
+}

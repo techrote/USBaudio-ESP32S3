@@ -1,0 +1,31 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Shared",
+  "requestedFormat": "pcm16",
+  "requestedSeconds": 300,
+  "bufferMilliseconds": 100,
+  "eventSync": true,
+  "hostElapsedSeconds": 300.0698408,
+  "startedUtc": "2026-11-28T08:08:40.4664158+00:00",
+  "waveFormat": {
+    "format": "16 bit PCM: 48000Hz 2 channels",
+    "encoding": "Pcm",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "callbackCount": 30003,
+  "bytesWritten": 57605760,
+  "capturedFrames": 14401440,
+  "wavDurationSeconds": 300.03,
+  "callbackDataSpanSeconds": 299.9866667,
+  "discontinuities": null,
+  "endpointId": null,
+  "errorType": null,
+  "errorHResult": null,
+  "error": null,
+  "wavPath": "fault-toaster-r2-shared-5min.wav"
+}

@@ -1,0 +1,46 @@
+Adding "set-target"'s dependency "fullclean" to list of commands with default set of options.
+Executing action: fullclean
+Build directory 'C:\cyd-diviner\build\usb-dsp-physical-001\syn-phy-001-uac-r1' not found. Nothing to clean.
+Executing action: set-target
+Set Target to: esp32s3, new sdkconfig will be created.
+Running cmake in directory C:\cyd-diviner\build\usb-dsp-physical-001\syn-phy-001-uac-r1
+Executing "cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Espressif\python_env\idf5.5_py3.12_env\Scripts\python.exe -DESP_PLATFORM=1 -DIDF_TARGET=esp32s3 -DCCACHE_ENABLE=1 C:\cyd-diviner\USBaudio-ESP32S3-usb-dsp-physical-001\specimens\synth\SYN-PHY-001-pm-uac\firmware"...
+-- Found Git: C:/Program Files/Git/cmd/git.exe (found version "2.55.0.windows.5")
+-- Component directory C:/Espressif/frameworks/esp-idf-v5.5.6/components/esp_blockdev does not contain a CMakeLists.txt file. No component will be added
+-- Minimal build - OFF
+-- ccache will be used for faster recompilation
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: C:/Espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-g++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Building ESP-IDF components for target esp32s3
+NOTICE: Processing 1 dependencies:
+
+NOTICE: [1/1] idf (5.5.6)
+
+CMake Error at C:/Espressif/frameworks/esp-idf-v5.5.6/tools/cmake/build.cmake:332 (message):
+  Failed to resolve component 'usb_device_uac' required by component 'main':
+  unknown name.
+Call Stack (most recent call first):
+  C:/Espressif/frameworks/esp-idf-v5.5.6/tools/cmake/build.cmake:375 (__build_resolve_and_add_req)
+  C:/Espressif/frameworks/esp-idf-v5.5.6/tools/cmake/build.cmake:704 (__build_expand_requirements)
+  C:/Espressif/frameworks/esp-idf-v5.5.6/tools/cmake/project.cmake:752 (idf_build_process)
+  CMakeLists.txt:3 (project)
+
+
+-- Configuring incomplete, errors occurred!
+HINT: The component 'usb_device_uac' could not be found. This could be because: component name was misspelled, the component was not added to the build, the component has been moved to the IDF component manager, the component has been removed and refactored into some other component or the component may not be supported by the selected target.
+Please look out for component in 'https://components.espressif.com' and add using 'idf.py add-dependency' command.
+Refer to the migration guide for more details about moved components.
+Refer to the build-system guide for more details about how components are found and included in the build.
+cmake failed with exit code 1, output of the command is in the C:\cyd-diviner\build\usb-dsp-physical-001\syn-phy-001-uac-r1\log\idf_py_stderr_output_33184 and C:\cyd-diviner\build\usb-dsp-physical-001\syn-phy-001-uac-r1\log\idf_py_stdout_output_33184

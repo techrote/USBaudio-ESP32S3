@@ -19,7 +19,7 @@ for f in sorted(DOC.glob("*.md")):
                     "body":body,"document_sha256":hashlib.sha256(f.read_bytes()).hexdigest(),
                     "evidence_classes":sorted(set(classes.findall(body))),"source_urls":sorted(set(re.findall(r"https?://[^\s)\]>]+",body))),
                     "document_provenance_urls":sorted(set(re.findall(r"https?://[^\s)\]>]+",t)))}
-orig=json.loads((ROOT/"research/rag-compute-001/claims.json").read_text())
+orig=json.loads((ROOT/"research/rag-compute-001/claims.json").read_text(encoding="utf-8"))
 for c in orig["claims"]:
     assert c["id"] in chunks and c["document"]==chunks[c["id"]]["document"]
     assert c.get("status") and c.get("limitation")
@@ -32,18 +32,18 @@ for c in orig["claims"]:
 # are deliberately not certified by this checker. Index must link every corpus document.
 links=[]; broken=[]
 for f in sorted(DOC.glob("*.md")):
-    for target in re.findall(r"\]\(([^)\s]+)\)",f.read_text()):
+    for target in re.findall(r"\]\(([^)\s]+)\)",f.read_text(encoding="utf-8")):
         if "://" in target or target.startswith(("#","mailto:")): continue
         path=target.split("#",1)[0]
         if path and not (f.parent/path).exists(): broken.append([f.name,target])
         links.append([f.name,target])
-index=(DOC/"README.md").read_text()
+index=(DOC/"README.md").read_text(encoding="utf-8")
 unindexed=[f.name for f in DOC.glob("*.md") if f.name!="README.md" and f.name not in index]
 assert not broken,("broken file links",broken)
 assert not unindexed,("unindexed documents",unindexed)
 questions=[]
 for path in (ROOT/"research/rag-compute-001/retrieval-questions.json",Path(__file__).with_name("questions.json")):
-    questions+=json.loads(path.read_text())["questions"]
+    questions+=json.loads(path.read_text(encoding="utf-8"))["questions"]
 assert len({q["id"] for q in questions})==len(questions)
 assert all(q["expected"] and all(i in chunks for i in q["claims"]) for q in questions)
 STOP=set("a an the of in on for to is are does do can and or with that this it from be by as at not no".split())

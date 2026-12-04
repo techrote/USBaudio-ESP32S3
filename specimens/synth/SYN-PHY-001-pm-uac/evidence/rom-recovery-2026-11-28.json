@@ -1,0 +1,61 @@
+{
+  "mission": "USB-DSP-PHYSICAL-001",
+  "specimen": "SYN-PHY-001",
+  "date": "2026-11-28",
+  "classification": "PHYSICAL-REPRODUCED",
+  "ownerConfirmedAllocatedBoard": true,
+  "board": {
+    "family": "ESP32-S3",
+    "revision": "0.2",
+    "flash": "4 MiB XMC quad",
+    "psram": "2 MiB AP_3v3 embedded",
+    "usbBootMode": "USB-OTG ROM downloader",
+    "romUsbVidPid": "303A:0009",
+    "uniqueHardwareIdentifiersPublished": false
+  },
+  "romIdentification": {
+    "tool": "esptool.py v4.14.0",
+    "chipIdInformationReceived": true,
+    "chipIdCommandExitCode": 1,
+    "chipIdExitExplanation": "USB serial disappeared during esptool stub transition after chip information was returned.",
+    "flashIdReadOnly": true,
+    "flashIdCommandExitCode": 0,
+    "flashManufacturer": "XMC (0x46)",
+    "flashDeviceId": "0x4016",
+    "flashCapacity": "4 MiB",
+    "securityOrEfuseWritesDuringRecovery": false
+  },
+  "firmwareReinstallation": {
+    "specimen": "SYN-PHY-001 r1",
+    "artifactManifestValidated": true,
+    "applicationSha256": "a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443",
+    "method": "esptool no-stub write_flash with read-back verification",
+    "bootloaderReadBackHashVerified": true,
+    "partitionTableReadBackHashVerified": true,
+    "applicationReadBackHashVerified": true,
+    "esptoolProcessExitCode": 1,
+    "exitExplanation": "All three images completed and their hashes verified. The final automatic watchdog reset returned a pySerial port-configuration error after USB began re-enumerating; Windows then showed the UAC device again.",
+    "uacCaptureEndpointReturned": true
+  },
+  "postRecoveryCapture": {
+    "wav": "capture-rom-recovery-2026-11-28.wav",
+    "wavSha256": "0eb40d0ef28bae955b14c325620ad179410c2cf62c19d0912d57b79ce64c2f6a",
+    "receipt": "capture-rom-recovery-2026-11-28.receipt.json",
+    "analysis": "capture-rom-recovery-2026-11-28-analysis.json",
+    "method": "Windows WASAPI shared-mode capture from the named recording endpoint",
+    "requestedSeconds": 5,
+    "hostElapsedSeconds": 5.0552852,
+    "wavDurationSeconds": 5.0,
+    "format": "48 kHz stereo IEEE float32 Windows mix format",
+    "capturedFrames": 240000,
+    "callbacks": 500,
+    "finiteSamples": true,
+    "nonSilent": true,
+    "zeroFrames": 0,
+    "adjacentDuplicateFrames": 0,
+    "fullScaleClippedSamples": 0,
+    "sampleExactComparison": "NOT-RUN; shared-mode endpoint format and no independent render"
+  },
+  "originalPrivateFlashRestore": "NOT-RUN",
+  "privateBackupAndUniqueHardwareIdentifiersPublished": false
+}

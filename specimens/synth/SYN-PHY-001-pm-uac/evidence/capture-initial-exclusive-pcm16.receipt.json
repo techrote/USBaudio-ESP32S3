@@ -1,0 +1,27 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Exclusive",
+  "requestedFormat": "pcm16",
+  "requestedSeconds": 12,
+  "hostElapsedSeconds": 0.0132201,
+  "startedUtc": "2026-11-28T05:33:33.6834194+00:00",
+  "waveFormat": {
+    "format": "16 bit PCM: 48000Hz 2 channels",
+    "encoding": "Pcm",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "callbackCount": 0,
+  "bytesWritten": 0,
+  "capturedFrames": 0,
+  "wavDurationSeconds": 0,
+  "callbackDataSpanSeconds": 0,
+  "discontinuities": null,
+  "endpointId": null,
+  "error": "System.ArgumentException: Value does not fall within the expected range.\r\n   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode)\r\n   at NAudio.CoreAudioApi.AudioClient.Initialize(AudioClientShareMode shareMode, AudioClientStreamFlags streamFlags, Int64 bufferDuration, Int64 periodicity, WaveFormat waveFormat, Guid audioSessionGuid)\r\n   at NAudio.CoreAudioApi.WasapiCapture.InitializeCaptureDevice()\r\n   at NAudio.CoreAudioApi.WasapiCapture.StartRecording()\r\n   at Program.\u003CMain\u003E$(String[] args) in C:\\cyd-diviner\\USBaudio-ESP32S3-usb-dsp-physical-001\\tools\\usb_audio_capture\\Program.cs:line 104",
+  "wavPath": "capture-initial-exclusive-pcm16.wav"
+}

@@ -1,0 +1,319 @@
+{
+  "tool": "analyze_capture.py",
+  "toolVersion": "1.0.0",
+  "numpyVersion": "2.5.5",
+  "file": "arcing-toaster-r3-shared-5min.wav",
+  "sha256": "82b782010398d0b0fd8a176efb6afc5eae31dee4695256c94ca1bf6d1f560242",
+  "formatCode": 1,
+  "channels": 2,
+  "sampleRate": 48000,
+  "byteRate": 192000,
+  "blockAlign": 4,
+  "bitsPerSample": 16,
+  "frameCount": 14401440,
+  "durationSeconds": 300.03,
+  "expectedSeconds": 300.0,
+  "durationErrorMs": 30.0,
+  "finiteSampleFraction": 1.0,
+  "peakByChannel": [
+    1.0,
+    1.0
+  ],
+  "rmsByChannel": [
+    0.39090099232749914,
+    0.391392894688366
+  ],
+  "clippedSampleCountAtAbsGe0_999": 205,
+  "allZeroFrameCount": 38840,
+  "zeroRunCount": 19180,
+  "longestZeroRuns": [
+    {
+      "startFrame": 5537983,
+      "lengthFrames": 20,
+      "startSeconds": 115.374646,
+      "durationMs": 0.417
+    },
+    {
+      "startFrame": 2702610,
+      "lengthFrames": 17,
+      "startSeconds": 56.304375,
+      "durationMs": 0.354
+    },
+    {
+      "startFrame": 12686450,
+      "lengthFrames": 17,
+      "startSeconds": 264.301042,
+      "durationMs": 0.354
+    },
+    {
+      "startFrame": 871356,
+      "lengthFrames": 16,
+      "startSeconds": 18.15325,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 5360894,
+      "lengthFrames": 16,
+      "startSeconds": 111.685292,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 5597313,
+      "lengthFrames": 16,
+      "startSeconds": 116.610687,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 7015100,
+      "lengthFrames": 16,
+      "startSeconds": 146.147917,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 8432887,
+      "lengthFrames": 16,
+      "startSeconds": 175.685146,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 8551548,
+      "lengthFrames": 16,
+      "startSeconds": 178.15725,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 9230776,
+      "lengthFrames": 16,
+      "startSeconds": 192.307833,
+      "durationMs": 0.333
+    }
+  ],
+  "duplicateAdjacentFrameCount": 167168,
+  "duplicateRunCount": 132194,
+  "longestDuplicateRuns": [
+    {
+      "startFrame": 5537983,
+      "lengthFrames": 19,
+      "startSeconds": 115.374646,
+      "durationMs": 0.396
+    },
+    {
+      "startFrame": 2702610,
+      "lengthFrames": 16,
+      "startSeconds": 56.304375,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 12686450,
+      "lengthFrames": 16,
+      "startSeconds": 264.301042,
+      "durationMs": 0.333
+    },
+    {
+      "startFrame": 871356,
+      "lengthFrames": 15,
+      "startSeconds": 18.15325,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 5360894,
+      "lengthFrames": 15,
+      "startSeconds": 111.685292,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 5597313,
+      "lengthFrames": 15,
+      "startSeconds": 116.610687,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 7015100,
+      "lengthFrames": 15,
+      "startSeconds": 146.147917,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 8432887,
+      "lengthFrames": 15,
+      "startSeconds": 175.685146,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 8551548,
+      "lengthFrames": 15,
+      "startSeconds": 178.15725,
+      "durationMs": 0.312
+    },
+    {
+      "startFrame": 9230776,
+      "lengthFrames": 15,
+      "startSeconds": 192.307833,
+      "durationMs": 0.312
+    }
+  ],
+  "stereoCorrelation": 0.9954073060799917,
+  "window10msRms": {
+    "count": 30003,
+    "min": 9.800134718830207e-06,
+    "median": 0.26650842249960505,
+    "max": 0.7879666947639845
+  },
+  "firstFourOneSecondPhraseSpectra": [
+    {
+      "phraseIndex": 0,
+      "topPeaks": [
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -0.69
+        },
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": -3.06
+        },
+        {
+          "frequencyHz": 55.38,
+          "relativeMagnitudeDb": -3.11
+        },
+        {
+          "frequencyHz": 87.69,
+          "relativeMagnitudeDb": -3.34
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -4.64
+        },
+        {
+          "frequencyHz": 93.85,
+          "relativeMagnitudeDb": -5.57
+        },
+        {
+          "frequencyHz": 35.38,
+          "relativeMagnitudeDb": -6.01
+        }
+      ]
+    },
+    {
+      "phraseIndex": 1,
+      "topPeaks": [
+        {
+          "frequencyHz": 41.54,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 69.23,
+          "relativeMagnitudeDb": -1.67
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -2.3
+        },
+        {
+          "frequencyHz": 63.08,
+          "relativeMagnitudeDb": -2.72
+        },
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": -3.44
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -4.0
+        },
+        {
+          "frequencyHz": 75.38,
+          "relativeMagnitudeDb": -4.11
+        },
+        {
+          "frequencyHz": 61.54,
+          "relativeMagnitudeDb": -4.34
+        }
+      ]
+    },
+    {
+      "phraseIndex": 2,
+      "topPeaks": [
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 47.69,
+          "relativeMagnitudeDb": -1.14
+        },
+        {
+          "frequencyHz": 41.54,
+          "relativeMagnitudeDb": -1.73
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -2.23
+        },
+        {
+          "frequencyHz": 36.92,
+          "relativeMagnitudeDb": -2.27
+        },
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": -2.43
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -2.73
+        },
+        {
+          "frequencyHz": 40.0,
+          "relativeMagnitudeDb": -3.08
+        }
+      ]
+    },
+    {
+      "phraseIndex": 3,
+      "topPeaks": [
+        {
+          "frequencyHz": 52.31,
+          "relativeMagnitudeDb": 0.0
+        },
+        {
+          "frequencyHz": 47.69,
+          "relativeMagnitudeDb": -0.52
+        },
+        {
+          "frequencyHz": 44.62,
+          "relativeMagnitudeDb": -1.55
+        },
+        {
+          "frequencyHz": 43.08,
+          "relativeMagnitudeDb": -1.62
+        },
+        {
+          "frequencyHz": 38.46,
+          "relativeMagnitudeDb": -1.76
+        },
+        {
+          "frequencyHz": 46.15,
+          "relativeMagnitudeDb": -1.76
+        },
+        {
+          "frequencyHz": 55.38,
+          "relativeMagnitudeDb": -3.24
+        },
+        {
+          "frequencyHz": 78.46,
+          "relativeMagnitudeDb": -3.38
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "formatParsed": true,
+    "finiteSamples": true,
+    "nonSilent": true,
+    "noFullScaleClipping": false,
+    "stereo": true
+  }
+}

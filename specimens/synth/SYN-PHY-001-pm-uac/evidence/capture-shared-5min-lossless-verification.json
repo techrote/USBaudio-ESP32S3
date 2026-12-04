@@ -1,0 +1,9 @@
+{
+  "sourceWavSha256": "8884688d8c049c803e7b6b378156e4b93401c5790c77094097a3c4d80042aec9",
+  "sourcePcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+  "flacSha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952",
+  "decodedPcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+  "sourcePcmBytes": 57605760,
+  "decodedPcmBytes": 57605760,
+  "bitExactLosslessRoundTrip": true
+}

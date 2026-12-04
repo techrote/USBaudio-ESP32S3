@@ -1,0 +1,31 @@
+{
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.0.0",
+  "deviceName": "Microphone (Audio control)",
+  "mode": "Exclusive",
+  "requestedFormat": "pcm16",
+  "requestedSeconds": 12,
+  "bufferMilliseconds": 10,
+  "eventSync": false,
+  "hostElapsedSeconds": 0.0124843,
+  "startedUtc": "2026-11-28T05:34:04.0630879+00:00",
+  "waveFormat": {
+    "format": "16 bit PCM: 48000Hz 2 channels",
+    "encoding": "Pcm",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "callbackCount": 0,
+  "bytesWritten": 0,
+  "capturedFrames": 0,
+  "wavDurationSeconds": 0,
+  "callbackDataSpanSeconds": 0,
+  "discontinuities": null,
+  "endpointId": null,
+  "errorType": "ArgumentException",
+  "errorHResult": "0x80070057",
+  "error": "Value does not fall within the expected range.",
+  "wavPath": "capture-exclusive-polling.wav"
+}

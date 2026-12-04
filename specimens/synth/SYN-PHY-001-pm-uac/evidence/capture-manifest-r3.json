@@ -1,0 +1,101 @@
+{
+  "device": "SYN-PHY-001 Arcing Toaster r3",
+  "format": "Stereo PCM16 at 48 kHz",
+  "specimen": "SYN-PHY-001",
+  "captures": [
+    {
+      "durationSeconds": 16.01,
+      "sha256": "878a01aefbbf43d5830031295e0ce035bd8f60832fffc4c73696cdea31e5d439",
+      "wav": "evidence/arcing-toaster-r3-shared-16s.wav",
+      "status": "PASS_CAPTURE_RETURNED; 15 full-scale channel samples",
+      "analysis": "evidence/arcing-toaster-r3-shared-16s-analysis.json",
+      "receipt": "evidence/arcing-toaster-r3-shared-16s.receipt.json",
+      "id": "r3-initial-shared-16s"
+    },
+    {
+      "receipt": "evidence/arcing-toaster-r3-restart-1.receipt.json",
+      "status": "PASS",
+      "id": "r3-restart-1",
+      "wav": "evidence/arcing-toaster-r3-restart-1.wav"
+    },
+    {
+      "receipt": "evidence/arcing-toaster-r3-restart-2.receipt.json",
+      "status": "PASS",
+      "id": "r3-restart-2",
+      "wav": "evidence/arcing-toaster-r3-restart-2.wav"
+    },
+    {
+      "receipt": "evidence/arcing-toaster-r3-restart-3.receipt.json",
+      "status": "PASS",
+      "id": "r3-restart-3",
+      "wav": "evidence/arcing-toaster-r3-restart-3.wav"
+    },
+    {
+      "rawWavOutsideGit": "mission scratch directory",
+      "analysis": "evidence/arcing-toaster-r3-shared-5min-analysis.json",
+      "durationSeconds": 300.03,
+      "rawPcmSha256": "2ec27ec775d973b099bafe6c25edea23965787a518ecc025ef356b4cd4a376b9",
+      "losslessFlac": "evidence/arcing-toaster-r3-shared-five-minute.flac",
+      "losslessFlacSha256": "6b78c9051b7bbc5434e44bccd1be490fbc1c2d182b12e11eeaa52d15236f0635",
+      "id": "r3-sustained-shared-300s",
+      "rawWavSha256": "82b782010398d0b0fd8a176efb6afc5eae31dee4695256c94ca1bf6d1f560242",
+      "roundTrip": "evidence/arcing-toaster-r3-shared-5min-lossless-verification.json",
+      "status": "PASS_CAPTURE_COMPLETED; continuity INCONCLUSIVE"
+    }
+  ],
+  "endpoint": "Microphone (Audio control), mapped to VID:PID 303A:8051",
+  "variant": "r3-arcing-toaster-in-the-bath",
+  "exclusiveCaptures": [
+    {
+      "id": "r3-exclusive-direct-short-15s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 15.01,
+      "wav": "evidence/arcing-toaster-r3-exclusive-direct-15s.wav",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-15s.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-15s-analysis.json",
+      "status": "PASS_CAPTURE"
+    },
+    {
+      "id": "r3-exclusive-direct-restarts-3x2s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "trials": 3,
+      "eachDurationSeconds": 2,
+      "status": "PASS_CAPTURE; zero WASAPI flags, position gaps, and event timeouts"
+    },
+    {
+      "id": "r3-exclusive-direct-diagnostic-30s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 30.01,
+      "wav": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.wav",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-30s-diagnostic.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-30s-analysis.json",
+      "status": "PASS_CAPTURE; zero WASAPI flags, position gaps, and event timeouts"
+    },
+    {
+      "id": "r3-exclusive-direct-sustained-300s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "durationSeconds": 300,
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-5min.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-5min.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-5min-analysis.json",
+      "status": "CAPTURE_COMPLETED; one device-position mismatch; continuity INCONCLUSIVE"
+    },
+    {
+      "id": "r3-exclusive-direct-repeat-invalidated-240s",
+      "mode": "WASAPI exclusive",
+      "api": "NAudio AudioClient direct IAudioClient calls on STA",
+      "requestedSeconds": 300,
+      "capturedSeconds": 240.1,
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-240s.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-240s.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-240s-analysis.json",
+      "errorHResult": "0x88890004",
+      "status": "FAIL; endpoint invalidated before requested duration; r3 USB product absent afterward"
+    }
+  ],
+  "exclusiveCaptureManifest": "evidence/exclusive-direct-capture-manifest-r3.json"
+}

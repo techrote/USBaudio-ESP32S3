@@ -1,0 +1,26 @@
+{
+  "schema": "usb-audio-current-windows-device-inventory/v1",
+  "observedDate": "2026-11-28",
+  "method": [
+    "Windows Get-PnpDevice -PresentOnly",
+    "Read-only esptool.py 4.14.0 chip_id probes over COM21 and COM24"
+  ],
+  "latestPnpSnapshot": {
+    "uacComposite303A8001": "present; playback and capture functions",
+    "uacCaptureOnly303A8051": "absent",
+    "usbSerialJtag303A1001": "present on COM23"
+  },
+  "earlierCableRemovalObservation": {
+    "usbSerialJtag303A1001": "disappeared",
+    "uacCaptureOnly303A8051": "remained present",
+    "physicalBoardMapping": "unresolved; the observation did not map Board A or Board B"
+  },
+  "readOnlyChipProbes": {
+    "COM21": "ROM identified ESP8266; not an ESP32-S3 target",
+    "COM24": "ROM identified ESP8266; not an ESP32-S3 target"
+  },
+  "flashWrite": "none",
+  "efuseWrite": "none",
+  "boardMapping": "unresolved",
+  "r3FrameSequenceDiagnosticPhysicalCapture": "NOT-RUN"
+}

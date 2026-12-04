@@ -1,0 +1,68 @@
+{
+  "schema": "trn01-consumer-build-evidence-v1",
+  "outcome": "PASS",
+  "pr28SourceCommit": "d9abe1feaa1a9100e0ff2b0c3e53daa0f70383be",
+  "transportSourceCommit": "e68b6fa9e4cd813b5c7cc487f309d6dfd98275db",
+  "idf": {
+    "version": "ESP-IDF v5.5.6",
+    "commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-g++ (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+  },
+  "hostedRun": {
+    "id": "46156380542",
+    "url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46156380542",
+    "artifactId": "15268155572",
+    "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46156380542/artifacts/15268155572",
+    "retentionDays": 90
+  },
+  "physicalQualification": "NOT_RUN",
+  "descriptors": {
+    "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+    "deviceDescriptorBytes": 18,
+    "deviceDescriptorSha256": "156c40c92eecc71039dc09509bc09fcc613087eec5031735f98226d12bce669f",
+    "configurationDescriptorBytes": 261,
+    "configurationDescriptorSha256": "a9a6ac11b754f84551d1c365d21ad635d52bac771580c327dc59cb5a579b788a",
+    "onWireCapture": "NOT_RUN"
+  },
+  "profiles": {
+    "syn-r1": {
+      "sdkconfigSha256": "17057edd3c25a5df1891e314d5f7cba1b36057557c2d2547cda258bd3974aca3",
+      "app": { "sizeBytes": 250336, "sha256": "d02c2ca759d9e216caa755cd243602bfb2913464384c4f8a40cb3e8d2f83abfe" },
+      "bootloader": { "sizeBytes": 20464, "sha256": "fc6dffb2d96a803411be0482be8e64f0945450dc68d41f26a089f1fb204c44b9" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820" }
+    },
+    "syn-r2": {
+      "sdkconfigSha256": "361d8ac3510c26cdd8c64e59801f1352c3012e7260575151a53c81cc3f5343ce",
+      "app": { "sizeBytes": 251120, "sha256": "7f6a18249849d8be83ab080a9e113843ac77170233152c2caa328eb1624feb72" },
+      "bootloader": { "sizeBytes": 20464, "sha256": "5162cbc2edd7c8042cc5ce99206325b4bee6b957530e56a77ccfccff2f1be7ce" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820" }
+    },
+    "syn-r3": {
+      "sdkconfigSha256": "244caa27468c69b20846946bd68249121bdbc1d7cc78b287caa65102fb77f853",
+      "app": { "sizeBytes": 252384, "sha256": "86f27c4e1a14114a40709629e53addd914773b2a56c6d4ad89565b5a2c6f2c4b" },
+      "bootloader": { "sizeBytes": 20464, "sha256": "8606b9f63ee54ea357bae37a290adf1f85a5f5c5d9779795858e6dd9d35695f2" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820" }
+    }
+  },
+  "comparisonWithPr23BeforeReproducibleMode": {
+    "pr23SourceCommit": "0ccd68b1d8a2faa6d5e7c51088961424fcfc686c",
+    "pr23RunId": "46156726131",
+    "pr23ArtifactIds": {
+      "syn-r1": "15267698604",
+      "syn-r2": "15267608907",
+      "syn-r3": "15268141455"
+    },
+    "sameFirmwareFilesAsTransportPin": true,
+    "r1SdkconfigSha256Matches": true,
+    "deviceAndConfigurationDescriptorHashesMatch": true,
+    "partitionTableHashesMatch": true,
+    "applicationAndBootloaderImagesByteIdentical": false,
+    "r1DetailedBinaryComparison": {
+      "appDifferenceCount": 64,
+      "appDifferenceRangesHex": ["0xB0-0xC6", "0xC8-0xCF", "0x3D1BF-0x3D1DF"],
+      "bootloaderDifferenceCount": 36,
+      "bootloaderBuildTimeStrings": ["Nov 28 2026 14:52:42", "Nov 28 2026 14:48:40"]
+    },
+    "followUp": "PR23 commit fd96a02313cadba6991a31aa4a82c80654575693 enables CONFIG_APP_REPRODUCIBLE_BUILD=y; repeat cross-lineage comparison after its pinned CI build passes."
+  }
+}

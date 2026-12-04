@@ -1,0 +1,269 @@
+{
+  "campaign": "USB-DSP-PHYSICAL-001",
+  "specimen": "SYN-PHY-001",
+  "host": "Windows 11 Pro build 26300",
+  "sharedMode": {
+    "status": "PASS",
+    "shortTrialsRequestedSeconds": [
+      12,
+      8
+    ],
+    "repeatStartStopRequestedSeconds": [
+      2,
+      2,
+      2
+    ],
+    "sustainedRequestedSeconds": 300,
+    "sustainedHostElapsedSeconds": 300.0584577,
+    "sustainedCapturedFrames": 14401440,
+    "sustainedWavDurationSeconds": 300.03,
+    "wasapiDataEvents": 30003
+  },
+  "rawSustainedWav": {
+    "filename": "syn-phy-001-shared-5min.wav",
+    "storage": "local build capture directory outside Git",
+    "sizeBytes": 57605806,
+    "sha256": "8884688d8c049c803e7b6b378156e4b93401c5790c77094097a3c4d80042aec9"
+  },
+  "downloadableFlac": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/syn-phy-001-shared-five-minute.flac",
+    "sizeBytes": 15972428,
+    "sha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952"
+  },
+  "losslessPcmRoundTrip": {
+    "sourceWavSha256": "8884688d8c049c803e7b6b378156e4b93401c5790c77094097a3c4d80042aec9",
+    "sourcePcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+    "flacSha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952",
+    "decodedPcmSha256": "f365d4ac8b1cfe57cf38620a96f8745a7dc3b478a41e521c5d2dae990b802b19",
+    "sourcePcmBytes": 57605760,
+    "decodedPcmBytes": 57605760,
+    "bitExactLosslessRoundTrip": true
+  },
+  "files": [
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared.wav",
+      "sizeBytes": 4615738,
+      "sha256": "3c0b6e5cf9956a721d1f06a95773571778df87895a0308498a9601caeaed659f"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared.receipt.json",
+      "sizeBytes": 822,
+      "sha256": "9687cc2b6c72641dd3f9a6dc2667648cee15172aba4fcaf531eae9ff85b0c982"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-initial-shared-analysis.json",
+      "sizeBytes": 4624,
+      "sha256": "6042727ad318cc1bc58063c4eed8b574df7c59c08a8e22b2d1061787f47da6e8"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16.wav",
+      "sizeBytes": 1537966,
+      "sha256": "839b3ff8c0cdfe208000f19c675fc611b372229d9668437da091eb066856b0fa"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16.receipt.json",
+      "sizeBytes": 835,
+      "sha256": "3e561d8766ca245f761613de2da93cffa8504e79f988f86f9f3f755917fa5e91"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-short-shared-pcm16-analysis.json",
+      "sizeBytes": 7172,
+      "sha256": "c43d9dcdec08ebe9bd1f8ada9acb8ffdfa21309f11b257b8e7c0794a6aeecd68"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-1.wav",
+      "sizeBytes": 385966,
+      "sha256": "9b272f26857a20132d347d8e3c29fd9a9432e9f584a0fafbbb46e1e56699f645"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-1.receipt.json",
+      "sizeBytes": 822,
+      "sha256": "f94e4d890b067b69e0af716898d8140b75da0f1b5a3db6d16fc8e13c6a72db91"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-2.wav",
+      "sizeBytes": 384046,
+      "sha256": "7a9f48e9d10129121631d012a2d314b80f3a237ee034efd67c98cf6763e1bd65"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-2.receipt.json",
+      "sizeBytes": 820,
+      "sha256": "e8a34c9d8c06779bc654fd21d374f37e0aa75b8a8d22a96e4320662d021f1ca7"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-3.wav",
+      "sizeBytes": 385966,
+      "sha256": "dd1bf3b6aef06875874e6b4d8be4e02df030c5d9ff7c7896c2be2e9cd13799d8"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/restart-trial-3.receipt.json",
+      "sizeBytes": 823,
+      "sha256": "510d734e7bccedcc949f7fffc96e8913c1def4589b48962d16174ca17976267e"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/syn-phy-001-shared-five-minute.flac",
+      "sizeBytes": 15972428,
+      "sha256": "7595d7c9a7a7a8014e868fef01a41b4be402649142d1710f06ec9849ab3e4952"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min.receipt.json",
+      "sizeBytes": 846,
+      "sha256": "b5a6c03cb4ee859db6e0ceefb39fd5224d4062d24037f3d4c342cdfb973ca1d0"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-analysis.json",
+      "sizeBytes": 7170,
+      "sha256": "a4389a097ad780a99abf9576dece2278dcdb769a1658bca1d9b2d2afb9240dd5"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-shared-5min-lossless-verification.json",
+      "sizeBytes": 462,
+      "sha256": "ea60dc5c7df56725f0462e3fd446e79b72f0440386a87612d910a1ccc84437f5"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/wasapi-endpoint-probe.json",
+      "sizeBytes": 1031,
+      "sha256": "88db2cdf7f5d14d5a597e0756e1c8a19f252bee884aaf31168d22d7251f3e28c"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-pcm16-event10ms.receipt.json",
+      "sizeBytes": 889,
+      "sha256": "6f4343e1fcbfc7c396ebfc52fb8d01c43f43b81211181023f4aa2de40b999e41"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-exclusive-min3ms.receipt.json",
+      "sizeBytes": 889,
+      "sha256": "c02f4c01f4a9f7ec8e4940942be0362e8e205279c4fc2c8a6b953ae47bf0eb31"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28.wav",
+      "sizeBytes": 1920058,
+      "sha256": "0eb40d0ef28bae955b14c325620ad179410c2cf62c19d0912d57b79ce64c2f6a"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28.receipt.json",
+      "sizeBytes": 847,
+      "sha256": "c442aec63dbcc5e0f93abf3760f3143bfd4a9e2e70aa2d3205812fb7a470d7b7"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-rom-recovery-2026-11-28-analysis.json",
+      "sizeBytes": 4629,
+      "sha256": "e072a8d6d0f2b13ed72753badc0d4c982eb8bd6f99c24a6dfd163498f0ae18b9"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s.wav",
+      "sizeBytes": 3073966,
+      "sha256": "7d6c1bf045209f59c642601e2af45e9e5168ad9c03a9146995c13c84b9884589"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s.receipt.json",
+      "sizeBytes": 842,
+      "sha256": "80ee7101f0cd0eb3dd7754400f955a80adf036d371c642d6bd66ca1173d927a3"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-16s-analysis.json",
+      "sizeBytes": 7180,
+      "sha256": "511606b250553528a2670d01ff9d4637cd32f832e04b261c4d4247793f56a3bf"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min.receipt.json",
+      "sizeBytes": 853,
+      "sha256": "86d988aad3187a21ce3d35f53ec2d133d79e35409abeee217c2da95f54d80091"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min-analysis.json",
+      "sizeBytes": 7216,
+      "sha256": "c9111872f0db293f2ef9f83d8dc908c0ee43d17b21081014ee1001143de63d4f"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-5min-lossless-verification.json",
+      "sizeBytes": 666,
+      "sha256": "87ea3a783f408feb785c17a02fb584eeb6dff33a2d62b35be83c2c7a5840efcc"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-shared-five-minute.flac",
+      "sizeBytes": 11060350,
+      "sha256": "31a604d34f15129f1c13ddb63f7a6dba6372e9e606d0884b73baac10ae5fbda3"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-1.wav",
+      "sizeBytes": 385966,
+      "sha256": "5b20a3fe60567f60e7dc9d89ae1b5466052b12f9f28535bd9ba081c0e73a3497"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-1.receipt.json",
+      "sizeBytes": 834,
+      "sha256": "ef3d487f146edb72caeeab8a1f59872bb70893e637a1e7cb93b1364a5d9c5039"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-2.wav",
+      "sizeBytes": 384046,
+      "sha256": "48551736cabacbd856a5063b29d8e1dd5f4d2d654c6b72d7d1f6109db70f6a4d"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-2.receipt.json",
+      "sizeBytes": 831,
+      "sha256": "2c4a9796210addac03bea19402c701daeda0a8ebe54d1713a5f51f788972f8ff"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-3.wav",
+      "sizeBytes": 385966,
+      "sha256": "7d70acd465c17ac98c20a9f1ef25a336c7f68b7d0242ece4edb563b82beeb03c"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/fault-toaster-r2-restart-3.receipt.json",
+      "sizeBytes": 834,
+      "sha256": "6e2ad63338572c32bb65bd321a8995858a65d82d1f83181a036aea763487b918"
+    }
+  ],
+  "exclusiveMode": {
+    "status": "FAILED_TO_INITIALIZE_IN_TESTED_WASAPI_UTILITY",
+    "hresult": "0x80070057",
+    "capturedCallbacks": 0,
+    "windowsFormatProbePcm16ExclusiveSupported": true,
+    "periodTrialsMs": [
+      10,
+      3
+    ]
+  },
+  "postRecoveryTrial": {
+    "status": "PASS for endpoint return and non-silent finite stereo capture; shared-mode continuity only",
+    "requestedSeconds": 5,
+    "hostElapsedSeconds": 5.0552852,
+    "capturedFrames": 240000,
+    "sampleRate": 48000,
+    "channels": 2,
+    "format": "32 bit IEEFloat: 48000Hz 2 channels",
+    "finiteSamples": true,
+    "nonSilent": true,
+    "zeroFrames": 0,
+    "adjacentDuplicateFrames": 0,
+    "fullScaleClippedSamples": 0,
+    "sampleExactComparison": "NOT-RUN"
+  },
+  "r2SharedMode": {
+    "status": "PASS_CAPTURE_COMPLETED; CONTINUITY_INCONCLUSIVE",
+    "shortCaptureRequestedSeconds": 16,
+    "shortCaptureHostElapsedSeconds": 16.0599978,
+    "shortCaptureFrames": 768480,
+    "restartTrialsRequestedSeconds": [
+      2,
+      2,
+      2
+    ],
+    "restartTrialCallbacks": [
+      201,
+      200,
+      201
+    ],
+    "sustainedRequestedSeconds": 300,
+    "sustainedHostElapsedSeconds": 300.0698408,
+    "sustainedCapturedFrames": 14401440,
+    "sustainedWavDurationSeconds": 300.03,
+    "wasapiDataEvents": 30003,
+    "physicalPcmWavSha256": "8c942e321329a4d24a21f2d47866d2b3fb5b186a300c790ccdc1740d5d91db19",
+    "losslessFlacSha256": "31a604d34f15129f1c13ddb63f7a6dba6372e9e606d0884b73baac10ae5fbda3",
+    "losslessPcmRoundTrip": true,
+    "continuity": "INCONCLUSIVE; WAV metrics show no extended zero or repeated-frame runs but are not device dropout counters."
+  }
+}

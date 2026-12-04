@@ -1,0 +1,125 @@
+{
+  "specimen": "SYN-PHY-001",
+  "revision": "r1",
+  "sourceBaseCommit": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "build": {
+    "idf": "5.5.6",
+    "idfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaGcc": "14.2.0",
+    "toolchain": "esp-14.2.0_20260121",
+    "target": "esp32s3",
+    "cpuMHz": 240,
+    "flash": "4 MiB XMC quad",
+    "psram": "2 MiB AP_3v3 quad at 40 MHz"
+  },
+  "components": {
+    "espressif/usb_device_uac": "1.3.2",
+    "espressif/tinyusb": "0.19.0~3",
+    "espressif/cmake_utilities": "1.4.1"
+  },
+  "sourceFiles": [
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/README.md",
+      "sizeBytes": 13895,
+      "sha256": "cbfaee53b7f4eb39ecaf827aab0745f43fb3b5b9d54b18ce74e8644b8b18d9d6"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/CMakeLists.txt",
+      "sizeBytes": 116,
+      "sha256": "578990b8e67f411fb2fa1794ce1f5d81c0c15db890e9b7552f188d6bdaf846b0"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/main/CMakeLists.txt",
+      "sizeBytes": 1112,
+      "sha256": "ac87815a149efaf5351f75eb48a793ff1dbf9d724f1cb76cd0664a3d57531406"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/main/idf_component.yml",
+      "sizeBytes": 98,
+      "sha256": "18868e2b0bf219d11fc6112d05d2453c2a888d9b9a706d7537e898bd21dc7410"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/main/app_main.c",
+      "sizeBytes": 6476,
+      "sha256": "d10a4e148f8d9ea10ec5b5a5229d65431e10f5aae01705391e0210a712acb4bb"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/main/usb_descriptors.c",
+      "sizeBytes": 4801,
+      "sha256": "11d8ed47d600aa75410fbd55f1edeadd8beff5140bcaab0ea0ba7d4bc4314411"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/main/tusb_config.h",
+      "sizeBytes": 1749,
+      "sha256": "80e12876a7c52afef0708ddf3f7dd3dfb76270a959ff6e300ec13fc89dd63154"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/sdkconfig.defaults",
+      "sizeBytes": 639,
+      "sha256": "4c0f60799e080bb651e607f184c885c1bc38416ad65d15ec82df7d6e91cf2a84"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/firmware/dependencies.lock",
+      "sizeBytes": 1630,
+      "sha256": "2f142aabf337024d3e672dfbdab1ff324d0d61f2ca3609ba8d5de856554aa8be"
+    },
+    {
+      "path": "specimens/synth/SYN-PHY-001-pm-uac/evidence/sdkconfig-effective",
+      "sizeBytes": 79047,
+      "sha256": "82c8ec8fbe7bb3e2fdfd179cbf7df247777b707e4ed3c3eea4974d9fe7f27a35"
+    },
+    {
+      "path": "tools/usb_audio_capture/UsbAudioCapture.csproj",
+      "sizeBytes": 456,
+      "sha256": "9944cab04fffb3fb0bb1a37c6bb9a404b22cec31b589e3cd4e24bfe93ee11e18"
+    },
+    {
+      "path": "tools/usb_audio_capture/Program.cs",
+      "sizeBytes": 8825,
+      "sha256": "f0fae76c6f3307a1d4b8350bc1ceecb150f1c372a3ad19f9fe2606f2496e608a"
+    },
+    {
+      "path": "tools/usb_audio_capture/packages.lock.json",
+      "sizeBytes": 3504,
+      "sha256": "daf32332888ce71e01e64ec469ced19076174fd4621a0feddb4b2717523c050d"
+    },
+    {
+      "path": "tools/usb_audio_capture/analyze_capture.py",
+      "sizeBytes": 7526,
+      "sha256": "75093465c7a52b042e9609f08a280911a74fa896be8f477a31d6acda5386d855"
+    },
+    {
+      "path": "tools/usb_audio_capture/requirements.txt",
+      "sizeBytes": 13,
+      "sha256": "8532953aa6cef3597602c2a8763b6eeb59c3cc9034eaf19185bc58a6d72090ae"
+    }
+  ],
+  "artifactManifest": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1/artifact-manifest.json",
+    "sizeBytes": 780,
+    "sha256": "4056fc2d1ebc459fd94f6b790554d31b5e233bc96a61f289bdf1dd04a1732564"
+  },
+  "firmwareZip": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1.zip",
+    "sizeBytes": 139565,
+    "sha256": "befd0e43afceff984f726f8235814d5a5853348a7cb260e5144b64304eb438a8"
+  },
+  "appImage": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r1/syn_phy_001_capture.bin",
+    "sizeBytes": 229312,
+    "sha256": "a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443"
+  },
+  "hostTool": {
+    "dotnetTarget": "net8.0-windows",
+    "naudio": "2.2.1",
+    "numpy": "2.5.5",
+    "analysisVersion": "1.0.0"
+  },
+  "usbProfile": {
+    "uac": "2.0 capture only",
+    "channels": 2,
+    "sampleRate": 48000,
+    "sampleFormat": "PCM16",
+    "endpoint": "0x81 asynchronous IN, maximum packet 196 bytes"
+  }
+}

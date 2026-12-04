@@ -1,0 +1,43 @@
+{
+  "limitations": [
+    "Shared WASAPI PCM contained 205 full-scale channel samples in the 300.03-second recording; a separate shared IEEE-float mix exceeded +/-1.0, and the host capture-path scaling/processing cause was not isolated.",
+    "The capture receipt has no device-side discontinuity counter; short zero/repeated-frame runs remain unclassified, so dropout-free continuity is INCONCLUSIVE.",
+    "Exclusive WASAPI mode, USB MIDI, and subjective listening evaluation are NOT-RUN."
+  ],
+  "artifactManifest": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r3-arcing-toaster/artifact-manifest.json",
+  "artifactZip": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r3-arcing-toaster.zip",
+  "variant": "r3-arcing-toaster-in-the-bath",
+  "physicalAudioCaptureStatus": "PASS_SHORT_RESTART_AND_FIVE_MIN_CAPTURE; CONTINUITY_INCONCLUSIVE; FULL_SCALE_SAMPLES_OBSERVED_IN_SHARED_PCM",
+  "build": {
+    "compiler": "Xtensa GCC 14.2.0",
+    "target": "ESP32-S3",
+    "imageChecksumValid": true,
+    "appPartitionFreePercent": 78,
+    "appPartitionFreeBytes": 817200,
+    "sdk": "ESP-IDF v5.5.6",
+    "iramBytesTotal": 16384,
+    "sourceHead": "91ff1c26709075ac2213d45e1216772858384b47",
+    "appPartitionBytes": 1048576,
+    "optimization": "O3",
+    "applicationLinkedCode": "No application-source compiler warnings in clean build",
+    "flashBinaryBytes": 231376,
+    "iramBytesUsed": 16384,
+    "cleanBuild": true
+  },
+  "specimen": "SYN-PHY-001",
+  "artifactZipSha256": "b64e9145f8a1d9218f04787502c2550e59e2e07dd624e30a5ddc3bc68c8c8b92",
+  "physicalFlashStatus": "PASS_APPLICATION_READBACK_VERIFIED",
+  "buildStatus": "PASS",
+  "application": {
+    "path": "specimens/synth/SYN-PHY-001-pm-uac/artifacts/syn-phy-001-uac-r3-arcing-toaster/syn_phy_001_arcing_toaster.bin",
+    "sha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c"
+  },
+  "windowsUacEnumerationStatus": "PASS_SHARED_CAPTURE_ONLY",
+  "sourceManifest": "specimens/synth/SYN-PHY-001-pm-uac/evidence/source-manifest-r3.json",
+  "physicalReceipt": "specimens/synth/SYN-PHY-001-pm-uac/evidence/physical-receipt-r3.json",
+  "captureManifest": "specimens/synth/SYN-PHY-001-pm-uac/evidence/capture-manifest-r3.json",
+  "sustainedHostSeconds": 300.0561453,
+  "sustainedCapturedFrames": 14401440,
+  "sustainedRawWavSha256": "82b782010398d0b0fd8a176efb6afc5eae31dee4695256c94ca1bf6d1f560242",
+  "sustainedLosslessPcmRoundTrip": true
+}

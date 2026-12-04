@@ -1,0 +1,266 @@
+{
+  "specimen": "SYN-PHY-001",
+  "notes": [
+    "The synthesizer code limits its PCM16 input to the final converter to approximately +/-0.84 full scale. WASAPI shared output is not sample-exact: the host float mix exceeded +/-1 in a separate trial and the PCM16 captures contained a small number of full-scale values; the host path scaling/processing cause was not isolated.",
+    "WASAPI callback counts are host data events, not device-side DSP callback or USB discontinuity counters.",
+    "No subjective listening evaluation was performed by the assistant.",
+    "No eFuse or security changes were made for r3.",
+    "Direct exclusive WASAPI capture succeeded on the r3 endpoint, but one five-minute run had one device-position mismatch and a repeated run ended at 240.15 s with AUDCLNT_E_DEVICE_INVALIDATED; the known r3 VID:PID was absent after failure. No flash, reset, driver or audio-setting changes were made during these trials."
+  ],
+  "shortCapture": {
+    "clippedSampleCountAtAbsGe0_999": 15,
+    "peakByChannel": [
+      1.0,
+      1.0
+    ],
+    "hostCallbackCount": 1601,
+    "longestDuplicateRunMs": 0.167,
+    "wavSha256": "878a01aefbbf43d5830031295e0ce035bd8f60832fffc4c73696cdea31e5d439",
+    "longestZeroRunMs": 0.188,
+    "format": "48 kHz stereo PCM16",
+    "wavBytes": 3073966,
+    "deviceDiscontinuityCounter": "UNAVAILABLE",
+    "recorderError": null,
+    "status": "PASS_CAPTURE_RETURNED; SHARED_PCM_HAS_FULL_SCALE_SAMPLES",
+    "duplicateAdjacentFrames": 9399,
+    "wavPath": "evidence/arcing-toaster-r3-shared-16s.wav",
+    "requestedSeconds": 16,
+    "stereoCorrelation": 0.9954508066024809,
+    "rmsByChannel": [
+      0.39313686999495595,
+      0.39333466674965617
+    ],
+    "analysisPath": "evidence/arcing-toaster-r3-shared-16s-analysis.json",
+    "finiteSamples": true,
+    "continuity": "INCONCLUSIVE",
+    "wavDurationSeconds": 16.01,
+    "hostElapsedSeconds": 16.0652565,
+    "capturedFrames": 768480,
+    "allZeroFrames": 1037
+  },
+  "date": "2026-11-28",
+  "firmwareInstall": {
+    "applicationSha256": "58af75589c8ecd52ce49290006122030d4ebf1e3072cf0af528f170bab25b14c",
+    "windowsReenumerationVerified": true,
+    "usbBcdDevice": "0x0300",
+    "appOffset": "0x10000",
+    "usbDescriptorProduct": "SYN-PHY-001 Arcing Toaster r3",
+    "appReadbackHashVerified": true,
+    "eFuseWrites": false,
+    "partitionTableModified": false,
+    "automaticResetPortDisappearanceError": true,
+    "variant": "Arcing Toaster r3",
+    "securityChanges": false,
+    "applicationBytes": 231376,
+    "bootloaderModified": false
+  },
+  "sustainedCapture": {
+    "hostCallbackCount": 30003,
+    "longestDuplicateRunMs": 0.396,
+    "hostElapsedSeconds": 300.0561453,
+    "duplicateAdjacentFrames": 167168,
+    "deviceDiscontinuityCounter": "UNAVAILABLE",
+    "flacSha256": "6b78c9051b7bbc5434e44bccd1be490fbc1c2d182b12e11eeaa52d15236f0635",
+    "rawPcmBytes": 57605760,
+    "rawWavSha256": "82b782010398d0b0fd8a176efb6afc5eae31dee4695256c94ca1bf6d1f560242",
+    "finiteSamples": true,
+    "clippedSampleDenominator": 28802880,
+    "continuity": "INCONCLUSIVE",
+    "capturedFrames": 14401440,
+    "format": "48 kHz stereo PCM16",
+    "rawWavBytes": 57605806,
+    "stereoCorrelation": 0.9954073060799917,
+    "duplicateRuns": 132194,
+    "requestedSeconds": 300,
+    "status": "PASS_CAPTURE_COMPLETED; CONTINUITY_INCONCLUSIVE",
+    "recorderError": null,
+    "clippedSampleCountAtAbsGe0_999": 205,
+    "allZeroFrames": 38840,
+    "longestZeroRunMs": 0.417,
+    "peakByChannel": [
+      1.0,
+      1.0
+    ],
+    "rmsByChannel": [
+      0.39090099232749914,
+      0.391392894688366
+    ],
+    "wavDurationSeconds": 300.03,
+    "flacBytes": 34712365,
+    "rawWavStorage": "Outside Git in the mission build directory",
+    "losslessVerificationPath": "evidence/arcing-toaster-r3-shared-5min-lossless-verification.json",
+    "rawPcmSha256": "2ec27ec775d973b099bafe6c25edea23965787a518ecc025ef356b4cd4a376b9",
+    "losslessPcmRoundTrip": true,
+    "analysisPath": "evidence/arcing-toaster-r3-shared-5min-analysis.json",
+    "losslessFlacPath": "evidence/arcing-toaster-r3-shared-five-minute.flac",
+    "zeroRuns": 19180
+  },
+  "ownerConfirmedAllocatedSpecimen": true,
+  "sharedFloatMixDiagnostic": {
+    "minimumByChannel": [
+      -1.0883327722549438,
+      -1.0771856307983398
+    ],
+    "sha256": "1f82d985fd07ea09c94d56b543c901312d5c59542e6acbd0254bb75d44997cc0",
+    "durationSeconds": 5.01,
+    "pathOutsideGit": "syn-phy-001-r3/float32-check.wav",
+    "format": "48 kHz stereo IEEE float32 shared mix",
+    "bytes": 1923898,
+    "rmsByChannel": [
+      0.40008989386086535,
+      0.4001243495492701
+    ],
+    "maximumByChannel": [
+      0.9836850166320801,
+      0.9785539507865906
+    ],
+    "levelScalingCause": "Not isolated"
+  },
+  "romModeIdentification": {
+    "vidPid": "303A:0009",
+    "readOnlyChipAndFlashIdentification": true,
+    "esptool": "4.14.0",
+    "port": "COM25",
+    "boardMatchesPriorPrivateHardwareReceipt": true
+  },
+  "variant": "r3-arcing-toaster-in-the-bath",
+  "windowsUac": {
+    "otherUSBMicrophoneEndpointNotSelected": true,
+    "midiEndpoint": false,
+    "playbackEndpoint": false,
+    "windowsClassDriver": true,
+    "profile": "Shared WASAPI, stereo PCM16, 48 kHz",
+    "vidPid": "303A:8051",
+    "captureEndpoint": "Microphone (Audio control)",
+    "status": "PASS",
+    "endpointMappedToR3Device": true
+  },
+  "hardware": {
+    "revision": "0.2",
+    "family": "ESP32-S3",
+    "psram": "2 MiB AP_3v3",
+    "flash": "4 MiB XMC quad",
+    "crystalMHz": 40,
+    "usbMode": "USB-OTG",
+    "privateIdentityPublished": false
+  },
+  "restartTrials": [
+    {
+      "path": "evidence/arcing-toaster-r3-restart-1.wav",
+      "error": null,
+      "hostCallbacks": 201,
+      "hostElapsedSeconds": 2.06401,
+      "wavDurationSeconds": 2.01,
+      "requestedSeconds": 2,
+      "frames": 96480,
+      "receipt": "evidence/arcing-toaster-r3-restart-1.receipt.json"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-restart-2.wav",
+      "error": null,
+      "hostCallbacks": 201,
+      "hostElapsedSeconds": 2.0604234,
+      "wavDurationSeconds": 2.01,
+      "requestedSeconds": 2,
+      "frames": 96480,
+      "receipt": "evidence/arcing-toaster-r3-restart-2.receipt.json"
+    },
+    {
+      "path": "evidence/arcing-toaster-r3-restart-3.wav",
+      "error": null,
+      "hostCallbacks": 201,
+      "hostElapsedSeconds": 2.0621856,
+      "wavDurationSeconds": 2.01,
+      "requestedSeconds": 2,
+      "frames": 96480,
+      "receipt": "evidence/arcing-toaster-r3-restart-3.receipt.json"
+    }
+  ],
+  "exclusiveDirectCapture": {
+    "implementation": "NAudio AudioClient direct IAudioClient calls from an STA thread",
+    "endpoint": "SYN-PHY-001 Arcing Toaster r3; VID:PID 303A:8051; Microphone (Audio control)",
+    "format": "WAVEFORMATEXTENSIBLE PCM16, stereo, 48 kHz",
+    "periods": {
+      "defaultMs": 10,
+      "minimumMs": 3,
+      "requestedMs": 10,
+      "bufferFrames": 480
+    },
+    "short15s": {
+      "status": "PASS_CAPTURE",
+      "capturedFrames": 720480,
+      "packetCount": 1501,
+      "noError": true,
+      "silentPackets": 0,
+      "discontinuityPackets": 0,
+      "timestampErrorPackets": 0,
+      "devicePositionGaps": 0,
+      "eventTimeouts": 0,
+      "wav": "evidence/arcing-toaster-r3-exclusive-direct-15s.wav",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-15s-analysis.json",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-15s.receipt.json"
+    },
+    "restartTrials": {
+      "count": 3,
+      "eachRequestedSeconds": 2,
+      "eachFrames": 96000,
+      "allNoError": true,
+      "allWavAndReceiptsRetained": true
+    },
+    "diagnostic30s": {
+      "status": "PASS_CAPTURE",
+      "capturedFrames": 1440480,
+      "packetCount": 3001,
+      "silentPackets": 0,
+      "discontinuityPackets": 0,
+      "timestampErrorPackets": 0,
+      "devicePositionGaps": 0,
+      "eventTimeouts": 0,
+      "firstDevicePosition": 480,
+      "lastDevicePositionEnd": 1440960
+    },
+    "sustained300s": {
+      "status": "CAPTURE_COMPLETED; CONTINUITY_INCONCLUSIVE",
+      "hostElapsedSeconds": 300.0438683,
+      "capturedFrames": 14400000,
+      "packetCount": 30000,
+      "silentPackets": 0,
+      "discontinuityPackets": 0,
+      "timestampErrorPackets": 0,
+      "devicePositionGaps": 1,
+      "eventTimeouts": 0,
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-5min.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-5min.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-5min-analysis.json"
+    },
+    "repeatInterrupted": {
+      "status": "FAIL; AUDCLNT_E_DEVICE_INVALIDATED",
+      "hostElapsedSeconds": 240.1518123,
+      "wavDurationSeconds": 240.1,
+      "capturedFrames": 11524800,
+      "packetCount": 24010,
+      "flagsBeforeInvalidation": {
+        "silentPackets": 0,
+        "discontinuities": 0,
+        "timestampErrors": 0,
+        "devicePositionGaps": 0,
+        "eventTimeouts": 0
+      },
+      "hresult": "0x88890004",
+      "archive": "evidence/arcing-toaster-r3-exclusive-direct-240s.zip",
+      "receipt": "evidence/arcing-toaster-r3-exclusive-direct-240s.receipt.json",
+      "analysis": "evidence/arcing-toaster-r3-exclusive-direct-240s-analysis.json"
+    },
+    "postFailureEnumeration": {
+      "r3ProductVidPidPresent": false,
+      "r3AudioEndpointPresent": false,
+      "otherDevicesInspected": false,
+      "flashWritesOrResetAttempted": false,
+      "lastConfirmedFirmware": "r3 Arcing Toaster in the Bath",
+      "currentBoardExecutionState": "UNVERIFIED"
+    },
+    "continuity": "INCONCLUSIVE; one complete five-minute run recorded one device-position mismatch. A repeated run lost the endpoint at 240.15 seconds with AUDCLNT_E_DEVICE_INVALIDATED; no device discontinuity flags or position gaps were reported before the endpoint invalidated.",
+    "toolReceiptVersion": "1.1.0-direct-client",
+    "manifest": "evidence/exclusive-direct-capture-manifest-r3.json"
+  }
+}

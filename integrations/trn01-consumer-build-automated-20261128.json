@@ -1,0 +1,68 @@
+{
+  "schema": "pr28-trn01-consumer-build-automated-v1",
+  "outcome": "PASS",
+  "physicalQualification": "NOT_RUN",
+  "source": {
+    "pr28Commit": "22fad8ef8c1d5cf996f421dffb1b18e56ddecb6c",
+    "transportCommit": "5046658cf3d3b2f9a48370bbd60978a2b0b38530",
+    "expectedArtifactSourceCommit": "fd96a02313cadba6991a31aa4a82c80654575693",
+    "idfVersion": "ESP-IDF v5.5.6",
+    "idfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "xtensa-esp-elf-g++ (crosstool-NG esp-14.2.0_20260121) 14.2.0"
+  },
+  "consumerWorkflow": {
+    "runId": "46161285152",
+    "runUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152",
+    "job": "trn01-consumer-builds",
+    "jobOutcome": "PASS",
+    "artifactId": "15269384957",
+    "artifactUrl": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46161285152/artifacts/15269384957",
+    "artifactName": "pr28-trn01-consumer-profiles",
+    "artifactRetentionDays": 90
+  },
+  "hostedArtifactIdentity": {
+    "outcome": "PASS",
+    "method": "SHA-256 and byte length compared by the consumer build script against the pinned PR #23 hosted manifest",
+    "matchedImages": 9,
+    "mismatchedImages": 0,
+    "manifestReferenceRun": "46157323047",
+    "manifestDualRunReproducibilityRun": "46157329011",
+    "pr23ReferenceProfiles": {
+      "syn-r1": "15267849143",
+      "syn-r2": "15267959059",
+      "syn-r3": "15267948809"
+    }
+  },
+  "descriptors": {
+    "evidenceClass": "BUILD-REPRODUCED-ELF-SYMBOLS",
+    "deviceDescriptorBytes": 18,
+    "deviceDescriptorSha256": "156c40c92eecc71039dc09509bc09fcc613087eec5031735f98226d12bce669f",
+    "configurationDescriptorBytes": 261,
+    "configurationDescriptorSha256": "a9a6ac11b754f84551d1c365d21ad635d52bac771580c327dc59cb5a579b788a",
+    "onWireCapture": "NOT_RUN"
+  },
+  "profiles": {
+    "syn-r1": {
+      "sdkconfigSha256": "9451b20d6b3e49fd1286594626690e9b3271aa73ab05423b2678628b0b963bd0",
+      "app": { "sizeBytes": 250336, "sha256": "93753e68f1a1cc204190d1295eb827b4dd55b43e4f8fab38add8012a54f14f58", "match": "PASS" },
+      "bootloader": { "sizeBytes": 20416, "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9", "match": "PASS" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820", "match": "PASS" }
+    },
+    "syn-r2": {
+      "sdkconfigSha256": "5c2f0fe454ca3a2672527da4b9d33665e402b50c6f78a7626d8411313f18063d",
+      "app": { "sizeBytes": 251120, "sha256": "c963c8746214fade26b95651c4fadd0b0d7b7d6ba7781738377e6411c146575f", "match": "PASS" },
+      "bootloader": { "sizeBytes": 20416, "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9", "match": "PASS" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820", "match": "PASS" }
+    },
+    "syn-r3": {
+      "sdkconfigSha256": "118e9307a36aee30d1a4973d21ade9416c70a50de45bc1991e863e9d7cb8f549",
+      "app": { "sizeBytes": 252384, "sha256": "fc247b6f436604cfa37aa38e745f22247c1272826ae9ddce94183568dc51a71d", "match": "PASS" },
+      "bootloader": { "sizeBytes": 20416, "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9", "match": "PASS" },
+      "partitionTable": { "sizeBytes": 3072, "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820", "match": "PASS" }
+    }
+  },
+  "notes": [
+    "The old PR #23 manifest size typo was corrected in transport commit 5046658cf3d3b2f9a48370bbd60978a2b0b38530 after the manual comparison receipt was recorded.",
+    "This hosted job proves reproducible software build and descriptor extraction only; no integrated profile was installed or physically qualified."
+  ]
+}

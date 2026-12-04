@@ -1,0 +1,27 @@
+[
+  {
+    "path": "bootloader/bootloader.bin",
+    "sizeBytes": 20448,
+    "sha256": "c365c9796cbd125a079feb7f733c2ca778b663ba599c7669d8ba95e8d910c02d"
+  },
+  {
+    "path": "flash_args",
+    "sizeBytes": 163,
+    "sha256": "b724eee6cdd708ea6ee5d16a8c8936402d2c6f3000b2c5d56ce301fad40bb082"
+  },
+  {
+    "path": "partition_table/partition-table.bin",
+    "sizeBytes": 3072,
+    "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+  },
+  {
+    "path": "README.txt",
+    "sizeBytes": 2795,
+    "sha256": "d41f7c913ffe7d6599f63a5529d23c466cdd1b7785d514086f3b26d524098628"
+  },
+  {
+    "path": "syn_phy_001_fault_toaster.bin",
+    "sizeBytes": 230112,
+    "sha256": "85eb6ead42e1caff531d643304d06cc92afa41e46e91961d9deb9fd2b8760b75"
+  }
+]
