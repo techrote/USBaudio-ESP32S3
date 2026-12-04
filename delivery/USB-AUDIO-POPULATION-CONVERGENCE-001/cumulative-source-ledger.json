@@ -1,0 +1,29 @@
+{
+  "classification": "Author cumulative source-tree construction; no cumulative build or physical qualification claim",
+  "main": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "donors": {
+    "synth": "31fe3e363f74536eadfc3a37e0c258432a4447b0",
+    "synth_qualified": "7da4c083b1c7027466520576e4293f1cbc12585b",
+    "fx": "4ea56d24711af23c35d9e064c6f7fa0971b1a235",
+    "delivery": "ddcbcdc7338e8b71e1516d06a788b5ac73d88749"
+  },
+  "donor_trees": [
+    "d3060718be04d0c1f5376a432d4e59084eaa2e1b",
+    "fa7ca90552a7bfdc78e150336f107d1a06904e67",
+    "8edf42bcc4823a6b3727b26682d33f2297043d6d",
+    "566a8a5ee6ef20462016e0778f8c3c947b9c0ade"
+  ],
+  "tree_leaf_count_before_ledger": 401,
+  "changed_paths_before_ledger": 346,
+  "reconciled_catalogues": [
+    "docs/SPECIMEN-CATALOG.md",
+    "docs/rag/README.md"
+  ],
+  "transport": "51a83f96494b3936511a38d2ad83b84cc4ea8d61",
+  "physical": "12741dfa614b7adc75fc99dfcdf9fa002698ad8e",
+  "physical_transport_pin": "1b9ca62e6976fb25a965fb335f6b0c3b090c404a",
+  "idf": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "frozen_audition_sha256": "8e069c21f2cc1c0930f5be31e626f46d430ab8e4b4530bb50278a257d2335daa",
+  "scope": "All independent #26/#27 source and #37 delivery; TTS excluded pending exact handoff; #23/#28 not adopted. Historical package and evidence retained. Four TTS/synth PID collisions remain unresolved. No release, flash, main merge or physical acceptance.",
+  "qualification": "Cumulative native, target and corpus checks pending; no transfer of donor qualification to new build."
+}

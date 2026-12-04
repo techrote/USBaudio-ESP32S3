@@ -2,7 +2,42 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research bootstrap; no implemented or qualified USB audio firmware yet.**
+**Current status (2026-12-04):** [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main now contains six
+independent synthesizers and six effects through the cumulative source integration;
+their native and ESP32-S3 build evidence is retained, while physical USB
+qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR
+#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) and [physical DSP in PR
+#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) remain Draft/HOLD. PR #23
+has a reported 180-second exclusive duplex identity trial with 8,616,000 compared
+frames and zero mismatches; strict shared-mode identity still fails and lifecycle,
+reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected
+recorder completed a 30-minute host capture with no reported host position gaps,
+but source-sample continuity remains unqualified. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+[execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
+[specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
+The post-merge synth adapter review also reproduced a stale CC120/CC123 panic
+barrier crossing stop/reopen. Corrective [PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56)
+contains a generation-scoped fix and native regression cases; its target builds and
+physical MIDI lifecycle qualification remain open.
+The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
+
+## First instrument collection
+
+[USB-SYNTH-POPULATION-001](docs/synth/README.md) provides Copperline subtractive,
+Prismatic wavetable, Phase Garden PM, Modal Glass resonators, String Field
+physical strings and Seed Choir generative synthesis. Each specimen has its own
+engine, presets, deterministic performance, tests and ESP32-S3 firmware project.
+The collection includes 31 native/offline WAV auditions, pinned UAC2-only and
+experimental standard-MIDI build profiles, and independent numerical review.
+
+- [Audition, build and performance guide](docs/synth/README.md)
+- [Qualification and limitations](docs/synth/QUALIFICATION.md)
+- [Merged population source integration PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38), which absorbs the synth and FX donor histories from [#26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) and [#27](https://github.com/techrote/USBaudio-ESP32S3/pull/27); physical USB qualification remains open.
+- [Six independent effects](docs/rag/FX-POPULATION-001.md)
+
+No connected board was accessed for the synthesis campaign. Build results and
+offline audio do not establish Windows admission or sustainable target polyphony.
 
 ## Development mandate
 
@@ -13,6 +48,9 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
+- [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md): current issue-to-PR coverage, dependencies, completion order and merge runbook.
+- [PR completion execution log](docs/PR-COMPLETION-EXECUTION-LOG.md): append-only campaign records and post-merge verification.
+- [First PR mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): historical 2026-12-04 baseline, preserved unchanged.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
@@ -28,6 +66,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Empirical ESP32/CYD/S3 baseline](docs/rag/ESP32-EMPIRICAL-BASELINE.md): scoped measurements from Diviner, with source pins and explicit limitations.
 - [USB audio and DSP research seed](docs/rag/USB-AUDIO-DSP-RESEARCH.md): primary documentation, candidate architectures, calculated budgets, open questions and validation matrix.
 - [RAG maintenance contract](docs/rag/README.md): evidence classes, claim IDs, contribution rules and retrieval guidance.
+- [First synthesis population](docs/rag/SYNTH-POPULATION-001.md): independent instruments, numerical comparisons, qualified source/build boundaries and remaining physical gates.
 
 The empirical baseline is a versioned synthesis of the owner-led Diviner characterisation, not a new hardware result or a dependency on Diviner code.
 

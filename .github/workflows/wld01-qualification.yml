@@ -1,0 +1,52 @@
+name: WLD-01 nonlinear feedback host qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/wld01-qualification.yml'
+      - 'specimens/wildcard/WLD-01-nonlinear-feedback/**'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - 'docs/rag/WLD-01-NONLINEAR-FEEDBACK.md'
+permissions:
+  contents: read
+jobs:
+  host-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Run deterministic engine and safety tests
+        run: |
+          set -euo pipefail
+          python --version
+          python -B -m unittest discover \
+            -s specimens/wildcard/WLD-01-nonlinear-feedback \
+            -p 'test_*.py' -v
+      - name: Render and verify the committed audio witness
+        env:
+          GIT_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          d=specimens/wildcard/WLD-01-nonlinear-feedback
+          python -B "$d/render.py" \
+            --output "$RUNNER_TEMP/wld01-knotfield.wav" \
+            --receipt "$RUNNER_TEMP/wld01-knotfield.json"
+          python -B "$d/verify_render.py" \
+            --receipt "$d/evidence/wld01-knotfield-seed42-4s.json" \
+            --expected "$d/examples/wld01-knotfield-seed42-4s.wav" \
+            --generated "$RUNNER_TEMP/wld01-knotfield.wav"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: wld01-host-render-qualification
+          path: |
+            ${{ runner.temp }}/wld01-knotfield.wav
+            ${{ runner.temp }}/wld01-knotfield.json
+          if-no-files-found: warn
+          retention-days: 30

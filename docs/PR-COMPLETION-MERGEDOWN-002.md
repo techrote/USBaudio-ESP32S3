@@ -1,0 +1,319 @@
+# Repository PR completion and mergedown epic
+
+**Snapshot:** 2026-12-04<br>
+**Repository:** `techrote/USBaudio-ESP32S3`<br>
+**Main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
+**Disposition:** active portfolio completion; no implementation PR currently satisfies the repository's promotion contract.
+
+This document extends the historical [PR completion ledger](PR-COMPLETION-MERGEDOWN-001.md). It gives every currently open issue a visible implementation/coverage disposition, records every open PR's exact head and target branch at this snapshot, and defines how future completion campaigns move work to `main` without conflating software evidence, physical qualification, and owner acceptance.
+
+The project charter remains population-first: complete useful, independently buildable specimens and curate them on their evidence. An open umbrella issue is not a demand to implement every candidate in its brainstorm list. A source-convergence PR is not automatically a mainline promotion. A green workflow, a mergeable API flag, or a successful recording is not itself acceptance.
+
+## Repository rules and status vocabulary
+
+Follow [AGENTS.md](../AGENTS.md), the [specimen delivery contract](SPECIMEN-CONTRACT.md), the [experimental lane charter](EXPERIMENTAL-LANES.md), and the [RAG evidence contract](rag/README.md). In particular:
+
+- Keep implementations in independent specimen paths and preserve their provenance; do not create a mandatory shared runtime or force incompatible candidates together.
+- Maintain separate `BUILD`, `HOST`, and `PHYSICAL` results with exact revisions, binaries, denominators, methods, and artifacts. `NOT-RUN`, `FAIL`, and `INCONCLUSIVE` remain explicit outcomes.
+- Keep an implementation Draft/HOLD until its own executable, evidence, review, and applicable physical gates are complete. Do not infer a pass from another specimen or from a source-convergence build.
+- `mergeable=true` means GitHub sees no branch conflict at that instant. It does not mean reviewed, qualified, owner-accepted, or ready to merge.
+- Long-lived population and research issues need a finite agreed closure slice. Close an issue only after its stated finite acceptance is demonstrated, or replace an umbrella with scoped follow-up issues and an explicit disposition.
+
+Status words in the tables below:
+
+| Status | Meaning |
+|---|---|
+| **IMPLEMENTED** | Executable source exists; tests may still be outstanding. |
+| **BUILD** | Exact target/host artifacts compile and their identities are recorded. |
+| **HOST** | Host/oracle behavior is exercised; this does not establish target runtime behavior. |
+| **PHYSICAL** | The exact identified board, firmware, host and workload were exercised with retained evidence. |
+| **HOLD** | A required acceptance, review, integration or owner gate remains open. |
+| **UNCLAIMED** | No current open PR implements the issue's initial executable slice. |
+
+## Snapshot summary
+
+GitHub returned **26 open issues and 16 open PRs**. All 16 PRs were open Drafts. Latest retrieved Actions results were green where present; no exact-head workflow result was returned for #26, #37, or #43. Seven PRs were reported non-mergeable by GitHub. GitHub returned no submitted reviews or inline review threads for these 16 PRs; conversation comments can still carry requests and must be read before promotion. None is promoted by this snapshot. The earlier [#51 documentation ledger](https://github.com/techrote/USBaudio-ESP32S3/pull/51) is already merged at the main SHA above; its inventory remains historical and is not rewritten.
+
+The best-established physical result remains TRN-01 in PR #23: native Windows UAC2, duplex digital identity, DSP, synthesis and controls were demonstrated on the identified Board A. Its strict shared-mode identity, lower periods, on-wire descriptor capture, playback-only, reconnect/suspend and DAW gates remain open. PR #28's R3 source continuity remains inconclusive. Details and source artifacts stay in each PR/specimen record.
+
+### Relevant mainline merges already incorporated
+
+- [#22 RAG convergence](https://github.com/techrote/USBaudio-ESP32S3/pull/22) established the accepted computational research and retrieval baseline.
+- [#39 TTS USB identity](https://github.com/techrote/USBaudio-ESP32S3/pull/39) added the descriptor-only identity correction lane.
+- [#48 DSP-03 capture integrity](https://github.com/techrote/USBaudio-ESP32S3/pull/48) validated complete target captures.
+- [#50 WLD-01 nonlinear feedback](https://github.com/techrote/USBaudio-ESP32S3/pull/50) added an independent host specimen.
+- [#51 PR completion ledger](https://github.com/techrote/USBaudio-ESP32S3/pull/51) added the historical point-in-time mergedown snapshot.
+
+These merges do not close the remaining open issue umbrellas or qualify a different specimen.
+
+## Open issue coverage and closure focus
+
+This is an issue-level map, not a claim that each linked PR is accepted. “No PR” means no current open PR is a direct implementation candidate; it is not a decision to abandon the issue. Acceptance focus is intentionally concise; the issue body remains authoritative.
+
+| Issue | Open candidate(s) / evidence lane | Coverage and remaining closure focus |
+|---|---|---|
+| [#1 USB transport](https://github.com/techrote/USBaudio-ESP32S3/issues/1) | [#23 TRN-01](https://github.com/techrote/USBaudio-ESP32S3/pull/23), [#28 physical DSP/transport](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | TRN-01 is a substantial UAC2 specimen. Finish its physical lifecycle/continuity and host gates. TRN-02 custom TinyUSB and the other proposed stacks remain independent, uncovered candidates. |
+| [#2 USB topology](https://github.com/techrote/USBaudio-ESP32S3/issues/2) | [#44 TOP-01](https://github.com/techrote/USBaudio-ESP32S3/pull/44) | Packed and padded PCM24 profiles are implemented. Resolve the USB identity collision and establish exact Windows endpoint/channel mapping and physical format admission. |
+| [#3 DAW-FX](https://github.com/techrote/USBaudio-ESP32S3/issues/3) | [#27 FX population](https://github.com/techrote/USBaudio-ESP32S3/pull/27), related [#38 source integration](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Software candidates exist; physical USB playback → effect → recording continuity remains unestablished. The long-lived lane still needs deliberate candidate scope. |
+| [#4 DAW synth](https://github.com/techrote/USBaudio-ESP32S3/issues/4) | [#26 synth population](https://github.com/techrote/USBaudio-ESP32S3/pull/26), [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28), [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Several instruments exist. Integrated profile qualification and R3 source-sample continuity remain open; the standalone R3 recording does not close those gates. |
+| [#5 DAW compute](https://github.com/techrote/USBaudio-ESP32S3/issues/5) | [#47 CMP-01](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | Bounded CDC Q15 FIR software slice exists. Establish actual transport, reference-checked useful work, comparison against local compute, and recovery before claiming a useful accelerator. |
+| [#6 DAW plugin](https://github.com/techrote/USBaudio-ESP32S3/issues/6) | None | UNCLAIMED. Requires a real host/DAW workflow, bounded asynchronous communication, routing/latency evidence and disconnect fallback. |
+| [#7 USB utilities](https://github.com/techrote/USBaudio-ESP32S3/issues/7) | Windows tools in [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)/[#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | Evaluation tooling exists, but no separate UTL-01 appliance PR is open. Resolve capture continuity uncertainties and choose a finite utility specimen. |
+| [#8 DSP alternatives](https://github.com/techrote/USBaudio-ESP32S3/issues/8) | Physical DSP studies in [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28); related FX/synth candidates | Kernel measurements exist, but streaming-load comparisons are missing. Match algorithm, precision, quality and workload before comparing throughput. |
+| [#9 PC-hosted USB clusters](https://github.com/techrote/USBaudio-ESP32S3/issues/9) | None | UNCLAIMED. Keep this independent of S3-hosted clustering in #14; establish PC topology, aggregate usefulness and independent-clock behavior. |
+| [#10 embedded bridges](https://github.com/techrote/USBaudio-ESP32S3/issues/10) | None | UNCLAIMED optional lane. Choose a measurable bridge use case and local fallback; WiDAC/RF work in another repository is not implementation evidence here. |
+| [#11 local analog](https://github.com/techrote/USBaudio-ESP32S3/issues/11) | None | UNCLAIMED optional lane. Requires an identified external codec/DAC, safe equipment plan and analog measurements; no wiring is implied. |
+| [#12 wild-card](https://github.com/techrote/USBaudio-ESP32S3/issues/12) | [#50 WLD-01](https://github.com/techrote/USBaudio-ESP32S3/pull/50) merged | One useful host specimen is on main. The long-lived lane needs further finite candidates or an explicit rescope; #50 alone does not complete the population. |
+| [#13 specimen qualification](https://github.com/techrote/USBaudio-ESP32S3/issues/13) | [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28), [#37](https://github.com/techrote/USBaudio-ESP32S3/pull/37), [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Receipts and an audition collection exist. Complete independent, evidence-scoped comparison and curation; do not infer qualification from integration. |
+| [#14 embedded USB cluster](https://github.com/techrote/USBaudio-ESP32S3/issues/14) | [#49 CLU-05](https://github.com/techrote/USBaudio-ESP32S3/pull/49); tracked through M0–M5 issues #15–19 | #49 is a first software slice for M0, not the umbrella result. Progress in the issue's M0–M5 order, or split and close only finite milestones. |
+| [#15 direct S3-to-S3 RPC](https://github.com/techrote/USBaudio-ESP32S3/issues/15) | [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | Host/worker source and hosted builds exist. Physical connector/role and power admission, actual RPC, measured runtime, sustained operation and fault recovery remain NOT-RUN. |
+| [#16 hub scaling](https://github.com/techrote/USBaudio-ESP32S3/issues/16) | None | UNCLAIMED M1–M2. Pin host/hub support; prove one then two simultaneous workers and actual endpoint/pipe limits before scaling. |
+| [#17 stateful remote compute](https://github.com/techrote/USBaudio-ESP32S3/issues/17) | None | UNCLAIMED M3. Measure resident-state workloads, state/session ownership, queue bounds, cancellation, failure and recovery against stateless transfer. |
+| [#18 distributed audio](https://github.com/techrote/USBaudio-ESP32S3/issues/18) | None | UNCLAIMED M4. Demonstrate a useful distributed synthesis/DSP workload with a matched local baseline and sample-clock/continuity evidence. |
+| [#19 Windows cluster workbench](https://github.com/techrote/USBaudio-ESP32S3/issues/19) | None | UNCLAIMED M5. Build an actual Windows operator/evaluation tool after real job submission and worker behavior exist; no mock dashboard acceptance. |
+| [#24 FX population](https://github.com/techrote/USBaudio-ESP32S3/issues/24) | [#27](https://github.com/techrote/USBaudio-ESP32S3/pull/27), [#37](https://github.com/techrote/USBaudio-ESP32S3/pull/37), [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Six software candidates, audition delivery and cumulative source integration are distinct. Choose one integration path and qualify actual integrated USB streams. |
+| [#25 synth population](https://github.com/techrote/USBaudio-ESP32S3/issues/25) | [#26](https://github.com/techrote/USBaudio-ESP32S3/pull/26), [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28), [#37](https://github.com/techrote/USBaudio-ESP32S3/pull/37), [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Six software candidates plus physical research exist. Qualify the integrated profiles individually; a standalone instrument run does not qualify the cumulative tree. |
+| [#29 TTS foundry](https://github.com/techrote/USBaudio-ESP32S3/issues/29) | [#30](https://github.com/techrote/USBaudio-ESP32S3/pull/30); successors #31–34 | MICROVOX/LPC-SPEAK are software-qualified; physical work is separated into #34. Decide finite baseline acceptance and preserve successor scopes. |
+| [#31 NEUROVOX feasibility](https://github.com/techrote/USBaudio-ESP32S3/issues/31) | [#35](https://github.com/techrote/USBaudio-ESP32S3/pull/35), [#40](https://github.com/techrote/USBaudio-ESP32S3/pull/40) | Research and conditioned candidates exist. Population adjudication and any target intelligibility/performance claims require independent evidence; hosted/conditioned audio is not target synthesis. |
+| [#32 POLYGLOT](https://github.com/techrote/USBaudio-ESP32S3/issues/32) | [#36](https://github.com/techrote/USBaudio-ESP32S3/pull/36); #45 fixture fix merged to that branch; #43 commissioning prep | Compiler/runtime is implemented. Custom-profile CDC upload, current donor alignment and end-to-end commissioning remain open. |
+| [#33 TTS target optimization](https://github.com/techrote/USBaudio-ESP32S3/issues/33) | [#46](https://github.com/techrote/USBaudio-ESP32S3/pull/46) | Host/parser/build work exists. Measure target timing, heap/stack and sustained continuity on exact S3 images before claiming optimization. |
+| [#34 TTS physical qualification](https://github.com/techrote/USBaudio-ESP32S3/issues/34) | [#42](https://github.com/techrote/USBaudio-ESP32S3/pull/42), [#43](https://github.com/techrote/USBaudio-ESP32S3/pull/43) | Delivery/evaluator assets are not physical execution. The issue requires a separately identified currently authorized board and retained actual capture/endurance evidence. |
+
+## Open PR disposition snapshot
+
+Head SHAs are abbreviated to 8 characters for navigation; refresh them before every decision. `API mergeable` is GitHub's conflict indication only. CI summaries are the latest results returned for each exact head on 2026-12-04; `not returned` is not a pass.
+
+| PR | Candidate / head | Target branch | API mergeable | Exact-head checks | Disposition and next completion action |
+|---:|---|---|:---:|---|---|
+| [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | TRN-01 / `d9384645` | `main` | yes | 3 workflows passed | Strongest physical transport candidate; HOLD for shared-mode interpretation, low periods, lifecycle/reconnect/suspend, on-wire descriptors, DAW and owner acceptance. |
+| [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | DSP-03 physical / `12741dfa` | `main` | no | 2 passed | Reconcile from the eventual accepted #23 transport; finish source-index/CRC continuity and physically qualify the integrated R1/R2/R3 images. |
+| [#26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | Synth population / `31fe3e36` | `main` | no | not returned | Preserve as a donor to #38 or independently promote after a deliberate choice; refresh base, run exact-head CI, and qualify physical integrated profiles. |
+| [#27](https://github.com/techrote/USBaudio-ESP32S3/pull/27) | FX population / `4ea56d24` | `main` | no | 2 passed | Preserve as donor or independent source; resolve conflicts, refresh checks and perform physical full-duplex FX trials. |
+| [#30](https://github.com/techrote/USBaudio-ESP32S3/pull/30) | TTS foundry / `56f01b9a` | `main` | no | 2 passed | Resolve base integration; retain software qualification distinct from #34 physical acceptance; establish review and finite baseline disposition. |
+| [#35](https://github.com/techrote/USBaudio-ESP32S3/pull/35) | NEUROVOX / `2000f420` | `tts/tts-foundry-001` | yes | 2 passed | Keep stacked on #30 until its source/base decision; document independent population assessment and any target claims. |
+| [#36](https://github.com/techrote/USBaudio-ESP32S3/pull/36) | POLYGLOT / `0ef7203a` | `tts/tts-foundry-001` | yes | 2 passed | Keep stacked on #30; preserve #45 correction and complete current upload/commissioning review before promotion. |
+| [#37](https://github.com/techrote/USBaudio-ESP32S3/pull/37) | Population audition package / `ddcbcdc7` | `main` | yes | not returned | Delivery-only package, not subsumed by #38. Revalidate archive provenance, obtain owner audition and exact-head checks. |
+| [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Population source convergence / `25411c1a` | `main` | yes | 4 passed | Explicitly source convergence, not mainline promotion. Review its exact donor pins/tree and choose whether it replaces separate #26/#27 source promotion; physically qualify integrated profiles. |
+| [#40](https://github.com/techrote/USBaudio-ESP32S3/pull/40) | Conditioned NEUROVOX identity / `f57f61dd` | `main` | yes | 1 passed | Keep independently attributable; owner audition and target/physical speech acceptance remain separate. |
+| [#42](https://github.com/techrote/USBaudio-ESP32S3/pull/42) | Joint conditioned evaluator / `09cd5084` | `delivery/joint-recovered-002-windows` | yes | 1 passed | Keep as delivery stack; verify immutable archive and Windows admission; do not imply physical UAC acceptance. |
+| [#43](https://github.com/techrote/USBaudio-ESP32S3/pull/43) | Commissioning staging / `6e5ed2c7` | `delivery/joint-conditioned-003` | yes | not returned | Integrate tested serial deadline fix, regenerate/review assets against current POLYGLOT donor and run exact-head Windows/PySerial checks. |
+| [#44](https://github.com/techrote/USBaudio-ESP32S3/pull/44) | TOP-01 PCM24 / `ddbe645b` | `main` | no | 2 passed | Resolve reported PID collision and recorder/provenance findings, refresh base, rerun descriptor/host checks and physical format admission. |
+| [#46](https://github.com/techrote/USBaudio-ESP32S3/pull/46) | TTS target optimization / `2ac966ee` | `main` | yes | 2 passed | Exact-parser/build evidence is present; target timing, memory and sustained speech measurements still gate the optimization claim. |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | CMP-01 CDC FIR / `e3c3ca50` | `main` | no | 2 passed | Refresh base and checks; physically establish USB CDC enumeration, reference results, operation and recovery before issue acceptance. |
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | CLU-05 USB RPC / `a69391e9` | `main` | no | 2 passed | Refresh after current main; physical connection/power admission, direct RPC, disconnect recovery and performance remain NOT-RUN. |
+
+PR dependencies must be interpreted with the current base SHA, not just branch names. Principal relationships are: #23 → #28 transport consumption; #26 + #27 + #37 → #38 source/delivery convergence; #30 → #35/#36; #42 → #43; #14 → #15/#49 → later #16–19. #38 is not presumed to replace #37's frozen package. The cluster M0–M5 sequence is an issue dependency, not a mandatory shared runtime.
+
+## Current refresh addendum — after PR #52 publication
+
+This addendum supersedes the affected PR head, mergeability and check fields in the initial 2026-12-04 snapshot above. PR #52 merged the completion epic to `main` at [`d1f05dfcb1916de93f64be56880025983da0b58a`](https://github.com/techrote/USBaudio-ESP32S3/commit/d1f05dfcb1916de93f64be56880025983da0b58a). The issue count remains **26 open**. There are **16 open PRs, all Draft**. At **2026-12-04 03:19:55 UTC**, GitHub's mergeability query reported **7 non-mergeable**. This API value is transient; refresh it before acting. GitHub returned no submitted reviews or inline review threads for these 16 PRs at this check. Conversation history still needs to be read when promoting.
+
+The #47 and #49 branches now include ordinary merge commits from the new main. Their mainline refreshes and all exact-head workflows passed. Physical gates remain **NOT-RUN**, so both PRs remain Draft/HOLD. The new checks supersede their older exact-head check references above. Branches not refreshed below should be treated as needing mainline integration before promotion.
+
+| PR | Current head | Target | API mergeable | Current exact-head checks / next action |
+|---:|---|---|:---:|---|
+| #23 | `d9384645` | `main` (`d1f05dfc`) | no | 3 prior head workflows passed; sync and rerun after main update, then complete listed physical gates. |
+| #28 | `12741dfa` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; reconcile #23 transport and source-continuity evidence. |
+| #26 | `31fe3e36` | `main` (`d1f05dfc`) | no | no exact-head workflow returned; decide donor/promotion role and refresh before checks. |
+| #27 | `4ea56d24` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; choose donor/promotion role and refresh before checks. |
+| #30 | `56f01b9a` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; resolve TTS base and physical scope. |
+| #35 | `2000f420` | `tts/tts-foundry-001` | yes | 2 head workflows passed; remains stacked and requires the #30 base decision. |
+| #36 | `0ef7203a` | `tts/tts-foundry-001` | yes | 2 head workflows passed; remains stacked and needs current upload/commissioning review. |
+| #37 | `ddcbcdc7` | `main` (`d1f05dfc`) | yes | no exact-head workflow returned; revalidate the delivery archive and owner audition. |
+| #38 | `25411c1a` | `main` (`d1f05dfc`) | no | 4 prior head workflows passed; refresh the cumulative tree and choose the source integration path. |
+| #40 | `f57f61dd` | `main` (`d1f05dfc`) | yes | 1 prior head workflow passed; complete owner audition/target scope. |
+| #42 | `09cd5084` | `delivery/joint-recovered-002-windows` | yes | 1 head workflow passed; delivery evidence only, not physical UAC acceptance. |
+| #43 | `6e5ed2c7` | `delivery/joint-conditioned-003` | yes | no exact-head workflow returned; integrate the tested serial-deadline fix and validate the current assets. |
+| #44 | `ddbe645b` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; resolve reported PID collision and refresh. |
+| #46 | `2ac966ee` | `main` (`d1f05dfc`) | yes | 2 prior head workflows passed; complete target timing/memory/continuity gates. |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `5c181aac` | `main` (`d1f05dfc`) | yes | [CMP-01 47256585596](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585596), [RAG 47256585613](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585613), [WLD-01 47256585673](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585673) passed. Physical CDC qualification remains NOT-RUN. |
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `66ab0a88` | `main` (`d1f05dfc`) | yes | [CLU-05 47256584369](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584369), [WLD-01 47256584303](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584303), [RAG 47256584551](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584551) passed. Physical RPC/power/recovery gates remain NOT-RUN. |
+
+### Refreshed implementation evidence
+
+- **#47 CMP-01:** Merge head `5c181aac669363339533e81e21bcc5fc6b0bbf3c` has parents `e3c3ca50e8a143a98386fe0340ef650ced505304` and main `d1f05dfcb1916de93f64be56880025983da0b58a`. Local 17/17 Python checks and a clean ESP-IDF 5.5.6 target build passed; native C was unavailable locally, while exact-head hosted C conformance passed. Windows `core.autocrlf` changed the local raw-byte source digest, so the prior tracked firmware receipt/artifacts were retained. Physical USB CDC enumeration, traffic, recovery and target-versus-host performance remain NOT-RUN. Hosted bundle hashes and the full disposition are on [PR #47](https://github.com/techrote/USBaudio-ESP32S3/pull/47).
+- **#49 CLU-05:** Merge head `66ab0a88ea5e517fbd37c97e2d686fbc000ae1ce` has parents `a69391e953a76a5c260fd04e20a230eecb992ee0` and main `d1f05dfcb1916de93f64be56880025983da0b58a`. Local GCC 13.3 ASan/UBSan protocol tests and ESP-IDF 5.5.6 host/worker target builds passed. Exact-head hosted native, host/worker firmware, RAG and WLD-01 jobs passed. Physical USB host/worker enumeration, power admission, RPC, disconnect recovery and runtime measurements remain NOT-RUN. Hosted bundle hashes and full image identities are on [PR #49](https://github.com/techrote/USBaudio-ESP32S3/pull/49).
+
+These branch refreshes close base-integration and hosted-software checks only. They do not qualify the USB hardware path or make either implementation merge-ready.
+
+## Completion order
+
+1. **Keep the inventory current.** Update this snapshot only through an append-only campaign record below; do not silently rewrite historical decisions.
+2. **Complete #23's transport gates.** Reproduce the exact current head, resolve its outstanding physical and host findings, and keep strict continuity independent of a green WAV/callback count. Do not make #28 a prerequisite for unrelated specimens.
+3. **Complete one issue-scoped software candidate at a time.** #47, #49, and #44 can be prepared in parallel after exact-main refresh because their implementations differ, but physical power/connection or format-admission gates are separate. Do not merge an unqualified candidate to reduce the open-PR count.
+4. **Choose a population integration path.** Review #26, #27, #37 and #38 as a set. Select independent promotion or the exact cumulative source tree; preserve donor branches and avoid duplicate source additions. Run cumulative checks after the final tree is selected.
+5. **Resolve TTS dependencies deliberately.** Decide the #30 base, then update #35/#36 without collapsing separate identities. Keep #40, #46, and delivery PRs #42/#43 distinct. Issue #34 owns physical acceptance.
+6. **Advance cluster milestones in order.** #49/#15 M0 first, then #16–19 only after predecessor evidence supports them. Keep #9 PC-hosted cluster work separate.
+7. **Scope uncovered lanes.** For #6–11 and remaining #1–13/#24–25 population work, name an owner, candidate, exact executable and finite acceptance before starting another broad implementation.
+8. **Close issues after evidence.** Update issue acceptance with exact PR/commit/artifact references. For long-lived umbrella issues, split completed finite work into a closure PR and new follow-up issues, or explicitly keep the umbrella open.
+
+## Promotion and mergedown runbook
+
+Use this runbook for each PR. It is deliberately stricter than checking the GitHub merge button.
+
+### A. Scope and dependency check
+
+1. Identify the exact issue acceptance slice, specimen ID, owning PR, consumer PRs, and whether the candidate is a donor, stacked branch, integration tree, evidence delivery, or mainline promotion.
+2. Read current `AGENTS.md`, the specimen record, issue, PR description, all comments, submitted reviews and unresolved inline threads. Record any owner decision and its scope.
+3. Confirm that the source branch contains only intended work and that a candidate is independently buildable under the [specimen contract](SPECIMEN-CONTRACT.md).
+
+### B. Refresh source and resolve integration
+
+1. Fetch current `main` and the PR head. Record exact source SHA, current target SHA, merge base, branch target and dependency SHAs.
+2. Check whether the PR is behind, conflicting, stacked on an open branch, or includes a donor that has since merged. Do not rebase or force-push shared experimental history. Use an ordinary merge commit or a new successor branch when integration is needed.
+3. Re-run checks after any source change. A prior green run against another SHA is not the current PR's result.
+4. For cumulative PRs, verify every donor blob/mode, pin and artifact from the final tree; a detached preview is not a tested candidate.
+
+### C. Evidence and independent review
+
+1. Run native/offline tests, pinned host builds and exact-target builds that apply. Preserve machine-readable results and failure outputs.
+2. Review descriptor/profile identity, endpoints, VID/PID uniqueness, sample/format mapping, and dependency licenses where relevant.
+3. Verify artifact hashes and byte lengths against exact source/toolchain receipts. Distinguish local, hosted, and installed binaries.
+4. Run the candidate's actual host and physical gates, with an independently checkable oracle and predeclared exclusions. Preserve failed and inconclusive attempts.
+5. Inspect every review thread and requested change. Obtain the relevant owner evaluation for physical, product, audio or delivery acceptance; CI success does not replace it.
+
+### D. Prepare and merge
+
+1. Update the PR description, specimen record, catalogue and relevant RAG claims so they match current evidence and name every open limitation.
+2. Confirm issue closure criteria are finite and satisfied. Keep unrelated proposed candidates open or move them to explicit follow-up issues.
+3. Only after the above, mark the PR ready for review, confirm the intended merge method, and merge the exact reviewed head after the owner's merge authorization.
+4. If any acceptance, independent review, safety, identity or owner gate is incomplete, keep Draft/HOLD and document the exact remaining action. Do not close the issue just because a PR was merged.
+
+### E. Post-merge verification
+
+1. Record the merge commit SHA and verify it exists on `main`.
+2. Run or inspect post-merge checks on that exact commit. For firmware, confirm that the promoted source still builds and the artifact identities are known; physical reports remain attached to their tested source and image.
+3. Check catalogue links, relative docs links and issue references after merge.
+4. Close only the finite issue slice supported by the merged evidence. Keep successor or umbrella work linked and open.
+5. Append the campaign result to [`PR-COMPLETION-EXECUTION-LOG.md`](PR-COMPLETION-EXECUTION-LOG.md), including failures, NOT-RUN gates, and the next independent action.
+
+## Campaign record protocol
+
+The execution log is append-only. Add one record per bounded campaign, with at least:
+
+- UTC date, campaign purpose and contributor/reviewer;
+- `main`, PR head, merge base and dependency SHAs;
+- exact issue/PR scope and intended disposition;
+- source/toolchain identities, profiles and firmware/host artifact hashes;
+- commands/workflows executed, exact run IDs, results, counts and denominators;
+- physical board identity and host context where applicable, without publishing secrets or unnecessary private identifiers;
+- review-thread and owner-evaluation status;
+- merge commit or explicit HOLD reason;
+- post-merge verification and issue state;
+- next action and accountable lane.
+
+See [the execution log](PR-COMPLETION-EXECUTION-LOG.md) for this campaign's baseline and the reusable record template. Large raw evidence belongs in durable, hash-addressed artifacts; Git should keep essential manifests, representative fixtures and the claim index.
+
+## Current refresh addendum — after PR #54 / Campaign 004
+
+**Observed:** 2026-12-04 06:00 UTC. **Main:** `4476b2fc3605492c15f4eaef1be1ddb310f6a157`. GitHub reported 26 open issues and 16 open PRs; all 16 PRs are Draft. Mergeability below is the API's transient result at refresh time, not a promotion decision. This addendum supersedes only the affected head/base/check fields from the earlier snapshots; it does not rewrite their historical qualification evidence.
+
+| PR | Current head | Target branch / SHA | API mergeable | Current position |
+|---:|---|---|:---:|---|
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `d461fdd6` | `main` / `4476b2fc` | yes | Exact-head firmware/native, WLD and RAG checks pass (6/6); physical host/worker connection, power admission, RPC and recovery remain NOT-RUN. |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `b9137265` | `main` / `4476b2fc` | yes | Exact-head firmware/native, host-qualification, WLD and RAG checks pass (5/5); physical CDC enumeration, traffic and recovery remain NOT-RUN. |
+| #46 | `2ac966ee` | `main` / `768c0af7` | yes | Needs current-main sync and exact-head rerun; target timing, memory and continuity remain open. |
+| #44 | `ddbe645b` | `main` / `768c0af7` | no | Conflicting; reported USB identity collision and physical format/channel admission remain open. |
+| #43 | `9867776a` | `delivery/joint-conditioned-003` / `09cd5084` | yes | Staging-only; regenerate/review against the current #36 donor and run exact-head checks. Physical CDC and speech qualification are separate. |
+| #42 | `09cd5084` | `delivery/joint-recovered-002-windows` / `3f5ab9f6` | yes | Delivery/evaluator candidate; owner audition and its stated Windows admission remain open. |
+| #40 | `f57f61dd` | `main` / `768c0af7` | yes | Conditioned-identity candidate; owner audition and target scope remain open. |
+| [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | `80809add` | `main` / `c74760db` | yes | Corrected software source; exact-head checks passed 30/30 in Campaign 003. Sync with current main; 12 synth target variants and six FX images remain physically unqualified, and the requested formal review is outstanding. |
+| #37 | `ddcbcdc7` | `main` / `768c0af7` | yes | Revalidate the pinned delivery archive and complete owner audition; exact current-head check status needs refresh. |
+| #36 | `eb7cdf40` | `tts/tts-foundry-001` | yes | Stacked POLYGLOT candidate; reconcile the donor branch and complete current upload/commissioning checks before refreshing #43 assets. |
+| #35 | `2000f420` | `tts/tts-foundry-001` | yes | Stacked NEUROVOX candidate; keep its parent/donor relationship explicit and complete its stated population/target review. |
+| #30 | `56f01b9a` | `main` / `768c0af7` | no | Conflicting TTS foundry parent; resolve the base before promoting or updating stacked candidates. |
+| [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | `adb586a7` | `main` / `4476b2fc` | yes | Current-main sync and strict-verdict correction reproduced; exact-head hosted checks pass 6/6. R3 frame-index/CRC source continuity and physical R1/R2/R3 TRN-01 qualification remain NOT-RUN; keep HOLD. |
+| #27 | `4ea56d24` | `main` / `768c0af7` | no | Conflicting FX donor; sync and preserve its independent candidate identity before any promotion. |
+| #26 | `31fe3e36` | `main` / `768c0af7` | no | Conflicting synth donor; refresh exact-head software checks and keep its relationship to #37/#38 explicit. |
+| [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | `c9564501` | `main` / `4476b2fc` | yes | Current-main sync; hosted checks pass 16/16. Physical UAC2 duplex and DSP evidence stands, while shared exact identity FAIL and on-wire descriptor/lifecycle/reconnect/suspend/DAW gates remain open; keep HOLD. |
+
+PR #23 and #28 were synchronized with ordinary merge commits after the earlier snapshot; #47 and #49 were also refreshed and have exact-head green software checks. Those changes reduce branch drift but do not clear their physical acceptance gates. The updated exact runs, local test commands/results, and current dispositions are recorded in [Campaign 004](PR-COMPLETION-EXECUTION-LOG.md#campaign-004--refresh-transport-and-physical-dsp-prs). No implementation PR was promoted and no issue was closed.
+
+## Current refresh addendum — after PR #38 merge and Campaign 005
+
+**Observed:** 2026-12-04 07:57 UTC. **Main:** `4a255b390e7eda34517271bbedbd873eb94d2800`. GitHub reported 26 open issues and 13 open PRs; all 13 were Draft. PR #38 was merged to this main commit. The PR table below supersedes only the current head/base/check state; physical evidence and failed observations remain attached to the exact tested images and receipts.
+
+### Mainline result
+
+[PR #55](https://github.com/techrote/USBaudio-ESP32S3/pull/55) is the preceding docs-only merge at parent `d5097fd328056db1b3677d5fe93742cf0279fbb3`. [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) merged at main SHA `4a255b390e7eda34517271bbedbd873eb94d2800`, using corrected source head `5eb158e38e8b8fc09fdfb4a15cc70dc7113a43ab`. It absorbs the synth and FX donor histories from PRs #26, #27 and #37. Their cumulative source integration is now on main, but issues [#24 FX population](https://github.com/techrote/USBaudio-ESP32S3/issues/24) and [#25 synth population](https://github.com/techrote/USBaudio-ESP32S3/issues/25) remain open because integrated physical USB qualification and owner acceptance are outstanding. A post-merge adapter run also reproduced a stale CC120/CC123 panic crossing stop/reopen; corrective [PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) is under exact-head target CI and review. This issue does not qualify or invalidate the other instrument builds, but it remains a known synth lifecycle defect on main until a reviewed fix is promoted.
+
+### Current open PRs
+
+| PR | Head | Target | Mergeability / exact checks at observation | Remaining gate and disposition |
+|---:|---|---|---|---|
+| [#23 TRN-01](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | `84d2ac23` | `main` / `4a255b39` | CLEAN; 16/16 checks passed | Keep Draft/HOLD: strict shared-mode identity fails; on-wire descriptors, playback-only lifecycle, reconnect, suspend/resume, DAW routing and lower stable buffering remain open. |
+| [#28 USB-DSP-PHYSICAL-001](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | `c34ef951` | `main` / `4a255b39` | CLEAN; exact-head hosted checks now pass 23/23 across runs 47290181990, 47290182105, 47290182107 and 47290182170. The earlier post-sync RAG run failed on a missing transport document/index entry; corrected documentation is in `c34ef951`. | Local retrieval structure passes (88 claims, 34 questions, 93 relative links); one top-12 retrieval miss is retained. Source-index continuity and integrated R1/R2/R3 physical runs remain NOT-RUN. |
+| [#30 TTS foundry](https://github.com/techrote/USBaudio-ESP32S3/pull/30) | `fa5b4801` | `main` / `4a255b39` | CLEAN; 13/13 checks passed | Physical USB admission/audio tests remain NOT-RUN; keep Draft/HOLD. |
+| [#35 NEUROVOX](https://github.com/techrote/USBaudio-ESP32S3/pull/35) | `e5ec776d` | `tts/tts-foundry-001` / `fa5b4801` | CLEAN; 12/12 checks passed | Stacked on #30; physical qualification and owner audition remain open. |
+| [#36 POLYGLOT](https://github.com/techrote/USBaudio-ESP32S3/pull/36) | `9cf3a27f` | `tts/tts-foundry-001` / `fa5b4801` | CLEAN; 15/15 checks passed | Stacked on #30; physical qualification and owner audition remain open. |
+| [#40 conditioned speech identity](https://github.com/techrote/USBaudio-ESP32S3/pull/40) | `f57f61dd` | `main` / `768c0af7` | CLEAN; 1/1 check passed; base behind main | Owner audition and target scope remain open; refresh base before promotion. |
+| [#42 joint conditioned evaluator](https://github.com/techrote/USBaudio-ESP32S3/pull/42) | `09cd5084` | `delivery/joint-recovered-002-windows` / `3f5ab9f6` | CLEAN; 2/2 checks passed | Owner audition and stated Windows admission remain open. |
+| [#43 speech commissioning assets](https://github.com/techrote/USBaudio-ESP32S3/pull/43) | `9867776a` | `delivery/joint-conditioned-003` / `09cd5084` | CLEAN; no checks reported | Staging-only; regenerate against the current #36 donor and execute exact-head checks. |
+| [#44 TOP-01 PCM24](https://github.com/techrote/USBaudio-ESP32S3/pull/44) | `ddbe645b` | `main` / `768c0af7` | DIRTY; 4/4 checks passed; base behind main | Resolve branch conflicts, descriptor identity collision and physical Windows format/channel admission. |
+| [#46 TTS target optimization](https://github.com/techrote/USBaudio-ESP32S3/pull/46) | `2ac966ee` | `main` / `768c0af7` | CLEAN; 16/16 checks passed; base behind main | Sync and rerun; target timing, memory and streaming continuity remain unqualified. |
+| [#47 CMP-01 CDC FIR](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `b9137265` | `main` / `4476b2fc` | DIRTY; 5/5 checks passed; base behind main | Sync; physical CDC enumeration, traffic, useful-work reference and recovery remain NOT-RUN. |
+| [#49 CLU-05 USB bulk RPC](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `d461fdd6` | `main` / `4476b2fc` | DIRTY; 6/6 checks passed; base behind main | Sync; physical host/worker admission, RPC, measured runtime, sustained operation and recovery remain NOT-RUN. |
+| [#56 synth panic lifecycle fix](https://github.com/techrote/USBaudio-ESP32S3/pull/56) | `8db62bf7` | `main` / `4a255b39` | Draft; at observation 5 checks passed, 6 were running and 6 queued | Local GCC native suite and 46-case adapter fixture pass; target builds are in progress, independent review and physical USB/MIDI stop/reopen qualification remain open. |
+
+All 13 remain Draft/HOLD. Green exact-head software checks establish their stated host/build scope only. The current snapshot did not establish physical qualification or formal submitted approval for any of these candidates.
+
+## Follow-up refresh — PR #56 revision and documentation PR #57
+
+**Observed:** 2026-12-04 08:09 UTC. Main remains `4a255b390e7eda34517271bbedbd873eb94d2800`. GitHub showed 26 open issues and 14 open PRs: 13 implementation candidates were Draft and the documentation refresh [PR #57](https://github.com/techrote/USBaudio-ESP32S3/pull/57) was ready for review. This follow-up supersedes only the PR #56 head/check state and the open-PR count above.
+
+- **PR #56:** head `e2199729b256555e5ebc02023fb1b2d037a4623f`, based on current main; 5/17 exact-head checks had passed, six were running and six queued in [run 47294697923](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47294697923), with no failure observed. The revision fixes a reviewed race where a stale DSP iteration could consume a panic token from a future stream generation. It keeps the common per-event check on the 32-bit serial and reads the coherent 64-bit token only after that serial changes. A new deterministic fixture injects a new-generation CC120 and following Note On after the previous generation's DSP snapshot, verifies that the stale iteration does not consume it, and verifies that the next generation applies the panic while preserving the note. Local host suites pass; target CI and physical MIDI lifecycle remain open.
+- **PR #57:** documentation head `00494dab3a719bff406c4d30b1873c6f3d9393f4` had 3/3 checks passing when first checked. This addendum updates the published snapshot before its merge; rerun checks on the resulting exact head before merging.
+- No implementation PR was promoted by this refresh. Issues #24/#25 and the rest of the physical/owner acceptance work remain open.
+
+### TTS firmware artifact identities
+
+The exact hosted target artifacts for PR #30–#36 were downloaded and checked against their same-run receipts; this verifies the archived builds, not installation on a board:
+
+| Specimen | VID:PID | Application image | Application SHA-256 | PSRAM |
+|---|---|---:|---|---|
+| MICROVOX (#30) | `303A:80C1` | 241,552 bytes | `5823f167ff22bdb956df5c5e36ae20c4c80415eeaf8ec72782b4705bd4df229c` | none |
+| LPC-SPEAK (#30) | `303A:80C2` | 237,840 bytes | `7eaea32a81a7577eb6fafb27a29725c6a9d108a252ddbf16b76bb16110405e52` | none |
+| NEUROVOX (#35) | `303A:80C3` | 240,544 bytes | `c20fcaf97c0d5905847fff8974108a2093d0a864fdf472bac0c2293bcae08ff6` | none |
+| POLYGLOT (#36) | `303A:80C4` | 245,440 bytes | `51ec0bb87fa8d20a7788050a325302a15ca3c083f5753d19cc77a42d798c43c0` | none |
+
+All four receipts identify ESP32-S3, ESP-IDF commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`, Xtensa GCC 14.2.0, and configuration descriptor SHA-256 `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0`. The first two target images were produced by PR #30's exact head; the successor images were produced by #35 and #36 respectively. They are separate source revisions, not one multi-image release.
+
+### Hardware and next promotion sequence
+
+No physical board was accessed or flashed during this documentation/mergedown refresh; the available COM16/COM27 ports were reserved by another agent. Current installed firmware and board identity therefore remain unverified here. Preserve all historical physical receipts at their original image hashes; do not infer current installation from a past receipt.
+
+Next sequence: finish #28's exact-head CI and document that result; qualify the predeclared R3 sequence oracle and integrated profiles when the USB boards are available; resolve stale/conflicting bases (#40, #44, #46, #47, #49); complete owner auditions/admission for #42/#43 and the TTS specimens; then obtain the applicable independent reviews and owner acceptance before promoting implementation branches. Keep the merged #38 issue umbrellas open until their finite physical acceptance is met or they are explicitly rescoped into successor issues.
+
+## Campaign 007 — PR #57 merge and PR #56 exact-head refresh
+
+**Date:** 2026-12-04. **Main snapshot:** `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+
+This entry appends a new status snapshot without changing earlier dated inventories or recommendations.
+
+### Mainline merges and portfolio state
+
+- [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) remains merged at `4a255b390e7eda34517271bbedbd873eb94d2800`, carrying the cumulative synth/FX source integration.
+- [Documentation PR #57](https://github.com/techrote/USBaudio-ESP32S3/pull/57) merged at `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+- The current repository snapshot has 26 open issues and 13 open PRs. All 13 open PRs remain Draft/HOLD; none is reported merge-ready. This snapshot supersedes only the current PR count and the merge status of #57 above.
+
+### PR #56 exact-head evidence
+
+- Current head: [`aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`](https://github.com/techrote/USBaudio-ESP32S3/pull/56).
+- Local host results: six synth specimens passed; transport passed with 9,604,774 assertions, 100,000 concurrent packets and 4,096 MIDI cases; transition suite passed 7/7; production-adapter fixture passed 62/62; adapter AddressSanitizer/UndefinedBehaviorSanitizer passed 62/62.
+- Exact-head hosted CI passed 17/17 in [run 47298827599](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47298827599) on PR #56 head `aeaa9824ffe5e4f7f0c09d1dfc49ac210b2c519b`, targeting base `baa1d1b079f39f3fd405149cc368c2ea77b89158`.
+- Physical USB/MIDI qualification remains NOT-RUN. Host tests and sanitizer runs do not establish device timing or hardware stop/reopen behavior.
+- Disposition: keep PR #56 Draft/HOLD and not merge-ready while physical USB/MIDI qualification remains outstanding. Reassess the remaining review and physical gates after the hosted pass.
+
+## Campaign 008 — current-main sync and exact-head gate refresh
+
+**Observed:** 2026-12-04 10:00 UTC. **Main:** `f50f4a41523d1362558897cb1106779282301f1d`. GitHub reports **26 open issues** and **13 open PRs**; all 13 remain Draft. PRs [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38), [#57](https://github.com/techrote/USBaudio-ESP32S3/pull/57), and [#58](https://github.com/techrote/USBaudio-ESP32S3/pull/58) are merged. This addendum supersedes the earlier head/check/count snapshots above; it does not rewrite historical failures, receipts, or acceptance criteria. At the time of this snapshot, no PR had been merged in Campaign 008 and no issue had been closed.
+
+| PR | Current head | Exact-head hosted result | Disposition |
+|---:|---|---|---|
+| [#23 TRN-01](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | `d96922b5d094ab527d80287c895b27d9fb47ebb6` | **16/16 PASS**: [TRN-01 47304382286](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47304382286), [RAG 47304382264](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47304382264), [WLD 47304382237](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47304382237) | Draft/HOLD. Smaller sustained capture profiles show position losses; a historical 40 ms loopback underflow remains unexplained. Shared-mode exactness and lifecycle/reconnect/suspend, descriptor and DAW gates remain open. |
+| [#28 USB-DSP-PHYSICAL-001](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | `0e711f00961539e20d7c48acb3e4aec8a44c26b1` | **23/23 PASS**: [native/instrument 47309682194](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47309682194), [embedded/consumer/Windows 47309682443](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47309682443), [RAG/computational/archive 47309682306](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47309682306), [WLD 47309682175](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47309682175) | Draft/HOLD. Strict byte/frame checks remain. CRC-invalid frames now expose ambiguous attribution and cannot cascade into false missing counts; missing count is a lower bound with corruption. This software fix does not establish R3 continuity; integrated R1/R2/R3 physical qualification is NOT-RUN. |
+| [#56 synth panic lifecycle](https://github.com/techrote/USBaudio-ESP32S3/pull/56) | `23d64502fdb3dfe1b52e37c411712b3c47bbabe2` | **17/17 PASS**: [USB synth population 47304641656](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47304641656) | Draft/HOLD. Target profiles build and native/sanitizer tests pass; physical USB/MIDI lifecycle and target timing remain NOT-RUN. |
+
+PR #23 and PR #56 now include ordinary current-main merge commits; PR #28's strict-verdict correction is on its current-main candidate. These branch updates and green hosted workflows establish only the stated source/build/host scope. They do not satisfy physical transport, lifecycle, or owner acceptance.
+
+A read-only Windows PnP inventory was inspected; no board was reset, flashed, or streamed in this campaign. COM16 and COM27 were reserved by another agent. Current board installations are unknown, and past receipts are not treated as present-tense identity evidence. The next promotion sequence remains: run the source-index continuity test on the exact installed R3 image and investigate the recorded TRN-01/R3 gaps; qualify transport lifecycle and the integrated R1/R2/R3 profiles; then complete the independent review/owner acceptance for each candidate. Until those gates are met, do not promote these PRs or close their related issues.

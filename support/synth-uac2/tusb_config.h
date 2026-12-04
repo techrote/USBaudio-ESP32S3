@@ -1,0 +1,48 @@
+#ifndef SYNTH_TUSB_CONFIG_H
+#define SYNTH_TUSB_CONFIG_H
+#include "sdkconfig.h"
+#define CFG_TUSB_RHPORT0_MODE (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED)
+#ifndef CFG_TUSB_MCU
+#error CFG_TUSB_MCU must be supplied by the pinned TinyUSB component
+#endif
+#ifdef SYNTH_DESCRIPTOR_NATIVE
+#define CFG_TUSB_OS OPT_OS_NONE
+#else
+#define CFG_TUSB_OS OPT_OS_FREERTOS
+#define CFG_TUSB_OS_INC_PATH freertos/
+#endif
+#define CFG_TUSB_DEBUG 0
+#define CFG_TUD_ENABLED 1
+#define CFG_TUD_ENDPOINT0_SIZE 64
+#define CFG_TUSB_MEM_ALIGN __attribute__((aligned(4)))
+#define CFG_TUD_AUDIO 1
+#define CFG_TUD_CDC 0
+#define CFG_TUD_MSC 0
+#define CFG_TUD_HID 0
+#define CFG_TUD_VENDOR 0
+#ifdef CONFIG_SYNTH_USB_MIDI
+#define CFG_TUD_MIDI 1
+#else
+#define CFG_TUD_MIDI 0
+#endif
+#define CFG_TUD_MIDI_RX_BUFSIZE 256
+#define CFG_TUD_MIDI_TX_BUFSIZE 64
+#define CFG_TUD_MIDI_EP_BUFSIZE 64
+#define CFG_TUD_AUDIO_FUNC_1_DESC_LEN (8+9+9+8+17+18+12+9+9+16+6+7+8)
+#define CFG_TUD_AUDIO_FUNC_1_CTRL_BUF_SZ 64
+#define CFG_TUD_AUDIO_FUNC_1_N_AS_INT 1
+#define CFG_TUD_AUDIO_FUNC_1_N_FORMATS 1
+#define CFG_TUD_AUDIO_FUNC_1_MAX_SAMPLE_RATE 48000
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX 2
+#define CFG_TUD_AUDIO_FUNC_1_FORMAT_1_N_BYTES_PER_SAMPLE_TX 2
+#define CFG_TUD_AUDIO_FUNC_1_FORMAT_1_RESOLUTION_TX 16
+#define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX 2
+#define CFG_TUD_AUDIO_ENABLE_EP_IN 1
+#define CFG_TUD_AUDIO_ENABLE_EP_OUT 0
+#define CFG_TUD_AUDIO_ENABLE_FEEDBACK_EP 0
+/* This all-digital instrument is clocked by host IN service, 48 frames/ms.
+ * No I2S/ADC clock to reconcile and no variable-packet FIFO flow control. */
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL 0
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX 192
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ (4*192)
+#endif

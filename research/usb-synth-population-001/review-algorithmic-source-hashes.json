@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-28",
+  "scope": "algorithmic implementation and independent adapter review snapshot",
+  "hash_algorithm": "SHA-256",
+  "files": {
+    "support/synth-uac2/main.c": "6d6dac8fcdbcde1a3094a44d85d8032b9d1204937625b5bf49c3ada72ac6a5ea",
+    "support/synth-uac2/transition.h": "8314a2c203f1773b93ac2ef6830d4e83dbae1931c4015f9891050cf258acf7f8",
+    "support/synth-uac2/audio_queue.c": "4c1d41c03f2e234eef06c6dd6e64da091a2ec471c10126bca6ea82ee1540ef88",
+    "support/synth-uac2/control.c": "c9da45464496d55a9a1540d121caa4f3cf0a180b04977be07e851597040caf3a",
+    "support/synth-uac2/tests/test_main.c": "18458ec94f35072bba71e00a7da20fb00da0de0a1d75706e332a85a390c50d0a",
+    "support/synth-uac2/tests/test_transition.c": "84a41240929b99b78c97c07391ecf3696cd71f0520b3951a924153c915650685",
+    "tests/synth/adapter-stubs/adapter_native_stubs.h": "05522f367e477038f9e992d9a0715c4e5346250345c7b127de299f14279d6320",
+    "specimens/synth/SYN-02A-phase-garden/synth.c": "8a63824eb95468fad62e73707db9f528057b6b8673bd9d6571ba4804c6a41aa4",
+    "specimens/synth/SYN-02A-phase-garden/synth.h": "71cd5517dd5b1c83bbab5c045048c6f2e02ea74887fafcd367b3cdc50934ac15",
+    "specimens/synth/SYN-02A-phase-garden/tests/test_synth.c": "d85c90434f32f85806baae9651dcaea3b12fcb71d353a9014cd2b74a9a6153ac",
+    "specimens/synth/SYN-03A-modal-glass/synth.c": "4fbbdfaa11d6e5cfc5ca9946cbc334ec699f0134d29aafe8a9279440678038b1",
+    "specimens/synth/SYN-03A-modal-glass/synth.h": "97a86d80c350319cf34d8be06f9d393a9f109484f09d34553e14ba71ce3769e5",
+    "specimens/synth/SYN-03A-modal-glass/tests/test_synth.c": "d46bbf88a864fcd26e3f99bde598f9447c1be05bf8c960329ee58db2838192fe",
+    "specimens/synth/SYN-03A-modal-glass/tests/test_state.c": "89dc9e15175f593c8af853df7fb8b464d7ec7acbb4995ea86e6a96770a837500"
+  }
+}

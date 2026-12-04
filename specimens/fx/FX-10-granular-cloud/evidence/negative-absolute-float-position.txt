@@ -1,0 +1,8 @@
+rate 0.37123 reverse 0 peak_pcm_codes 1248 rms_codes 416.763 no_future_reference_reads 1
+rate 0.37123 reverse 1 peak_pcm_codes 1248 rms_codes 401.78 no_future_reference_reads 1
+rate 0.81713 reverse 0 peak_pcm_codes 2313 rms_codes 676.587 no_future_reference_reads 1
+rate 0.81713 reverse 1 peak_pcm_codes 2313 rms_codes 650.133 no_future_reference_reads 1
+rate 1.37123 reverse 0 peak_pcm_codes 1247 rms_codes 380.499 no_future_reference_reads 1
+rate 1.37123 reverse 1 peak_pcm_codes 1247 rms_codes 366.944 no_future_reference_reads 1
+rate 1.97123 reverse 0 peak_pcm_codes 4096 rms_codes 940.943 no_future_reference_reads 1
+rate 1.97123 reverse 1 peak_pcm_codes 4092 rms_codes 937.231 no_future_reference_reads 1
