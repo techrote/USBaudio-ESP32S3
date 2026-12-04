@@ -2,7 +2,7 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: Draft/HOLD specimens.** TRN-01 has a physically demonstrated Windows UAC2 stereo duplex baseline with exact exclusive-mode identity, DSP, synthesis and controls; shared-mode exact identity and several lifecycle/DAW gates remain open. R1/R2/R3 instrument renderer profiles now build against the same transport, with physical instrument qualification still outstanding. See the specimen catalogue and qualification records for scoped evidence.
+**Mainline status:** research/bootstrap; no USB Audio Class firmware specimen has been merged to `main`. The open Draft/HOLD TRN-01 candidate has a physically demonstrated Windows UAC2 stereo duplex baseline with exact exclusive-mode identity, DSP, synthesis and controls; shared-mode exact identity and several lifecycle/DAW gates remain open. R1/R2/R3 instrument renderer profiles build against the same transport, with physical instrument qualification outstanding. See the [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md), [specimen catalogue](docs/SPECIMEN-CATALOG.md) and qualification records for scoped evidence.
 
 ## Development mandate
 
@@ -13,6 +13,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
+- [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): point-in-time status, dependency order, and merge acceptance gates for open work.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
