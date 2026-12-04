@@ -15,3 +15,7 @@ configure_file(tests/fixtures/clu05-v1-session.hex
 
 enable_testing()
 add_test(NAME clu05_protocol_tests COMMAND clu05_protocol_tests)
+get_filename_component(CLU05_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+add_test(NAME clu05_protocol_tests_from_repository_root COMMAND clu05_protocol_tests)
+set_tests_properties(clu05_protocol_tests_from_repository_root
+                     PROPERTIES WORKING_DIRECTORY "${CLU05_REPOSITORY_ROOT}")

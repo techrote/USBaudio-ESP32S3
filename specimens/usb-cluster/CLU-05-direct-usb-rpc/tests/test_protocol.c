@@ -88,6 +88,9 @@ static size_t load_wire_trace(wire_trace_record_t *records, size_t capacity)
     if (stream == NULL) {
         stream = fopen("tests/fixtures/clu05-v1-session.hex", "r");
     }
+    if (stream == NULL) {
+        stream = fopen("specimens/usb-cluster/CLU-05-direct-usb-rpc/tests/fixtures/clu05-v1-session.hex", "r");
+    }
     assert(stream != NULL);
 
     char line[CLU05_FRAME_MAX_BYTES * 3u + 64u];
