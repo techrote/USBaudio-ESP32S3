@@ -18,6 +18,7 @@ def run_case(name, events, expect_success):
     received = bytearray()
     failures = []
     sent = threading.Event()
+    exchange_done = threading.Event()
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
@@ -43,6 +44,12 @@ def run_case(name, events, expect_success):
                     # extra commands. Closing with unread late response bytes
                     # can reset the Windows socket during this observation.
                     # The bounded idle window is fixture teardown only.
+                    # The silent peer must stay connected until the client
+                    # has observed its completion deadline. This event is
+                    # set only after the measured exchange and lost-session
+                    # assertion. The peer still verifies all command bytes.
+                    if not exchange_done.wait(5):
+                        raise RuntimeError("controller completion observation deadline")
                     drain_deadline = time.monotonic() + 0.25
                     while True:
                         remaining = drain_deadline - time.monotonic()
@@ -90,6 +97,7 @@ def run_case(name, events, expect_success):
                         pass
                     else:
                         raise AssertionError("lost controller admitted next command")
+                exchange_done.set()
                 assert sent.wait(5), "peer send deadline"
                 # Finish the peer's command observation before the PySerial
                 # context closes. Never classify a reset as a successful read.
@@ -98,6 +106,7 @@ def run_case(name, events, expect_success):
                 assert not failures, failures
                 assert received == b"STATUS\n", bytes(received)
         finally:
+            exchange_done.set()
             thread.join(6)
         assert not thread.is_alive(), "peer did not finish"
         assert not failures, failures
