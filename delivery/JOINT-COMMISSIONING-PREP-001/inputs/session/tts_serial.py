@@ -45,10 +45,27 @@ class Controller:
         if self.port.write(data) != len(data):
             raise SessionLost('partial command write')
         deadline = self.clock() + self.timeout
+        original_timeout = self.port.timeout
+        try:
+            return self._read_completion(deadline, original_timeout)
+        finally:
+            self.port.timeout = original_timeout
+
+    def _read_completion(self, deadline, original_timeout):
         admitted = None
         pending = bytearray()
         while self.clock() < deadline:
-            raw = self.port.readline(4097 - len(pending))
+            remaining = deadline - self.clock()
+            if remaining <= 0:
+                break
+            budget = min(0.2, remaining)
+            if original_timeout is not None and original_timeout > 0:
+                budget = min(budget, original_timeout)
+            if self.port.timeout != budget:
+                self.port.timeout = budget
+            raw = self.port.read(1)
+            if self.clock() >= deadline:
+                break
             if not raw:
                 continue
             pending.extend(raw)

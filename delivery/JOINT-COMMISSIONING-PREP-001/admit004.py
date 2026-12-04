@@ -73,7 +73,7 @@ def admit(archive, archive_hash, manifest_hash, count, root, evidence):
     run('recorder', [dotnet, str(root / 'windows/recorder/UsbAudioCapture.dll'), '--self-check'], root / 'windows')
     require((evidence / 'recorder.stderr').stat().st_size == 0, 'recorder stderr')
     recorder_receipt(evidence / 'recorder.stdout', root / 'windows/evidence/recorder-self-check.json')
-    for name, directory, pattern, minimum in [('receipt', 'tools/receipt', 'test_*.py', 6), ('session', 'tools/tts', 'test_session.py', 9)]:
+    for name, directory, pattern, minimum in [('receipt', 'tools/receipt', 'test_*.py', 6), ('session', 'tools/tts', 'test_session.py', 15)]:
         run(name, [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', directory, '-p', pattern, '-v'], root / 'speech')
         log = (evidence / (name + '.stderr')).read_text(encoding='utf-8', errors='replace')
         suite_receipt(log, minimum)
