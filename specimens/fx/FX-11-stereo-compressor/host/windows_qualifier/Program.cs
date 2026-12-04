@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using HidSharp;
@@ -46,6 +47,7 @@ internal static class Program
             _hidContainerAssociation = "INCONCLUSIVE";
             _activeExclusiveRecorder = null;
             try { return await RunAsync(options); }
+            catch (NonEmptyOutputDirectoryException exception) { return WriteOutputDirectoryNotRun(exception); }
             catch (Exception exception) { return WriteRunFailure(options, exception); }
         }
         catch (Exception exception)
@@ -54,8 +56,10 @@ internal static class Program
             {
                 outcome = "NOT-RUN",
                 errorType = exception.GetType().Name,
-                reason = exception.Message,
+                reason = Fx11Reference.RedactIdentifiers(exception.Message, args),
                 hresult = $"0x{exception.HResult:X8}",
+                tool = GetToolIdentity(),
+                firmwareIdentity = FirmwareIdentity(),
             }, JsonOptions));
             return 4;
         }
@@ -117,9 +121,7 @@ internal static class Program
         var requestedPreset = ParseInt(Option(options, "preset") ?? "0", 0, 2, "preset");
         var requestedBypass = ParseBool(Option(options, "bypass") ?? "false", "bypass");
         var outputDirectory = Path.GetFullPath(Option(options, "outdir") ?? Path.Combine("captures", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
-        Directory.CreateDirectory(outputDirectory);
-        if (Directory.EnumerateFileSystemEntries(outputDirectory).Any())
-            throw new IOException("--outdir must be empty so a run cannot overwrite earlier evidence.");
+        QualifierSafety.EnsureEmptyOutputDirectory(outputDirectory);
 
         using var enumerator = new MMDeviceEnumerator();
         using var renderDevice = enumerator.GetDevice(renderId);
@@ -131,13 +133,13 @@ internal static class Program
         _audioContainerAssociation = audioAssociation;
         if (endpointChecks.Outcome != "PASS" || audioAssociation == "FAIL")
             return WriteNotRun(outputDirectory, "Selected MMDevice IDs or flows are invalid, or the selected render and capture endpoints have different PnP containers.",
-                endpointChecks, audioAssociation, renderId, captureId);
+                endpointChecks, audioAssociation, renderId, captureId, Option(options, "hid-path"));
 
         var waveFormat = new WaveFormat(Fx11Reference.SampleRate, 16, Fx11Reference.Channels);
         var formatSupport = ProbeFormat(renderDevice, captureDevice, mode, waveFormat);
         if (mode == AudioClientShareMode.Exclusive && (!formatSupport.RenderExact || !formatSupport.CaptureExact))
             return WriteNotRun(outputDirectory, "One or both selected endpoints do not report exact exclusive PCM16 stereo/48 kHz support.",
-                endpointChecks, audioAssociation, renderId, captureId, formatSupport);
+                endpointChecks, audioAssociation, renderId, captureId, Option(options, "hid-path"), formatSupport);
 
         var control = await TryArmControls(Option(options, "hid-path"), requestedPreset, requestedBypass, renderContainer, captureContainer);
         _hidContainerAssociation = control.ContainerAssociation;
@@ -259,6 +261,7 @@ internal static class Program
             captureSink.HasPositionDiscontinuity,
             sourceProvider.BytesReturned != sourceBytes.Length,
             (exclusiveRecorder?.GetBufferErrors ?? 0) > 0,
+            (exclusiveRecorder?.PacketBoundsErrors ?? 0) > 0,
             (exclusiveRecorder?.HostServiceDeadlineMisses ?? 0) > 0,
             mmcssManaged);
 
@@ -287,12 +290,14 @@ internal static class Program
             schema = "fx11-windows-host-qualification-v1",
             outcome = overall,
             startedUtc,
+            tool = GetToolIdentity(),
+            firmwareIdentity = FirmwareIdentity(),
             host = new { os = Environment.OSVersion.VersionString, runtime = Environment.Version.ToString() },
             scope = "Windows WASAPI host observation for FX-11; this is not proof of USB bus timing or target callback capacity.",
             endpoints = new
             {
-                render = EndpointReceipt(renderDevice, DataFlow.Render, GetAudioContainerId(renderDevice)),
-                capture = EndpointReceipt(captureDevice, DataFlow.Capture, GetAudioContainerId(captureDevice)),
+                render = EndpointReceipt(renderDevice, DataFlow.Render, GetAudioContainerId(renderDevice), Option(options, "hid-path")),
+                capture = EndpointReceipt(captureDevice, DataFlow.Capture, GetAudioContainerId(captureDevice), Option(options, "hid-path")),
                 explicitSelection = true,
                 audioContainerAssociation = physicalContainerAssociation,
             },
@@ -335,6 +340,11 @@ internal static class Program
                 exclusiveCaptureMmcssRegistration = exclusiveRecorder?.MmcssRegistration ?? "NOT-APPLICABLE",
                 exclusiveCaptureMmcssRevert = exclusiveRecorder?.MmcssRevert ?? "NOT-APPLICABLE",
                 exclusiveCaptureMmcssError = exclusiveRecorder?.MmcssError,
+                exclusiveCaptureBufferFrames = exclusiveRecorder?.BufferFrames,
+                exclusiveCaptureScratchBytes = exclusiveRecorder?.ScratchBytes,
+                exclusiveCapturePackets = exclusiveRecorder?.PacketCount ?? 0,
+                exclusiveCaptureMaximumPacketFrames = exclusiveRecorder?.MaximumPacketFrames ?? 0,
+                exclusiveCapturePacketBoundsErrors = exclusiveRecorder?.PacketBoundsErrors ?? 0,
                 recording = recordingError is null ? "PASS" : "FAIL",
             },
             render = new { requestedFrames = sourceBytes.Length / Fx11Reference.BlockAlign,
@@ -351,12 +361,22 @@ internal static class Program
                 dataDiscontinuityFlagBlocks = captureSink.DiscontinuityFlags,
                 timestampErrorFlagBlocks = captureSink.TimestampErrorFlags,
                 silentFlagBlocks = captureSink.SilentFlags,
+                exclusiveBufferFrames = exclusiveRecorder?.BufferFrames,
+                exclusiveScratchBytes = exclusiveRecorder?.ScratchBytes,
+                exclusivePacketCount = exclusiveRecorder?.PacketCount ?? 0,
+                maximumPacketFrames = exclusiveRecorder?.MaximumPacketFrames ?? 0,
+                packetBoundsErrors = exclusiveRecorder?.PacketBoundsErrors ?? 0,
                 generatedReferences = expectedByCandidate.Keys.ToArray(),
                 comparisonPerformed = mode == AudioClientShareMode.Exclusive,
                 candidateOracles = candidateResults,
                 selectedReference = matchingCandidate.name,
             },
-            recordingError = recordingError is null ? null : new { type = recordingError.GetType().Name, hresult = $"0x{recordingError.HResult:X8}", message = recordingError.Message },
+            recordingError = recordingError is null ? null : new
+            {
+                type = recordingError.GetType().Name,
+                hresult = $"0x{recordingError.HResult:X8}",
+                message = Fx11Reference.RedactIdentifiers(recordingError.Message, renderId, captureId, Option(options, "hid-path")),
+            },
             artifacts = new
             {
                 playbackSource = Path.GetFileName(sourcePath),
@@ -365,6 +385,7 @@ internal static class Program
                 playbackSourceSha256 = Hash(sourcePath),
                 expectedReferences = expectedArtifacts,
                 recordingCaptureSha256 = Hash(capturePath),
+                captureBlocksSha256 = Hash(blocksPath),
             },
             physicalGates = new
             {
@@ -405,7 +426,7 @@ internal static class Program
             return ControlResult.Inconclusive("Render and capture endpoint container association is unresolved; HID commands were not sent.");
 
         var hidAssociation = "INCONCLUSIVE";
-        object? selection = new { path = selectedPath };
+        object? selection = new { hidPathToken = Fx11Reference.IdentifierToken(selectedPath) };
         try
         {
             var device = DeviceList.Local.GetHidDevices(VendorId, ProductId)
@@ -416,13 +437,19 @@ internal static class Program
             var captureAssociation = CompareContainers(captureContainer, hidContainer);
             hidAssociation = renderAssociation == "FAIL" || captureAssociation == "FAIL" ? "FAIL" :
                 renderAssociation == "PASS" && captureAssociation == "PASS" ? "PASS" : "INCONCLUSIVE";
-            selection = new { path = device.DevicePath, vendorId = $"0x{device.VendorID:X4}", productId = $"0x{device.ProductID:X4}", containerId = hidContainer?.ToString() };
+            selection = new
+            {
+                hidPathToken = Fx11Reference.IdentifierToken(device.DevicePath),
+                vendorId = $"0x{device.VendorID:X4}",
+                productId = $"0x{device.ProductID:X4}",
+                pnpContainerToken = ContainerToken(hidContainer),
+            };
             if (hidAssociation != "PASS")
                 return ControlResult.Inconclusive("The selected FX-11 HID interface did not prove a shared render/capture PnP container; commands were not sent.",
                     selection, hidAssociation);
             if (device.GetMaxInputReportLength() < StatusPayloadBytes + 1 || device.GetMaxFeatureReportLength() < FeatureReportBytes)
                 return ControlResult.Inconclusive("The selected HID interface does not advertise the expected report sizes.",
-                    new { path = device.DevicePath, inputReportBytes = device.GetMaxInputReportLength(), featureReportBytes = device.GetMaxFeatureReportLength() }, hidAssociation);
+                    new { selection, inputReportBytes = device.GetMaxInputReportLength(), featureReportBytes = device.GetMaxFeatureReportLength() }, hidAssociation);
             if (!device.TryOpen(out var stream) || stream is null)
                 return ControlResult.Inconclusive("The selected HID interface could not be opened.", selection, hidAssociation);
 
@@ -433,17 +460,17 @@ internal static class Program
                 var baseline = ReadStatus(stream, TimeSpan.FromSeconds(2));
                 var afterPreset = await SendAndWait(stream, baseline, 1, (byte)preset, preset, false);
                 if (afterPreset.State != "PASS")
-                    return new ControlResult(afterPreset.State, device.DevicePath, baseline, afterPreset.Status, null, null,
+                    return new ControlResult(afterPreset.State, selection, baseline, afterPreset.Status, null, null,
                         afterPreset.Status.Preset, afterPreset.Status.Bypass, hidAssociation, afterPreset.Reason);
                 var afterBypass = await SendAndWait(stream, afterPreset.Status, 2, (byte)(bypass ? 1 : 0), preset, bypass);
                 if (afterBypass.State != "PASS")
-                    return new ControlResult(afterBypass.State, device.DevicePath, baseline, afterPreset.Status, afterBypass.Status, null,
+                    return new ControlResult(afterBypass.State, selection, baseline, afterPreset.Status, afterBypass.Status, null,
                         afterBypass.Status.Preset, afterBypass.Status.Bypass, hidAssociation, afterBypass.Reason);
                 var afterReset = await SendAndWait(stream, afterBypass.Status, 3, 0, preset, bypass);
                 if (afterReset.State != "PASS")
-                    return new ControlResult(afterReset.State, device.DevicePath, baseline, afterPreset.Status, afterBypass.Status, afterReset.Status,
+                    return new ControlResult(afterReset.State, selection, baseline, afterPreset.Status, afterBypass.Status, afterReset.Status,
                         afterReset.Status.Preset, afterReset.Status.Bypass, hidAssociation, afterReset.Reason);
-                return new ControlResult("PASS", device.DevicePath, baseline, afterPreset.Status, afterBypass.Status, afterReset.Status,
+                return new ControlResult("PASS", selection, baseline, afterPreset.Status, afterBypass.Status, afterReset.Status,
                     preset, bypass, hidAssociation, null);
             }
         }
@@ -500,8 +527,8 @@ internal static class Program
         var captureOk = Fx11Reference.IsEndpointEligible(capture.ID, expectedCaptureId,
             capture.State == DeviceState.Active, capture.DataFlow.ToString(), DataFlow.Capture.ToString());
         return new EndpointCheck(renderOk && captureOk ? "PASS" : "FAIL", renderOk, captureOk,
-            render.ID, render.FriendlyName, render.State.ToString(), render.DataFlow.ToString(), renderContainer?.ToString(),
-            capture.ID, capture.FriendlyName, capture.State.ToString(), capture.DataFlow.ToString(), captureContainer?.ToString());
+            render.ID, render.FriendlyName, render.State.ToString(), render.DataFlow.ToString(), renderContainer,
+            capture.ID, capture.FriendlyName, capture.State.ToString(), capture.DataFlow.ToString(), captureContainer);
     }
 
     private static FormatSupport ProbeFormat(MMDevice render, MMDevice capture, AudioClientShareMode mode, WaveFormat format)
@@ -526,14 +553,14 @@ internal static class Program
         detail = format.ToString(),
     };
 
-    private static object EndpointReceipt(MMDevice device, DataFlow expectedFlow, Guid? container) => new
+    private static object EndpointReceipt(MMDevice device, DataFlow expectedFlow, Guid? container, string? hidPath) => new
     {
-        id = device.ID,
-        friendlyName = device.FriendlyName,
+        idToken = Fx11Reference.IdentifierToken(device.ID),
+        friendlyName = Fx11Reference.RedactIdentifiers(device.FriendlyName, device.ID, container?.ToString(), hidPath),
         state = device.State.ToString(),
         dataFlow = device.DataFlow.ToString(),
         expectedFlow = expectedFlow.ToString(),
-        pnpContainerId = container?.ToString(),
+        pnpContainerToken = ContainerToken(container),
     };
 
     private static object PlayerVolume(WasapiPlayer player)
@@ -546,6 +573,12 @@ internal static class Program
         format.SampleRate, format.Channels, format.BitsPerSample, format.BlockAlign, format.Encoding == WaveFormatEncoding.Pcm);
 
     private static string CompareContainers(Guid? left, Guid? right) => Fx11Reference.CompareContainers(left, right);
+
+    private static string? ContainerToken(Guid? container) => container.HasValue
+        ? Fx11Reference.IdentifierToken(container.Value.ToString("D")) : null;
+
+    private static string? TokenIfPresent(string? value) => string.IsNullOrWhiteSpace(value)
+        ? null : Fx11Reference.IdentifierToken(value);
 
     private static string StreamingDisposition()
     {
@@ -621,22 +654,25 @@ internal static class Program
     }
 
     private static int WriteNotRun(string directory, string reason, EndpointCheck endpointChecks,
-        string association, string renderId, string captureId, FormatSupport? support = null)
+        string association, string renderId, string captureId, string? hidPath = null, FormatSupport? support = null)
     {
         var receipt = new
         {
             schema = "fx11-windows-host-qualification-v1",
             outcome = "NOT-RUN",
             reason,
+            tool = GetToolIdentity(),
+            firmwareIdentity = FirmwareIdentity(),
             endpoints = new
             {
-                requestedRenderId = renderId,
-                requestedCaptureId = captureId,
-                selectedRender = new { id = endpointChecks.RenderId, friendlyName = endpointChecks.RenderName,
-                    state = endpointChecks.RenderState, dataFlow = endpointChecks.RenderFlow, pnpContainerId = endpointChecks.RenderContainer },
-                selectedCapture = new { id = endpointChecks.CaptureId, friendlyName = endpointChecks.CaptureName,
-                    state = endpointChecks.CaptureState, dataFlow = endpointChecks.CaptureFlow, pnpContainerId = endpointChecks.CaptureContainer },
-                endpointSelection = endpointChecks,
+                requestedRenderIdToken = Fx11Reference.IdentifierToken(renderId),
+                requestedCaptureIdToken = Fx11Reference.IdentifierToken(captureId),
+                requestedHidPathToken = TokenIfPresent(hidPath),
+                selectedRender = new { idToken = Fx11Reference.IdentifierToken(endpointChecks.RenderId), friendlyName = Fx11Reference.RedactIdentifiers(endpointChecks.RenderName, renderId, captureId, endpointChecks.RenderContainer?.ToString(), endpointChecks.CaptureContainer?.ToString(), hidPath),
+                    state = endpointChecks.RenderState, dataFlow = endpointChecks.RenderFlow, pnpContainerToken = ContainerToken(endpointChecks.RenderContainer) },
+                selectedCapture = new { idToken = Fx11Reference.IdentifierToken(endpointChecks.CaptureId), friendlyName = Fx11Reference.RedactIdentifiers(endpointChecks.CaptureName, renderId, captureId, endpointChecks.RenderContainer?.ToString(), endpointChecks.CaptureContainer?.ToString(), hidPath),
+                    state = endpointChecks.CaptureState, dataFlow = endpointChecks.CaptureFlow, pnpContainerToken = ContainerToken(endpointChecks.CaptureContainer) },
+                endpointSelection = new { endpointChecks.Outcome, endpointChecks.RenderEligible, endpointChecks.CaptureEligible },
                 renderCaptureContainerAssociation = association,
             },
             formatSupport = support,
@@ -644,6 +680,29 @@ internal static class Program
         };
         var path = Path.Combine(directory, "result.json");
         File.WriteAllText(path, JsonSerializer.Serialize(receipt, JsonOptions));
+        Console.WriteLine(JsonSerializer.Serialize(receipt, JsonOptions));
+        return 4;
+    }
+
+    private static int WriteOutputDirectoryNotRun(NonEmptyOutputDirectoryException exception)
+    {
+        var receipt = new
+        {
+            schema = "fx11-windows-host-qualification-v1",
+            outcome = "NOT-RUN",
+            reason = exception.Message,
+            outputDirectoryToken = Fx11Reference.IdentifierToken(exception.DirectoryPath),
+            artifacts = "NOT-WRITTEN",
+            tool = GetToolIdentity(),
+            firmwareIdentity = FirmwareIdentity(),
+            physicalGates = new
+            {
+                endpointStreaming = "NOT-RUN",
+                physicalUsbReproduction = "NOT-RUN",
+                firmwareFlash = "NOT-RUN",
+                targetCpuAndDeadline = "NOT-RUN",
+            },
+        };
         Console.WriteLine(JsonSerializer.Serialize(receipt, JsonOptions));
         return 4;
     }
@@ -659,10 +718,18 @@ internal static class Program
             {
                 schema = "fx11-windows-host-qualification-v1",
                 outcome,
-                reason = exception.Message,
+                reason = Fx11Reference.RedactIdentifiers(exception.Message,
+                    Option(options, "render-id"), Option(options, "capture-id"), Option(options, "hid-path")),
                 errorType = exception.GetType().Name,
                 hresult = $"0x{exception.HResult:X8}",
-                explicitEndpoints = new { renderId = Option(options, "render-id"), captureId = Option(options, "capture-id") },
+                tool = GetToolIdentity(),
+                firmwareIdentity = FirmwareIdentity(),
+                explicitEndpoints = new
+                {
+                    renderIdToken = TokenIfPresent(Option(options, "render-id")),
+                    captureIdToken = TokenIfPresent(Option(options, "capture-id")),
+                    hidPathToken = TokenIfPresent(Option(options, "hid-path")),
+                },
                 physicalGates = new
                 {
                     endpointStreaming = StreamingDisposition(),
@@ -688,7 +755,10 @@ internal static class Program
             Console.Error.WriteLine(JsonSerializer.Serialize(new
             {
                 outcome,
-                reason = exception.Message,
+                reason = Fx11Reference.RedactIdentifiers(exception.Message,
+                    Option(options, "render-id"), Option(options, "capture-id"), Option(options, "hid-path")),
+                tool = GetToolIdentity(),
+                firmwareIdentity = FirmwareIdentity(),
                 endpointStreaming = StreamingDisposition(),
                 physicalUsbReproduction = Fx11Reference.PhysicalUsbDisposition(
                     Volatile.Read(ref _renderStreamOpened) != 0, Volatile.Read(ref _captureStreamOpened) != 0,
@@ -700,9 +770,9 @@ internal static class Program
 
     private static string CombineOutcomes(string audio, string control, string association, string hidAssociation, bool recordingError,
         bool formatFailure, long eventTimeouts, bool discontinuity, bool incompleteRender,
-        bool getBufferError, bool serviceDeadlineMiss, bool mmcssManaged)
+        bool getBufferError, bool packetBoundsError, bool serviceDeadlineMiss, bool mmcssManaged)
     {
-        if (recordingError || formatFailure || discontinuity || incompleteRender || getBufferError || serviceDeadlineMiss ||
+        if (recordingError || formatFailure || discontinuity || incompleteRender || getBufferError || packetBoundsError || serviceDeadlineMiss ||
             audio == "FAIL" || control == "FAIL" || association == "FAIL" || hidAssociation == "FAIL") return "FAIL";
         if (audio != "PASS" || control != "PASS" || association != "PASS" || hidAssociation != "PASS" || eventTimeouts > 0 || !mmcssManaged) return "INCONCLUSIVE";
         return "PASS";
@@ -710,6 +780,25 @@ internal static class Program
 
     private static string CandidateName(int preset, bool bypass) => bypass ? "hard-bypass" : $"preset-{preset}";
     private static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+    internal static object GetToolIdentity()
+    {
+        var assembly = Assembly.GetEntryAssembly();
+        var assemblyPath = assembly?.Location;
+        return new
+        {
+            name = "FX-11 Windows Qualifier",
+            version = assembly?.GetName().Version?.ToString() ?? "UNAVAILABLE",
+            binarySha256 = !string.IsNullOrWhiteSpace(assemblyPath) && File.Exists(assemblyPath) ? Hash(assemblyPath) : "UNAVAILABLE",
+        };
+    }
+
+    internal static object FirmwareIdentity() => new
+    {
+        localImageSha256 = "NOT-PROVIDED",
+        deviceReadbackSha256 = "NOT-VERIFIED",
+        captureImageAssociation = "NOT-VERIFIED",
+    };
+
     private static int ExitCode(string outcome) => outcome switch { "PASS" => 0, "FAIL" => 3, _ => 4 };
 
     private static Dictionary<string, string> ParseOptions(string[] args)
@@ -778,8 +867,8 @@ internal static class Program
     private struct DevPropKey(Guid formatId, uint propertyId) { public Guid FormatId = formatId; public uint PropertyId = propertyId; }
 
     private sealed record EndpointCheck(string Outcome, bool RenderEligible, bool CaptureEligible,
-        string RenderId, string RenderName, string RenderState, string RenderFlow, string? RenderContainer,
-        string CaptureId, string CaptureName, string CaptureState, string CaptureFlow, string? CaptureContainer);
+        string RenderId, string RenderName, string RenderState, string RenderFlow, Guid? RenderContainer,
+        string CaptureId, string CaptureName, string CaptureState, string CaptureFlow, Guid? CaptureContainer);
     private sealed record FormatSupport(bool RenderExact, bool CaptureExact, object RenderMix, object CaptureMix,
         object? RenderClosest, object? CaptureClosest);
     private sealed record ControlResult(string Outcome, object? HidSelection, Fx11Reference.HidStatus? Baseline,
@@ -875,10 +964,19 @@ internal static class Program
         private long _timeouts;
         private long _bufferErrors;
         private long _serviceDeadlineMisses;
+        private long _packetCount;
+        private long _maximumPacketFrames;
+        private long _packetBoundsErrors;
+        private byte[] _scratch = Array.Empty<byte>();
         public WaveFormat WaveFormat { get; }
         public long EventWaitTimeouts => Interlocked.Read(ref _timeouts);
         public long GetBufferErrors => Interlocked.Read(ref _bufferErrors);
         public long HostServiceDeadlineMisses => Interlocked.Read(ref _serviceDeadlineMisses);
+        public long PacketCount => Interlocked.Read(ref _packetCount);
+        public long MaximumPacketFrames => Interlocked.Read(ref _maximumPacketFrames);
+        public long PacketBoundsErrors => Interlocked.Read(ref _packetBoundsErrors);
+        public int BufferFrames { get; private set; }
+        public int ScratchBytes { get; private set; }
         public string MmcssRegistration { get; private set; } = "NOT-RUN";
         public string MmcssRevert { get; private set; } = "NOT-RUN";
         public int? MmcssError { get; private set; }
@@ -938,6 +1036,10 @@ internal static class Program
                     client.Initialize(AudioClientShareMode.Exclusive, AudioClientStreamFlags.EventCallback,
                         alignedDuration, alignedDuration, WaveFormat, Guid.Empty);
                 }
+                BufferFrames = checked((int)client.BufferSize);
+                if (BufferFrames <= 0) throw new InvalidDataException("WASAPI reported an empty exclusive capture buffer.");
+                ScratchBytes = checked(BufferFrames * WaveFormat.BlockAlign);
+                _scratch = new byte[ScratchBytes];
                 client.SetEventHandle(_frameEvent.SafeWaitHandle.DangerousGetHandle());
                 capture = client.AudioCaptureClient;
                 client.Start();
@@ -974,6 +1076,8 @@ internal static class Program
 
         private void Drain(AudioCaptureClient capture)
         {
+            if (BufferFrames <= 0 || _scratch.Length != ScratchBytes)
+                throw new InvalidOperationException("The bounded exclusive capture scratch buffer was not initialized.");
             while (true)
             {
                 var serviceStart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -986,21 +1090,48 @@ internal static class Program
                 }
 
                 var servicedFrames = lease.FrameCount;
+                var byteCount = 0;
+                var flags = AudioClientBufferFlags.None;
+                long devicePosition = 0;
+                long qpcPosition = 0;
+                var packetBoundsError = false;
                 using (lease)
                 {
                     if (servicedFrames == 0) return;
-                    if (servicedFrames < 0) throw new InvalidDataException("WASAPI returned an invalid negative packet length.");
-                    if ((lease.Flags & AudioClientBufferFlags.Silent) != 0)
-                    {
-                        var silence = new byte[checked(servicedFrames * WaveFormat.BlockAlign)];
-                        DataAvailable?.Invoke(silence, lease.Flags, lease.DevicePosition, lease.QPCPosition);
-                    }
+                    if (servicedFrames < 0 || servicedFrames > BufferFrames)
+                        packetBoundsError = true;
                     else
-                        DataAvailable?.Invoke(lease.Buffer, lease.Flags, lease.DevicePosition, lease.QPCPosition);
+                    {
+                        flags = lease.Flags;
+                        devicePosition = lease.DevicePosition;
+                        qpcPosition = lease.QPCPosition;
+                        var silent = (flags & AudioClientBufferFlags.Silent) != 0;
+                        packetBoundsError = !Fx11Reference.TryCopyCapturePacket(lease.Buffer, servicedFrames,
+                            WaveFormat.BlockAlign, _scratch, silent, out byteCount);
+                    }
                 }
+                if (packetBoundsError)
+                {
+                    Interlocked.Increment(ref _packetBoundsErrors);
+                    throw new InvalidDataException($"WASAPI packet size {servicedFrames} exceeded the negotiated {BufferFrames}-frame/ {ScratchBytes}-byte capture bound.");
+                }
+                Interlocked.Increment(ref _packetCount);
+                UpdateMaximumPacketFrames(servicedFrames);
+                DataAvailable?.Invoke(_scratch.AsSpan(0, byteCount), flags, devicePosition, qpcPosition);
                 var serviceTicks = System.Diagnostics.Stopwatch.GetTimestamp() - serviceStart;
                 if (serviceTicks * (long)WaveFormat.SampleRate > (long)servicedFrames * System.Diagnostics.Stopwatch.Frequency)
                     Interlocked.Increment(ref _serviceDeadlineMisses);
+            }
+        }
+
+        private void UpdateMaximumPacketFrames(int frames)
+        {
+            var current = Interlocked.Read(ref _maximumPacketFrames);
+            while (frames > current)
+            {
+                var previous = Interlocked.CompareExchange(ref _maximumPacketFrames, frames, current);
+                if (previous == current) return;
+                current = previous;
             }
         }
 

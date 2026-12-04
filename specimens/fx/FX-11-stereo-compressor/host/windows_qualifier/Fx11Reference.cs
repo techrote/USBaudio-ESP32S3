@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Fx11.WindowsQualifier;
 
@@ -152,6 +154,34 @@ internal static class Fx11Reference
     internal static bool HasExactFormat(int sampleRate, int channels, int bitsPerSample, int blockAlign, bool pcm) =>
         sampleRate == SampleRate && channels == Channels && bitsPerSample == 16 && blockAlign == BlockAlign && pcm;
 
+    internal static string IdentifierToken(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("A nonempty identifier is required.", nameof(value));
+        var canonical = value.Trim().ToUpperInvariant();
+        return "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
+    }
+
+    internal static string RedactIdentifiers(string text, params string?[] rawIdentifiers)
+    {
+        foreach (var rawIdentifier in rawIdentifiers)
+            if (!string.IsNullOrWhiteSpace(rawIdentifier))
+                text = text.Replace(rawIdentifier, "[REDACTED]", StringComparison.OrdinalIgnoreCase);
+        return text;
+    }
+
+    internal static bool TryCopyCapturePacket(ReadOnlySpan<byte> source, int frameCount, int blockAlign,
+        Span<byte> scratch, bool silent, out int byteCount)
+    {
+        byteCount = 0;
+        if (frameCount <= 0 || blockAlign <= 0) return false;
+        var required = (long)frameCount * blockAlign;
+        if (required > scratch.Length || required > int.MaxValue || (!silent && required > source.Length)) return false;
+        byteCount = (int)required;
+        if (silent) scratch[..byteCount].Clear();
+        else source[..byteCount].CopyTo(scratch);
+        return true;
+    }
+
     internal static bool IsEndpointEligible(string id, string expectedId, bool active, string flow, string expectedFlow) =>
         !string.IsNullOrWhiteSpace(expectedId) && string.Equals(id, expectedId, StringComparison.OrdinalIgnoreCase) &&
         active && string.Equals(flow, expectedFlow, StringComparison.OrdinalIgnoreCase);
@@ -202,6 +232,11 @@ internal static class Fx11Reference
         var freshBypass = new HidStatus(2, true, 10, 0);
         var wrongFresh = new HidStatus(1, false, 9, 0);
         var stale = baseline;
+        var testScratch = Enumerable.Repeat((byte)0x7F, 12).ToArray();
+        var sampleIdentifier = @"\Device\USB#VID_303A&PID_80FB#EXAMPLE";
+        var identifierToken = IdentifierToken(sampleIdentifier);
+        var redactSource = $"selected={sampleIdentifier}";
+        var redacted = RedactIdentifiers(redactSource, sampleIdentifier);
         var checks = new List<(string name, bool passed)>
         {
             ("deterministic PCM stimulus", input.AsSpan().SequenceEqual(BuildSignal(2))),
@@ -234,6 +269,12 @@ internal static class Fx11Reference
             ("stale status is inconclusive", ControlFreshness(baseline, stale, 0, false) == "INCONCLUSIVE"),
             ("unavailable status is inconclusive", ControlFreshness(null, null, 0, false) == "INCONCLUSIVE"),
             ("status parser rejects truncated reports", !TryParseHidStatus(new byte[39], out _)),
+            ("identifier token is stable and hides raw identifier text", identifierToken == IdentifierToken(sampleIdentifier.ToLowerInvariant()) && !identifierToken.Contains(sampleIdentifier, StringComparison.OrdinalIgnoreCase)),
+            ("receipt text redacts raw identifiers", !redacted.Contains(sampleIdentifier, StringComparison.OrdinalIgnoreCase) && redacted.Contains("[REDACTED]", StringComparison.Ordinal)),
+            ("capture packet copies only bounded bytes", TryCopyCapturePacket(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, 2, 4, testScratch, false, out var copiedBytes) && copiedBytes == 8 && testScratch.AsSpan(0, 8).SequenceEqual(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) && testScratch[8] == 0x7F),
+            ("silent capture clears only bounded packet bytes", TryCopyCapturePacket(ReadOnlySpan<byte>.Empty, 2, 4, testScratch, true, out var silentBytes) && silentBytes == 8 && testScratch.AsSpan(0, 8).SequenceEqual(new byte[8]) && testScratch[8] == 0x7F),
+            ("oversize and truncated capture packets are rejected", !TryCopyCapturePacket(new byte[16], 4, 4, testScratch, false, out _) && !TryCopyCapturePacket(new byte[3], 1, 4, testScratch, false, out _)),
+            ("nonempty output directory guard preserves files and hashes", QualifierSafety.VerifyNonEmptyOutputDirectoryGuard()),
         };
         var failed = checks.Where(check => !check.passed).ToArray();
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
@@ -241,6 +282,8 @@ internal static class Fx11Reference
             schema = "fx11-windows-qualifier-self-check-v1",
             outcome = failed.Length == 0 ? "PASS" : "FAIL",
             hardwareAccessed = false,
+            tool = Program.GetToolIdentity(),
+            firmwareIdentity = Program.FirmwareIdentity(),
             checks = checks.Select(check => new { check = check.name, outcome = check.passed ? "PASS" : "FAIL" }),
             failures = failed.Select(check => check.name),
             physicalUsb = "NOT-RUN",

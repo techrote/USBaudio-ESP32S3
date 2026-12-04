@@ -42,6 +42,8 @@ jobs:
           $receipt = Get-Content "$out/self-check.json" -Raw | ConvertFrom-Json
           if ($receipt.outcome -ne 'PASS' -or $receipt.hardwareAccessed -ne $false) { throw 'Offline self-check did not pass without hardware access.' }
           if ($receipt.physicalUsb -ne 'NOT-RUN' -or $receipt.windowsEndpointEnumeration -ne 'NOT-RUN') { throw 'Offline receipt must leave physical gates NOT-RUN.' }
+          if ($receipt.tool.binarySha256 -notmatch '^[0-9a-f]{64}$') { throw 'Offline receipt must identify the running qualifier binary.' }
+          if ($receipt.firmwareIdentity.localImageSha256 -ne 'NOT-PROVIDED' -or $receipt.firmwareIdentity.deviceReadbackSha256 -ne 'NOT-VERIFIED') { throw 'Offline receipt must leave firmware identity unverified.' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

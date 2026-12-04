@@ -1,9 +1,9 @@
 {
   "schema": "fx11-windows-offline-build-receipt-v1",
-  "testedAtUtc": "2026-12-04 18:32:23 UTC",
-  "repositoryHeadAtValidation": "55e07dfe0aba8b7115e5d91fc937c8fd97c53553",
+  "testedAtUtc": "2026-12-04 18:55:22 UTC",
+  "repositoryHeadAtValidation": "6880cb949443f16fc0c2a4eb196792a8f7c413b8",
   "branch": "codex/fx-11-stereo-compressor",
-  "validationSourceIdentity": "The working tree included this qualifier change; sourceFileSha256 identifies the exact validated files.",
+  "validationSourceIdentity": "The working tree included this follow-up change; sourceFileSha256 identifies the exact validated files.",
   "toolchain": {
     "dotnetSdk": "10.0.402",
     "targetFramework": "net10.0-windows",
@@ -21,7 +21,7 @@
     "build": {
       "command": "dotnet build Fx11.WindowsQualifier.csproj --no-restore -c Release",
       "exitCode": 0,
-      "output": "Fx11.WindowsQualifier -> C:\\cyd-diviner\\USBaudio-ESP32S3-fx11-stereo-compressor\\specimens\\fx\\FX-11-stereo-compressor\\host\\windows_qualifier\\bin\\Release\\net10.0-windows\\Fx11.WindowsQualifier.dll\r\n\r\nBuild succeeded.\r\n    0 Warning(s)\r\n    0 Error(s)\r\n\r\nTime Elapsed 00:00:00.85"
+      "output": "Fx11.WindowsQualifier -> C:\\cyd-diviner\\USBaudio-ESP32S3-fx11-stereo-compressor\\specimens\\fx\\FX-11-stereo-compressor\\host\\windows_qualifier\\bin\\Release\\net10.0-windows\\Fx11.WindowsQualifier.dll\r\n\r\nBuild succeeded.\r\n    0 Warning(s)\r\n    0 Error(s)\r\n\r\nTime Elapsed 00:00:00.77"
     },
     "selfCheck": {
       "command": "dotnet run --project Fx11.WindowsQualifier.csproj --no-build -c Release -- self-check",
@@ -30,6 +30,16 @@
         "schema": "fx11-windows-qualifier-self-check-v1",
         "outcome": "PASS",
         "hardwareAccessed": false,
+        "tool": {
+          "name": "FX-11 Windows Qualifier",
+          "version": "1.0.0.0",
+          "binarySha256": "f3657ec4737a92037b467ccf311332691b02c22d4b9104f077f609da9f458890"
+        },
+        "firmwareIdentity": {
+          "localImageSha256": "NOT-PROVIDED",
+          "deviceReadbackSha256": "NOT-VERIFIED",
+          "captureImageAssociation": "NOT-VERIFIED"
+        },
         "checks": [
           {
             "check": "deterministic PCM stimulus",
@@ -150,6 +160,30 @@
           {
             "check": "status parser rejects truncated reports",
             "outcome": "PASS"
+          },
+          {
+            "check": "identifier token is stable and hides raw identifier text",
+            "outcome": "PASS"
+          },
+          {
+            "check": "receipt text redacts raw identifiers",
+            "outcome": "PASS"
+          },
+          {
+            "check": "capture packet copies only bounded bytes",
+            "outcome": "PASS"
+          },
+          {
+            "check": "silent capture clears only bounded packet bytes",
+            "outcome": "PASS"
+          },
+          {
+            "check": "oversize and truncated capture packets are rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "nonempty output directory guard preserves files and hashes",
+            "outcome": "PASS"
           }
         ],
         "failures": [],
@@ -159,16 +193,29 @@
     }
   },
   "sourceFileSha256": {
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Program.cs": "af76cb4d037cb5dc63373bbb6c62ab812803ab153c2e4d733b727b3187c385f6",
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11Reference.cs": "7deeddb331ea4e60b9b1a184e2fbea41b240a1552da3721c382305eec24f9b71",
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11.WindowsQualifier.csproj": "01a5a83549f65ca83380b0473a9b76e3d993ecd17c4a096a84fd2cd6e2a35063",
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/packages.lock.json": "6c09606ac7826cd8be2683653d62a9efc53eb35a2a71d5510ea12efc671222b0",
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/global.json": "81ae2087dbfb46027fd94748351fb4b1ab24145fbb52544a2822bf128e2e48f1",
-    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/README.md": "d984e834314533bfd508252d4b6befc02b5ef5bc3ed6e0d66e8ed1a59a97e001",
-    ".github/workflows/fx11-windows-qualifier.yml": "096d7e2f3650e605217421365463e0fb77ed1785f57bd76dc2ba4f851927a1e8",
+    ".github/workflows/fx11-windows-qualifier.yml": "aa1dd32c97e8731b8f15254d6244d3c0c24ccd960590f4ade07f28377985c7c4",
+    "docs/SPECIMEN-CATALOG.md": "8aebb02c942eae672bb2af73b8072055e3f60489715bcf8cab308bc5e8a2daa0",
+    "docs/rag/FX11-STEREO-COMPRESSOR.md": "7787e9d04177de370ae42472cef1a20fa94437cb82e05825e8e06e896254415e",
     "specimens/fx/FX-11-stereo-compressor/README.md": "3969d4b2c1185ff768a6a8b74f6ada7937ab8eb3b7160c536bf5420a7219da84",
-    "docs/rag/FX11-STEREO-COMPRESSOR.md": "f82a7f79161c5470bf0bec6a392aec5c33c4ef7670194dec12c63982fd446614",
-    "docs/SPECIMEN-CATALOG.md": "8aebb02c942eae672bb2af73b8072055e3f60489715bcf8cab308bc5e8a2daa0"
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/.gitignore": "41736a70cb4798161d85e25eb71c4e15ef2895da54ba92ba88f2e24329784367",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11.WindowsQualifier.csproj": "01a5a83549f65ca83380b0473a9b76e3d993ecd17c4a096a84fd2cd6e2a35063",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11Reference.cs": "e9f443bfc4b7bbb8ae8a24ad8c46085b18ba903876ed1cb9898cad78e1cd6c55",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Program.cs": "391c72bf60838adf89fa49de6e74acba539161b5193bc75aa9b8774ee4a55d4d",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/QualifierSafety.cs": "e9a70c9d8d370790ec5b51a90a35299358543f4ef47d5210f28df533ab4d307c",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/README.md": "cfef174ded76c620869654923da7d5bf41423a7bdd34c3e19186dc1cac25e022",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/global.json": "81ae2087dbfb46027fd94748351fb4b1ab24145fbb52544a2822bf128e2e48f1",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/packages.lock.json": "6c09606ac7826cd8be2683653d62a9efc53eb35a2a71d5510ea12efc671222b0"
+  },
+  "reviewCorrections": {
+    "boundedCapturePacketCopyBeforeSink": "PASS",
+    "nonemptyOutputDirectoryPreservation": "PASS",
+    "rawIdentifierRedaction": "PASS",
+    "captureBlocksSha256": "IMPLEMENTED"
+  },
+  "firmwareIdentity": {
+    "localImageSha256": "NOT-PROVIDED",
+    "deviceReadbackSha256": "NOT-VERIFIED",
+    "captureImageAssociation": "NOT-VERIFIED"
   },
   "physicalGates": {
     "hardwareAccessed": false,
@@ -179,7 +226,7 @@
     "firmwareFlash": "NOT-RUN",
     "targetCpuAndDeadline": "NOT-RUN"
   },
-  "hostedCi": "Workflow added; not run from this local worktree.",
+  "hostedCi": "Workflow updated to validate tool identity and firmware NOT-VERIFIED fields; not run from this local worktree.",
   "limitations": [
     "The build and deterministic self-check do not prove WASAPI endpoint identity or physical USB behavior.",
     "All endpoint enumeration, audio streaming, HID I/O, firmware flash, and target timing gates remain NOT-RUN."
