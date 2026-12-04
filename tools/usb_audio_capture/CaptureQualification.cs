@@ -120,6 +120,7 @@ internal static class CaptureQualification
         var former95Percent = Evaluate(CreateInput(requestedFrames * 95 / 100));
         var truncatedRecording = Evaluate(CreateInput(minimumFrames, bytes: minimumFrames * 4 - 1));
         var inconsistentRecording = Evaluate(CreateInput(minimumFrames, bytes: 0));
+        var emptyRecording = Evaluate(CreateInput(0));
         var bufferError = Evaluate(CreateInput(minimumFrames, bufferErrors: 1));
         var silentPacket = Evaluate(CreateInput(minimumFrames, silentPackets: 1));
         var deadlineMiss = Evaluate(CreateInput(minimumFrames, deadlineMisses: 1));
@@ -144,6 +145,9 @@ internal static class CaptureQualification
         Require(inconsistentRecording.StrictOutcome == "FAIL" && inconsistentRecording.RecordingDisposition == "FAIL" &&
                 inconsistentRecording.StrictOutcomeReasons.Contains("empty_capture"),
             "A claimed frame count without recorded bytes must not pass strict qualification.");
+        Require(emptyRecording.StrictOutcome == "FAIL" && emptyRecording.RecordingDisposition == "FAIL" &&
+                emptyRecording.StrictOutcomeReasons.Contains("empty_capture"),
+            "An error-free empty recording must not pass strict qualification.");
         Require(bufferError.StrictOutcome == "FAIL" && bufferError.StrictOutcomeReasons.Contains("wasapi_buffer_error"),
             "A WASAPI buffer error must prevent strict PASS.");
         Require(silentPacket.StrictOutcome == "FAIL" && silentPacket.StrictOutcomeReasons.Contains("wasapi_silent_packet"),
@@ -172,6 +176,7 @@ internal static class CaptureQualification
                 truncatedFrameRecordingRejected = truncatedRecording.StrictOutcome == "FAIL",
                 partialFrameRecordingRetained = truncatedRecording.RecordingDisposition == "PASS",
                 missingPayloadCannotPass = inconsistentRecording.StrictOutcome == "FAIL",
+                emptyRecordingRejected = emptyRecording.StrictOutcome == "FAIL",
                 bufferErrorRejected = bufferError.StrictOutcome == "FAIL",
                 silentPacketRejected = silentPacket.StrictOutcome == "FAIL",
                 hostServiceDeadlineMissRejected = deadlineMiss.StrictOutcome == "FAIL",
