@@ -82,6 +82,7 @@ The UAC callback generates 480 frames (10 ms of audio) per request into the comp
 - Image: [syn_phy_001_capture.bin](artifacts/syn-phy-001-uac-r1/syn_phy_001_capture.bin), SHA-256 `a119d723aa9a879b30964af00a55c11ed30bd23e90f1c5f1d472b7c2a32eb443`.
 - Complete [flash bundle ZIP](artifacts/syn-phy-001-uac-r1.zip), [bootloader/partition table](artifacts/syn-phy-001-uac-r1/) and [artifact manifest](artifacts/syn-phy-001-uac-r1/artifact-manifest.json).
 - Source and artifact hashes: [source manifest](evidence/source-manifest.json), [artifact manifest](artifacts/syn-phy-001-uac-r1/artifact-manifest.json), [effective sdkconfig](evidence/sdkconfig-effective).
+- The R1 source manifest is historical and records analyzer 1.0.0 used with its original evidence; the current PR candidate's analyzer 1.2.0 is a later software change and has not been used to requalify those physical recordings.
 - [Shared/exclusive capture inventory](evidence/capture-manifest.json) and [public hardware/recovery receipt](evidence/hardware-receipt.json).
 - [ROM recovery evidence](evidence/rom-recovery-2026-11-28.json) and [post-recovery 5-second capture](evidence/capture-rom-recovery-2026-11-28.wav), with its [receipt](evidence/capture-rom-recovery-2026-11-28.receipt.json) and [analysis](evidence/capture-rom-recovery-2026-11-28-analysis.json).
 - Build receipt: [successful IDF 5.5.6 build](evidence/build-uac-idf556-r5.log), [size report](evidence/size-uac-idf556-r1.log), [image validation](evidence/image-info-uac-r1.log).
