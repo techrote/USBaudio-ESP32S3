@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
 version: 0.2.0
-as_of: 2026-11-28
+as_of: 2026-12-03
 status: convergence-draft-hold
 ---
 
@@ -17,6 +17,7 @@ status: convergence-draft-hold
 | [CMP-01 CDC bulk compute](DAW-COMPUTE-CMP-01.md) | Bounded CDC-ACM Q15 block processing, transaction framing, CRC and host/reference comparison | Local offline and target-build evidence; physical USB NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
+| [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
