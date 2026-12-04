@@ -3,11 +3,11 @@ id: FX11-STEREO-COMPRESSOR-001
 version: 0.1.0
 as_of: 2026-12-04
 status: host-and-build-qualified-draft-hold
-scope: FX-11 stereo compressor native DSP and compiled ESP32-S3/UAC profile; physical USB NOT-RUN
+scope: FX-11 stereo compressor native DSP, compiled ESP32-S3/UAC profile and offline Windows evaluator; physical USB NOT-RUN
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
 source_commit: 0e15c9a7e518af6aa35af109d7b2c1e63a72504a
 source_tree: 2117bd3ef81c404eea3eb3e8360fd343c28b5472
-tags: [esp32-s3, usb-audio, compressor, stereo-link, pcm16, native-tests, compiled-descriptor, physical-not-run]
+tags: [esp32-s3, usb-audio, compressor, stereo-link, pcm16, native-tests, compiled-descriptor, windows-wasapi-offline-qualifier, physical-not-run]
 ---
 
 # FX-11 — Stereo-linked compressor evidence
@@ -53,3 +53,11 @@ The population delivery packager was **NOT-RUN** locally. It requires same-sourc
 Physical board access and all USB tests were **NOT-RUN** for this specimen. There is no evidence yet for Windows endpoint enumeration, playback/capture, duplex continuity, on-wire descriptor delivery, lifecycle recovery, latency, clock drift, listening, suspend/resume or reconnect behavior. Target callback execution time, CPU use, deadline margin, heap high-water, stack margin and sustainable DSP capacity also remain **NOT-RUN**.
 
 The audio sample loop evaluates one log10 and one exp2 per 48 kHz stereo frame. Their S3 cost is unmeasured and may dominate the small DSP state update. Do not extrapolate the native host benchmark to target real-time capacity. Keep Draft/HOLD pending hosted CI review and any separately authorized physical evaluation.
+
+## FX11-006 — Offline Windows host evaluator
+
+**BUILD-REPRODUCED / HOST-SELF-CHECK-PASS / PHYSICAL-NOT-RUN.** The specimen-local [Windows WASAPI qualifier](../../specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/README.md) builds offline on .NET SDK 10.0.402 with pinned NAudio 3.3.0 and HidSharp 2.6.4 packages. Its in-memory `self-check` exercises deterministic positive and negative cases for PCM generation, exact endpoint IDs and flows, format rejection, container association, shared-mode INCONCLUSIVE behavior, strict preset and bypass comparison, truncation, silence, channel swaps, dropped/duplicated frames, sample corruption, and fresh/stale/unavailable FX-11 status. Build and self-check outputs are archived in [the offline receipt](../../specimens/fx/FX-11-stereo-compressor/evidence/windows-host-qualifier-offline-2026-12-04.json).
+
+The evaluator accepts explicit render and capture MMDevice IDs, retains submitted and captured raw PCM plus capture-block metadata, and compares full-duplex output against the independent FX-11 double-precision reference. Exact bypass allows zero changed codes; compressor presets allow at most two. It does not rely on friendly-name text for product identity. A positive hardware identity association requires the requested render, capture and exact VID/PID `303A:80FB` HID interface to share a Windows PnP ContainerId. When that cannot be established, raw audio may still be retained while the result remains `INCONCLUSIVE`. Shared mode is diagnostic and never a strict identity PASS.
+
+This offline campaign did not enumerate Windows endpoints, open HID, stream audio, install drivers, change global audio state, or flash firmware. Physical USB streaming, hardware association, endpoint continuity, device callback timing and target CPU/deadline claims remain **NOT-RUN**. The capture service-time counter is a host-side timing estimate, not a USB or target deadline measurement.

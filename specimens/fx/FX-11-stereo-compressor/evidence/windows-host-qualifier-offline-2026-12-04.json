@@ -1,0 +1,187 @@
+{
+  "schema": "fx11-windows-offline-build-receipt-v1",
+  "testedAtUtc": "2026-12-04 18:32:23 UTC",
+  "repositoryHeadAtValidation": "55e07dfe0aba8b7115e5d91fc937c8fd97c53553",
+  "branch": "codex/fx-11-stereo-compressor",
+  "validationSourceIdentity": "The working tree included this qualifier change; sourceFileSha256 identifies the exact validated files.",
+  "toolchain": {
+    "dotnetSdk": "10.0.402",
+    "targetFramework": "net10.0-windows",
+    "packages": {
+      "NAudio": "3.3.0",
+      "HidSharp": "2.6.4"
+    }
+  },
+  "commands": {
+    "restore": {
+      "command": "dotnet restore Fx11.WindowsQualifier.csproj --locked-mode --source \"$env:USERPROFILE\\.nuget\\packages\"",
+      "exitCode": 0,
+      "output": "Determining projects to restore...\r\n  All projects are up-to-date for restore."
+    },
+    "build": {
+      "command": "dotnet build Fx11.WindowsQualifier.csproj --no-restore -c Release",
+      "exitCode": 0,
+      "output": "Fx11.WindowsQualifier -> C:\\cyd-diviner\\USBaudio-ESP32S3-fx11-stereo-compressor\\specimens\\fx\\FX-11-stereo-compressor\\host\\windows_qualifier\\bin\\Release\\net10.0-windows\\Fx11.WindowsQualifier.dll\r\n\r\nBuild succeeded.\r\n    0 Warning(s)\r\n    0 Error(s)\r\n\r\nTime Elapsed 00:00:00.85"
+    },
+    "selfCheck": {
+      "command": "dotnet run --project Fx11.WindowsQualifier.csproj --no-build -c Release -- self-check",
+      "exitCode": 0,
+      "result": {
+        "schema": "fx11-windows-qualifier-self-check-v1",
+        "outcome": "PASS",
+        "hardwareAccessed": false,
+        "checks": [
+          {
+            "check": "deterministic PCM stimulus",
+            "outcome": "PASS"
+          },
+          {
+            "check": "strict compressor reference",
+            "outcome": "PASS"
+          },
+          {
+            "check": "wrong render endpoint ID is rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "wrong capture endpoint ID is rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "generic descriptor labels are accepted only with explicit IDs and expected flow",
+            "outcome": "PASS"
+          },
+          {
+            "check": "wrong endpoint flow is rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "inactive endpoint is rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "matching render/capture container IDs associate",
+            "outcome": "PASS"
+          },
+          {
+            "check": "different endpoint containers fail association",
+            "outcome": "PASS"
+          },
+          {
+            "check": "unavailable endpoint container is inconclusive",
+            "outcome": "PASS"
+          },
+          {
+            "check": "physical USB stays NOT-RUN without streaming",
+            "outcome": "PASS"
+          },
+          {
+            "check": "stream without VID PID association stays inconclusive",
+            "outcome": "PASS"
+          },
+          {
+            "check": "stream associated with the wrong USB container fails",
+            "outcome": "PASS"
+          },
+          {
+            "check": "same-container VID PID streaming is host-observed",
+            "outcome": "PASS"
+          },
+          {
+            "check": "incorrect rate/channels/encoding are rejected",
+            "outcome": "PASS"
+          },
+          {
+            "check": "truncated capture fails",
+            "outcome": "PASS"
+          },
+          {
+            "check": "silent capture fails",
+            "outcome": "PASS"
+          },
+          {
+            "check": "swapped stereo channels fail",
+            "outcome": "PASS"
+          },
+          {
+            "check": "one-frame continuity loss fails at fixed anchor",
+            "outcome": "PASS"
+          },
+          {
+            "check": "one-frame duplicate fails at fixed anchor",
+            "outcome": "PASS"
+          },
+          {
+            "check": "two-code compressor deviation is tolerated",
+            "outcome": "PASS"
+          },
+          {
+            "check": "four-code compressor corruption fails",
+            "outcome": "PASS"
+          },
+          {
+            "check": "one-code bypass corruption fails exact identity",
+            "outcome": "PASS"
+          },
+          {
+            "check": "shared mode is never strict PASS",
+            "outcome": "PASS"
+          },
+          {
+            "check": "fresh preset/reset status is accepted",
+            "outcome": "PASS"
+          },
+          {
+            "check": "fresh bypass/reset status is accepted",
+            "outcome": "PASS"
+          },
+          {
+            "check": "fresh but wrong preset fails control check",
+            "outcome": "PASS"
+          },
+          {
+            "check": "stale status is inconclusive",
+            "outcome": "PASS"
+          },
+          {
+            "check": "unavailable status is inconclusive",
+            "outcome": "PASS"
+          },
+          {
+            "check": "status parser rejects truncated reports",
+            "outcome": "PASS"
+          }
+        ],
+        "failures": [],
+        "physicalUsb": "NOT-RUN",
+        "windowsEndpointEnumeration": "NOT-RUN"
+      }
+    }
+  },
+  "sourceFileSha256": {
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Program.cs": "af76cb4d037cb5dc63373bbb6c62ab812803ab153c2e4d733b727b3187c385f6",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11Reference.cs": "7deeddb331ea4e60b9b1a184e2fbea41b240a1552da3721c382305eec24f9b71",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/Fx11.WindowsQualifier.csproj": "01a5a83549f65ca83380b0473a9b76e3d993ecd17c4a096a84fd2cd6e2a35063",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/packages.lock.json": "6c09606ac7826cd8be2683653d62a9efc53eb35a2a71d5510ea12efc671222b0",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/global.json": "81ae2087dbfb46027fd94748351fb4b1ab24145fbb52544a2822bf128e2e48f1",
+    "specimens/fx/FX-11-stereo-compressor/host/windows_qualifier/README.md": "d984e834314533bfd508252d4b6befc02b5ef5bc3ed6e0d66e8ed1a59a97e001",
+    ".github/workflows/fx11-windows-qualifier.yml": "096d7e2f3650e605217421365463e0fb77ed1785f57bd76dc2ba4f851927a1e8",
+    "specimens/fx/FX-11-stereo-compressor/README.md": "3969d4b2c1185ff768a6a8b74f6ada7937ab8eb3b7160c536bf5420a7219da84",
+    "docs/rag/FX11-STEREO-COMPRESSOR.md": "f82a7f79161c5470bf0bec6a392aec5c33c4ef7670194dec12c63982fd446614",
+    "docs/SPECIMEN-CATALOG.md": "8aebb02c942eae672bb2af73b8072055e3f60489715bcf8cab308bc5e8a2daa0"
+  },
+  "physicalGates": {
+    "hardwareAccessed": false,
+    "windowsEndpointEnumeration": "NOT-RUN",
+    "renderPlayback": "NOT-RUN",
+    "captureRecording": "NOT-RUN",
+    "hidCommands": "NOT-RUN",
+    "firmwareFlash": "NOT-RUN",
+    "targetCpuAndDeadline": "NOT-RUN"
+  },
+  "hostedCi": "Workflow added; not run from this local worktree.",
+  "limitations": [
+    "The build and deterministic self-check do not prove WASAPI endpoint identity or physical USB behavior.",
+    "All endpoint enumeration, audio streaming, HID I/O, firmware flash, and target timing gates remain NOT-RUN."
+  ]
+}

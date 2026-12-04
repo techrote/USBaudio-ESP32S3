@@ -1,0 +1,50 @@
+name: FX-11 Windows host qualifier
+on:
+  pull_request:
+    paths:
+      - 'specimens/fx/FX-11-stereo-compressor/**'
+      - 'docs/rag/FX11-STEREO-COMPRESSOR.md'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - '.github/workflows/fx11-windows-qualifier.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-self-check:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.402
+      - name: Restore locked packages and build
+        shell: pwsh
+        working-directory: specimens/fx/FX-11-stereo-compressor/host/windows_qualifier
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'Fx11.WindowsQualifier.csproj'
+          dotnet --version
+          dotnet restore $project --locked-mode
+          dotnet build $project --no-restore -c Release
+      - name: Run offline self-check and validate JSON receipt
+        shell: pwsh
+        working-directory: specimens/fx/FX-11-stereo-compressor/host/windows_qualifier
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:GITHUB_WORKSPACE 'evidence/windows-qualifier'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $project = 'Fx11.WindowsQualifier.csproj'
+          dotnet run --project $project --no-build -c Release -- self-check | Tee-Object -FilePath "$out/self-check.json"
+          $receipt = Get-Content "$out/self-check.json" -Raw | ConvertFrom-Json
+          if ($receipt.outcome -ne 'PASS' -or $receipt.hardwareAccessed -ne $false) { throw 'Offline self-check did not pass without hardware access.' }
+          if ($receipt.physicalUsb -ne 'NOT-RUN' -or $receipt.windowsEndpointEnumeration -ne 'NOT-RUN') { throw 'Offline receipt must leave physical gates NOT-RUN.' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: fx11-windows-qualifier-self-check
+          path: evidence/windows-qualifier/
+          retention-days: 90

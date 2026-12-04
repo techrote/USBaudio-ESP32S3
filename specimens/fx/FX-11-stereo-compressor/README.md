@@ -67,6 +67,8 @@ Windows uses `build.cmd`; Bash uses `build.sh`; both verify the active ESP-IDF c
 
 Before any later owner evaluation, select this product explicitly in the host, confirm 48 kHz stereo PCM16, start at low host volume, record the loopback, verify the selected USB identity, test all three presets and exact bypass, then stop/restart and reconnect. Follow the repository's specimen contract for current board identity and authorization. No installer or automatic flash is included.
 
+The specimen-local [Windows host qualifier](host/windows_qualifier/README.md) provides an offline build/self-check plus an explicitly selected, simultaneous WASAPI render/capture evaluator with raw PCM retention, an independent strict reference and optional FX-11 HID freshness check. The offline build and negative checks pass; the evaluator has not enumerated endpoints or streamed to hardware in this source campaign. Windows endpoint streaming, FX-11 VID/PID association, HID control freshness, physical USB behavior and all other physical gates remain **NOT-RUN** until an owner runs the documented evaluator on the intended device.
+
 ## Provenance and disposition
 
 The DSP and independent oracle are new C++17 source under MIT terms. The specimen-local UAC adapter and descriptors retain the upstream notices present in the copied Espressif/TinyUSB-derived files; dependencies remain pinned and unmodified. The only claim from this implementation is the scope of the executed native and build receipts. Physical USB behavior, on-target timing and sustainable full-duplex processing remain **NOT-RUN**. Keep this specimen Draft/HOLD pending review and any separately authorized physical evaluation.
