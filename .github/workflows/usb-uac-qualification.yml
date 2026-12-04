@@ -117,7 +117,7 @@ jobs:
           test "$(cat evidence/idf-commit.txt)" = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" set-target esp32s3
           idf.py -C "$FIRMWARE_PATH" -B "$BUILD_PATH" -D "SDKCONFIG=$SDKCONFIG_PATH" -D "SDKCONFIG_DEFAULTS=$SDKCONFIG_DEFAULTS_PATHS" reconfigure 2>&1 | tee evidence/reconfigure.log
-          python "$FIRMWARE_PATH/evidence/verify-profile-config.py" \
+          python "$SPECIMEN/evidence/verify-profile-config.py" \
             --header "$BUILD_PATH/config/sdkconfig.h" \
             --profile "$PROFILE" \
             --mic-interval-ms "$MIC_INTERVAL_MS"
