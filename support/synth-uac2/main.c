@@ -26,10 +26,11 @@
 typedef struct { uint32_t epoch, panic_serial; synth_event_t event; } queued_event_t;
 typedef enum { MODE_UNCHANGED, MODE_LIVE, MODE_DEMO } pending_mode_t;
 static queued_event_t events[EVENT_CAPACITY];
-static _Atomic uint32_t event_head, event_tail;
+static _Atomic uint32_t event_head, event_tail, panic_serial;
 /* The high word binds the out-of-band barrier to the stream that received it;
- * the low word orders queued events around panics in that stream. Keeping the
- * pair in one atomic prevents a lifecycle change from splitting its meaning. */
+ * the low word orders queued events around panics in that stream. The fast
+ * 32-bit serial remains the normal per-event check; this coherent token is read
+ * only when the serial changes. */
 static _Atomic uint64_t panic_token;
 static _Atomic uint32_t epoch;
 static _Atomic bool active;
@@ -63,23 +64,39 @@ static void next_stream(bool enabled) {
 static uint32_t panic_sequence(uint64_t token) { return (uint32_t)token; }
 static uint32_t panic_generation(uint64_t token) { return (uint32_t)(token>>32); }
 static void publish_panic(uint32_t generation) {
-    uint64_t previous=atomic_load_explicit(&panic_token,memory_order_relaxed);
-    uint32_t sequence=panic_sequence(previous)+1u;
+    /* midi_task is the sole publisher. Publish the coherent tag before the
+     * fast serial so a consumer that sees the serial also sees its generation. */
+    uint32_t sequence=atomic_load_explicit(&panic_serial,memory_order_relaxed)+1u;
     uint64_t next=((uint64_t)generation<<32)|sequence;
     atomic_store_explicit(&panic_token,next,memory_order_release);
+    atomic_store_explicit(&panic_serial,sequence,memory_order_release);
 }
 static uint32_t apply_panic_barrier(uint32_t generation,uint32_t seen_panic, bool *demo,
                                     bool *switch_pending, pending_mode_t *pending_mode,
                                     synth_fade_t *fade) {
+    uint32_t panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
+    if(panic==seen_panic) return seen_panic;
     uint64_t token=atomic_load_explicit(&panic_token,memory_order_acquire);
-    uint32_t panic=panic_sequence(token);
-    if(panic_generation(token)!=generation) return panic;
+    if(panic_sequence(token)!=panic) return seen_panic;
+    uint32_t panic_epoch=panic_generation(token);
+    if(panic_epoch!=generation) {
+        /* Epochs are modular counters. Do not let a stale task consume a panic
+         * stamped for a future stream; that task must see it on its own pass. */
+        uint32_t forward=panic_epoch-generation;
+        return forward!=0 && forward<0x80000000u ? seen_panic : panic;
+    }
     if(panic!=seen_panic) {
         seen_panic=panic; synth_panic(); *demo=false;
         *switch_pending=false; *pending_mode=MODE_UNCHANGED;
         synth_fade_reset(fade,0); synth_fade_to(fade,1,FADE_FRAMES);
     }
     return seen_panic;
+}
+static bool panic_pending_for_generation(uint32_t generation,uint32_t sequence,
+                                         uint32_t seen_panic) {
+    if(sequence==seen_panic) return false;
+    uint64_t token=atomic_load_explicit(&panic_token,memory_order_acquire);
+    return panic_sequence(token)==sequence && panic_generation(token)==generation;
 }
 void tud_mount_cb(void) { resume_stream=false; next_stream(false); }
 void tud_umount_cb(void) { resume_stream=false; next_stream(false); }
@@ -170,7 +187,7 @@ static void midi_task(void *arg) {
                 atomic_fetch_add(&synth_transport_stats.midi_overflow,1);
                 publish_panic(generation); continue;
             }
-            uint32_t barrier=panic_sequence(atomic_load_explicit(&panic_token,memory_order_acquire));
+            uint32_t barrier=atomic_load_explicit(&panic_serial,memory_order_acquire);
             events[head%EVENT_CAPACITY]=(queued_event_t){generation,barrier,event};
             atomic_store_explicit(&event_head,head+1,memory_order_release);
         }
@@ -246,12 +263,12 @@ static void synth_task(void *arg) {
             /* A producer can publish a panic after the loop's first check.
              * Apply that barrier before consuming this event. If it advances
              * again concurrently, leave the event queued for the next pass. */
-            uint32_t latest_panic=panic_sequence(atomic_load_explicit(&panic_token,memory_order_acquire));
+            uint32_t latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
             if(latest_panic!=seen_panic) {
                 seen_panic=apply_panic_barrier(generation,seen_panic,&demo,&switch_pending,&pending_mode,&fade);
-                latest_panic=panic_sequence(atomic_load_explicit(&panic_token,memory_order_acquire));
+                latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
             }
-            if(latest_panic!=seen_panic) continue;
+            if(panic_pending_for_generation(generation,latest_panic,seen_panic)) continue;
             if(item.panic_serial!=seen_panic) {
                 /* Events before the latest panic are stale; later events carry
                  * the new serial and remain queued for ordered delivery. */

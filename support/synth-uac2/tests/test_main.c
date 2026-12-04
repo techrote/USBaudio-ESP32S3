@@ -18,6 +18,7 @@ static int16_t last_usb_packet[AUDIO_PACKET_SAMPLES];
 static unsigned usb_writes;
 static unsigned renders_before_full;
 static bool inject_restart;
+static bool inject_restart_panic;
 static bool inject_panic_during_drain;
 static unsigned panic_test_note_count;
 static unsigned panic_test_panic_count;
@@ -38,6 +39,13 @@ static void input(uint8_t cin,uint8_t status,uint8_t a,uint8_t b) {
 }
 static void run_midi(unsigned ticks) {midi_ticks=ticks;midi_task(NULL);}
 void synth_adapter_test_before_events(uint32_t generation) {
+    if(inject_restart_panic) {
+        inject_restart_panic=false;
+        next_stream(false);next_stream(true);
+        input(11,0xb0,120,0);input(9,0x90,82,100);run_midi(1);
+        check(generation!=atomic_load(&epoch),"new-generation panic is injected after stale DSP snapshot");
+        return;
+    }
     if(!inject_restart)return;
     inject_restart=false;
     next_stream(false);next_stream(true);
@@ -247,6 +255,15 @@ bool synth_adapter_test_tick(void) {
     case 61:
         check(!engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count+1,
               "current-generation CC123 before first DSP block applies after restart");
+        panic_test_panic_count=panic_count;panic_test_note_count=note_on_count;
+        inject_restart_panic=true;break;
+    case 62:
+        check(panic_count==panic_test_panic_count,
+              "stale DSP generation does not consume a future-generation panic");break;
+    case 63:
+        check(!engine_demo&&panic_count==panic_test_panic_count+1&&note_active[82]&&
+              note_on_count==panic_test_note_count+1,
+              "future-generation panic and following note survive the stale DSP iteration");
         return false;
     default:break;
     }
