@@ -2,7 +2,29 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Mainline status:** no USB Audio Class firmware specimen has been merged to `main`; implementation and physical results remain in Draft/HOLD candidates. SYN-PHY-001 R1/R2/R3 are capture-only UAC instruments with retained physical recordings. Three earlier sustained exclusive R3 captures reported device-position gaps; the corrected recorder later completed a 30-minute capture without position gaps, but source-sample continuity remains inconclusive because the frame-index oracle was not enabled. PR #23 contains build-qualified R1/R2/R3 renderer profiles on TRN-01, while PR #28 consumes that candidate through a pinned optional submodule. See the catalogue and evidence-scoped qualification records. For current issue coverage, PR dispositions and promotion order, use the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md) and [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md); the [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains the dated 2026-12-04 snapshot.
+**Status: source candidates with scoped physical evidence; none is yet owner-qualified for promotion.** Main includes six independent synthesizers and six effects with native and target-build evidence; their physical USB qualification remains NOT-RUN. The Draft/HOLD TRN-01 PR #23 records a Board A Windows UAC2/HID enumeration and 180-second exclusive duplex identity trial at a requested 10 ms WASAPI buffer: 8,616,000 compared frames, zero mismatches. Board A also demonstrated onboard DSP, synthesis, gain, mute and routing. Strict shared-mode identity fails; below-10-ms buffering is untested. Playback-only lifecycle, reconnect/suspend-resume, on-wire descriptor capture and DAW routing remain NOT-RUN. R1/R2/R3 render profiles build against TRN-01 but are not physically qualified; R3 source-sample continuity remains inconclusive. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+[execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
+[specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
+The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
+
+For TRN-01 build instructions and evidence, see the [specimen README](specimens/usb-transport/TRN-01-espressif-uac/README.md), [qualification record](specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), [instrument ports](specimens/usb-transport/TRN-01-espressif-uac/INSTRUMENT-PORTS.md) and [RAG record](docs/rag/USB-UAC-001-TRN-01.md). The source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) is merged; physical USB qualification remains separate and outstanding for the population.
+
+## First instrument collection
+
+[USB-SYNTH-POPULATION-001](docs/synth/README.md) provides Copperline subtractive,
+Prismatic wavetable, Phase Garden PM, Modal Glass resonators, String Field
+physical strings and Seed Choir generative synthesis. Each specimen has its own
+engine, presets, deterministic performance, tests and ESP32-S3 firmware project.
+The collection includes 31 native/offline WAV auditions, pinned UAC2-only and
+experimental standard-MIDI build profiles, and independent numerical review.
+
+- [Audition, build and performance guide](docs/synth/README.md)
+- [Qualification and limitations](docs/synth/QUALIFICATION.md)
+- [Draft/HOLD PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26)
+- [Six independent effects](docs/rag/FX-POPULATION-001.md) and [cumulative source PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+
+No connected board was accessed for the synthesis campaign. Build results and
+offline audio do not establish Windows admission or sustainable target polyphony.
 
 ## Development mandate
 
@@ -13,7 +35,6 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
-- [TRN-01 consumption record](integrations/TRN-01-CONSUMPTION.md): exact PR #23 transport pin and reproducible instrument-profile consumer builds.
 - [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md): current issue-to-PR coverage, dependencies, completion order and merge runbook.
 - [PR completion execution log](docs/PR-COMPLETION-EXECUTION-LOG.md): append-only campaign records and post-merge verification.
 - [First PR mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): historical 2026-12-04 baseline, preserved unchanged.
@@ -32,6 +53,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Empirical ESP32/CYD/S3 baseline](docs/rag/ESP32-EMPIRICAL-BASELINE.md): scoped measurements from Diviner, with source pins and explicit limitations.
 - [USB audio and DSP research seed](docs/rag/USB-AUDIO-DSP-RESEARCH.md): primary documentation, candidate architectures, calculated budgets, open questions and validation matrix.
 - [RAG maintenance contract](docs/rag/README.md): evidence classes, claim IDs, contribution rules and retrieval guidance.
+- [First synthesis population](docs/rag/SYNTH-POPULATION-001.md): independent instruments, numerical comparisons, qualified source/build boundaries and remaining physical gates.
 
 The empirical baseline is a versioned synthesis of the owner-led Diviner characterisation, not a new hardware result or a dependency on Diviner code.
 

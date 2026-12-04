@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "evidence_class": "HOST-REPRODUCED",
+  "created_utc": "2026-11-28T04:11:40.387884+00:00",
+  "scope": "Native engine correctness and numerical reference comparisons only; no subjective listening or physical USB/target timing.",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "sample_rate_hz": 48000,
+  "source_sha256": {
+    "synth.c": "934ad80700caf81126e5d3aa0639ca660300babcf61591fa3364c1656a4cc252",
+    "synth.h": "ac59decbb17a7239294bc1d5d9965f96f35f4b81707dde55a1c8d3a4a938abeb",
+    "tests/test_synth.c": "57cc3de1a6e7d4ea12c1229cc08908b04b31fa2d883d8516a3aec9701138d175",
+    "wavetables.h": "e89e5bee502769bd3ec24a5f318a2e3bc80d795b53ce517a17bc8f766549519a",
+    "generate_tables.py": "db5282a5311408a6f01fd5a4c1ee549b5a4b96a7f9bf1d9b10af0fc2d9c316f4"
+  },
+  "build_command_template": "gcc -std=c11 PROFILE -Wall -Wextra -Wpedantic -Werror -DSYNTH_TEST synth.c tests/test_synth.c -lm -o TEST_BINARY",
+  "executed_profiles": [
+    {
+      "flags": [
+        "-O0",
+        "-g"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01B",
+        "checks": 26335859,
+        "failures": 0,
+        "peak": 0.362293512,
+        "linear_sine_rms_error": 3.95615896e-05,
+        "nearest_sine_rms_error": 0.0100182864,
+        "max_phase_tuning_error_cents": 0.00085208198,
+        "table_out_of_band_peak": 4.6004193e-06,
+        "state_bytes": 15228,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 9
+      },
+      "binary_sha256": "043f71fefade6a5bb760b62aa312d54f2fb98e0ba402f1c561177a932ffcfbc4"
+    },
+    {
+      "flags": [
+        "-O2"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01B",
+        "checks": 26335859,
+        "failures": 0,
+        "peak": 0.362293512,
+        "linear_sine_rms_error": 3.95615896e-05,
+        "nearest_sine_rms_error": 0.0100182864,
+        "max_phase_tuning_error_cents": 0.00085208198,
+        "table_out_of_band_peak": 4.6004193e-06,
+        "state_bytes": 15228,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 9
+      },
+      "binary_sha256": "967d5d2f5226a90777e91d4898a0972883f8f0db1b708b10245d8da0826d993a"
+    },
+    {
+      "flags": [
+        "-O3"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01B",
+        "checks": 26335859,
+        "failures": 0,
+        "peak": 0.362293512,
+        "linear_sine_rms_error": 3.95615896e-05,
+        "nearest_sine_rms_error": 0.0100182864,
+        "max_phase_tuning_error_cents": 0.00085208198,
+        "table_out_of_band_peak": 4.6004193e-06,
+        "state_bytes": 15228,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 9
+      },
+      "binary_sha256": "adbfe25829115f6d96eafd73cdacf26e5e14f3761262b2d5eaa004583e853806"
+    },
+    {
+      "flags": [
+        "-O1",
+        "-g",
+        "-fno-omit-frame-pointer",
+        "-fsanitize=address,undefined"
+      ],
+      "status": "PASS",
+      "receipt": {
+        "specimen": "SYN-01B",
+        "checks": 26335859,
+        "failures": 0,
+        "peak": 0.362293512,
+        "linear_sine_rms_error": 3.95615896e-05,
+        "nearest_sine_rms_error": 0.0100182864,
+        "max_phase_tuning_error_cents": 0.00085208198,
+        "table_out_of_band_peak": 4.6004193e-06,
+        "state_bytes": 15228,
+        "physical": "NOT-RUN",
+        "substantive_test_groups": 9
+      },
+      "binary_sha256": "214aa8e43963b64a2de776797906468e95e80225646411d8411146acfe0f694b",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      }
+    }
+  ],
+  "retained_negative_results": [
+    {
+      "profile": "ASan+UBSan with default LeakSanitizer",
+      "status": "ENVIRONMENT-FAIL",
+      "exit_code": 1,
+      "message": "LeakSanitizer has encountered a fatal error. LeakSanitizer does not work under ptrace (strace, gdb, etc).",
+      "interpretation": "Local leak detector unavailable. Address/undefined checks rerun with only leak detection disabled; default leak checks required on hosted CI."
+    }
+  ],
+  "adversarial_frames_per_preset": 485000,
+  "adversarial_presets": 5,
+  "adversarial_seconds_total": 50.520833333333336,
+  "target_firmware_build": "See population target receipts; not represented by this native record.",
+  "physical_usb": "NOT-RUN",
+  "target_performance": "NOT-RUN",
+  "subjective_listening": "NOT-RUN",
+  "analytic_table_regeneration": {
+    "command": "python3 generate_tables.py --check",
+    "status": "PASS",
+    "table_count": 28,
+    "sample_count_per_table": 257
+  },
+  "review_corrections": [
+    {
+      "defect": "Panic cleared voices but left the demo scheduler running.",
+      "fix": "Explicit running state enabled only by demo_reset; panic/preset/all-notes-off stop future scheduling.",
+      "regression": "Every preset stays silent across 38,800 frames after panic, exceeding two event periods."
+    },
+    {
+      "defect": "Additive held-output tails recursively accumulated during one-frame retrigger storms.",
+      "fix": "Convex crossfade of old and new voice signals.",
+      "regression": "1,000,000 consecutive per-frame retriggers check internal pre-limiter output remains at initial held value, followed by normal audio recovery and panic."
+    }
+  ]
+}

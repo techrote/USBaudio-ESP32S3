@@ -203,3 +203,28 @@ The execution log is append-only. Add one record per bounded campaign, with at l
 - next action and accountable lane.
 
 See [the execution log](PR-COMPLETION-EXECUTION-LOG.md) for this campaign's baseline and the reusable record template. Large raw evidence belongs in durable, hash-addressed artifacts; Git should keep essential manifests, representative fixtures and the claim index.
+
+## Current refresh addendum — after PR #54 / Campaign 004
+
+**Observed:** 2026-12-04 06:00 UTC. **Main:** `4476b2fc3605492c15f4eaef1be1ddb310f6a157`. GitHub reported 26 open issues and 16 open PRs; all 16 PRs are Draft. Mergeability below is the API's transient result at refresh time, not a promotion decision. This addendum supersedes only the affected head/base/check fields from the earlier snapshots; it does not rewrite their historical qualification evidence.
+
+| PR | Current head | Target branch / SHA | API mergeable | Current position |
+|---:|---|---|:---:|---|
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `d461fdd6` | `main` / `4476b2fc` | yes | Exact-head firmware/native, WLD and RAG checks pass (6/6); physical host/worker connection, power admission, RPC and recovery remain NOT-RUN. |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `b9137265` | `main` / `4476b2fc` | yes | Exact-head firmware/native, host-qualification, WLD and RAG checks pass (5/5); physical CDC enumeration, traffic and recovery remain NOT-RUN. |
+| #46 | `2ac966ee` | `main` / `768c0af7` | yes | Needs current-main sync and exact-head rerun; target timing, memory and continuity remain open. |
+| #44 | `ddbe645b` | `main` / `768c0af7` | no | Conflicting; reported USB identity collision and physical format/channel admission remain open. |
+| #43 | `9867776a` | `delivery/joint-conditioned-003` / `09cd5084` | yes | Staging-only; regenerate/review against the current #36 donor and run exact-head checks. Physical CDC and speech qualification are separate. |
+| #42 | `09cd5084` | `delivery/joint-recovered-002-windows` / `3f5ab9f6` | yes | Delivery/evaluator candidate; owner audition and its stated Windows admission remain open. |
+| #40 | `f57f61dd` | `main` / `768c0af7` | yes | Conditioned-identity candidate; owner audition and target scope remain open. |
+| [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | `80809add` | `main` / `c74760db` | yes | Corrected software source; exact-head checks passed 30/30 in Campaign 003. Sync with current main; 12 synth target variants and six FX images remain physically unqualified, and the requested formal review is outstanding. |
+| #37 | `ddcbcdc7` | `main` / `768c0af7` | yes | Revalidate the pinned delivery archive and complete owner audition; exact current-head check status needs refresh. |
+| #36 | `eb7cdf40` | `tts/tts-foundry-001` | yes | Stacked POLYGLOT candidate; reconcile the donor branch and complete current upload/commissioning checks before refreshing #43 assets. |
+| #35 | `2000f420` | `tts/tts-foundry-001` | yes | Stacked NEUROVOX candidate; keep its parent/donor relationship explicit and complete its stated population/target review. |
+| #30 | `56f01b9a` | `main` / `768c0af7` | no | Conflicting TTS foundry parent; resolve the base before promoting or updating stacked candidates. |
+| [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | `adb586a7` | `main` / `4476b2fc` | yes | Current-main sync and strict-verdict correction reproduced; exact-head hosted checks pass 6/6. R3 frame-index/CRC source continuity and physical R1/R2/R3 TRN-01 qualification remain NOT-RUN; keep HOLD. |
+| #27 | `4ea56d24` | `main` / `768c0af7` | no | Conflicting FX donor; sync and preserve its independent candidate identity before any promotion. |
+| #26 | `31fe3e36` | `main` / `768c0af7` | no | Conflicting synth donor; refresh exact-head software checks and keep its relationship to #37/#38 explicit. |
+| [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | `c9564501` | `main` / `4476b2fc` | yes | Current-main sync; hosted checks pass 16/16. Physical UAC2 duplex and DSP evidence stands, while shared exact identity FAIL and on-wire descriptor/lifecycle/reconnect/suspend/DAW gates remain open; keep HOLD. |
+
+PR #23 and #28 were synchronized with ordinary merge commits after the earlier snapshot; #47 and #49 were also refreshed and have exact-head green software checks. Those changes reduce branch drift but do not clear their physical acceptance gates. The updated exact runs, local test commands/results, and current dispositions are recorded in [Campaign 004](PR-COMPLETION-EXECUTION-LOG.md#campaign-004--refresh-transport-and-physical-dsp-prs). No implementation PR was promoted and no issue was closed.

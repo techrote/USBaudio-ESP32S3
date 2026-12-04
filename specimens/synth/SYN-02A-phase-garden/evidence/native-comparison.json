@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "specimen": "SYN-02A",
+  "evidence": "HOST-REPRODUCED",
+  "target_timing": "NOT-RUN",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "source_sha256": {
+    "synth.c": "8a63824eb95468fad62e73707db9f528057b6b8673bd9d6571ba4804c6a41aa4",
+    "synth.h": "71cd5517dd5b1c83bbab5c045048c6f2e02ea74887fafcd367b3cdc50934ac15",
+    "tests/benchmark_sine.c": "7d2edb25f2d71175f2447e39010623d4dcaeefef6526232ff021d98e15c6b51d",
+    "tests/compare.py": "e93e79b0b78f1c36ea62e3f93c209ddc1b5ee0899448acbab5ac66c9dd07868b"
+  },
+  "records": [
+    {
+      "specimen": "SYN-02A",
+      "scope": "native_x86_not_S3",
+      "libm": 0,
+      "table_entries": 256,
+      "persistent_bytes": 1948,
+      "lookup_max_error": 7.53193845e-05,
+      "lookup_rms_error": 3.88852001e-05,
+      "calls_per_repeat": 1048576,
+      "warmup_calls": 100000,
+      "repeat_seconds": [
+        0.003589659,
+        0.003490372,
+        0.003557121,
+        0.003545344,
+        0.003775843,
+        0.003629277,
+        0.003544072,
+        0.003479677,
+        0.003509411
+      ],
+      "target_timing": "NOT-RUN",
+      "name": "table-256",
+      "median_seconds": 0.003545344,
+      "quality_gate_max_error_5e-6": false,
+      "compile_options": [
+        "-std=c11",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-DPG_TABLE_BITS=8"
+      ]
+    },
+    {
+      "specimen": "SYN-02A",
+      "scope": "native_x86_not_S3",
+      "libm": 0,
+      "table_entries": 1024,
+      "persistent_bytes": 5020,
+      "lookup_max_error": 4.74664034e-06,
+      "lookup_rms_error": 2.43116728e-06,
+      "calls_per_repeat": 1048576,
+      "warmup_calls": 100000,
+      "repeat_seconds": [
+        0.003486596,
+        0.003574086,
+        0.003491954,
+        0.003481179,
+        0.00348914,
+        0.00350886,
+        0.003510852,
+        0.003509351,
+        0.003480268
+      ],
+      "target_timing": "NOT-RUN",
+      "name": "table-1024",
+      "median_seconds": 0.003491954,
+      "quality_gate_max_error_5e-6": true,
+      "compile_options": [
+        "-std=c11",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-DPG_TABLE_BITS=10"
+      ]
+    },
+    {
+      "specimen": "SYN-02A",
+      "scope": "native_x86_not_S3",
+      "libm": 0,
+      "table_entries": 4096,
+      "persistent_bytes": 17308,
+      "lookup_max_error": 3.48249741e-07,
+      "lookup_rms_error": 1.54409009e-07,
+      "calls_per_repeat": 1048576,
+      "warmup_calls": 100000,
+      "repeat_seconds": [
+        0.003572343,
+        0.003491854,
+        0.003477052,
+        0.00353585,
+        0.003492335,
+        0.003794412,
+        0.003807961,
+        0.003491754,
+        0.003505414
+      ],
+      "target_timing": "NOT-RUN",
+      "name": "table-4096",
+      "median_seconds": 0.003505414,
+      "quality_gate_max_error_5e-6": true,
+      "compile_options": [
+        "-std=c11",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-DPG_TABLE_BITS=12"
+      ]
+    },
+    {
+      "specimen": "SYN-02A",
+      "scope": "native_x86_not_S3",
+      "libm": 1,
+      "table_entries": 0,
+      "persistent_bytes": 920,
+      "lookup_max_error": 4.12428952e-07,
+      "lookup_rms_error": 9.64066065e-08,
+      "calls_per_repeat": 1048576,
+      "warmup_calls": 100000,
+      "repeat_seconds": [
+        0.004604947,
+        0.004609535,
+        0.004578309,
+        0.004567643,
+        0.00455293,
+        0.004562034,
+        0.004561634,
+        0.004557728,
+        0.00455976
+      ],
+      "target_timing": "NOT-RUN",
+      "name": "libm-sinf",
+      "median_seconds": 0.004562034,
+      "quality_gate_max_error_5e-6": true,
+      "compile_options": [
+        "-std=c11",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffp-contract=off",
+        "-DPG_USE_LIBM_SINE=1"
+      ]
+    }
+  ],
+  "interpretation": "Same phase vectors, calls and error metric. Timing ranks apply to this host only. Table-256 is retained even if it misses the 5e-6 quality gate."
+}

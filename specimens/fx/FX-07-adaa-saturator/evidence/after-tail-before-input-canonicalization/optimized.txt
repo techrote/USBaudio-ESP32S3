@@ -1,0 +1,25 @@
+PASS curve vs independent double polynomial (100000 pairs)
+PASS ADAA vs knot-split independent quadrature (100000 pairs)
+PASS ADAA odd symmetry
+PASS coincident and boundary-straddling inputs remain accurate
+PASS saturated constant-input limit exact
+PASS nonfinite curve arguments rejected
+PASS memoryless fundamental and aliased third vs analytic cubic spectrum
+PASS ADAA reduces coherent aliased third relative to fundamental at 10 kHz
+PASS ADAA high-frequency droop measured, not hidden as equal response
+METRIC quadrature_max_error 1.13347e-07 boundary_max_error 4.07641e-08 alias_reduction_db 12.2686 fundamental_ratio 0.843123
+PASS bit-exact stereo-distinct PCM16 bypass
+PASS default produces a real transformation
+PASS reset deterministic
+PASS in-place output equals out-of-place
+PASS stream segmentation independent including odd block sizes
+PASS all presets start with exact silence including asymmetric bias
+PASS silent right input stays silent with driven left, all presets
+PASS all preset states finite after sustained stimulus
+PASS invalid/nonfinite controls sanitized explicitly
+PASS 768000 full-scale frames with extreme control and algorithm changes
+PASS DC/tone tail decays to PCM silence
+PASS bypass transitions reset state and cannot reveal stale processed audio
+PASS three-second tail and controls fading to zero retain no subnormal state
+PASS PCM conversion round/saturate endpoints and ties
+SUMMARY 23 0 state_bytes 120

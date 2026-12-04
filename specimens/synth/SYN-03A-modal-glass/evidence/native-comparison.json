@@ -1,0 +1,76 @@
+{
+  "specimen": "SYN-03A",
+  "scope": "native_x86_not_S3",
+  "modes": 64,
+  "frames_per_repeat": 48000,
+  "max_output_difference": 0,
+  "layout_bytes_each": 1280,
+  "repeats": [
+    {
+      "aos_seconds": 0.002938608,
+      "soa_seconds": 0.001766608,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002893641,
+      "soa_seconds": 0.001741901,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002935513,
+      "soa_seconds": 0.001753549,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.003037283,
+      "soa_seconds": 0.001819465,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.0029738,
+      "soa_seconds": 0.001819085,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002879731,
+      "soa_seconds": 0.001765386,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002862205,
+      "soa_seconds": 0.001801248,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002765272,
+      "soa_seconds": 0.001936889,
+      "checksum_equal": true
+    },
+    {
+      "aos_seconds": 0.002952959,
+      "soa_seconds": 0.001844463,
+      "checksum_equal": true
+    }
+  ],
+  "target_timing": "NOT-RUN",
+  "schema": 1,
+  "evidence": "HOST-REPRODUCED",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "compile_options": [
+    "-std=c11",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-ffp-contract=off"
+  ],
+  "source_sha256": {
+    "tests/benchmark_layout.c": "b363b098361f76d48241c173a9e69a4cf3228498dd5f78d0099e100b7a235f59",
+    "tests/compare.py": "ce51bc4d4f17820688f6a01e50857f1bfbcec8c361fc5c2ef690ced1d7132ade"
+  },
+  "median_aos_seconds": 0.002935513,
+  "median_soa_seconds": 0.001801248,
+  "interpretation": "Identical 64-mode recurrence and accumulation order. No S3 vectorization, timing or sustainable capacity demonstrated. Arrays expose an optimization opportunity; the host result does not select an S3 winner."
+}
