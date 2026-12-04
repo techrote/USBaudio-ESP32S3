@@ -11,7 +11,17 @@ This staged successor combines the already-qualified conditioned NEUROVOX source
 
 ## Build and evidence
 
-Run the dedicated workflow or replicate its steps: exact clean donor checkout, pinned ESP-IDF 5.5.6 commit 880a203ae603d08a94d06aa01e0d6761958e5e9e, original dependencies and no-PSRAM target. Run identity.py selftest, then prepare --specimen TTS-03-neurovox --root SOURCE --out OUT, build the donor firmware using its original build.sh, use its original target_receipt.py with the local overlay SHA, and run identity.py audit --specimen TTS-03-neurovox --out OUT. The two-file overlay uses exact source blobs, rejects wrong/dirty checkouts, records the deterministic local tree and commit, and checks the unique corrected compiled device descriptor and unchanged 211-byte configuration, target identity/no-PSRAM and all three flash image hashes. No source/model/transport/dependency change beyond PID and required macro.
+Run the dedicated workflow or replicate its steps: exact clean donor checkout, pinned ESP-IDF 5.5.6 commit 880a203ae603d08a94d06aa01e0d6761958e5e9e, original dependencies and no-PSRAM target. Run `identity.py selftest`, then `prepare --specimen TTS-03-neurovox --root SOURCE --out OUT`. From `specimens/tts/TTS-03-neurovox/firmware`, clean the build and build the bootloader and application with the timestamps embedded in artifact 15569085250:
+
+```bash
+rm -rf build sdkconfig
+export TZ=UTC LC_ALL=C
+idf.py set-target esp32s3
+SOURCE_DATE_EPOCH=1796183410 idf.py -D SDKCONFIG_DEFAULTS=sdkconfig.defaults bootloader
+SOURCE_DATE_EPOCH=1796183405 idf.py -D SDKCONFIG_DEFAULTS=sdkconfig.defaults build
+```
+
+The epochs reproduce the donor images' embedded compile times: bootloader 2026-12-02 03:50:10 UTC and application 2026-12-02 03:50:05 UTC. The workflow checks the resulting bootloader, partition table and application SHA-256 against artifact 15569085250 before generating and auditing the compiled descriptor receipt. The two-file overlay uses exact source blobs, rejects wrong/dirty checkouts, records the deterministic local tree and commit, and checks the unique corrected compiled device descriptor, unchanged 211-byte configuration, ESP32-S3/no-PSRAM target and complete flash tuple. No source/model/transport/dependency change beyond PID and the required macro.
 
 The exact candidate workflow passed at source `f57f61dd077ce084133f0e49010b3aacda2429ee`: [run 46805251615](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46805251615), job 143201526193. Its `tts-conditioned-identity-TTS-03-neurovox` artifact is 160,070 bytes, SHA-256 `fdcf315129f9c72e904cc3d98c10f8ee43624892e3710130dfaefe497adf30ac` ([artifact 15569085250](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/46805251615/artifacts/15569085250)); GitHub retains this artifact for 30 days. Population independently adjudicated this exact artifact and matching donor/PCM evidence in [comment 7336136059](https://github.com/techrote/USBaudio-ESP32S3/pull/38#issuecomment-7336136059), including flash-image hashes, compiled descriptors, configuration/partition identity, endpoint metadata and all 19 A/B pairs. That check found no clipping and did not claim audition or intelligibility.
 

@@ -48,7 +48,21 @@ jobs:
           git -C "$IDF_PATH" rev-parse HEAD > out/idf-commit.txt
           xtensa-esp32s3-elf-gcc --version > out/compiler.txt
           python3 "$TOOL" prepare --specimen "$SPECIMEN" --root source --out out
-          bash "source/specimens/tts/$SPECIMEN/firmware/build.sh"
+          FW_DIR="$GITHUB_WORKSPACE/source/specimens/tts/$SPECIMEN/firmware"
+          rm -rf "$FW_DIR/build" "$FW_DIR/sdkconfig"
+          (
+            cd "$FW_DIR"
+            export TZ=UTC LC_ALL=C
+            # Reproduce artifact 15569085250: bootloader Dec 2 2026 03:50:10 UTC; app Dec 2 2026 03:50:05 UTC.
+            idf.py set-target esp32s3
+            export SOURCE_DATE_EPOCH=1796183410
+            idf.py -D SDKCONFIG_DEFAULTS=sdkconfig.defaults bootloader
+            export SOURCE_DATE_EPOCH=1796183405
+            idf.py -D SDKCONFIG_DEFAULTS=sdkconfig.defaults build
+          )
+          test "$(sha256sum "$FW_DIR/build/bootloader/bootloader.bin" | cut -d ' ' -f1)" = 781bd1ded593ba573aff5bae22325ae504adf1f0b13e67deaa1b8609ad49376d
+          test "$(sha256sum "$FW_DIR/build/partition_table/partition-table.bin" | cut -d ' ' -f1)" = 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+          test "$(sha256sum "$FW_DIR/build/tts_specimen.bin" | cut -d ' ' -f1)" = f445ae469acf6af3ec3dcc8494216b98071db05c472c19a7272ae2791066f553
           idf.py -C "source/specimens/tts/$SPECIMEN/firmware" size | tee out/size.txt
           python3 source/tools/tts/target_receipt.py --specimen "$SPECIMEN" --source "$(git -C source rev-parse HEAD)" --out out
           python3 "$TOOL" audit --specimen "$SPECIMEN" --out out
