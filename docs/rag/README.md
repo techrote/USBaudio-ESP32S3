@@ -12,9 +12,8 @@ status: convergence-draft-hold
 | Document | Retrieval topics | Evidence boundary |
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
-| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; see the separate TRN-01 physical results and open failures below |
+| [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Research and derived calculations are separate from physical evidence: [PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) reports UAC2 enumeration and 180 s exclusive duplex identity; [PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) reports a 30 min host capture while source-sample continuity remains unqualified |
 | [USB-UAC-001 TRN-01](USB-UAC-001-TRN-01.md) | ESP32-S3 UAC2 stereo duplex, compiled descriptors, app reproducibility, buffer/lifecycle and USB-paced capture correction, Windows evaluator, runtime PHY, physical DSP, R1/R2/R3 renderers, Report 3/4 static footprint | Recorded Board A UAC2/HID enumeration and 180 s exclusive duplex at a requested 10 ms WASAPI buffer; DSP, synthesis and controls demonstrated; shared exactness fails; runtime callback cost, physical R1/R2/R3, reconnect/suspend, DAW and on-wire descriptor capture remain open |
-| [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
 | [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
@@ -23,6 +22,26 @@ status: convergence-draft-hold
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
+
+## Current physical USB evidence boundary (2026-12-04)
+
+The physical observations below are attached to the open candidate branches and do
+not qualify the merged synth/FX population or any other firmware image.
+
+- [TRN-01, PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23): reported
+  native Windows UAC2/HID enumeration and a 180 s exclusive duplex identity trial
+  (8,616,000 compared frames, zero mismatches). Strict shared-mode identity fails;
+  lower-buffer, playback-only, reconnect, suspend/resume, on-wire descriptor and
+  DAW gates remain open.
+- [USB-DSP-PHYSICAL-001, PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28):
+  a corrected exclusive recorder completed a 30 min capture with zero reported host
+  position gaps and service deadline misses. The firmware image was not reread for
+  that run and no source-index oracle was active, so continuous source-sample delivery
+  remains unqualified.
+
+These records are complementary, not independent proof of the same firmware or
+transport profile. Keep each tested source, target image, host path, workload and
+oracle tied to its own receipt.
 
 The following additive, independent documents do not supersede historical observations or prescribe a firmware architecture.
 

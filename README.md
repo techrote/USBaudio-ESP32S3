@@ -2,7 +2,22 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: source candidates with scoped physical evidence; none is yet owner-qualified for promotion.** Main includes six independent synthesizers and six effects with native and target-build evidence; their physical USB qualification remains NOT-RUN. The Draft/HOLD TRN-01 PR #23 records a Board A Windows UAC2/HID enumeration and 180-second exclusive duplex identity trial at a requested 10 ms WASAPI buffer: 8,616,000 compared frames, zero mismatches. Board A also demonstrated onboard DSP, synthesis, gain, mute and routing. Strict shared-mode identity fails; below-10-ms buffering is untested. Playback-only lifecycle, reconnect/suspend-resume, on-wire descriptor capture and DAW routing remain NOT-RUN. R1/R2/R3 render profiles build against TRN-01 but are not physically qualified; R3 source-sample continuity remains inconclusive. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+**Current status (2026-12-04):** [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main now contains six
+independent synthesizers and six effects through the cumulative source integration;
+their native and ESP32-S3 build evidence is retained, while physical USB
+qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR
+#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) and [physical DSP in PR
+#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) remain Draft/HOLD. PR #23
+has a reported 180-second exclusive duplex identity trial with 8,616,000 compared
+frames and zero mismatches; strict shared-mode identity still fails and lifecycle,
+reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected
+recorder completed a 30-minute host capture with no reported host position gaps,
+but source-sample continuity remains unqualified. A post-merge synth adapter review
+reproduced a stale CC120/CC123 panic barrier crossing stop/reopen. Corrective
+[PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) adds a generation-scoped
+barrier fix and native regression coverage; physical USB/MIDI lifecycle qualification
+remains NOT-RUN. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
 [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
 [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
 The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
@@ -20,8 +35,8 @@ experimental standard-MIDI build profiles, and independent numerical review.
 
 - [Audition, build and performance guide](docs/synth/README.md)
 - [Qualification and limitations](docs/synth/QUALIFICATION.md)
-- [Draft/HOLD PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26)
-- [Six independent effects](docs/rag/FX-POPULATION-001.md) and [cumulative source PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+- [Merged population source integration PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38), which absorbs the synth and FX donor histories from [#26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) and [#27](https://github.com/techrote/USBaudio-ESP32S3/pull/27); physical USB qualification remains open.
+- [Six independent effects](docs/rag/FX-POPULATION-001.md)
 
 No connected board was accessed for the synthesis campaign. Build results and
 offline audio do not establish Windows admission or sustainable target polyphony.
