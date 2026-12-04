@@ -12,12 +12,21 @@ static unsigned demo_render_count,live_render_count,last_on_preset;
 static unsigned event_log[256],log_count;
 static bool note_active[128],engine_demo;
 static uint32_t note_event_cost=250;
+static bool inspect_panic_midpoint,midpoint_demo,midpoint_switch_pending;
+static bool check_deferred_producer;
+static uint32_t midpoint_generation,midpoint_seen,midpoint_seen_after;
+static uint32_t midpoint_panic_count_before;
+static unsigned deferred_render_count,deferred_panic_count;
+static uint32_t deferred_event_head,deferred_event_tail;
+static panic_status_t midpoint_status;
+static pending_mode_t midpoint_pending_mode;
+static synth_fade_t midpoint_fade;
 static uint8_t midi_input[256][4];
 static unsigned midi_read,midi_write;
 static int16_t last_usb_packet[AUDIO_PACKET_SAMPLES];
 static unsigned usb_writes;
 static unsigned renders_before_full;
-static bool inject_restart;
+static bool inject_restart,inject_defer_during_event_drain;
 static bool inject_restart_panic;
 static bool inject_panic_during_drain;
 static unsigned panic_test_note_count;
@@ -29,6 +38,35 @@ static void check(int ok,const char *message) {
     ++checks;
     if(!ok){++failures;fprintf(stderr,"FAIL step %u: %s\n",step,message);}
 }
+void synth_adapter_test_panic_publication_midpoint(void) {
+    if(!inspect_panic_midpoint) return;
+    inspect_panic_midpoint=false;
+    midpoint_seen_after=midpoint_seen;
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_DEFER,
+          "consumer defers while a second same-generation panic publication is incomplete");
+    check(midpoint_seen_after==midpoint_seen&&midpoint_demo&&
+          panic_count==midpoint_panic_count_before,
+          "incomplete publication cannot consume the prior committed barrier or alter synth state");
+    check(!panic_barrier_quiet(midpoint_seen),
+          "event admission is closed throughout an in-progress panic publication");
+}
+void synth_adapter_test_panic_deferred(void) {
+    if(!check_deferred_producer) return;
+    check_deferred_producer=false;
+    check(demo_render_count+live_render_count==deferred_render_count,
+          "deferred panic skips another synthesis render");
+    check(audio_queue_count(&audio_queue)==0&&
+          atomic_load(&event_tail)==deferred_event_tail&&
+          atomic_load(&event_head)==deferred_event_head,
+          "deferred panic neither enqueues audio nor consumes queued events");
+    check(panic_count==deferred_panic_count,
+          "deferred producer waits without applying a mixed panic snapshot");
+    /* Complete the test publication so the bounded producer can exit on its
+     * next deterministic tick. */
+    atomic_store_explicit(&panic_version,2u,memory_order_seq_cst);
+}
 static unsigned sounding(void) {
     unsigned count=0;for(unsigned i=0;i<128;++i)count+=note_active[i];return count;
 }
@@ -39,6 +77,18 @@ static void input(uint8_t cin,uint8_t status,uint8_t a,uint8_t b) {
 }
 static void run_midi(unsigned ticks) {midi_ticks=ticks;midi_task(NULL);}
 void synth_adapter_test_before_events(uint32_t generation) {
+    if(inject_defer_during_event_drain) {
+        inject_defer_during_event_drain=false;
+        atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
+        atomic_store_explicit(&panic_generation,generation,memory_order_seq_cst);
+        atomic_store_explicit(&panic_serial,1u,memory_order_seq_cst);
+        deferred_render_count=demo_render_count+live_render_count;
+        deferred_panic_count=panic_count;
+        deferred_event_head=atomic_load(&event_head);
+        deferred_event_tail=atomic_load(&event_tail);
+        check_deferred_producer=true;
+        return;
+    }
     if(inject_restart_panic) {
         inject_restart_panic=false;
         next_stream(false);next_stream(true);
@@ -265,12 +315,64 @@ bool synth_adapter_test_tick(void) {
               note_on_count==panic_test_note_count+1,
               "future-generation panic and following note survive the stale DSP iteration");
         return false;
+    case 64:
+        atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
+        atomic_store_explicit(&panic_generation,atomic_load(&epoch),memory_order_seq_cst);
+        atomic_store_explicit(&panic_serial,1u,memory_order_seq_cst);
+        deferred_render_count=demo_render_count+live_render_count;
+        deferred_panic_count=panic_count;
+        deferred_event_head=atomic_load(&event_head);
+        deferred_event_tail=atomic_load(&event_tail);
+        check_deferred_producer=true;
+        break;
+    case 65:
+        break;
+    case 66:
+        check(panic_count==deferred_panic_count+1u&&!engine_demo,
+              "producer resumes after publication and applies the completed panic");
+        return false;
+    case 67:
+        break;
+    case 68:
+        return false;
     default:break;
     }
     return true;
 }
 int main(void) {
     audio_queue_init(&audio_queue);synth_init(1);synth_task(NULL);
+    midpoint_generation=atomic_load(&epoch);
+    midpoint_seen=atomic_load(&panic_serial);
+    midpoint_panic_count_before=panic_count;
+    midpoint_demo=true;midpoint_switch_pending=false;
+    midpoint_pending_mode=MODE_UNCHANGED;
+    synth_fade_reset(&midpoint_fade,0);
+    publish_panic(midpoint_generation); /* committed, not yet consumed */
+    inspect_panic_midpoint=true;
+    publish_panic(midpoint_generation); /* callback reads between pair stores */
+    check(atomic_load(&panic_serial)==midpoint_seen+2u,
+          "both panic publications commit distinct ordered serials");
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_READY&&midpoint_seen_after==midpoint_seen+2u&&
+          !midpoint_demo&&panic_count==midpoint_panic_count_before+1u,
+          "consumer applies the latest coherent barrier after publication completes");
+    audio_queue_init(&audio_queue);
+    atomic_store(&event_head,0);atomic_store(&event_tail,0);
+    atomic_store(&panic_version,0);atomic_store(&panic_generation,0);atomic_store(&panic_serial,0);
+    atomic_store(&epoch,1);atomic_store(&active,true);
+    step=64;
+    synth_task(NULL);
+    audio_queue_init(&audio_queue);
+    atomic_store(&event_head,0);atomic_store(&event_tail,0);
+    atomic_store(&panic_version,0);atomic_store(&panic_generation,0);atomic_store(&panic_serial,0);
+    atomic_store(&epoch,2);atomic_store(&active,true);
+    input(9,0x90,84,100);run_midi(1);
+    check(atomic_load(&event_head)-atomic_load(&event_tail)==1u,
+          "event-drain defer case starts with a pending Note On");
+    inject_defer_during_event_drain=true;
+    step=67;
+    synth_task(NULL);
     printf("{\"suite\":\"actual-adapter-control-flow\",\"checks\":%u,\"failures\":%u,\"producer_iterations\":%u,\"external_apis\":\"native deterministic stubs\",\"timing\":\"synthetic scope assertions, not hardware measurements\",\"physical_usb\":\"NOT-RUN\"}\n",checks,failures,step);
     return failures?1:0;
 }

@@ -27,11 +27,10 @@ typedef struct { uint32_t epoch, panic_serial; synth_event_t event; } queued_eve
 typedef enum { MODE_UNCHANGED, MODE_LIVE, MODE_DEMO } pending_mode_t;
 static queued_event_t events[EVENT_CAPACITY];
 static _Atomic uint32_t event_head, event_tail, panic_serial;
-/* The high word binds the out-of-band barrier to the stream that received it;
- * the low word orders queued events around panics in that stream. The fast
- * 32-bit serial remains the normal per-event check; this coherent token is read
- * only when the serial changes. */
-static _Atomic uint64_t panic_token;
+/* One MIDI-task writer publishes a coherent (generation, serial) pair through
+ * a small seqlock. The normal event path reads only the aligned 32-bit serial;
+ * the pair is read only after a change or immediately before event admission. */
+static _Atomic uint32_t panic_version, panic_generation;
 static _Atomic uint32_t epoch;
 static _Atomic bool active;
 static bool resume_stream;
@@ -61,42 +60,71 @@ static void next_stream(bool enabled) {
     atomic_fetch_add_explicit(&epoch,1u,memory_order_acq_rel);
     atomic_store_explicit(&active,enabled,memory_order_release);
 }
-static uint32_t panic_sequence(uint64_t token) { return (uint32_t)token; }
-static uint32_t panic_generation(uint64_t token) { return (uint32_t)(token>>32); }
-static void publish_panic(uint32_t generation) {
-    /* midi_task is the sole publisher. Publish the coherent tag before the
-     * fast serial so a consumer that sees the serial also sees its generation. */
-    uint32_t sequence=atomic_load_explicit(&panic_serial,memory_order_relaxed)+1u;
-    uint64_t next=((uint64_t)generation<<32)|sequence;
-    atomic_store_explicit(&panic_token,next,memory_order_release);
-    atomic_store_explicit(&panic_serial,sequence,memory_order_release);
+typedef struct { uint32_t generation, sequence; } panic_snapshot_t;
+typedef enum { PANIC_READY, PANIC_DEFER } panic_status_t;
+/* The serial and stream generation are modulo-32-bit counters. Correctness
+ * assumes a DSP pass cannot miss 2^32 panic publications and a task cannot lag
+ * by 2^31 lifecycle changes; both bounds exceed any practical stream session. */
+
+/* A bounded reader never waits for the MIDI publisher. Under sustained
+ * publication contention, DSP leaves the queue untouched and retries on its
+ * next producer pass instead of observing a mixed pair. */
+static bool read_panic_snapshot(panic_snapshot_t *snapshot) {
+    for(unsigned attempt=0;attempt<4;++attempt) {
+        uint32_t before=atomic_load_explicit(&panic_version,memory_order_seq_cst);
+        if(before&1u) continue;
+        uint32_t generation=atomic_load_explicit(&panic_generation,memory_order_seq_cst);
+        uint32_t sequence=atomic_load_explicit(&panic_serial,memory_order_seq_cst);
+        uint32_t after=atomic_load_explicit(&panic_version,memory_order_seq_cst);
+        if(before==after && !(after&1u)) {
+            snapshot->generation=generation;
+            snapshot->sequence=sequence;
+            return true;
+        }
+    }
+    return false;
 }
-static uint32_t apply_panic_barrier(uint32_t generation,uint32_t seen_panic, bool *demo,
-                                    bool *switch_pending, pending_mode_t *pending_mode,
-                                    synth_fade_t *fade) {
-    uint32_t panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
-    if(panic==seen_panic) return seen_panic;
-    uint64_t token=atomic_load_explicit(&panic_token,memory_order_acquire);
-    if(panic_sequence(token)!=panic) return seen_panic;
-    uint32_t panic_epoch=panic_generation(token);
-    if(panic_epoch!=generation) {
+
+#ifdef SYNTH_ADAPTER_TEST
+void synth_adapter_test_panic_publication_midpoint(void);
+void synth_adapter_test_panic_deferred(void);
+#endif
+static void publish_panic(uint32_t generation) {
+    /* midi_task is the sole writer. An odd version covers both data stores, so
+     * readers cannot pair a prior committed serial with a later generation. */
+    uint32_t version=atomic_load_explicit(&panic_version,memory_order_seq_cst);
+    atomic_store_explicit(&panic_version,version+1u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_generation,generation,memory_order_seq_cst);
+#ifdef SYNTH_ADAPTER_TEST
+    synth_adapter_test_panic_publication_midpoint();
+#endif
+    uint32_t sequence=atomic_load_explicit(&panic_serial,memory_order_relaxed)+1u;
+    atomic_store_explicit(&panic_serial,sequence,memory_order_seq_cst);
+    atomic_store_explicit(&panic_version,version+2u,memory_order_seq_cst);
+}
+static panic_status_t apply_panic_barrier(uint32_t generation,uint32_t *seen_panic, bool *demo,
+                                          bool *switch_pending, pending_mode_t *pending_mode,
+                                          synth_fade_t *fade) {
+    uint32_t fast=atomic_load_explicit(&panic_serial,memory_order_seq_cst);
+    if(fast==*seen_panic) return PANIC_READY;
+    panic_snapshot_t snapshot;
+    if(!read_panic_snapshot(&snapshot) || snapshot.sequence!=fast) return PANIC_DEFER;
+    if(snapshot.generation!=generation) {
         /* Epochs are modular counters. Do not let a stale task consume a panic
          * stamped for a future stream; that task must see it on its own pass. */
-        uint32_t forward=panic_epoch-generation;
-        return forward!=0 && forward<0x80000000u ? seen_panic : panic;
+        uint32_t forward=snapshot.generation-generation;
+        if(forward!=0 && forward<0x80000000u) return PANIC_DEFER;
+        *seen_panic=snapshot.sequence;
+        return PANIC_READY;
     }
-    if(panic!=seen_panic) {
-        seen_panic=panic; synth_panic(); *demo=false;
-        *switch_pending=false; *pending_mode=MODE_UNCHANGED;
-        synth_fade_reset(fade,0); synth_fade_to(fade,1,FADE_FRAMES);
-    }
-    return seen_panic;
+    *seen_panic=snapshot.sequence; synth_panic(); *demo=false;
+    *switch_pending=false; *pending_mode=MODE_UNCHANGED;
+    synth_fade_reset(fade,0); synth_fade_to(fade,1,FADE_FRAMES);
+    return PANIC_READY;
 }
-static bool panic_pending_for_generation(uint32_t generation,uint32_t sequence,
-                                         uint32_t seen_panic) {
-    if(sequence==seen_panic) return false;
-    uint64_t token=atomic_load_explicit(&panic_token,memory_order_acquire);
-    return panic_sequence(token)==sequence && panic_generation(token)==generation;
+static bool panic_barrier_quiet(uint32_t sequence) {
+    panic_snapshot_t snapshot;
+    return read_panic_snapshot(&snapshot) && snapshot.sequence==sequence;
 }
 void tud_mount_cb(void) { resume_stream=false; next_stream(false); }
 void tud_umount_cb(void) { resume_stream=false; next_stream(false); }
@@ -237,18 +265,31 @@ static void synth_task(void *arg) {
             update_max(&synth_transport_stats.lifecycle_max_us,
                 (uint32_t)(esp_timer_get_time()-lifecycle_start));
         }
-        seen_panic=apply_panic_barrier(generation,seen_panic,&demo,&switch_pending,&pending_mode,&fade);
+        panic_status_t panic_status=apply_panic_barrier(generation,&seen_panic,&demo,
+            &switch_pending,&pending_mode,&fade);
+        if(panic_status==PANIC_DEFER) {
+#ifdef SYNTH_ADAPTER_TEST
+            synth_adapter_test_panic_deferred();
+#endif
+            /* A committed panic may be waiting behind a newer in-progress
+             * publication. Do not render or enqueue another pre-panic block. */
+            vTaskDelay(pdMS_TO_TICKS(1));
+            continue;
+        }
         if(audio_queue_count(&audio_queue)>=AUDIO_QUEUE_PACKETS) {
             vTaskDelay(pdMS_TO_TICKS(1)); continue;
         }
         int64_t producer_start=esp_timer_get_time(), event_start=producer_start;
+        bool defer_block=false;
 #ifdef SYNTH_ADAPTER_TEST
         synth_adapter_test_before_events(generation);
 #endif
         for(unsigned k=0;k<EVENT_CAPACITY && pending_mode==MODE_UNCHANGED && !switch_pending;++k) {
             /* Recheck before every event so a panic observed while draining a
              * block separates old queued events from later accepted events. */
-            seen_panic=apply_panic_barrier(generation,seen_panic,&demo,&switch_pending,&pending_mode,&fade);
+            panic_status=apply_panic_barrier(generation,&seen_panic,&demo,
+                &switch_pending,&pending_mode,&fade);
+            if(panic_status!=PANIC_READY) { defer_block=true; break; }
             uint32_t tail=atomic_load_explicit(&event_tail,memory_order_relaxed);
             uint32_t head=atomic_load_explicit(&event_head,memory_order_acquire);
             if(tail==head) break;
@@ -260,15 +301,10 @@ static void synth_task(void *arg) {
                 if(generation!=atomic_load_explicit(&epoch,memory_order_acquire)) break;
                 atomic_store_explicit(&event_tail,tail+1,memory_order_release); continue;
             }
-            /* A producer can publish a panic after the loop's first check.
-             * Apply that barrier before consuming this event. If it advances
-             * again concurrently, leave the event queued for the next pass. */
-            uint32_t latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
-            if(latest_panic!=seen_panic) {
-                seen_panic=apply_panic_barrier(generation,seen_panic,&demo,&switch_pending,&pending_mode,&fade);
-                latest_panic=atomic_load_explicit(&panic_serial,memory_order_acquire);
-            }
-            if(panic_pending_for_generation(generation,latest_panic,seen_panic)) continue;
+            /* A panic publication may be between its generation and serial
+             * stores. Defer this event unless the committed snapshot remains
+             * coherent with the serial observed by the DSP task. */
+            if(!panic_barrier_quiet(seen_panic)) { defer_block=true; break; }
             if(item.panic_serial!=seen_panic) {
                 /* Events before the latest panic are stale; later events carry
                  * the new serial and remain queued for ordered delivery. */
@@ -300,6 +336,15 @@ static void synth_task(void *arg) {
                 synth_fade_to(&fade,0,FADE_FRAMES); break;
             default: break;
             }
+        }
+        if(defer_block) {
+#ifdef SYNTH_ADAPTER_TEST
+            synth_adapter_test_panic_deferred();
+#endif
+            /* Do not turn a mid-drain publication into one more pre-panic
+             * render. Leave the current MIDI event queued for the next pass. */
+            vTaskDelay(pdMS_TO_TICKS(1));
+            continue;
         }
         update_max(&synth_transport_stats.event_max_us,
             (uint32_t)(esp_timer_get_time()-event_start));
