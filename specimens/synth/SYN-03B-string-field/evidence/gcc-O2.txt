@@ -1,0 +1,11 @@
+decay preset=0 early_rms=0.00706480568 late_rms=0.000167627807
+decay preset=1 early_rms=0.00777866125 late_rms=0.000869597849
+decay preset=2 early_rms=0.00114985869 late_rms=0
+decay preset=3 early_rms=0.00904311868 late_rms=0.000418165617
+decay preset=4 early_rms=0.0107096454 late_rms=0.00139185161
+tuning note=57 expected_hz=220.000000000 fractional_hz=219.999970206 fractional_cents=-0.000234 integer_hz=219.719850814 integer_cents=-2.205968
+tuning note=69 expected_hz=440.000000000 fractional_hz=439.999911372 fractional_cents=-0.000349 integer_hz=438.516356498 integer_cents=-5.847442
+tuning note=72 expected_hz=523.251130601 fractional_hz=523.250961350 fractional_cents=-0.000560 integer_hz=524.819619065 integer_cents=5.181754
+tuning note=81 expected_hz=880.000000000 fractional_hz=879.999586379 fractional_cents=-0.000814 integer_hz=881.381269756 integer_cents=2.715257
+tuning note=93 expected_hz=1760.000000000 fractional_hz=1759.988858797 fractional_cents=-0.010959 integer_hz=1748.003813315 integer_cents=-11.840516
+{"specimen":"SYN-03B","status":"PASS","checks":57,"native_peak":0.156968132,"state_bytes":49784,"physical":"NOT-RUN"}

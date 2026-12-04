@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "specimen": "SYN-03B-string-field",
+  "evidence_class": "HOST-REPRODUCED",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "executed_utc": "2026-11-28T04:11:43.597383+00:00",
+  "source_sha256": {
+    "synth.c": "daef4243ddf81e575611db671e90e8866da2798f638fec282c92c6ac2df6cc2e",
+    "synth.h": "3e5a0027bb281850153e11c480803b797b6cbe841803410291f0268bbe041765",
+    "tests/test_synth.c": "96d7bad5b756b7f576a7e78311ca6d6a4f3acd3b3dd823567c4113702aba8f96"
+  },
+  "runs": [
+    {
+      "profile": "gcc-O2",
+      "status": "PASS",
+      "exit_code": 0,
+      "compile_command": [
+        "gcc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O2",
+        "synth.c",
+        "tests/test_synth.c",
+        "-lm",
+        "-o",
+        "/tmp/SYN-03B-string-field-gcc-O2"
+      ],
+      "environment": {},
+      "output": "gcc-O2.txt",
+      "summary": {
+        "specimen": "SYN-03B",
+        "status": "PASS",
+        "checks": 57,
+        "native_peak": 0.156968132,
+        "state_bytes": 49784,
+        "physical": "NOT-RUN"
+      }
+    },
+    {
+      "profile": "gcc-asan-ubsan",
+      "status": "PASS",
+      "exit_code": 0,
+      "compile_command": [
+        "gcc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "synth.c",
+        "tests/test_synth.c",
+        "-lm",
+        "-o",
+        "/tmp/SYN-03B-string-field-gcc-asan-ubsan"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      },
+      "output": "gcc-asan-ubsan.txt",
+      "summary": {
+        "specimen": "SYN-03B",
+        "status": "PASS",
+        "checks": 57,
+        "native_peak": 0.156968132,
+        "state_bytes": 49784,
+        "physical": "NOT-RUN"
+      }
+    }
+  ],
+  "negative_results": [
+    {
+      "profile": "gcc-asan-ubsan with detect_leaks=1",
+      "status": "NOT-RUN",
+      "reason": "LeakSanitizer fatal error: LeakSanitizer does not work under ptrace; address and UB gates replayed with detect_leaks=0."
+    }
+  ],
+  "clang_local": "NOT-RUN: compiler not installed",
+  "target_build": "See population hosted receipt",
+  "physical_usb": "NOT-RUN",
+  "on_target_performance": "NOT-RUN",
+  "subjective_listening": "NOT-RUN",
+  "memory_accounting": {
+    "state_bytes": "sizeof(state): writable native-ABI state only",
+    "readonly_preset_record_bytes_native": 200,
+    "readonly_string_literal_bytes": "not included",
+    "target_static_resources": "separate hosted linker-map evidence"
+  }
+}

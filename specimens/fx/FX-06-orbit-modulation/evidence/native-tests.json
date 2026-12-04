@@ -1,0 +1,33 @@
+{
+  "specimen":"FX-06","scope":"native numerical execution; physical NOT-RUN",
+  "checks":[
+    {"name":"bit_exact_bypass_all_65536_codes_per_channel","pass":true,"metric":0},
+    {"name":"inplace_bypass_exact","pass":true,"metric":0},
+    {"name":"sine_table_matches_independent_libm_bound","pass":true,"metric":7.4295e-05},
+    {"name":"zero_depth_integer_delay_timing_and_stereo_sign","pass":true,"metric":0},
+    {"name":"linear_half_frame_impulse","pass":true,"metric":0},
+    {"name":"cubic_half_frame_four_analytic_weights","pass":true,"metric":0},
+    {"name":"signed_flanger_feedback_geometric_impulse","pass":true,"metric":0},
+    {"name":"modulated_output_matches_analytic_delay_bound_pcm_counts","pass":true,"metric":85.5742},
+    {"name":"modulated_output_rms_error_pcm_counts","pass":true,"metric":46.2735},
+    {"name":"actual_lfo_creates_expected_two_hz_sidebands","pass":true,"metric":4908.17},
+    {"name":"sideband_spacing_rejects_unrelated_seven_hz_bin","pass":true,"metric":0.00330653},
+    {"name":"opposed_stereo_lfo_produces_distinct_motion","pass":true,"metric":10791.9},
+    {"name":"three_voice_orbit_is_not_single_static_delay","pass":true,"metric":5635.39},
+    {"name":"stereo_isolation_when_cross_feedback_zero","pass":true,"metric":0},
+    {"name":"arbitrary_block_segmentation_exact","pass":true,"metric":0},
+    {"name":"wet_processing_inplace_exact","pass":true,"metric":0},
+    {"name":"reset_replay_is_deterministic","pass":true,"metric":0},
+    {"name":"stream_reset_clears_history_and_silence","pass":true,"metric":0},
+    {"name":"bypass_reengagement_clears_tail","pass":true,"metric":0},
+    {"name":"extreme_feedback_cubic_minmax_delay_and_control_stress","pass":true,"metric":0.98},
+    {"name":"invalid_controls_clamped_and_nonfinite_recovered","pass":true,"metric":0},
+    {"name":"silence_after_control_recovery","pass":true,"metric":0},
+    {"name":"four_second_tail_and_zero_target_controls_have_no_subnormal_state","pass":true,"metric":0},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":0},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":1},
+    {"name":"preset_has_measurable_transformation","pass":true,"metric":2},
+    {"name":"derived_history_storage_bytes","pass":true,"metric":16512}
+  ],
+  "total":27,"failed":0,"physical":"NOT-RUN"
+}

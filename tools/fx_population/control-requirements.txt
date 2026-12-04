@@ -1,0 +1,2 @@
+# Optional control only; firmware audio works without this package.
+hidapi==0.14.0.post4

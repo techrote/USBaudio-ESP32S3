@@ -7,8 +7,71 @@ The [lane map](EXPERIMENTAL-LANES.md#lane-map-and-initial-population) lists 48 p
 | ID | Lane / purpose | Source/PR | Target / USB profile | Build | Host | Physical | Notes / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DSP-03 / RAG-S3-ACCEL-001 | Isolated kernels and S3 backends | [PR #20](https://github.com/techrote/USBaudio-ESP32S3/pull/20) | ESP32-S3 benchmark; no USB audio | Initial dot build PASS; expanded CI pending | 46/46 ×4 at d989aeb; analytic oracle executed | NOT-RUN | [Specimen](../specimens/dsp/DSP-03-rag-s3-accel-001/README.md), [RAG](rag/S3-ACCELERATION-001.md) |
-| CLU-05 / direct USB RPC | USB-cluster compute; vendor-bulk Q15 FIR RPC | [Specimen](../specimens/usb-cluster/CLU-05-direct-usb-rpc/README.md), [PR #49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | ESP32-S3 host + worker; vendor-specific full-speed bulk, no USB Audio Class | Hosted ESP-IDF 5.5.6 host + worker builds PASS at `81c0da1`; build receipts and firmware bundles in [CI run 47223419297](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47223419297) | Native CTest + ASan/UBSan PASS in same run | NOT-RUN | Artifacts: [host](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47223419297/artifacts/15783520209), [worker](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47223419297/artifacts/15783360815), [native tests](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47223419297/artifacts/15783215352); no physical RPC or audio-continuity claim |
-
+| SYN-01A / Copperline | SYN-01 polyphonic subtractive | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; 48 kHz stereo PCM16 UAC2; separate MIDI profile | UAC + MIDI PASS at `7da4c083`; exact receipts linked | Executed independent Fourier/filter/envelope references and lifecycle/retrigger suites | NOT-RUN | [Specimen](../specimens/synth/SYN-01A-subtractive/), [qualification](synth/QUALIFICATION.md) |
+| SYN-01B / Prismatic | SYN-01 wavetable alternative | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | Executed analytic table/interpolation/pitch/morph and lifecycle/retrigger suites | NOT-RUN | [Specimen](../specimens/synth/SYN-01B-wavetable/), [qualification](synth/QUALIFICATION.md) |
+| SYN-02A / Phase Garden | SYN-02 four-operator phase modulation | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 55 grouped checks; actual sine alternatives and Bessel-sideband oracle | NOT-RUN | [Specimen](../specimens/synth/SYN-02A-phase-garden/), [qualification](synth/QUALIFICATION.md) |
+| SYN-03A / Modal Glass | SYN-03 damped modal objects | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 64 grouped + 3 internal-state checks; matched AoS/SoA comparison | NOT-RUN | [Specimen](../specimens/synth/SYN-03A-modal-glass/), [qualification](synth/QUALIFICATION.md) |
+| SYN-03B / String Field | SYN-03 passive physical strings | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 57 grouped checks; fractional/integer tuning control, decay and retrigger bounds | NOT-RUN | [Specimen](../specimens/synth/SYN-03B-string-field/), [qualification](synth/QUALIFICATION.md) |
+| SYN-04A / Seed Choir | SYN-04 stochastic/generative population | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 62 grouped checks; seed/event-cap oracle, long-run/retrigger bounds | NOT-RUN | [Specimen](../specimens/synth/SYN-04A-seed-choir/), [qualification](synth/QUALIFICATION.md) |
+| CLU-05 / direct USB RPC | USB-cluster compute; vendor-bulk Q15 FIR RPC | [Specimen](../specimens/usb-cluster/CLU-05-direct-usb-rpc/README.md), [PR #49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | ESP32-S3 host + worker; vendor-specific full-speed bulk, no USB Audio Class | ESP-IDF 5.5.6 host + worker builds PASS at exact-head CI `d461fdd`; see [CLU-05 run 47275489093](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489093) | Native protocol suite PASS at exact-head run 47275489093; local replay/fault-injection result recorded in specimen notes | NOT-RUN | [Specimen](../specimens/usb-cluster/CLU-05-direct-usb-rpc/README.md), [RAG](rag/CLU05-DIRECT-USB-RPC-001.md), [host bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489093/artifacts/15812319280), [worker bundle](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489093/artifacts/15813126799), [native tests](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489093/artifacts/15812398811); physical RPC, power and recovery remain NOT-RUN |
 | WLD-01 / WLD-HOST-001 | WILD-CARD / nonlinear feedback audio instrument | [Issue #12](https://github.com/techrote/USBaudio-ESP32S3/issues/12) | Host-only Python batch renderer; no USB profile | Python 3.13 host execution; no firmware build | Deterministic WAV, matched linear A/B, tail probe and unittest witness PASS | NOT-RUN | [Specimen](../specimens/wildcard/WLD-01-nonlinear-feedback/README.md), [RAG](rag/WLD-01-NONLINEAR-FEEDBACK.md); Draft/HOLD |
 
-Implemented research specimens remain Draft/HOLD unless their specific physical and owner-acceptance gates have passed; none in this table should be treated as a qualified USB audio device by implication. Keep failed, superseded and inconclusive candidates discoverable. Do not count a plan, issue, simulation or untested source as an owner-qualified specimen. See [delivery contract](SPECIMEN-CONTRACT.md) for status semantics.
+The original programme-creation count above is historical. This campaign adds
+six independently implemented instrument candidates, each with separate UAC-only
+and MIDI builds. These are six instruments, not twelve distinct synthesis
+specimens. Exact final source/CI/artifact identities are maintained in the
+[synthesis qualification](synth/QUALIFICATION.md). **Zero synthesis specimens are
+physically USB-qualified.** The pre-existing DSP research row is retained without
+rewriting its historical evidence. WLD-01 is a host-only renderer, not an additional
+USB instrument. Implemented research specimens remain Draft/HOLD unless their
+specific physical and owner-acceptance gates have passed. Keep failed, superseded and inconclusive
+candidates discoverable. Do not count a plan, issue, simulation or untested
+source as an owner-qualified specimen. See [delivery contract](SPECIMEN-CONTRACT.md)
+for status semantics.
+
+The synth rows identify PR #26 as their original donor history. The cumulative
+source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged to main; the historical source PR remains linked for provenance. The
+current mainline integration does not change the physical status: none of the six
+synths has passed target USB qualification.
+
+Post-merge adapter verification found that an out-of-band CC120/CC123 panic could
+cross a stream stop/reopen and disarm the next deterministic demo. The production
+adapter reproducer is documented in [PR #38's follow-up comment](https://github.com/techrote/USBaudio-ESP32S3/pull/38#issuecomment-7403771448);
+[PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) adds a generation-scoped
+correction and regression checks. Until that successor is reviewed and its target
+builds pass, current main has this known synth lifecycle edge case.
+
+## USB-FX-POPULATION-001 — implemented population, Draft/HOLD
+
+The six independent FX firmware/source directories were originally delivered by
+[PR #27](https://github.com/techrote/USBaudio-ESP32S3/pull/27) and are included in
+the merged cumulative source integration [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38).
+The [campaign index](../research/usb-fx-population-001/README.md) describes
+reproduction and the gated owner-delivery artifact. Exact native/build SHA
+identities, source hashes, workflow run and application SHA-256 values are in the
+generated `delivery.json`, target/native receipts and PR closure record. Build
+success is distinct from physical streaming.
+
+| ID | Purpose / source | Native algorithm suite | Target / descriptor / linkage gates | Physical USB | Useful presets |
+|---|---|---|---|---|---|
+| FX-05 | [Stereo feedback delay](../specimens/fx/FX-05-stereo-delay/README.md) | 26/26 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Stereo echo, slapback, evolving cross echo |
+| FX-06 | [Orbit modulation](../specimens/fx/FX-06-orbit-modulation/README.md) | 27/27 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Chorus, flanger, vibrato |
+| FX-07 | [ADAA saturation](../specimens/fx/FX-07-adaa-saturator/README.md) | 24/24 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Warm oxide, split reed, broken diode |
+| FX-08 | [Resonant filtering](../specimens/fx/FX-08-resonant-filter/README.md) | 26/26 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Velvet wah, vowel orbit, resonant scissors |
+| FX-09 | [FDN reverb](../specimens/fx/FX-09-fdn-reverb/README.md) | 23/23 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Short room, wide hall, glass orbit |
+| FX-10 | [Granular cloud](../specimens/fx/FX-10-granular-cloud/README.md) | 37/37 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Pitch cloud, reverse mist, captured freeze |
+
+All target profiles are ESP32-S3, UAC2 48 kHz stereo PCM16 duplex, internal RAM, no radio/external hardware. Product/PID/serial distinguish each specimen from TRN-01. Provisional transport lineage is pinned to `4e0243e9d71bffa20da7dbcd53b32a2b3d1bc073`; local integration differences and the rejected initial linkage build are documented. This does not promote the transport or certify Windows/USB behavior. Existing FX-01 through FX-04 briefs are unchanged. Refer to the [scoped RAG note](rag/FX-POPULATION-001.md) and [negative results](../research/usb-fx-population-001/NEGATIVE-RESULTS.md) when comparing candidates.
+
+## Native USB transport and DSP candidates — Draft/HOLD
+
+The transport and physical DSP results remain in separate candidate histories and
+must not be attributed to the merged instrument population.
+
+| Candidate | Evidence | Remaining physical boundary |
+|---|---|---|
+| [TRN-01, PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | Windows UAC2/HID enumeration; reported 180 s exclusive-mode full-duplex digital identity with 8,616,000 compared frames and zero mismatches; onboard effects, generated audio and controls demonstrated | Shared-mode exact identity fails; on-wire descriptor capture, playback-only lifecycle, suspend/reconnect recovery, DAW routing and lower stable periods remain open |
+| [USB-DSP-PHYSICAL-001, PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | Corrected recorder's reported 30 min exclusive capture: 86.41M stereo frames, zero host position gaps, zero service deadline misses; exact branch/current checks are listed in the PR | Source-sample continuity is unqualified without the sequence oracle; integrated R1/R2/R3 profiles have not been physically qualified |
+
+Keep both PRs Draft/HOLD until their stated physical and review gates are completed.

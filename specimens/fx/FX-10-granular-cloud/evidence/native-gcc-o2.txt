@@ -1,0 +1,56 @@
+PASS internal-RAM Engine below 72 KiB
+PASS pitch-cloud
+PASS reverse-mist
+PASS capture-freeze
+PASS bypass preserves all PCM16 values in stereo
+PASS bypass supports in-place PCM
+PASS wet=0 level=1 preserves complete PCM16 domain
+PASS deterministic scheduler births exactly one 384-frame grain
+PASS Hann first sample is zero; first audible sample occurs at frame 480
+PASS single-grain source-time/cosine oracle differs by <= 1 PCM LSB
+PASS grain envelope starts and ends at exact zero
+METRIC grain_oracle_max_pcm_lsb 1
+PASS pitch control produces 1.5x fractional source trajectory
+PASS fractional linear interpolation/source-time oracle <= 1 PCM LSB
+METRIC fractional_oracle_max_pcm_lsb 0
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 0.3712300062 reverse 0 peak_pcm_lsb 1 rms_pcm_lsb 0.01875
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 0.3712300062 reverse 1 peak_pcm_lsb 1 rms_pcm_lsb 0.01767766953
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 0.8171300292 reverse 0 peak_pcm_lsb 1 rms_pcm_lsb 0.01552048378
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 0.8171300292 reverse 1 peak_pcm_lsb 1 rms_pcm_lsb 0.01992825674
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 1.371230006 reverse 0 peak_pcm_lsb 1 rms_pcm_lsb 0.01976423538
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 1.371230006 reverse 1 peak_pcm_lsb 1 rms_pcm_lsb 0.02104063529
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 1.97123003 reverse 0 peak_pcm_lsb 1 rms_pcm_lsb 0.01943203969
+PASS non-dyadic/wrapped/reverse source-time oracle <= 1 PCM LSB
+METRIC trajectory_rate 1.97123003 reverse 1 peak_pcm_lsb 1 rms_pcm_lsb 0.0190940654
+PASS grains preserve stereo channel identity without leakage
+PASS default cloud actually overlaps multiple grains within fixed bound
+PASS random scheduling/controls invariant to block segmentation
+PASS DSP supports exact in-place input/output
+PASS reset replays deterministic seed and complete history
+PASS reset removes grains/history and prevents stale sound
+PASS freeze preset captures full history then latches without utility
+PASS fully wet freeze ignores later input and retains captured textured audio
+PASS freeze release resumes recording after bounded fade
+PASS bypass transitions discard frozen history
+PASS nonfinite/range/enum parameter validation
+PASS two-second zero-target controls do not strand subnormals
+PASS subnormal control requests snap to documented zero floor
+PASS 16-second extreme-trajectory/freeze stress preserves channel signs and grain bound
+METRIC stress_max_active_grains 8
+METRIC stress_skipped_births 1
+PASS nearest interpolation alternative differs on fractional trajectory (not matched quality)
+PASS linear interpolation reduces error against continuous 997 Hz source at 1.5x rate
+METRIC nearest_vs_linear_pcm_rms 211.0862699
+METRIC state_bytes 70124
+METRIC interpolation_linear_oracle_pcm_rms 14.76572494
+METRIC interpolation_nearest_oracle_pcm_rms 452.0101312
+METRIC host_benchmark_us_per_128_frame_block 5.2893885
+METRIC benchmark_checksum 132097330
+SUMMARY 37 0
