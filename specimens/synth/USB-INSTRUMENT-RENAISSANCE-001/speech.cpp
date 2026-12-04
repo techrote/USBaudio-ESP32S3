@@ -37,3 +37,4 @@ VoiceClip make_voice(unsigned engine,const std::string& text,bool phonemes,int c
  if(!out.error.empty())out.stereo.clear();
  return out;
 }
+}

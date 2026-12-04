@@ -65,7 +65,7 @@ void release_keys(){
  InvalidateRect(window,nullptr,FALSE);
 }
 void panic(){
- ++voice_serial;voice_pcm.clear();voice_pos=0;
+ ++voice_serial;voice_pcm.clear();voice_pos=0;voice_status.clear();
  release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,0xb0,120,0);
 }
 void save_record(){
@@ -188,8 +188,8 @@ void service(){
  }
  if(recording&&recorded.size()>=record_limit)save_record();
  auto d=g.diagnostics();char s[300];
- std::snprintf(s,sizeof(s),"%.2f peak | %u voices | %llu pre-FX clips | %.1f us max / 10 ms fill | %u empty queue observations | %u write errors",
- double(d.peak),d.voices,(unsigned long long)d.clipped,max_us,late,audio_errors);
+ std::snprintf(s,sizeof(s),"%.2f peak | %u voices | %llu pre-FX / %llu post-FX clips | %.1f us max / 10 ms fill | %u empty queue observations | %u write errors",
+ double(d.peak),d.voices,(unsigned long long)d.clipped,(unsigned long long)d.post_clipped,max_us,late,audio_errors);
  std::string report=audio_failed?error:s;if(!last_record.empty())report+=" | "+last_record;if(!voice_status.empty())report+=" | "+voice_status;SetWindowTextA(status,report.c_str());
 }
 int key_for(WPARAM vk){const char* mapping="ZSXDCVGBHNJMQ2W3ER5T6Y7U";for(int i=0;i<key_count;++i){char c=mapping[i];if(vk==WPARAM(c))return i;}return -1;}
@@ -306,9 +306,9 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  CW_USEDEFAULT,CW_USEDEFAULT,820,620,nullptr,nullptr,instance,nullptr);
  if(!h)return 1;ShowWindow(h,show);UpdateWindow(h);
  MSG msg;while(GetMessage(&msg,nullptr,0,0)>0){
-   if((msg.message==WM_KEYDOWN||msg.message==WM_KEYUP)&&GetFocus()!=voice_text){
+   if(msg.message==WM_KEYDOWN||msg.message==WM_KEYUP){
      int k=key_for(msg.wParam);
-     if(k>=0&&(msg.message==WM_KEYUP||(!(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_MENU)&0x8000)))){
+     if(k>=0&&((msg.message==WM_KEYUP&&keys[unsigned(k)])||(GetFocus()!=voice_text&&!(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_MENU)&0x8000)))){
        bool down=msg.message==WM_KEYDOWN;if(keys[unsigned(k)]!=down){keys[unsigned(k)]=down;if(down)note_on(48+unsigned(k));else note_off(48+unsigned(k));InvalidateRect(h,nullptr,FALSE);}continue;
      }
    }
