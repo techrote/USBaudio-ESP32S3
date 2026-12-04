@@ -36,7 +36,9 @@ jobs:
           cmake -S specimens/synth/USB-INSTRUMENT-RENAISSANCE-001 -B build-instrument -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build and graph tests
+        shell: bash
         run: |
+          set -euo pipefail
           cmake --build build-instrument --config Release
           ctest --test-dir build-instrument -C Release --output-on-failure -V
       - name: Linux native auditions and benchmarks

@@ -9,7 +9,13 @@
 #include <string>
 #include <vector>
 using namespace instrument;
+#define DIRECT(n) extern "C" { void instrument##n##_init(uint32_t); void instrument##n##_set_preset(unsigned); void instrument##n##_note_on(uint8_t,uint8_t); void instrument##n##_render(float*,size_t); }
+DIRECT(0) DIRECT(1) DIRECT(2) DIRECT(3) DIRECT(4) DIRECT(5)
 namespace {
+struct Direct {void(*init)(uint32_t);void(*preset)(unsigned);void(*note)(uint8_t,uint8_t);void(*render)(float*,size_t);};
+#define DIRECT_ROW(n) {instrument##n##_init,instrument##n##_set_preset,instrument##n##_note_on,instrument##n##_render}
+const Direct donors[]={DIRECT_ROW(0),DIRECT_ROW(1),DIRECT_ROW(2),DIRECT_ROW(3),DIRECT_ROW(4),DIRECT_ROW(5)};
+
 unsigned checks=0,failures=0;
 void check(bool ok,const char* what){++checks;if(!ok){++failures;std::cerr<<"FAIL "<<what<<'\n';}}
 std::uint64_t epoch=0;
@@ -27,7 +33,7 @@ int tests(){
    check(g.render(epoch,in.data(),out.data(),n/2),"identity render");
    check(std::equal(in.begin(),in.begin()+n,out.begin()),"all PCM16 codes");
  }
- check(g.render(epoch,in.data(),in.data(),192),"in-place");
+ auto before=in;check(g.render(epoch,in.data(),in.data(),192)&&in==before,"in-place identity");
  check(g.stop(epoch),"stop");
  check(!g.render(epoch,in.data(),out.data(),192)&&std::all_of(out.begin(),out.end(),[](auto x){return x==0;}),"stopped output zero");
  unsigned presets=0;
@@ -45,6 +51,24 @@ int tests(){
    check(g.diagnostics().nonfinite==0,"finite mix");
    check(g.midi(epoch,0xb0,120,0),"panic");
    check(g.render(epoch,nullptr,out.data(),192)&&g.diagnostics().voices==0,"panic voices");
+   // Matched direct donor reference: fresh seed, patch, notes and same 192-frame partition.
+   check(open(int(e),p)&&note(60,100)&&note(67,90),"direct-reference start");
+   std::array<int16_t,192*2*8> observed{};
+   for(unsigned k=0;k<8;++k)check(g.render(epoch,nullptr,observed.data()+k*384,192),"graph reference block");
+   const auto& d=donors[e];d.init(20261204);d.preset(p);d.note(60,100);d.note(67,90);
+   std::array<float,384> raw{};bool same=true;
+   for(unsigned k=0;k<8;++k){d.render(raw.data(),192);for(unsigned j=0;j<384;++j){
+     float x=raw[j];if(!std::isfinite(x)){same=false;continue;}
+     auto pcm=int16_t(std::lround(std::clamp(x,-1.f,32767.f/32768.f)*32768.f));
+     same&=pcm==observed[k*384+j];
+   }}
+   check(same,"dry graph vs direct native reference");
+   check(open(int(e),p)&&note(60,100)&&note(67,90),"alternate partition start");
+   bool partition=true;for(unsigned k=0;k<32;++k){
+     check(g.render(epoch,nullptr,out.data(),48),"48-frame reference block");
+     partition&=std::equal(out.begin(),out.begin()+96,observed.begin()+k*96);
+   }
+   check(partition,"dry 48/192 partition identity");
  }
  for(unsigned s=0;s<fx_count;++s)for(unsigned p=0;p<3;++p){
    check(open(input_only,0),"FX route start");

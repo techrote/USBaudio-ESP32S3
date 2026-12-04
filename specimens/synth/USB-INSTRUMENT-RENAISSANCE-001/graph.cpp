@@ -45,9 +45,10 @@ bool Graph::start(uint64_t g,int e,unsigned p,uint32_t seed){
 }
 bool Graph::stop(uint64_t g){if(!valid(g))return false;if(engine_>=0)engines[engine_].panic();running_=false;stats_.voices=0;return true;}
 bool Graph::midi(uint64_t g,uint8_t status,uint8_t a,uint8_t b){
- if(!valid(g)||a>127||b>127||(status&15)!=0||engine_<0)return false;
+ if(!valid(g)||a>127||b>127||(status&15)!=0)return false;
+ if(engine_<0){if(status==0xb0&&a==120){filter.reset();drive.reset();modulation.reset();delay.reset();return true;}return false;}
  const auto&e=engines[engine_];
- switch(status&0xf0){case 0x90:if(b)e.on(a,b);else e.off(a);break;case 0x80:e.off(a);break;case 0xb0:if(a==120)e.panic();else e.cc(a,b);break;default:return false;}return true;
+ switch(status&0xf0){case 0x90:if(b)e.on(a,b);else e.off(a);break;case 0x80:e.off(a);break;case 0xb0:if(a==120){e.panic();filter.reset();drive.reset();modulation.reset();delay.reset();}else e.cc(a,b);break;default:return false;}return true;
 }
 bool Graph::effect(uint64_t g,unsigned s,bool enable,unsigned p){
  if(!valid(g)||s>=fx_count||p>=3)return false;

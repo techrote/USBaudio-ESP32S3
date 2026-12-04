@@ -29,6 +29,7 @@ struct Buffer{WAVEHDR h{};std::array<int16_t,chunk*2> samples{};};
 std::array<Buffer,queue_count> buffers{};
 std::array<bool,key_count> keys{};
 std::array<unsigned,128> held{};
+std::array<bool,128> midi_notes{};
 int mouse=-1;
 uint64_t epoch=0;
 bool recording=false, audio_failed=false;
@@ -36,7 +37,9 @@ std::vector<int16_t> recorded;
 constexpr size_t record_limit=30u*48000u*2u;
 unsigned late=0, audio_errors=0;
 double max_us=0;
-std::string error;
+std::string error,last_record;
+void close_midi();
+void change_midi();
 HWND widget(const char* cls,const char* name,DWORD style,int x,int y,int w,int h,int id){
  HWND child=CreateWindowExA(0,cls,name,WS_CHILD|WS_VISIBLE|style,x,y,w,h,window,
  reinterpret_cast<HMENU>(INT_PTR(id)),GetModuleHandle(nullptr),nullptr);
@@ -46,7 +49,7 @@ void label(const char* t,int x,int y,int w){widget("STATIC",t,0,x,y,w,21,0);}
 int selected(HWND h){return int(SendMessage(h,CB_GETCURSEL,0,0));}
 void add(HWND h,const char* s){SendMessageA(h,CB_ADDSTRING,0,LPARAM(s));}
 void select(HWND h,unsigned index){SendMessage(h,CB_SETCURSEL,index,0);}
-void note_on(unsigned n){if(n<128&&held[n]++==0)g.midi(epoch,0x90,uint8_t(n),100);}
+void note_on(unsigned n,unsigned v=100){if(n<128&&held[n]++==0)g.midi(epoch,0x90,uint8_t(n),uint8_t(v));}
 void note_off(unsigned n){if(n<128&&held[n]&&--held[n]==0)g.midi(epoch,0x80,uint8_t(n),0);}
 void release_keys(){
  for(unsigned i=0;i<keys.size();++i)if(keys[i]){keys[i]=false;note_off(48+i);}
@@ -55,7 +58,7 @@ void release_keys(){
  InvalidateRect(window,nullptr,FALSE);
 }
 void panic(){
- release_keys();held.fill(0);g.midi(epoch,0xb0,120,0);
+ release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,0xb0,120,0);
 }
 void save_record(){
  if(!recording)return;
@@ -68,8 +71,8 @@ void save_record(){
  unsigned(t.wMinute),unsigned(t.wSecond),unsigned(t.wMilliseconds));
  DWORD a=GetFileAttributesA(path);
  if(a!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND||
-    !write_wav(path,recorded))MessageBoxA(window,"Unable to save WAV in working directory.","Recording",MB_OK|MB_ICONERROR);
- else MessageBoxA(window,path,"Recorded generated stereo PCM",MB_OK);
+    !write_wav(path,recorded))last_record="WAV save failed";
+ else last_record=std::string("Saved ")+path;
  recorded.clear();
 }
 void close_audio(){
@@ -108,8 +111,8 @@ void apply_controls(){
  for(unsigned i=0;i<fx_count;++i){int p=selected(effects[i]);g.effect(epoch,i,p>0,unsigned(std::max(0,p-1)));}
 }
 void restart(){
+ panic();close_midi();close_audio();
  if(recording)save_record();
- panic();close_audio();
  if(epoch)g.stop(epoch);
  ++epoch;
  int e=selected(engines),p=selected(patches);
@@ -117,6 +120,7 @@ void restart(){
  apply_controls();late=audio_errors=0;max_us=0;error.clear();
  audio_failed=!open_audio();
  if(!audio_failed)for(auto&b:buffers)if(!queue_buffer(b)){audio_failed=true;error="Initial playback write failed";close_audio();break;}
+ change_midi();
 }
 void rebuild_patches(){
  SendMessage(patches,CB_RESETCONTENT,0,0);int e=selected(engines);
@@ -150,7 +154,7 @@ void service(){
  auto d=g.diagnostics();char s[300];
  std::snprintf(s,sizeof(s),"%.2f peak | %u voices | %llu pre-FX clips | %.1f us max / 10 ms fill | %u empty queue observations | %u write errors",
  double(d.peak),d.voices,(unsigned long long)d.clipped,max_us,late,audio_errors);
- SetWindowTextA(status,audio_failed?error.c_str():s);
+ std::string report=audio_failed?error:s;if(!last_record.empty())report+=" | "+last_record;SetWindowTextA(status,report.c_str());
 }
 int key_for(WPARAM vk){const char* mapping="ZSXDCVGBHNJMQ2W3ER5T6Y7U";for(int i=0;i<key_count;++i){char c=mapping[i];if(vk==WPARAM(c))return i;}return -1;}
 void paint(){
@@ -208,7 +212,17 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case MM_MIM_DATA:
    if(midi&&HMIDIIN(w)==midi){
      auto p=DWORD_PTR(l);uint8_t st=uint8_t(p),a=uint8_t(p>>8),b=uint8_t(p>>16);
-     g.midi(epoch,st,a,b);
+     if((st&15)==0&&a<128&&b<128){
+       unsigned kind=st&0xf0;
+       if(kind==0x90&&b){
+         if(!midi_notes[a]){midi_notes[a]=true;note_on(a,b);}
+         else if(held[a]==1)g.midi(epoch,st,a,b);
+       }else if(kind==0x80||(kind==0x90&&!b)){
+         if(midi_notes[a]){midi_notes[a]=false;note_off(a);}
+       }else if(kind==0xb0&&(a==120||a==123)){
+         release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,st,a,b);
+       }else g.midi(epoch,st,a,b);
+     }
    }return 0;
  case WM_TIMER:if(w==service_id)service();return 0;
  case WM_LBUTTONDOWN:{int x=GET_X_LPARAM(l),y=GET_Y_LPARAM(l);
@@ -235,7 +249,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  MSG msg;while(GetMessage(&msg,nullptr,0,0)>0){
    if(msg.message==WM_KEYDOWN||msg.message==WM_KEYUP){
      int k=key_for(msg.wParam);
-     if(k>=0&&!(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_MENU)&0x8000)){
+     if(k>=0&&(msg.message==WM_KEYUP||(!(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_MENU)&0x8000)))){
        bool down=msg.message==WM_KEYDOWN;if(keys[unsigned(k)]!=down){keys[unsigned(k)]=down;if(down)note_on(48+unsigned(k));else note_off(48+unsigned(k));InvalidateRect(h,nullptr,FALSE);}continue;
      }
    }

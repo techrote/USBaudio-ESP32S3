@@ -49,7 +49,11 @@ Windows (MinGW-w64): build/InstrumentStudio.exe and
 build/instrument-evaluate.exe (for multi-config builds, see Release/).
 Native executable has no dependency on an attached ESP32-S3.
 Windows desktop uses waveOut shared system playback, not WASAPI exclusive
-or S3 transport. MIDI input uses WinMM channel 1. GUI scheduling is
+or S3 transport. MIDI input uses WinMM channel 1, with separate local and MIDI note ownership.
+The MIDI endpoint is closed, pending short messages discarded and reopened
+on engine/patch restart. Panic clears synth and effect tails in the graph;
+already queued playback can still be audible for up to its queued duration.
+GUI scheduling is
 best-effort, not a target deadline witness. Audio is stopped and queued
 buffers discarded before engine/preset changes. Recording retains at most
 30 seconds of generated PCM in pre-reserved memory, not a device-loopback
@@ -57,6 +61,8 @@ capture. No host driver installation.
 
 Test output records actual graph execution, all donor presets, every
 PCM16 input code and four effect families with three presets each.
+Each synth patch is compared against its direct donor rendering, with exact
+dry PCM comparison and 48/192-frame partition identity required.
 Benchmark reports 512-block distributions for six engines, 1/2/4 ms
 blocks, requested 1/4/8 notes and dry versus four-effect chain. It includes
 conversion and graph diagnostics but not OS audio I/O. Audition produces
