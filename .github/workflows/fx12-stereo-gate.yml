@@ -96,6 +96,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          source "$IDF_PATH/export.sh"
+          python -c 'from elftools.elf.elffile import ELFFile; print("pyelftools import PASS")'
           SPEC=specimens/fx/FX-12-stereo-noise-gate/firmware
           python tools/fx12_stereo_gate/audit_target.py \
             --elf "$SPEC/build/fx12_uac.elf" \
