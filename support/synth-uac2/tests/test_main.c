@@ -21,6 +21,8 @@ static bool inject_restart;
 static bool inject_panic_during_drain;
 static unsigned panic_test_note_count;
 static unsigned panic_test_panic_count;
+static unsigned reopen_reset_count;
+static unsigned reopen_panic_count;
 
 static void check(int ok,const char *message) {
     ++checks;
@@ -217,6 +219,34 @@ bool synth_adapter_test_tick(void) {
               panic_count==panic_test_panic_count+1&&
               event_log[log_count-2]==0x14du&&event_log[log_count-1]==0x14eu,
               "panic during event draining drops older queued note and preserves later note");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);input(11,0xb0,120,0);run_midi(1);
+          (void)tud_audio_set_itf_cb(0,&start); }
+        break;
+    case 58:
+        check(engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count,
+              "pending CC120 from stopped epoch cannot suppress the reopened demo");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);input(11,0xb0,123,0);run_midi(1);
+          (void)tud_audio_set_itf_cb(0,&start); }
+        break;
+    case 59:
+        check(engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count,
+              "pending CC123 from stopped epoch cannot suppress the reopened demo");
+        reopen_panic_count=panic_count;input(11,0xb0,120,0);run_midi(1);break;
+    case 60:
+        check(!engine_demo&&panic_count==reopen_panic_count+1,
+              "current-generation CC120 still applies before the next DSP block");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);(void)tud_audio_set_itf_cb(0,&start);
+          input(11,0xb0,123,0);run_midi(1); }
+        break;
+    case 61:
+        check(!engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count+1,
+              "current-generation CC123 before first DSP block applies after restart");
         return false;
     default:break;
     }
