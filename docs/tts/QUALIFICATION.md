@@ -19,7 +19,7 @@ Before another physical campaign:
 9. Retain target binary hashes, sizes, exact source SHA, toolchain metadata and the copied offset-addressed flash tuple.
 10. Validate the compiled application image contains exactly one expected VID/PID device descriptor and one authenticated 211-byte UAC2+CDC configuration descriptor. MICROVOX and LPC-SPEAK use provisional repository-local PIDs `80C1` and `80C2`; reject old `80B1`/`80B2` images. Treat a commented-out `CONFIG_SPIRAM` setting as disabled when checking the no-PSRAM profile.
 
-The target-receipt validator has native negative tests for unexpected, missing, duplicate and truncated descriptors/configurations, unknown specimen names, and enabled versus disabled PSRAM settings. These software checks qualify receipt parsing only; they do not prove on-wire enumeration or external VID/PID allocation.
+The target-receipt validator has native negative tests for unexpected, missing, duplicate and truncated descriptors/configurations, unknown specimen names, and enabled versus disabled PSRAM settings. Fixture tests verify mapped flash-image offsets, sizes, hashes and copies, exclude an ABI-probe binary outside the mapping, and reject missing mapped images. The tool copies only entries named by `flasher_args.json`; the physical evaluation step must verify that the mapped tuple includes the images required for the identified board and operation. These software checks qualify receipt parsing only; they do not prove on-wire enumeration or external VID/PID allocation.
 
 ## Lifecycle invariants
 
