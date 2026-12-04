@@ -1,0 +1,71 @@
+{
+  "schema": "trn01-perf-boundary-build-receipt-v1",
+  "evidenceClass": "LOCAL-FIRMWARE-BUILD",
+  "sourceCommit": "e17f641cb454b2c7c6a224e324d6fbdab083600d",
+  "worktreeClean": true,
+  "build": {
+    "command": "cmd /d /c build.cmd perf-boundary",
+    "result": "PASS",
+    "mode": "reconfigured incremental build after a full compile of identical firmware sources",
+    "physicalQualification": "NOT_RUN"
+  },
+  "toolchain": {
+    "espIdfVersion": "5.5.6",
+    "espIdfCommit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "xtensaCompiler": "14.2.0 (esp-14.2.0_20260121)",
+    "esptool": "4.14.0",
+    "python": "3.12.10"
+  },
+  "profile": {
+    "name": "perf-boundary",
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "sampleFormat": "PCM16",
+    "micIntervalMs": 1,
+    "cpuMHz": 240,
+    "micTaskCore": 1,
+    "powerManagementEnabled": false,
+    "callbackMetrics": true,
+    "callbackIntervalMetrics": true,
+    "callbackBoundaryMetrics": true
+  },
+  "sdkconfig": {
+    "sha256": "210905b8da1ce0acbaa83709b31a5ed11c7b6022ffb4fa5569bd61c633f39053",
+    "normalizedSha256": "92eb05095c3a198a59e1614c74d70a3b3a81230fc46ba637971eab464bc23a1a"
+  },
+  "artifacts": {
+    "application": {
+      "sizeBytes": 247152,
+      "sha256": "518c06d342b5192bb0a5a6dcc14c480ad1161a9c42ff1f542e4f853d4e45200e"
+    },
+    "elf": {
+      "sizeBytes": 4242728,
+      "sha256": "5f31250f65d0840a50a0e6f7db035f92cf388ae4106fc2b2addfe29a9e06f7dc"
+    },
+    "bootloader": {
+      "sizeBytes": 20416,
+      "sha256": "6417be4d368fdd4439d07fa0d2693ffd5922aa206c1ed8c9f5e4c358f47374c9"
+    },
+    "partitionTable": {
+      "sizeBytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    }
+  },
+  "compiledDescriptors": {
+    "evidencePath": "perf-boundary-descriptor-evidence-e17f641.json",
+    "configurationBytes": 261,
+    "hidReportDescriptorBytes": 55,
+    "featurePayloadBits": {
+      "report3": 480,
+      "report4": 480,
+      "report5": 480
+    },
+    "onWireCapture": "NOT_RUN"
+  },
+  "limitations": [
+    "A local build does not replace hosted CI provenance.",
+    "Report 5 physical callback timing and runtime overhead are NOT_RUN.",
+    "Compiled descriptors are not an on-wire USB capture.",
+    "Callback-boundary CCOUNT elapsed time includes preemption and is not exclusive CPU time or proof of USB delivery."
+  ]
+}
