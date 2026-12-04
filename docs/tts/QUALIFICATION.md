@@ -1,5 +1,9 @@
 # TTS-FOUNDRY qualification contract
 
+## TTS-03 NEUROVOX identity gate
+
+The candidate advertises VID/PID `303A:80C3`, a repository-local provisional lab identity. The shared target-receipt validator checks the compiled ESP32-S3 application image for exactly one matching device descriptor and the authenticated 211-byte UAC2+CDC configuration descriptor. The PR #35 workflow runs the receipt parser's positive and negative tests and produces a receipt from the exact firmware build. This does not establish an external USB allocation or on-wire enumeration. Physical qualification is **NOT-RUN**; keep the specimen Draft/HOLD until its separate physical and owner-acceptance gates are completed.
+
 ## Frozen TTS-FOUNDRY-001 baseline
 
 The software-qualified predecessor remains source `e80988311bfea407d6890373a3244b7d446f9678`, hosted run `46186105911` (5/5 PASS). Its evidence must remain addressable even when PR #30 advances through corrective commits.

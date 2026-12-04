@@ -41,6 +41,12 @@ class TargetReceiptTests(unittest.TestCase):
         self.assertEqual(result["configuration_offset"], len(b"prefix") + 18 + len(b"middle"))
         self.assertEqual(result["configuration_bytes"], 211)
 
+    def test_neurovox_identity_and_wrong_pid_are_checked(self):
+        specimen = "TTS-03-neurovox"
+        self.assertEqual(find_device_descriptor(device_descriptor(0x80C3), specimen)["pid"], "80C3")
+        with self.assertRaisesRegex(ValueError, "expected 0x80C3"):
+            find_device_descriptor(device_descriptor(0x80B3), specimen)
+
     def test_wrong_pid_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unexpected PID"):
             find_device_descriptor(device_descriptor(0x80B1), "TTS-01-microvox")
