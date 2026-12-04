@@ -2,7 +2,7 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: Draft/HOLD candidates.** SYN-PHY-001 R1/R2/R3 are implemented capture-only UAC instruments with retained physical recordings; R3's three earlier sustained exclusive captures reported device-position gaps and remain continuity failures pending attribution. A new five-minute capture with the corrected exclusive recorder recorded no position gaps, but strict sample continuity was NOT-RUN because it used musical output. PR #23 now contains build-qualified R1/R2/R3 renderer profiles on TRN-01; PR #28 consumes that separate candidate through a pinned optional submodule. See the catalogue and evidence-scoped qualification records.
+**Mainline status:** no USB Audio Class firmware specimen has been merged to `main`; implementation and physical results remain in Draft/HOLD candidates. SYN-PHY-001 R1/R2/R3 are capture-only UAC instruments with retained physical recordings. Three earlier sustained exclusive R3 captures reported device-position gaps; the corrected recorder later completed a 30-minute capture without position gaps, but source-sample continuity remains inconclusive because the frame-index oracle was not enabled. PR #23 contains build-qualified R1/R2/R3 renderer profiles on TRN-01, while PR #28 consumes that candidate through a pinned optional submodule. See the catalogue and evidence-scoped qualification records. For current issue coverage, PR dispositions and promotion order, use the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md) and [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md); the [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains the dated 2026-12-04 snapshot.
 
 ## Development mandate
 
@@ -14,6 +14,9 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
 - [TRN-01 consumption record](integrations/TRN-01-CONSUMPTION.md): exact PR #23 transport pin and reproducible instrument-profile consumer builds.
+- [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md): current issue-to-PR coverage, dependencies, completion order and merge runbook.
+- [PR completion execution log](docs/PR-COMPLETION-EXECUTION-LOG.md): append-only campaign records and post-merge verification.
+- [First PR mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): historical 2026-12-04 baseline, preserved unchanged.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
