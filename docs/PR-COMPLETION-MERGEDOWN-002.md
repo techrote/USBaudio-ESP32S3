@@ -442,3 +442,7 @@ The live pre-refresh portfolio query returned 26 open issues and 15 pre-existing
 PR #65 and #66 are the only mainline PRs based on the current main SHA and both have green exact-head software checks. Their physical USB/audio/S3 gates remain NOT-RUN, so green hosted evidence does not make either ready to merge. The 15 pre-existing PRs remain Draft; no formal review submission was present, and none meets its stated acceptance contract. The separate Draft documentation PR created from this refresh will add one to the total open-PR count but does not alter implementation readiness.
 
 This was a documentation-only refresh. No board was connected, reset, streamed or flashed. No issue was closed, no implementation PR was merged, and the earlier portfolio snapshots remain intact.
+
+### Campaign 013 publication update — 2026-12-04 17:43 UTC
+
+After the pre-publication 15-PR audit cut, this refresh opened [PR #67](https://github.com/techrote/USBaudio-ESP32S3/pull/67), a docs-only Draft at head `46b969950e2c0f04341ae59360e035d429256a28` on main `bef949bc632bc190ca7ebac8ba5f17cfa1e069ab`. The live portfolio now has 16 open PRs, all Draft, and none is ready to merge. GitHub reports #67 mergeable/clean, but no exact-head Actions workflow or check-run is attached; it remains Draft. The 15-row inventory above is retained as the audit cut before #67 was created.
