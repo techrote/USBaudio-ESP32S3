@@ -12,16 +12,19 @@
 #include <vector>
 #include "graph.hpp"
 #include "wav.hpp"
+#include "speech.hpp"
+#include "setup.hpp"
+#include <future>
 
 using namespace instrument;
 namespace {
 constexpr unsigned chunk=480, queue_count=4;
 constexpr UINT service_id=1;
 constexpr int ID_ENGINE=101,ID_PATCH=102,ID_MIDI=103,ID_GAIN=104,ID_MOD=105,
- ID_PANIC=106,ID_RECORD=107,ID_STATUS=108,ID_FX=120;
-constexpr int piano_x=18,piano_y=274,key_width=32,key_height=112,key_count=24;
+ ID_PANIC=106,ID_RECORD=107,ID_STATUS=108,ID_TRIM=109,ID_SAVE=110,ID_LOAD=111,ID_SPEECH=112,ID_TEXT=113,ID_VOICE=114,ID_PHONES=115,ID_PITCH=116,ID_FX=120;
+constexpr int piano_x=18,piano_y=384,key_width=32,key_height=112,key_count=24;
 Graph& g=Graph::instance();
-HWND window,engines,patches,midi_list,gain_slider,mod_slider,status,record_button;
+HWND window,engines,patches,midi_list,gain_slider,mod_slider,status,record_button,trim_slider,voice_text,voice_engine,voice_phones,voice_pitch;
 std::array<HWND,fx_count> effects{};
 HWAVEOUT audio=nullptr;
 HMIDIIN midi=nullptr;
@@ -37,7 +40,11 @@ std::vector<int16_t> recorded;
 constexpr size_t record_limit=30u*48000u*2u;
 unsigned late=0, audio_errors=0;
 double max_us=0;
-std::string error,last_record;
+std::string error,last_record,voice_status;
+std::future<VoiceClip> voice_job;
+std::vector<int16_t> voice_pcm;
+size_t voice_pos=0;
+uint64_t voice_serial=0,job_serial=0,job_epoch=0;
 void close_midi();
 void change_midi();
 HWND widget(const char* cls,const char* name,DWORD style,int x,int y,int w,int h,int id){
@@ -58,6 +65,7 @@ void release_keys(){
  InvalidateRect(window,nullptr,FALSE);
 }
 void panic(){
+ ++voice_serial;voice_pcm.clear();voice_pos=0;
  release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,0xb0,120,0);
 }
 void save_record(){
@@ -96,7 +104,15 @@ bool open_audio(){
 }
 bool queue_buffer(Buffer& b){
  auto start=std::chrono::steady_clock::now();
- for(unsigned i=0;i<chunk;i+=96)if(!g.render(epoch,nullptr,b.samples.data()+2*i,96))return false;
+ for(unsigned i=0;i<chunk;i+=96){
+   std::array<int16_t,192> voice{};
+   const int16_t* input=nullptr;
+   if(voice_pos<voice_pcm.size()){
+     auto n=std::min(voice.size(),voice_pcm.size()-voice_pos);
+     std::copy_n(voice_pcm.data()+voice_pos,n,voice.data());voice_pos+=n;input=voice.data();
+   }
+   if(!g.render(epoch,input,b.samples.data()+2*i,96))return false;
+ }
  max_us=std::max(max_us,std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-start).count());
  if(recording&&recorded.size()<record_limit){
    auto count=std::min(b.samples.size(),record_limit-recorded.size());
@@ -107,6 +123,7 @@ bool queue_buffer(Buffer& b){
 }
 void apply_controls(){
  g.gain(epoch,float(SendMessage(gain_slider,TBM_GETPOS,0,0))/100.f);
+ g.trim(epoch,float(SendMessage(trim_slider,TBM_GETPOS,0,0)));
  g.midi(epoch,0xb0,1,uint8_t(SendMessage(mod_slider,TBM_GETPOS,0,0)));
  for(unsigned i=0;i<fx_count;++i){int p=selected(effects[i]);g.effect(epoch,i,p>0,unsigned(std::max(0,p-1)));}
 }
@@ -142,7 +159,26 @@ void change_midi(){
  }
  if(midiInStart(midi)!=MMSYSERR_NOERROR){close_midi();select(midi_list,0);}
 }
+void launch_voice(){
+ if(voice_job.valid()){voice_status="Voice job busy";return;}
+ char txt[96]{};GetWindowTextA(voice_text,txt,sizeof(txt));
+ int v=selected(voice_engine);if(v<0)return;
+ bool phonemes=SendMessage(voice_phones,BM_GETCHECK,0,0)==BST_CHECKED;
+ int cents=int(SendMessage(voice_pitch,TBM_GETPOS,0,0));
+ job_serial=++voice_serial;job_epoch=epoch;voice_status="Generating voice";
+ try {voice_job=std::async(std::launch::async,[v,s=std::string(txt),phonemes,cents](){return make_voice(unsigned(v),s,phonemes,cents);});}
+ catch(...){voice_status="Voice worker launch failed";}
+}
 void service(){
+ if(voice_job.valid()&&voice_job.wait_for(std::chrono::seconds(0))==std::future_status::ready){
+   try{
+     auto clip=voice_job.get();
+     if(job_serial==voice_serial&&job_epoch==epoch){
+       if(clip.error.empty()){voice_pcm=std::move(clip.stereo);voice_pos=0;voice_status="Voice ready";}
+       else voice_status=clip.error;
+     }
+   }catch(...){voice_status="Voice worker failed";}
+ }
  if(audio&&!audio_failed){
    unsigned done=0;for(auto&b:buffers)if(b.h.dwFlags&WHDR_DONE)++done;
    if(done==queue_count)++late;
@@ -154,9 +190,19 @@ void service(){
  auto d=g.diagnostics();char s[300];
  std::snprintf(s,sizeof(s),"%.2f peak | %u voices | %llu pre-FX clips | %.1f us max / 10 ms fill | %u empty queue observations | %u write errors",
  double(d.peak),d.voices,(unsigned long long)d.clipped,max_us,late,audio_errors);
- std::string report=audio_failed?error:s;if(!last_record.empty())report+=" | "+last_record;SetWindowTextA(status,report.c_str());
+ std::string report=audio_failed?error:s;if(!last_record.empty())report+=" | "+last_record;if(!voice_status.empty())report+=" | "+voice_status;SetWindowTextA(status,report.c_str());
 }
 int key_for(WPARAM vk){const char* mapping="ZSXDCVGBHNJMQ2W3ER5T6Y7U";for(int i=0;i<key_count;++i){char c=mapping[i];if(vk==WPARAM(c))return i;}return -1;}
+void save_setup(){
+ Setup s;s.engine=selected(engines);s.patch=selected(patches);s.gain=int(SendMessage(gain_slider,TBM_GETPOS,0,0));s.mod=int(SendMessage(mod_slider,TBM_GETPOS,0,0));s.trim=int(SendMessage(trim_slider,TBM_GETPOS,0,0));for(unsigned i=0;i<fx_count;++i)s.fx[i]=selected(effects[i]);
+ std::ofstream f("instrument-setup.tmp",std::ios::trunc);bool ok=write_setup(f,s);f.close();
+ if(ok&&f&&MoveFileExA("instrument-setup.tmp","instrument-setup.txt",MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))last_record="Saved instrument-setup.txt";else last_record="Setup save failed";
+}
+void load_setup(){
+ std::ifstream f("instrument-setup.txt");Setup s;if(!read_setup(f,s)){last_record="Setup missing or invalid";return;}
+ select(engines,unsigned(s.engine));rebuild_patches();select(patches,unsigned(s.patch));SendMessage(gain_slider,TBM_SETPOS,TRUE,s.gain);SendMessage(mod_slider,TBM_SETPOS,TRUE,s.mod);SendMessage(trim_slider,TBM_SETPOS,TRUE,s.trim);
+ for(unsigned i=0;i<fx_count;++i)select(effects[i],unsigned(s.fx[i]));restart();last_record="Loaded instrument-setup.txt";
+}
 void paint(){
  PAINTSTRUCT ps;HDC dc=BeginPaint(window,&ps);
  for(int i=0;i<key_count;++i){
@@ -182,7 +228,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
    midi_list=widget("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL,18,94,238,280,ID_MIDI);add(midi_list,"None");
    for(UINT i=0;i<midiInGetNumDevs();++i){MIDIINCAPSA caps{};if(midiInGetDevCapsA(i,&caps,sizeof(caps))==MMSYSERR_NOERROR)add(midi_list,caps.szPname);else add(midi_list,"Unavailable input");}
    select(midi_list,0);
-   label("Output gain",270,72,130);label("Modulation CC1",520,72,180);
+   label("Pre-FX gain",270,72,130);label("Modulation CC1",520,72,180);
    gain_slider=widget(TRACKBAR_CLASSA,"",TBS_HORZ|TBS_NOTICKS,270,94,230,33,ID_GAIN);
    mod_slider=widget(TRACKBAR_CLASSA,"",TBS_HORZ|TBS_NOTICKS,520,94,230,33,ID_MOD);
    SendMessage(gain_slider,TBM_SETRANGE,TRUE,MAKELONG(0,100));SendMessage(gain_slider,TBM_SETPOS,TRUE,75);
@@ -192,8 +238,17 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
      add(effects[i],"Off");for(unsigned p=0;p<3;++p)add(effects[i],Graph::effect_preset(i,p));select(effects[i],0);}
    widget("BUTTON","Panic / all sound off",BS_PUSHBUTTON,18,204,190,28,ID_PANIC);
    record_button=widget("BUTTON","Record 30 s",BS_PUSHBUTTON,218,204,160,28,ID_RECORD);
-   label("Play with mouse or QWERTY: Z S X D C V G B H N J M, Q 2 W 3 E R 5 T 6 Y 7 U",18,246,770);
-   status=widget("STATIC","",0,18,400,770,42,ID_STATUS);
+   widget("BUTTON","Save setup",BS_PUSHBUTTON,390,204,100,28,ID_SAVE);widget("BUTTON","Load setup",BS_PUSHBUTTON,500,204,100,28,ID_LOAD);
+   label("Post-FX trim (1–8x)",612,194,180);trim_slider=widget(TRACKBAR_CLASSA,"",TBS_HORZ|TBS_NOTICKS,612,213,170,30,ID_TRIM);
+   SendMessage(trim_slider,TBM_SETRANGE,TRUE,MAKELONG(1,8));SendMessage(trim_slider,TBM_SETPOS,TRUE,1);
+   label("Speech / vocal phrase (max 95 chars, 6 s)",18,250,400);
+   voice_text=widget("EDIT","Machine voice",WS_BORDER|ES_AUTOHSCROLL,18,272,490,25,ID_TEXT);SendMessage(voice_text,EM_SETLIMITTEXT,95,0);
+   voice_engine=widget("COMBOBOX","",CBS_DROPDOWNLIST,520,272,155,100,ID_VOICE);add(voice_engine,"MICROVOX");add(voice_engine,"LPC-SPEAK");select(voice_engine,0);
+   widget("BUTTON","Speak",BS_PUSHBUTTON,684,272,100,25,ID_SPEECH);
+   voice_phones=widget("BUTTON","Phonemes (e.g. AH1 M IY1)",BS_AUTOCHECKBOX,18,307,250,24,ID_PHONES);
+   label("Voice pitch: -12 to +12 semitones",285,302,290);voice_pitch=widget(TRACKBAR_CLASSA,"",TBS_HORZ|TBS_NOTICKS,560,302,222,32,ID_PITCH);SendMessage(voice_pitch,TBM_SETRANGE,TRUE,MAKELONG(-1200,1200));SendMessage(voice_pitch,TBM_SETPOS,TRUE,0);
+   label("Play with mouse or QWERTY: Z S X D C V G B H N J M, Q 2 W 3 E R 5 T 6 Y 7 U",18,354,770);
+   status=widget("STATIC","",0,18,510,770,64,ID_STATUS);
    recorded.reserve(record_limit);restart();SetTimer(h,service_id,5,nullptr);return 0;}
  case WM_COMMAND:{
    int id=LOWORD(w),notification=HIWORD(w);
@@ -203,10 +258,14 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
      else if(id==ID_MIDI)change_midi();
      else if(id>=ID_FX&&id<ID_FX+int(fx_count)){unsigned i=unsigned(id-ID_FX);int p=selected(effects[i]);g.effect(epoch,i,p>0,unsigned(std::max(0,p-1)));}
    }else if(notification==BN_CLICKED&&id==ID_PANIC)panic();
+   else if(notification==BN_CLICKED&&id==ID_SAVE)save_setup();
+   else if(notification==BN_CLICKED&&id==ID_LOAD)load_setup();
+   else if(notification==BN_CLICKED&&id==ID_SPEECH)launch_voice();
    else if(notification==BN_CLICKED&&id==ID_RECORD){if(recording)save_record();else{recorded.clear();recording=true;SetWindowTextA(record_button,"Stop and save WAV");}}
    return 0;}
  case WM_HSCROLL:
    if(HWND(l)==gain_slider)g.gain(epoch,float(SendMessage(gain_slider,TBM_GETPOS,0,0))/100.f);
+   if(HWND(l)==trim_slider)g.trim(epoch,float(SendMessage(trim_slider,TBM_GETPOS,0,0)));
    if(HWND(l)==mod_slider)g.midi(epoch,0xb0,1,uint8_t(SendMessage(mod_slider,TBM_GETPOS,0,0)));
    return 0;
  case MM_MIM_DATA:
@@ -220,7 +279,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
        }else if(kind==0x80||(kind==0x90&&!b)){
          if(midi_notes[a]){midi_notes[a]=false;note_off(a);}
        }else if(kind==0xb0&&(a==120||a==123)){
-         release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,st,a,b);
+         if(a==120)panic();else {release_keys();held.fill(0);midi_notes.fill(false);g.midi(epoch,st,a,b);}
        }else g.midi(epoch,st,a,b);
      }
    }return 0;
@@ -244,10 +303,10 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=HBRUSH(COLOR_WINDOW+1);
  if(!RegisterClassA(&wc))return 1;
  HWND h=CreateWindowA(wc.lpszClassName,"USB Instrument Studio — Native DSP",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
- CW_USEDEFAULT,CW_USEDEFAULT,820,500,nullptr,nullptr,instance,nullptr);
+ CW_USEDEFAULT,CW_USEDEFAULT,820,620,nullptr,nullptr,instance,nullptr);
  if(!h)return 1;ShowWindow(h,show);UpdateWindow(h);
  MSG msg;while(GetMessage(&msg,nullptr,0,0)>0){
-   if(msg.message==WM_KEYDOWN||msg.message==WM_KEYUP){
+   if((msg.message==WM_KEYDOWN||msg.message==WM_KEYUP)&&GetFocus()!=voice_text){
      int k=key_for(msg.wParam);
      if(k>=0&&(msg.message==WM_KEYUP||(!(GetKeyState(VK_CONTROL)&0x8000)&&!(GetKeyState(VK_MENU)&0x8000)))){
        bool down=msg.message==WM_KEYDOWN;if(keys[unsigned(k)]!=down){keys[unsigned(k)]=down;if(down)note_on(48+unsigned(k));else note_off(48+unsigned(k));InvalidateRect(h,nullptr,FALSE);}continue;

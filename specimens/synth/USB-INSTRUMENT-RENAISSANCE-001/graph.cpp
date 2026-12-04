@@ -38,7 +38,7 @@ bool Graph::valid(uint64_t g){if(!running_||g!=epoch_){++stats_.rejected;return 
 bool Graph::start(uint64_t g,int e,unsigned p,uint32_t seed){
  if(!g||g<=epoch_||e<input_only||e>=int(engine_count)||(e>=0&&p>=engines[e].count())||(e==input_only&&p!=0))return false;
  if(running_&&engine_>=0)engines[engine_].panic();
- epoch_=g;engine_=e;running_=true;stats_={};gain_=target_=1;enabled_.fill(false);
+ epoch_=g;engine_=e;running_=true;stats_={};gain_=target_=trim_=trim_target_=1;enabled_.fill(false);
  reset(filter);reset(drive);reset(modulation);reset(delay);
  if(e>=0){engines[e].init(seed);engines[e].preset(p);}
  return true;
@@ -56,6 +56,7 @@ bool Graph::effect(uint64_t g,unsigned s,bool enable,unsigned p){
  enabled_[s]=enable;return true;
 }
 bool Graph::gain(uint64_t g,float x){if(!valid(g)||!std::isfinite(x)||x<0||x>1)return false;target_=x;return true;}
+bool Graph::trim(uint64_t g,float x){if(!valid(g)||!std::isfinite(x)||x<0||x>8)return false;trim_target_=x;return true;}
 bool Graph::render(uint64_t g,const int16_t* in,int16_t* out,unsigned n){
  if(!out||!n||n>max_frames){++stats_.rejected;return false;}
  if(!valid(g)){std::fill_n(out,2*n,int16_t(0));return false;}
@@ -68,7 +69,7 @@ bool Graph::render(uint64_t g,const int16_t* in,int16_t* out,unsigned n){
      gain_+=std::clamp(target_-gain_,-1.f/240.f,1.f/240.f);
      for(unsigned ch=0;ch<2;++ch){
        unsigned j=2*i+ch;float x=in?float(in[j])/32768.f:0;
-       if(engine_>=0)x+=synth_[j]*(in?.5f:1.f);
+       if(engine_>=0)x+=synth_[j];
        x*=gain_;
        if(!std::isfinite(x)){++stats_.nonfinite;x=0;}
        if(x>32767.f/32768.f||x< -1.f)++stats_.clipped;
@@ -80,6 +81,16 @@ bool Graph::render(uint64_t g,const int16_t* in,int16_t* out,unsigned n){
  if(enabled_[1])drive.process(out,out,n);
  if(enabled_[2])modulation.process(out,out,n);
  if(enabled_[3])delay.process(out,out,n);
+ if(trim_!=1||trim_target_!=1){
+   for(unsigned i=0;i<n;++i){
+     trim_+=std::clamp(trim_target_-trim_,-7.f/240.f,7.f/240.f);
+     for(unsigned ch=0;ch<2;++ch){
+       unsigned j=2*i+ch;float x=float(out[j])*trim_;
+       if(x>32767||x< -32768)++stats_.post_clipped;
+       out[j]=int16_t(std::lround(std::clamp(x,-32768.f,32767.f)));
+     }
+   }
+ }
  for(unsigned j=0;j<2*n;++j)stats_.peak=std::max(stats_.peak,std::abs(float(out[j])/32768.f));
  stats_.frames+=n;stats_.voices=engine_>=0?engines[engine_].voices():0;return true;
 }

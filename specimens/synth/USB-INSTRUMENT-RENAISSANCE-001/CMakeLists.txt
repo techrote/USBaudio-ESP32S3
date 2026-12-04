@@ -21,9 +21,12 @@ foreach(engine IN LISTS engines)
   endif()
   math(EXPR index "${index}+1")
 endforeach()
-add_library(instrument STATIC graph.cpp
+find_package(Threads REQUIRED)
+add_library(instrument STATIC graph.cpp speech.cpp speech-donor/microvox.c speech-donor/lpc_speak.c speech-donor/tts_frontend.c
   $<TARGET_OBJECTS:donor0> $<TARGET_OBJECTS:donor1> $<TARGET_OBJECTS:donor2>
   $<TARGET_OBJECTS:donor3> $<TARGET_OBJECTS:donor4> $<TARGET_OBJECTS:donor5>)
+target_include_directories(instrument PRIVATE speech-donor)
+target_link_libraries(instrument PUBLIC Threads::Threads)
 if(NOT MSVC)
   target_compile_options(instrument PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
   target_link_libraries(instrument PUBLIC m)

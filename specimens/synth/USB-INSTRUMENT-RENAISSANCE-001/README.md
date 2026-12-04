@@ -22,19 +22,21 @@ locks or file I/O in render. 48/96/192-frame blocks at 48 kHz; generation
 fencing rejects stale MIDI and rendering. MIDI channel 1, Note On/Off,
 velocity-zero, CC and panic. Donor CC support differs by engine. CC1,
 CC7, CC64, CC71 and CC74 are sent unchanged; unsupported controls may be
-ignored by donors. FX preset changes and instrument changes are not claimed
-click-free. Gain ramp is 240 samples for full-scale change; clip counter
-covers pre-FX mix only, and FX retain their own internal limits.
+ignored by donors. FX preset changes and instrument changes are not claimed click-free.
+Independent pre-FX gain and 0–8x post-FX trim have bounded per-frame ramps.
+Separate pre/post clip counters do not replace donor internal limiter diagnostics.
+Native speech is added at the input of the graph (additive mix, no automatic
+synth attenuation); use the gain controls for headroom.
 
 All synth and four effect states are resident; this is a deliberate desktop
 comparison, not a claim that the aggregate fits S3 SRAM. Target selection
 must eliminate unused engines and measure state, stack and deadline cost
 before selecting any embedded graph. No USB descriptors, firmware,
 transport or speech-worker source changed. No new USB PID assigned.
-No remote compute or radio required. Speech, FX-09/10/11, live input,
-full routing, preset-file persistence and hardware-control mode are
-deferred, not simulated. Source rights follow the existing repository
-donors; no additional third-party DSP copied.
+No remote compute or radio required. FX-09/10/11, live input, arbitrary routing, NEUROVOX, POLYGLOT and hardware-control mode are deferred, not simulated. Save/Load setup persists a validated versioned local instrument/patch/gain/modulation/trim/FX file (explicit replacement of instrument-setup.txt). Speech text is not persisted. Source rights follow the existing repository donors; no additional third-party DSP copied.
+
+## Vocal component
+MICROVOX and LPC-SPEAK are original procedural/predictive implementations consumed from the immutable PR #30 head 9cd0da547a74dfa92235605954a102ef903cb6e7, with the original frontend, by exact Git blob copy. See speech-donor/PROVENANCE.md. UI submits at most one asynchronous generation job, text or phoneme input capped at 95 chars and six seconds, pitch +/- 1200 cents; the worker returns bounded PCM and the audio-service owner mixes only matching generation/serial results. Panic/restart discard obsolete results. No synchronous TTS in the block renderer. The two engines remain independent; human intelligibility and target resource/deadline behavior are not qualified.
 
 ## Build and evaluate
 
@@ -65,15 +67,13 @@ Each synth patch is compared against its direct donor rendering, with exact
 dry PCM comparison and 48/192-frame partition identity required.
 Benchmark reports 512-block distributions for six engines, 1/2/4 ms
 blocks, requested 1/4/8 notes and dry versus four-effect chain. It includes
-conversion and graph diagnostics but not OS audio I/O. Audition produces
-original short chord performances, dry and two-effect variants.
+conversion and graph diagnostics but not OS audio I/O. Audition produces original short chord performances, dry and two-effect variants with explicit 4x post-trim, and eight text/phoneme/pitch voice WAV files. Tests include voice generation bounds, determinism, pitch contrast, invalid input, graph input and setup roundtrip.
 
 ## Evidence boundary
 
 At source publication the new graph is IMPLEMENTED / NOT-RUN until an
 actual build and test receipt exists. Historical donor qualification is
-not this integration's qualification. Windows listening, device MIDI/UAC,
-speech and S3 target build/timing remain NOT-RUN. Do not install or flash
+not this integration's qualification. Windows interactive listening, device MIDI/UAC, human speech intelligibility and S3 target build/timing remain NOT-RUN. Do not install or flash
 firmware, alter eFuses, access serial ports, merge or change existing
 physical assignments. The existing evaluator #42 remains untouched.
 

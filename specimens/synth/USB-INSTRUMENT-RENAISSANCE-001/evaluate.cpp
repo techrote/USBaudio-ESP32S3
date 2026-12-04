@@ -1,5 +1,8 @@
 #include "graph.hpp"
 #include "wav.hpp"
+#include "speech.hpp"
+#include "setup.hpp"
+#include <sstream>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -84,6 +87,27 @@ int tests(){
  }
  check(!g.render(epoch,in.data(),out.data(),193),"oversized block denied");
  check(!g.gain(epoch,NAN),"nonfinite gain denied");
+ check(open(input_only,0)&&g.trim(epoch,2),"post trim setup");
+ in.fill(1000);g.render(epoch,in.data(),out.data(),192);g.render(epoch,in.data(),out.data(),192);
+ check(std::all_of(out.begin(),out.end(),[](auto x){return x==2000;}),"settled post trim");
+ in.fill(30000);g.render(epoch,in.data(),out.data(),192);
+ check(g.diagnostics().post_clipped==384,"post trim clipping accounted");
+ check(!g.trim(epoch,NAN)&&!g.trim(epoch,9),"invalid trim rejected");
+ Setup s;s.engine=2;s.patch=1;s.gain=60;s.mod=90;s.trim=3;s.fx={1,0,2,3};
+ std::stringstream ss;Setup read;check(write_setup(ss,s)&&read_setup(ss,read)&&read.engine==s.engine&&read.patch==s.patch&&read.gain==s.gain&&read.mod==s.mod&&read.trim==s.trim&&read.fx==s.fx,"setup roundtrip");
+ std::istringstream malformed("USB-INSTRUMENT-PATCH-1 2 1 60 90 99 1 0 2 3");
+ check(!read_setup(malformed,read)&&read.trim==3,"invalid setup does not mutate");
+ for(unsigned v=0;v<2;++v){
+   auto a=make_voice(v,"AH1 M IY1",true,0),b=make_voice(v,"AH1 M IY1",true,0),c=make_voice(v,"AH1 M IY1",true,700),d=make_voice(v,"Machine voice",false,0);
+   check(a.error.empty()&&!a.stereo.empty()&&a.stereo.size()<=speech_max_frames*2,"voice bounded valid");
+   check(a.stereo==b.stereo,"voice deterministic");
+   check(c.error.empty()&&a.stereo!=c.stereo,"voice pitch changes output");
+   check(d.error.empty()&&std::any_of(d.stereo.begin(),d.stereo.end(),[](auto x){return x!=0;}),"voice text non-silent");
+   check(!make_voice(v,"INVALID",true,0).error.empty(),"invalid phoneme refused");
+   check(!make_voice(v,std::string(96,'A'),false,0).error.empty(),"overlength text refused");
+   check(open(input_only,0)&&g.effect(epoch,0,true,1),"voice FX setup");
+   check(a.stereo.size()>=384&&g.render(epoch,a.stereo.data(),out.data(),192),"voice real graph input");
+ }
  std::cout<<"checks="<<checks<<" failures="<<failures<<" native_presets="<<presets<<" resident_state_bytes="<<g.resident_state_bytes()<<" physical=NOT-RUN target_timing=NOT-RUN\n";
  return failures?1:0;
 }
@@ -112,7 +136,7 @@ int audition(const std::string& folder){
  std::filesystem::create_directories(folder);Block out{};
  for(unsigned e=0;e<engine_count;++e)for(unsigned p=0;p<Graph::info(e).presets;++p)for(bool wet:{false,true}){
    if(!open(int(e),p))return 1;
-   if(wet){g.effect(epoch,0,true,p%3);g.effect(epoch,3,true,p%3);}
+   if(wet){g.effect(epoch,0,true,p%3);g.effect(epoch,3,true,p%3);g.trim(epoch,4); }
    std::vector<int16_t> pcm;pcm.reserve(6*48000*2);
    constexpr unsigned chord[3][3]={{48,55,63},{51,58,65},{53,60,67}};
    for(unsigned k=0;k<1500;++k){
@@ -123,8 +147,15 @@ int audition(const std::string& folder){
    }
    auto path=(std::filesystem::path(folder)/(std::to_string(e)+"-"+std::to_string(p)+(wet?"-wet.wav":"-dry.wav"))).string();
    if(!write_wav(path,pcm))return 1;
-   auto d=g.diagnostics();std::cout<<path<<" "<<Graph::preset_name(e,p)<<" peak="<<d.peak<<" clips="<<d.clipped<<" nonfinite="<<d.nonfinite<<'\n';
+   auto d=g.diagnostics();std::cout<<path<<" "<<Graph::preset_name(e,p)<<" peak="<<d.peak<<" clips="<<d.clipped<<" post_clips="<<d.post_clipped<<" nonfinite="<<d.nonfinite<<'\n';
    if(d.nonfinite||d.peak==0)return 1;
+ }
+ for(unsigned v=0;v<2;++v)for(bool phones:{false,true})for(int cents:{0,700}){
+   auto clip=make_voice(v,phones?"AH1 M IY1 OW1":"Machine voice",phones,cents);
+   if(!clip.error.empty())return 1;
+   auto path=(std::filesystem::path(folder)/("voice-"+std::to_string(v)+(phones?"-phones-":"-text-")+std::to_string(cents)+".wav")).string();
+   if(!write_wav(path,clip.stereo))return 1;
+   std::cout<<path<<" native voice frames="<<clip.stereo.size()/2<<"\\n";
  }
  return 0;
 }

@@ -62,7 +62,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force instrument-delivery | Out-Null
           git rev-parse HEAD | Set-Content instrument-delivery/source.txt
-          git status --porcelain --untracked-files=no | Set-Content instrument-delivery/tracked-status.txt
+          (git status --porcelain --untracked-files=no | Out-String) | Set-Content instrument-delivery/tracked-status.txt
           gcc --version | Set-Content instrument-delivery/compiler.txt
           & ./build-instrument/instrument-evaluate.exe test | Tee-Object instrument-delivery/tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
