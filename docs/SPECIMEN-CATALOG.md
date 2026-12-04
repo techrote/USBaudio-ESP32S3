@@ -13,6 +13,7 @@ The [lane map](EXPERIMENTAL-LANES.md#lane-map-and-initial-population) lists 48 p
 | SYN-03A / Modal Glass | SYN-03 damped modal objects | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 64 grouped + 3 internal-state checks; matched AoS/SoA comparison | NOT-RUN | [Specimen](../specimens/synth/SYN-03A-modal-glass/), [qualification](synth/QUALIFICATION.md) |
 | SYN-03B / String Field | SYN-03 passive physical strings | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 57 grouped checks; fractional/integer tuning control, decay and retrigger bounds | NOT-RUN | [Specimen](../specimens/synth/SYN-03B-string-field/), [qualification](synth/QUALIFICATION.md) |
 | SYN-04A / Seed Choir | SYN-04 stochastic/generative population | [PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26) | S3; same independently built profiles | UAC + MIDI PASS at `7da4c083`; exact receipts linked | 62 grouped checks; seed/event-cap oracle, long-run/retrigger bounds | NOT-RUN | [Specimen](../specimens/synth/SYN-04A-seed-choir/), [qualification](synth/QUALIFICATION.md) |
+| WLD-01 / WLD-HOST-001 | WILD-CARD / nonlinear feedback audio instrument | [Issue #12](https://github.com/techrote/USBaudio-ESP32S3/issues/12) | Host-only Python batch renderer; no USB profile | Python 3.13 host execution; no firmware build | Deterministic WAV, matched linear A/B, tail probe and unittest witness PASS | NOT-RUN | [Specimen](../specimens/wildcard/WLD-01-nonlinear-feedback/README.md), [RAG](rag/WLD-01-NONLINEAR-FEEDBACK.md); Draft/HOLD |
 
 The original programme-creation count above is historical. This campaign adds
 six independently implemented instrument candidates, each with separate UAC-only
@@ -20,7 +21,9 @@ and MIDI builds. These are six instruments, not twelve distinct synthesis
 specimens. Exact final source/CI/artifact identities are maintained in the
 [synthesis qualification](synth/QUALIFICATION.md). **Zero synthesis specimens are
 physically USB-qualified.** The pre-existing DSP research row is retained without
-rewriting its historical evidence. Keep failed, superseded and inconclusive
+rewriting its historical evidence. WLD-01 is a host-only renderer, not an additional
+USB instrument. Implemented research specimens remain Draft/HOLD unless their
+specific physical and owner-acceptance gates have passed. Keep failed, superseded and inconclusive
 candidates discoverable. Do not count a plan, issue, simulation or untested
 source as an owner-qualified specimen. See [delivery contract](SPECIMEN-CONTRACT.md)
 for status semantics.

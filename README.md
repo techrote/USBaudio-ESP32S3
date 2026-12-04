@@ -2,9 +2,12 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Status: research and implementation candidates, Draft/HOLD. Six independent
-USB instrument projects have native synthesis and target-build evidence;
-physical USB operation remains NOT-RUN.**
+**Status: research and implementation candidates.** The cumulative synth/FX source
+candidate provides six independent synthesizers and six effects with native and
+target-build evidence; their physical USB qualification remains NOT-RUN.
+Separate transport experiments have been physically exercised in open Draft/HOLD
+PRs. See the dated [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md)
+and [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
 
 ## First instrument collection
 
@@ -18,6 +21,7 @@ experimental standard-MIDI build profiles, and independent numerical review.
 - [Audition, build and performance guide](docs/synth/README.md)
 - [Qualification and limitations](docs/synth/QUALIFICATION.md)
 - [Draft/HOLD PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26)
+- [Six independent effects](docs/rag/FX-POPULATION-001.md) and [cumulative source PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
 
 No connected board was accessed for the synthesis campaign. Build results and
 offline audio do not establish Windows admission or sustainable target polyphony.
@@ -31,6 +35,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Experimental development lanes](docs/EXPERIMENTAL-LANES.md): 12 independent lanes, 48 candidate briefs; implementation agenda, not completed work.
 - [Specimen delivery and comparison contract](docs/SPECIMEN-CONTRACT.md): independent builds, useful behavior, qualification and evidence.
 - [Specimen catalogue](docs/SPECIMEN-CATALOG.md): actual implementation and qualification tracking.
+- [PR completion and mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md): point-in-time status, dependency order, and merge acceptance gates for open work.
 - [Agent instructions](AGENTS.md): parallel work, non-prescriptive architecture and Draft/HOLD delivery.
 
 ## Scope
