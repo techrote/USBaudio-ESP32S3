@@ -13,9 +13,12 @@ status: convergence-draft-hold
 |---|---|---|
 | [ESP32 empirical baseline](ESP32-EMPIRICAL-BASELINE.md) | Scalar DSP, numeric precision, PSRAM, CYD rendering, audio scheduling, radio latency/goodput, PCM, SDR, temperature | Published physical/host/build evidence from Diviner; not independently replayed by this synthesis |
 | [USB audio/DSP research](USB-AUDIO-DSP-RESEARCH.md) | Native USB-OTG, UAC2, Windows/DAW, descriptor topology, clocking, FX, synthesis, distributed bridges, computational and physical test matrices | Upstream documentation, arithmetic and proposed research; no locally demonstrated UAC capability yet |
+| [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |
 | [S3 acceleration](S3-ACCELERATION-001.md) | Explicit ESP-DSP paths and numerical kernels | Build and host evidence; physical NOT-RUN |
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
+| [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
+| [TTS-FOUNDRY-002 qualification](../tts/QUALIFICATION.md) | MICROVOX and LPC-SPEAK deterministic speech renderers, CDC control, UAC2 capture, host corpus and pinned no-PSRAM builds | Corrective source uses provisional 80C1/80C2; exact-head software/build and compiled descriptor receipts pending; prior 80B1/80B2 binaries collide with synth MIDI IDs; physical UAC/CDC, continuity, timing, reconnect and audition NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)

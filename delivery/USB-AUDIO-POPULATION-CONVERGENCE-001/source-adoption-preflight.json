@@ -1,0 +1,54 @@
+{
+  "classification": "Author source-path and shared-document reconciliation preflight; no merged tree or new firmware qualification",
+  "base": "768c0af7e81d6bbd490b41e8b4c214626e1087ec",
+  "synth": "31fe3e363f74536eadfc3a37e0c258432a4447b0",
+  "fx": "4ea56d24711af23c35d9e064c6f7fa0971b1a235",
+  "delivery": "c1cffea2edd7d76ed24f53c69a5f51837bd3ba42",
+  "changed_path_counts": {
+    "synth": 144,
+    "fx": 198,
+    "delivery": 2,
+    "union": 342
+  },
+  "overlap": [
+    "docs/SPECIMEN-CATALOG.md",
+    "docs/rag/README.md"
+  ],
+  "windows_casefold_collision_count": 0,
+  "file_directory_collision_count": 0,
+  "docs": [
+    {
+      "path": "docs/SPECIMEN-CATALOG.md",
+      "base_blob": "ba0d7b28e1035e9118f9e86e764cd3d2245b64ad",
+      "synth_blob": "e5615d5de85abe7fc544861ce1faf4cc8b487e8b",
+      "fx_blob": "2b68d3ed611c5b3e251c58b8ea55819387a1879f"
+    },
+    {
+      "path": "docs/rag/README.md",
+      "base_blob": "57ccbfbbb783171c0e39fd1f081093d32955164d",
+      "synth_blob": "453201ab67b3b204b4369dc712506d284dca57f3",
+      "fx_blob": "09b79ac1f94f326dcad1b2aa43b80e785d376b67"
+    }
+  ],
+  "rag_insertions": {
+    "synth": {
+      "index": 18,
+      "line": "| [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |"
+    },
+    "fx": {
+      "index": 15,
+      "line": "| [USB effects population](FX-POPULATION-001.md) | Six independent DSP engines, matched comparisons, numerical and build evidence | Native/offline and compiled; physical USB NOT-RUN |"
+    }
+  },
+  "checks": {
+    "fx_catalogue_exact_base_prefix": true,
+    "synth_rows": 6,
+    "fx_rows": 6,
+    "dsp_rows": 1,
+    "rag_base_lines_preserved": true,
+    "rag_rows_added": 2,
+    "physical_population": "NOT-RUN"
+  },
+  "owner_gate": "Explicit authorization of separate source convergence; then construct cumulative exact tree and verify both lane source inputs, applicable required CI, independent review; no promotion authority inferred.",
+  "artifact_gate": "Independent review pending on #37. Existing owner ZIP hash verified locally; relative maximum 138 characters, extracted total 380132601 bytes. No Windows execution."
+}

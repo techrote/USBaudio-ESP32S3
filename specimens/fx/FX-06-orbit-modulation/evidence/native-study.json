@@ -1,0 +1,10 @@
+{
+"specimen":"FX-06","scope":"HOST-REPRODUCED; no S3 timing inferred",
+"compiler":"14.2.0",
+"response_method":"480.5-frame constant delay, stereo sine amplitude 12000 PCM, analytic continuous sine oracle, first 1000 frames excluded",
+"quality_warning":"linear and cubic outputs are different quality; cost/accuracy tradeoff, not an equal-quality acceleration claim",
+"responses":[{"interpolation":"linear","frequency_hz":1000,"rms_error_pcm":18.07934293,"maximum_error_pcm":25.42336484,"signal_to_error_db":53.42951343,"gain":0.9978695127},{"interpolation":"cubic","frequency_hz":1000,"rms_error_pcm":0.3364251287,"maximum_error_pcm":0.63534764,"signal_to_error_db":88.03539774,"gain":0.9999819596},{"interpolation":"linear","frequency_hz":6000,"rms_error_pcm":645.5716378,"maximum_error_pcm":843.5543902,"signal_to_error_db":22.37443612,"gain":0.9239186547},{"interpolation":"cubic","frequency_hz":6000,"rms_error_pcm":71.72571744,"maximum_error_pcm":93.55439017,"signal_to_error_db":41.45982694,"gain":0.9915471146},{"interpolation":"linear","frequency_hz":12000,"rms_error_pcm":2485.281374,"maximum_error_pcm":2485.281374,"signal_to_error_db":10.66581366,"gain":0.7071067812},{"interpolation":"cubic","frequency_hz":12000,"rms_error_pcm":985.2813742,"maximum_error_pcm":985.2813744,"signal_to_error_db":18.70211951,"gain":0.8838834765}],
+"timing_workload":"48000 frames, five trials, default three-voice modulated stereo chorus, seeded noise 0x5fabac41, persistent state, 64-frame calls",
+"timing":[{"interpolation":"linear","unit":"native_host_ns_per_64_stereo_frames","blocks":3750,"median":3085,"p95":3194,"maximum":57415},{"interpolation":"cubic","unit":"native_host_ns_per_64_stereo_frames","blocks":3750,"median":4096,"p95":4206,"maximum":44656}],
+"cubic_improves_three_test_frequencies":true,"history_bytes":16384,"sine_table_bytes":1028,"physical":"NOT-RUN","checksum":-21109800
+}
