@@ -11,7 +11,7 @@ This is a staged, executable source successor, not a universal firmware graph or
 | NEUROVOX | 80B3 | 80C3 | 15316805976 |
 | POLYGLOT | 80B4 | 80C4 | 15316641474 |
 
-VID 303A retained from the existing development firmware. These are repository-local provisional lab reservations only, NOT an external vendor allocation or permission to ship. Known other source allocations: TRN-01 8001, SYN-PHY 8051; retained compiled synth 80A1–A6 and 80B1–B6, FX 80F5–FA. #38 handoff posted. Broader USB ecosystem identity rights and on-wire enumeration remain unqualified.
+VID 303A retained from the existing development firmware. These are repository-local provisional lab reservations only, NOT an external vendor allocation or permission to ship. Known other source allocations: TRN-01 8001, SYN-PHY 8051; retained compiled synth 80A1–A6 and 80B1–B6; FX-05 through FX-12 reserve 80F5–FC, including the in-progress FX-11 and FX-12 candidates. #38 handoff posted. Broader USB ecosystem identity rights and on-wire enumeration remain unqualified.
 
 ## Reproduction
 

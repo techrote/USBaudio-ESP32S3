@@ -1,0 +1,126 @@
+name: FX-12 stereo gate
+on:
+  pull_request:
+    paths:
+      - 'specimens/fx/FX-12-stereo-noise-gate/**'
+      - 'tools/fx12_stereo_gate/**'
+      - 'tools/fx_population/audit_linkage.py'
+      - 'tools/fx_population/hal_mocks/**'
+      - 'delivery/TTS-USB-IDENTITY-SUCCESSOR-001/identity.py'
+      - 'delivery/TTS-USB-IDENTITY-SUCCESSOR-001/README.md'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - 'docs/rag/FX12-STEREO-NOISE-GATE.md'
+      - 'docs/rag/README.md'
+      - '.github/workflows/fx12-stereo-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fx12-gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gcc-o2, compiler: g++-14, flags: '-O2'}
+          - {name: clang-o3, compiler: clang++-18, flags: '-O3'}
+          - {name: clang-sanitizers, compiler: clang++-18, flags: '-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer'}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install compiler when absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v '${{ matrix.compiler }}' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y g++-14 clang-18
+          fi
+      - name: Run deterministic native tests
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          python3 tools/fx12_stereo_gate/run_native.py \
+            --compiler '${{ matrix.compiler }}' \
+            --flags='${{ matrix.flags }}' \
+            --out 'evidence/${{ matrix.name }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: fx12-native-${{ matrix.name }}
+          path: evidence/${{ matrix.name }}/
+          retention-days: 90
+
+  target:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build pinned ESP32-S3 firmware and retain build evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD | tee evidence/source.txt
+          git -C "$IDF_PATH" rev-parse HEAD | tee evidence/idf.txt
+          test "$(cat evidence/idf.txt)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          source "$IDF_PATH/export.sh"
+          xtensa-esp32s3-elf-g++ --version | tee evidence/compiler.txt
+          python -m pip install pyelftools==0.32
+          SPEC=specimens/fx/FX-12-stereo-noise-gate/firmware
+          idf.py -C "$SPEC" set-target esp32s3
+          idf.py -C "$SPEC" -DFX_DEFAULT_PRESET=0 build 2>&1 | tee evidence/build.log
+          git diff --exit-code HEAD --
+          idf.py -C "$SPEC" size | tee evidence/size.txt
+          cp "$SPEC/build/fx12_uac.bin" "$SPEC/build/fx12_uac.elf" "$SPEC/build/fx12_uac.map" evidence/
+          cp "$SPEC/build/bootloader/bootloader.bin" "$SPEC/build/partition_table/partition-table.bin" evidence/
+          cp "$SPEC/sdkconfig" "$SPEC/dependencies.lock" evidence/
+          xtensa-esp32s3-elf-objdump -d -C "$SPEC/build/fx12_uac.elf" > evidence/disassembly.txt
+          find "$SPEC/managed_components" -maxdepth 2 -name '.component_hash' \
+            -exec sh -c 'for f do echo "$f"; cat "$f"; done' sh {} + > evidence/component-hashes.txt
+      - name: Audit compiled USB descriptors and lifecycle hook linkage
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$IDF_PATH/export.sh"
+          python -c 'from elftools.elf.elffile import ELFFile; print("pyelftools import PASS")'
+          SPEC=specimens/fx/FX-12-stereo-noise-gate/firmware
+          python tools/fx12_stereo_gate/audit_target.py \
+            --elf "$SPEC/build/fx12_uac.elf" \
+            --app "$SPEC/build/fx12_uac.bin" \
+            --sdkconfig "$SPEC/sdkconfig" \
+            --lock "$SPEC/dependencies.lock" \
+            --out evidence/target-audit.json \
+            --source "$(cat evidence/source.txt)" \
+            --idf "$(cat evidence/idf.txt)" \
+            --compiler "$(head -n 1 evidence/compiler.txt)"
+          python tools/fx_population/audit_linkage.py evidence/disassembly.txt --out evidence/linkage-audit.json
+      - name: Hash artifacts retained from the target build
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d evidence ]]; then
+            (cd evidence && find . -maxdepth 1 -type f \
+              \( -name '*.bin' -o -name '*.elf' \) -print0 | xargs -0 -r sha256sum > SHA256SUMS)
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: fx12-esp32s3-target
+          path: evidence/
+          retention-days: 90
