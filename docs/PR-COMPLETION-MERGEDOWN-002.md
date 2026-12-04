@@ -104,6 +104,38 @@ Head SHAs are abbreviated to 8 characters for navigation; refresh them before ev
 
 PR dependencies must be interpreted with the current base SHA, not just branch names. Principal relationships are: #23 → #28 transport consumption; #26 + #27 + #37 → #38 source/delivery convergence; #30 → #35/#36; #42 → #43; #14 → #15/#49 → later #16–19. #38 is not presumed to replace #37's frozen package. The cluster M0–M5 sequence is an issue dependency, not a mandatory shared runtime.
 
+## Current refresh addendum — after PR #52 publication
+
+This addendum supersedes the affected PR head, mergeability and check fields in the initial 2026-12-04 snapshot above. PR #52 merged the completion epic to `main` at [`d1f05dfcb1916de93f64be56880025983da0b58a`](https://github.com/techrote/USBaudio-ESP32S3/commit/d1f05dfcb1916de93f64be56880025983da0b58a). The issue count remains **26 open**. There are **16 open PRs, all Draft**. At **2026-12-04 03:19:55 UTC**, GitHub's mergeability query reported **7 non-mergeable**. This API value is transient; refresh it before acting. GitHub returned no submitted reviews or inline review threads for these 16 PRs at this check. Conversation history still needs to be read when promoting.
+
+The #47 and #49 branches now include ordinary merge commits from the new main. Their mainline refreshes and all exact-head workflows passed. Physical gates remain **NOT-RUN**, so both PRs remain Draft/HOLD. The new checks supersede their older exact-head check references above. Branches not refreshed below should be treated as needing mainline integration before promotion.
+
+| PR | Current head | Target | API mergeable | Current exact-head checks / next action |
+|---:|---|---|:---:|---|
+| #23 | `d9384645` | `main` (`d1f05dfc`) | no | 3 prior head workflows passed; sync and rerun after main update, then complete listed physical gates. |
+| #28 | `12741dfa` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; reconcile #23 transport and source-continuity evidence. |
+| #26 | `31fe3e36` | `main` (`d1f05dfc`) | no | no exact-head workflow returned; decide donor/promotion role and refresh before checks. |
+| #27 | `4ea56d24` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; choose donor/promotion role and refresh before checks. |
+| #30 | `56f01b9a` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; resolve TTS base and physical scope. |
+| #35 | `2000f420` | `tts/tts-foundry-001` | yes | 2 head workflows passed; remains stacked and requires the #30 base decision. |
+| #36 | `0ef7203a` | `tts/tts-foundry-001` | yes | 2 head workflows passed; remains stacked and needs current upload/commissioning review. |
+| #37 | `ddcbcdc7` | `main` (`d1f05dfc`) | yes | no exact-head workflow returned; revalidate the delivery archive and owner audition. |
+| #38 | `25411c1a` | `main` (`d1f05dfc`) | no | 4 prior head workflows passed; refresh the cumulative tree and choose the source integration path. |
+| #40 | `f57f61dd` | `main` (`d1f05dfc`) | yes | 1 prior head workflow passed; complete owner audition/target scope. |
+| #42 | `09cd5084` | `delivery/joint-recovered-002-windows` | yes | 1 head workflow passed; delivery evidence only, not physical UAC acceptance. |
+| #43 | `6e5ed2c7` | `delivery/joint-conditioned-003` | yes | no exact-head workflow returned; integrate the tested serial-deadline fix and validate the current assets. |
+| #44 | `ddbe645b` | `main` (`d1f05dfc`) | no | 2 prior head workflows passed; resolve reported PID collision and refresh. |
+| #46 | `2ac966ee` | `main` (`d1f05dfc`) | yes | 2 prior head workflows passed; complete target timing/memory/continuity gates. |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `5c181aac` | `main` (`d1f05dfc`) | yes | [CMP-01 47256585596](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585596), [RAG 47256585613](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585613), [WLD-01 47256585673](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256585673) passed. Physical CDC qualification remains NOT-RUN. |
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `66ab0a88` | `main` (`d1f05dfc`) | yes | [CLU-05 47256584369](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584369), [WLD-01 47256584303](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584303), [RAG 47256584551](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47256584551) passed. Physical RPC/power/recovery gates remain NOT-RUN. |
+
+### Refreshed implementation evidence
+
+- **#47 CMP-01:** Merge head `5c181aac669363339533e81e21bcc5fc6b0bbf3c` has parents `e3c3ca50e8a143a98386fe0340ef650ced505304` and main `d1f05dfcb1916de93f64be56880025983da0b58a`. Local 17/17 Python checks and a clean ESP-IDF 5.5.6 target build passed; native C was unavailable locally, while exact-head hosted C conformance passed. Windows `core.autocrlf` changed the local raw-byte source digest, so the prior tracked firmware receipt/artifacts were retained. Physical USB CDC enumeration, traffic, recovery and target-versus-host performance remain NOT-RUN. Hosted bundle hashes and the full disposition are on [PR #47](https://github.com/techrote/USBaudio-ESP32S3/pull/47).
+- **#49 CLU-05:** Merge head `66ab0a88ea5e517fbd37c97e2d686fbc000ae1ce` has parents `a69391e953a76a5c260fd04e20a230eecb992ee0` and main `d1f05dfcb1916de93f64be56880025983da0b58a`. Local GCC 13.3 ASan/UBSan protocol tests and ESP-IDF 5.5.6 host/worker target builds passed. Exact-head hosted native, host/worker firmware, RAG and WLD-01 jobs passed. Physical USB host/worker enumeration, power admission, RPC, disconnect recovery and runtime measurements remain NOT-RUN. Hosted bundle hashes and full image identities are on [PR #49](https://github.com/techrote/USBaudio-ESP32S3/pull/49).
+
+These branch refreshes close base-integration and hosted-software checks only. They do not qualify the USB hardware path or make either implementation merge-ready.
+
 ## Completion order
 
 1. **Keep the inventory current.** Update this snapshot only through an append-only campaign record below; do not silently rewrite historical decisions.
