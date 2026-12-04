@@ -1,16 +1,28 @@
 ---
 id: RAG-USB-UAC-001-TRN-01
-version: 1.0.0
-date: 2026-11-29
+version: 1.1.0
+date: 2026-12-04
 status: draft-hold
 source_repository: https://github.com/techrote/USBaudio-ESP32S3
-source_commit: 2a6e82d650f3a192ec5a9a671f494b4a12b23b9a (firmware image source)
+source_commit: f845fa491a7075d48af174342f74ee83e3cc29f0 (hosted matched-profile footprint build)
+physical_firmware_source_commit: 2a6e82d650f3a192ec5a9a671f494b4a12b23b9a
 latest_host_utility_commits: c5d6071ed4994c7e90e1c8ea768593dee7b91bef, 7dc1783e009c0fca0dd3f2adb3d22041092478f7
 predecessor_source_commit: 8bf823d8479631e30f43f8282ef289e06f68f7cf
 candidate: TRN-01
 ---
 
 # USB-UAC-001 — TRN-01 initial stereo specimen
+
+## USB-UAC-TRN01-PERF-REPORTS-001 — HOST-REPRODUCED STATIC BUILD / PHYSICAL NOT-RUN
+
+The three matched diagnostic profiles were built on 2026-12-04 from firmware source commit `f845fa491a7075d48af174342f74ee83e3cc29f0` with ESP-IDF v5.5.6 commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`. [Hosted qualification run 47235770053](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47235770053) passed all nine pinned ESP-IDF profile builds and ELF descriptor checks, the Windows evaluator build/offline self-check, native audio-core tests, and the nine-case static footprint comparator. The exact comparison and oracle receipt are retained as [`perf-report4-static-footprint-47235770053.json`](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/perf-report4-static-footprint-47235770053.json) and [`perf-report4-static-footprint-tests-47235770053.json`](../../specimens/usb-transport/TRN-01-espressif-uac/evidence/perf-report4-static-footprint-tests-47235770053.json).
+
+| Matched profile step | App image delta | ESP-IDF Flash Code | Flash read-only data | DIRAM BSS | IRAM delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Report 3 vs telemetry-disabled control | +1,152 B | +1,096 B | +64 B | +72 B | 0 B |
+| Report 4 vs Report 3 | +816 B | +784 B | +32 B | +104 B | 0 B |
+
+The HID report descriptor is 31 bytes in the control, 39 bytes with Report 3 and 47 bytes with both reports. The IDF size summary reports 16,384 bytes of the configured IRAM region occupied in all three builds. **Evidence boundary:** these are host-generated static image/link-map differences only. Physical qualification is NOT-RUN. The result does not estimate runtime callback cycles, heap use, USB delivery, audio continuity or streaming reliability; see the [specimen's static footprint section](../../specimens/usb-transport/TRN-01-espressif-uac/README.md#hosted-static-footprint-result).
 
 ## USB-UAC-TRN01-HOST-RECOVERY-002 — CAPTURE GAP LOCALIZATION / DRAFT-HOLD
 

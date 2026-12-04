@@ -1,0 +1,6 @@
+{
+  "schema": "trn01-callback-report-footprint-tests-v1",
+  "outcome": "PASS",
+  "cases": 9,
+  "hardwareAccessed": false
+}
