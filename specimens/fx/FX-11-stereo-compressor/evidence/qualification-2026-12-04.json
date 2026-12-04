@@ -1,0 +1,313 @@
+{
+  "schema": "fx11-stereo-compressor-qualification-v1",
+  "date": "2026-12-04",
+  "disposition": "DRAFT/HOLD",
+  "source": {
+    "repository": "https://github.com/techrote/USBaudio-ESP32S3",
+    "commit": "0e15c9a7e518af6aa35af109d7b2c1e63a72504a",
+    "tree": "2117bd3ef81c404eea3eb3e8360fd343c28b5472",
+    "working_tree_dirty_at_execution": false,
+    "dsp_header_sha256": "d4f1b8b7703c56fbb688de5b8c0ea60493afd44a7da431e4fe42ef76825ac5b0"
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "python": "3.13.16",
+    "native_compiler": "clang version 23.1.4 (https://github.com/llvm/llvm-project 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)",
+    "native_flags": "-O2 -Wl,/subsystem:console",
+    "numpy": "2.3.5"
+  },
+  "native": {
+    "population_status": "PASS",
+    "population_algorithm_checks": 187,
+    "population_specimens": [
+      {
+        "id": "FX-05",
+        "status": "PASS",
+        "numerical_checks": 26,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      },
+      {
+        "id": "FX-06",
+        "status": "PASS",
+        "numerical_checks": 27,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      },
+      {
+        "id": "FX-07",
+        "status": "PASS",
+        "numerical_checks": 24,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      },
+      {
+        "id": "FX-08",
+        "status": "PASS",
+        "numerical_checks": 26,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      },
+      {
+        "id": "FX-09",
+        "status": "PASS",
+        "numerical_checks": 23,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      },
+      {
+        "id": "FX-10",
+        "status": "PASS",
+        "numerical_checks": 37,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 17
+      },
+      {
+        "id": "FX-11",
+        "status": "PASS",
+        "numerical_checks": 24,
+        "cross_checks": 18,
+        "frame_queue_checks": 66064,
+        "firmware_adapter_checks": 15
+      }
+    ],
+    "fx11": {
+      "status": "PASS",
+      "engine_state_bytes": 80,
+      "sample_rate": 48000,
+      "presets": [
+        "Glue compressor",
+        "Punch bus",
+        "Fast safety"
+      ],
+      "suites": {
+        "numerical": {
+          "status": "PASS",
+          "checks": 24,
+          "failures": 0
+        },
+        "cross-checks": {
+          "status": "PASS",
+          "checks": 18,
+          "failures": 0
+        },
+        "frame-queue": {
+          "status": "PASS",
+          "checks": 66064,
+          "failures": 0
+        },
+        "firmware-adapter": {
+          "status": "PASS",
+          "checks": 15,
+          "failures": 0
+        }
+      },
+      "independent_double_reference_max_pcm_code_error": 1,
+      "samples_over_two_pcm_codes": 0,
+      "full_scale_attack_headroom": {
+        "test_bound_fraction": 0.97,
+        "results": [
+          {
+            "preset": 0,
+            "settled_peak_pcm": 30981,
+            "transition_peak_pcm": 30981
+          },
+          {
+            "preset": 1,
+            "settled_peak_pcm": 31466,
+            "transition_peak_pcm": 31159
+          },
+          {
+            "preset": 2,
+            "settled_peak_pcm": 21299,
+            "transition_peak_pcm": 30959
+          }
+        ],
+        "worst_fraction": 0.96026611328125
+      }
+    },
+    "control_protocol_self_test": {
+      "status": "PASS",
+      "checks": 7,
+      "scope": "protocol-only; no device access"
+    },
+    "source_identity_tests": {
+      "status": "PASS",
+      "tests": 6
+    }
+  },
+  "offline_audition": {
+    "status": "PASS",
+    "physical_capture": false,
+    "sample_rate": 48000,
+    "fx11_presets": [
+      {
+        "index": 0,
+        "sha256": "57b89518135a2ba977ce0f360b95080bcec7c66b268b6b71b1790883a6828fe5",
+        "peak_dbfs": -11.709386888884064,
+        "active_rms_dbfs": -28.493392369156766,
+        "tail_rms_dbfs": -290.3089986991943,
+        "full_scale_codes": 0,
+        "changed_pcm_samples": 762123,
+        "stereo_distinct": true
+      },
+      {
+        "index": 1,
+        "sha256": "5e63419a0f820bece311d00ec74bdde871aed9ad76dd4ba5239c43884bd5e352",
+        "peak_dbfs": -11.574703534970283,
+        "active_rms_dbfs": -28.338802457069214,
+        "tail_rms_dbfs": -290.3089986991943,
+        "full_scale_codes": 0,
+        "changed_pcm_samples": 760336,
+        "stereo_distinct": true
+      },
+      {
+        "index": 2,
+        "sha256": "9d4c74298389c236ce8535bd9361432e074219f766d9bd49b8f0aade50410cfb",
+        "peak_dbfs": -14.964396736979992,
+        "active_rms_dbfs": -31.697872038016737,
+        "tail_rms_dbfs": -290.3089986991943,
+        "full_scale_codes": 0,
+        "changed_pcm_samples": 767010,
+        "stereo_distinct": true
+      }
+    ],
+    "host_48_frame_block_ns": {
+      "samples": 80000,
+      "median": 800.0,
+      "p95": 1300.0,
+      "p99": 1600.0,
+      "max": 137200,
+      "scope": "host steady_clock; includes timer overhead; not S3 timing"
+    },
+    "host_timing_is_not_target_timing": true
+  },
+  "target_build": {
+    "status": "PASS",
+    "build_command": "Windows build.cmd with IDF_PATH pinned; followed by exact-source idf.py build",
+    "idf_version": "5.5.6",
+    "idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "toolchain": "xtensa-esp-elf-g++.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "dependency_lock_sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+    "sdkconfig_sha256": "e3f5a1f338705f477fcda709d1975185a560a69a8fc9f2d9b082189337436172",
+    "application": {
+      "local_ignored_artifact": "specimens/fx/FX-11-stereo-compressor/firmware/build/fx11_uac.bin",
+      "bytes": 237264,
+      "sha256": "64e867147a656fffc2c2685e44214a40affe718b87663fce0ce4c402b6ff4d07"
+    },
+    "elf_sha256": "8f9a1b1580a29c10804f18241815e5a35aaac90fbbb7b03297ec62002dede1bd",
+    "windows_build_wrapper": {
+      "positive_pinned_build": "PASS",
+      "wrong_idf_path_rejected": "PASS",
+      "wrong_idf_exit_code": 2,
+      "expected_idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e"
+    },
+    "compiled_size": {
+      "flash_code_bytes": 117240,
+      "flash_data_bytes": 44632,
+      "diram_used_bytes": 69731,
+      "diram_total_bytes": 341760,
+      "iram_used_bytes": 16384,
+      "iram_total_bytes": 16384,
+      "target_size_scope": "linked memory map; not runtime heap or DSP deadline evidence"
+    },
+    "actual_target_state_bytes": {
+      "fx_engine_state_bytes": 80,
+      "fx_transport_state_bytes": 8256,
+      "fx_working_buffer_bytes": 384
+    },
+    "descriptor_audit": {
+      "status": "PASS",
+      "evidence": "BUILD-REPRODUCED-ELF-SYMBOLS",
+      "vid": "303A",
+      "pid": "80FB",
+      "product": "FX-11 Stereo Compressor",
+      "configuration_bytes": 261,
+      "device_descriptor_hex": "12010002ef0201403a30fb80010001020301",
+      "configuration_descriptor_hex": "090205010401008032080b0003010020000904000000010120040924010002045d000008240a0403070000112402010101000402030000000004000012240602010f0000000000000000000000000c240303010300020400000011240211010213040203000000000400000c24031301010011040000000904010000010220050904010102010220051024010100010100000002030000000006240201021007050105c400010825010000010100070581110400010904020000010220060904020101010220061024011300010100000002030000000006240201021007058205c400010825010000000000090403000103000007092111010001221f000705830340000a",
+      "endpoints": [
+        [
+          1,
+          5,
+          196,
+          1,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          129,
+          17,
+          4,
+          1,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          130,
+          5,
+          196,
+          1,
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          131,
+          3,
+          64,
+          10,
+          [
+            3,
+            0
+          ]
+        ]
+      ],
+      "compiled_usb_budget": {
+        "streaming_interfaces": 2,
+        "in_fifo_bytes": 4312,
+        "out_fifo_bytes": 2156,
+        "in_max_packet_bytes": 196,
+        "out_max_packet_bytes": 196,
+        "hid_max_packet_bytes": 64,
+        "sample_rate": 48000,
+        "frame_bytes": 4
+      },
+      "on_wire_descriptors": "NOT-RUN"
+    },
+    "linked_lifecycle_hook_audit": {
+      "schema": "fx-actual-linkage-v1",
+      "evidence_class": "BUILD-LINKED-CALL-SITES",
+      "disassembly_sha256": "03d7d61d61b6c2566e3c2df8c6e8755ca04ddbb5062d954a82fc901aba7f8558",
+      "checks": {
+        "tinyusb_calls_tud_audio_set_itf_cb": true,
+        "tud_audio_set_itf_cb_calls_component": true,
+        "tinyusb_no_direct_fx_component_set_itf_cb": true,
+        "tinyusb_calls_tud_audio_set_itf_close_ep_cb": true,
+        "tud_audio_set_itf_close_ep_cb_calls_component": true,
+        "tinyusb_no_direct_fx_component_set_itf_close_ep_cb": true
+      },
+      "status": "PASS",
+      "physical_usb_execution": "NOT-RUN"
+    }
+  },
+  "physical_usb_streaming": "NOT-RUN",
+  "windows_endpoint_and_host_qualification": "NOT-RUN",
+  "target_cpu_time_and_sustainable_callback_capacity": "NOT-RUN",
+  "libm_cost_note": "Processing evaluates log10 and exp2 once per 48 kHz stereo frame. ESP32-S3 cost is unmeasured and may dominate the small DSP state update; host timing must not be extrapolated.",
+  "package_assembly": {
+    "status": "NOT-RUN",
+    "reason": "The population delivery assembler requires same-source GCC-O2, Clang-O3 and ASan/UBSan receipts plus target artifacts for all seven specimens. This local slice generated one full-population Clang-O2/offline-audio run and the FX-11 target build/audits."
+  }
+}
