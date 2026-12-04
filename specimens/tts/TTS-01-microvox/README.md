@@ -28,6 +28,8 @@ bash specimens/tts/TTS-01-microvox/firmware/build.sh
 
 Default target configuration is ESP32-S3, 4 MiB flash assumption for image layout, 240 MHz CPU, no PSRAM, ESP-IDF 5.5.6 and `espressif/tinyusb` 0.19.0~3.
 
+The current candidate advertises VID/PID `303A:80C1`, a repository-local provisional test identity. The target receipt validates the compiled descriptor; this is not an external USB allocation or a physical enumeration claim.
+
 ## Provenance / limitations
 
 Synthesis and linguistic code in this specimen is original for this mission. It is inspired by the general historical class of formant/procedural speech synthesis; no SAM/Klatt source or speech recordings are copied. TinyUSB is an upstream dependency with its own MIT license. English G2P is intentionally compact and approximate. Host regression success is not an intelligibility claim. Physical USB enumeration, latency, continuity, heap/stack and long-run behavior are NOT-RUN until separately authorized.

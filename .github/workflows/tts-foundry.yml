@@ -32,6 +32,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Test target-receipt descriptor and PSRAM validation
+        run: python3 tests/tts/test_target_receipt.py
       - name: Build, test and render common corpus
         run: python3 tools/tts/run_native.py --compiler '${{ matrix.compiler }}' --flags='${{ matrix.flags }}' --out out/tts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

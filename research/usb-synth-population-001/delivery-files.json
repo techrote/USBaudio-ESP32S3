@@ -1,0 +1,18 @@
+{
+  "application_commit": "7da4c083b1c7027466520576e4293f1cbc12585b",
+  "files": [
+    {
+      "name": "USB-SYNTH-POPULATION-001-audition.zip",
+      "bytes": 106031868,
+      "sha256": "55c604321ddb53c787d0b563b0d10b34fdf316720d9608adae3a510c3d6afccc"
+    },
+    {
+      "name": "USB-SYNTH-POPULATION-001-firmware-and-evidence.zip",
+      "bytes": 34172495,
+      "sha256": "15df1414e097acdac36459ca04192b909627421d0c05a2e0c43c9854019a5140"
+    }
+  ],
+  "firmware_bundle_manifest": "PASS: 573 file hashes; 574 files including root SHA256SUMS",
+  "bundle_links": "PASS: all local Markdown links resolve; source-only links point to qualified Git revision",
+  "scope": "These archives accompany the delivery; delivery-files.json is external to their contents to avoid a self-referential checksum."
+}

@@ -2,7 +2,31 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Mainline status:** research/bootstrap; no USB Audio Class firmware specimen has been merged to `main`. Some transport work has been implemented and physically exercised in open Draft/HOLD PRs. For live issue coverage, current PR dispositions and the promotion runbook, see the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md). The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) is retained as its dated 2026-12-04 snapshot. See also the [specimen catalogue](docs/SPECIMEN-CATALOG.md).
+**Status: research and implementation candidates.** The cumulative synth/FX source
+candidate provides six independent synthesizers and six effects with native and
+target-build evidence; their physical USB qualification remains NOT-RUN.
+Separate transport experiments have been physically exercised in open Draft/HOLD
+PRs. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
+[execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
+[specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
+The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
+
+## First instrument collection
+
+[USB-SYNTH-POPULATION-001](docs/synth/README.md) provides Copperline subtractive,
+Prismatic wavetable, Phase Garden PM, Modal Glass resonators, String Field
+physical strings and Seed Choir generative synthesis. Each specimen has its own
+engine, presets, deterministic performance, tests and ESP32-S3 firmware project.
+The collection includes 31 native/offline WAV auditions, pinned UAC2-only and
+experimental standard-MIDI build profiles, and independent numerical review.
+
+- [Audition, build and performance guide](docs/synth/README.md)
+- [Qualification and limitations](docs/synth/QUALIFICATION.md)
+- [Draft/HOLD PR #26](https://github.com/techrote/USBaudio-ESP32S3/pull/26)
+- [Six independent effects](docs/rag/FX-POPULATION-001.md) and [cumulative source PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+
+No connected board was accessed for the synthesis campaign. Build results and
+offline audio do not establish Windows admission or sustainable target polyphony.
 
 ## Development mandate
 
@@ -31,6 +55,7 @@ This is a population-first experimental portfolio, not a shared embedded audio f
 - [Empirical ESP32/CYD/S3 baseline](docs/rag/ESP32-EMPIRICAL-BASELINE.md): scoped measurements from Diviner, with source pins and explicit limitations.
 - [USB audio and DSP research seed](docs/rag/USB-AUDIO-DSP-RESEARCH.md): primary documentation, candidate architectures, calculated budgets, open questions and validation matrix.
 - [RAG maintenance contract](docs/rag/README.md): evidence classes, claim IDs, contribution rules and retrieval guidance.
+- [First synthesis population](docs/rag/SYNTH-POPULATION-001.md): independent instruments, numerical comparisons, qualified source/build boundaries and remaining physical gates.
 
 The empirical baseline is a versioned synthesis of the owner-led Diviner characterisation, not a new hardware result or a dependency on Diviner code.
 

@@ -2,12 +2,18 @@
 
 This handover applies to PR #30 after the corrective hosted qualification passes. It does **not** authorize flashing. The physical gate remains Draft/HOLD until the owner names a specific ESP32-S3 board/port for this mission and explicitly authorizes the write.
 
+## USB identity correction and qualification state
+
+The older PR #30 candidate at `a993906` advertised MICROVOX `303A:80B1` and LPC-SPEAK `303A:80B2`. Those PIDs overlap integrated synth MIDI profiles SYN-01A and SYN-01B, so do not use those old images alongside those synth devices on the same Windows host.
+
+The corrective PR #30 source now assigns repository-local provisional identities `303A:80C1` and `303A:80C2`. Its compiled target receipt checks the exact application image's USB device descriptor and authenticated 211-byte UAC2+CDC configuration descriptor. The older overlay artifacts from merged PR #39 remain tied to their recorded source pins; they are not evidence for this corrected default build. Use only a receipt and firmware artifact produced by the same exact successful PR head. These provisional values are not external VID/PID allocations, and physical enumeration is still unqualified.
+
 ## 1. Freeze the exact candidate
 
 1. Record `git rev-parse HEAD`; it must match the successful PR workflow head.
 2. Download the two `tts-target-*` artifacts from that exact run.
 3. For each engine, retain the schema-2 target receipt, `source.txt`, `idf-commit.txt`, compiler receipt, size report and copied `flash/` tuple.
-4. Verify every flash image SHA-256 against the target receipt before any write. Do not use arbitrary `build/**/*.bin` files; the receipt is derived from ESP-IDF `flasher_args.json`.
+4. Verify every flash image SHA-256 against the target receipt before any write. Confirm its `usb_identity` reports `303A:80C1` for MICROVOX or `303A:80C2` for LPC-SPEAK, with the expected device descriptor and configuration descriptor hashes. Do not use arbitrary `build/**/*.bin` files; the receipt is derived from ESP-IDF `flasher_args.json`.
 5. Keep MICROVOX and LPC-SPEAK as separate installations/evaluations. Do not overwrite an unrelated device to save time.
 
 ## 2. Identify and authorize the board on Windows
@@ -29,8 +35,8 @@ Use the exact flash tuple and settings in the schema-2 target receipt. Preserve 
 
 After flashing, verify Windows enumerates the expected composite device:
 
-- MICROVOX: VID `303A`, PID `80B1`, product `TTS-01 MICROVOX`.
-- LPC-SPEAK: VID `303A`, PID `80B2`, product `TTS-02 LPC-SPEAK`.
+- Corrected MICROVOX source: VID 303A, PID 80C1, product TTS-01 MICROVOX; repository-local provisional identity, accepted only with the exact-source compiled-image receipt.
+- Corrected LPC-SPEAK source: VID 303A, PID 80C2, product TTS-02 LPC-SPEAK; repository-local provisional identity, accepted only with the exact-source compiled-image receipt.
 - UAC2 capture: stereo PCM16, 48 kHz.
 - CDC control interface present and mapped to the newly identified candidate board.
 

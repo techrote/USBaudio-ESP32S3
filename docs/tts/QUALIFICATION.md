@@ -17,6 +17,9 @@ Before another physical campaign:
 7. Build each ESP32-S3 firmware with pinned ESP-IDF 5.5.6 / TinyUSB 0.19.0~3 and PSRAM disabled.
 8. Derive the physical flash tuple from ESP-IDF `flasher_args.json`; do not treat unrelated compiler-probe `*.bin` files as firmware images.
 9. Retain target binary hashes, sizes, exact source SHA, toolchain metadata and the copied offset-addressed flash tuple.
+10. Validate the compiled application image contains exactly one expected VID/PID device descriptor and one authenticated 211-byte UAC2+CDC configuration descriptor. MICROVOX and LPC-SPEAK use provisional repository-local PIDs `80C1` and `80C2`; reject old `80B1`/`80B2` images. Treat a commented-out `CONFIG_SPIRAM` setting as disabled when checking the no-PSRAM profile.
+
+The target-receipt validator has native negative tests for unexpected, missing, duplicate and truncated descriptors/configurations, unknown specimen names, and enabled versus disabled PSRAM settings. These software checks qualify receipt parsing only; they do not prove on-wire enumeration or external VID/PID allocation.
 
 ## Lifecycle invariants
 

@@ -28,4 +28,6 @@ bash specimens/tts/TTS-02-lpc-speak/firmware/build.sh
 
 ## Provenance / limitations
 
+The current candidate advertises VID/PID `303A:80C2`, a repository-local provisional test identity. The target receipt validates the compiled descriptor; this is not an external USB allocation or a physical enumeration claim.
+
 The LPC parameter vocabulary and synthesis implementation are original mission code, not coefficient extraction from copyrighted recordings. TinyUSB is an upstream dependency with its own MIT license. This is a compact experimental predictive synthesizer, not a claim of state-of-the-art LPC analysis/resynthesis. Human intelligibility, target timing, UAC continuity, heap/stack and long-duration operation are NOT-RUN pending physical authorization.
