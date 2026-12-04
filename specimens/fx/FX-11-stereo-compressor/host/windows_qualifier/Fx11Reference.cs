@@ -237,6 +237,7 @@ internal static class Fx11Reference
         var identifierToken = IdentifierToken(sampleIdentifier);
         var redactSource = $"selected={sampleIdentifier}";
         var redacted = RedactIdentifiers(redactSource, sampleIdentifier);
+        var outputDirectoryChecks = QualifierSafety.VerifyOutputDirectoryPreflight();
         var checks = new List<(string name, bool passed)>
         {
             ("deterministic PCM stimulus", input.AsSpan().SequenceEqual(BuildSignal(2))),
@@ -274,7 +275,11 @@ internal static class Fx11Reference
             ("capture packet copies only bounded bytes", TryCopyCapturePacket(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, 2, 4, testScratch, false, out var copiedBytes) && copiedBytes == 8 && testScratch.AsSpan(0, 8).SequenceEqual(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) && testScratch[8] == 0x7F),
             ("silent capture clears only bounded packet bytes", TryCopyCapturePacket(ReadOnlySpan<byte>.Empty, 2, 4, testScratch, true, out var silentBytes) && silentBytes == 8 && testScratch.AsSpan(0, 8).SequenceEqual(new byte[8]) && testScratch[8] == 0x7F),
             ("oversize and truncated capture packets are rejected", !TryCopyCapturePacket(new byte[16], 4, 4, testScratch, false, out _) && !TryCopyCapturePacket(new byte[3], 1, 4, testScratch, false, out _)),
-            ("nonempty output directory guard preserves files and hashes", QualifierSafety.VerifyNonEmptyOutputDirectoryGuard()),
+            ("nonempty output directory reports NOT-RUN and preserves files/hashes", outputDirectoryChecks.NonEmptyDirectoryPreserved),
+            ("invalid output target reports NOT-RUN without changing its file", outputDirectoryChecks.InvalidTargetPreserved),
+            ("enumeration failure reports NOT-RUN and preserves prior files/hashes", outputDirectoryChecks.EnumerationFailurePreserved),
+            ("path-resolution error reports NOT-RUN without changing files", outputDirectoryChecks.InvalidPathPreserved),
+            ("empty output directory remains usable", outputDirectoryChecks.EmptyDirectoryAccepted),
         };
         var failed = checks.Where(check => !check.passed).ToArray();
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new

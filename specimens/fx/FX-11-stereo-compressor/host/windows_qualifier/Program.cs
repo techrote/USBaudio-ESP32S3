@@ -47,7 +47,7 @@ internal static class Program
             _hidContainerAssociation = "INCONCLUSIVE";
             _activeExclusiveRecorder = null;
             try { return await RunAsync(options); }
-            catch (NonEmptyOutputDirectoryException exception) { return WriteOutputDirectoryNotRun(exception); }
+            catch (OutputDirectoryPreflightException exception) { return WriteOutputDirectoryNotRun(exception); }
             catch (Exception exception) { return WriteRunFailure(options, exception); }
         }
         catch (Exception exception)
@@ -106,6 +106,8 @@ internal static class Program
 
     private static async Task<int> RunAsync(Dictionary<string, string> options)
     {
+        var requestedOutputDirectory = Option(options, "outdir") ?? Path.Combine("captures", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
+        var outputDirectory = QualifierSafety.PrepareOutputDirectory(requestedOutputDirectory);
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("WASAPI qualification requires Windows.");
         var renderId = Required(options, "render-id");
         var captureId = Required(options, "capture-id");
@@ -120,9 +122,6 @@ internal static class Program
         var bufferMs = ParseInt(Option(options, "buffer-ms") ?? "40", 1, 1000, "buffer-ms");
         var requestedPreset = ParseInt(Option(options, "preset") ?? "0", 0, 2, "preset");
         var requestedBypass = ParseBool(Option(options, "bypass") ?? "false", "bypass");
-        var outputDirectory = Path.GetFullPath(Option(options, "outdir") ?? Path.Combine("captures", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
-        QualifierSafety.EnsureEmptyOutputDirectory(outputDirectory);
-
         using var enumerator = new MMDeviceEnumerator();
         using var renderDevice = enumerator.GetDevice(renderId);
         using var captureDevice = enumerator.GetDevice(captureId);
@@ -684,14 +683,15 @@ internal static class Program
         return 4;
     }
 
-    private static int WriteOutputDirectoryNotRun(NonEmptyOutputDirectoryException exception)
+    private static int WriteOutputDirectoryNotRun(OutputDirectoryPreflightException exception)
     {
         var receipt = new
         {
             schema = "fx11-windows-host-qualification-v1",
             outcome = "NOT-RUN",
             reason = exception.Message,
-            outputDirectoryToken = Fx11Reference.IdentifierToken(exception.DirectoryPath),
+            preflightErrorType = exception.FailureType,
+            outputDirectoryToken = TokenIfPresent(exception.DirectoryPath),
             artifacts = "NOT-WRITTEN",
             tool = GetToolIdentity(),
             firmwareIdentity = FirmwareIdentity(),
