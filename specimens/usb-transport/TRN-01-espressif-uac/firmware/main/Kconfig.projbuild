@@ -37,4 +37,13 @@ config TRN01_CALLBACK_INTERVAL_METRICS
         This optional report is compiled separately so its incremental static
         firmware footprint can be compared against report 3 alone.
 
+config TRN01_CALLBACK_BOUNDARY_METRICS
+    bool "Expose input callback caller-boundary timing over HID Feature report 5"
+    depends on TRN01_CALLBACK_INTERVAL_METRICS
+    default n
+    help
+        Measures elapsed CCOUNT cycles around the pinned UAC mic task's input
+        callback call, including preemption. Report 5 is separate from Reports
+        3 and 4 and is enabled only by the perf-boundary profile.
+
 endmenu

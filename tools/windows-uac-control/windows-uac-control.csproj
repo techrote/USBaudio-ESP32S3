@@ -13,5 +13,8 @@
     <Content Include="../../specimens/usb-transport/TRN-01-espressif-uac/firmware/tests/callback-interarrival-golden.txt"
              Link="callback-interarrival-golden.txt"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../specimens/usb-transport/TRN-01-espressif-uac/firmware/tests/callback-boundary-golden.txt"
+             Link="callback-boundary-golden.txt"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

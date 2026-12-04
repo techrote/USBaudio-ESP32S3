@@ -32,9 +32,12 @@ internal static class Program
     private const int HidPerformancePayloadLength = 60;
     private const int HidCallbackInterarrivalPayloadLength = 60;
     private const int HidCallbackInterarrivalReportLength = HidCallbackInterarrivalPayloadLength + 1;
+    private const int HidCallbackBoundaryPayloadLength = 60;
+    private const int HidCallbackBoundaryReportLength = HidCallbackBoundaryPayloadLength + 1;
     private const byte HidStatusReportId = 2;
     private const byte HidPerformanceReportId = 3;
     private const byte HidCallbackInterarrivalReportId = 4;
+    private const byte HidCallbackBoundaryReportId = 5;
     private const byte HidCommandReportId = 1;
     private const byte HidCallbackInterarrivalPreviousVersion = 1;
     private const byte HidCallbackInterarrivalVersion = 2;
@@ -44,6 +47,13 @@ internal static class Program
     private const byte HidCallbackInterarrivalAmbiguousFlag = 1 << 5;
     private const byte HidCallbackInterarrivalCrossCoreFlag = 1 << 7;
     private const int HidCallbackInterarrivalSampleRateHz = SampleRate;
+    private const byte HidCallbackBoundaryVersion = 1;
+    private const byte HidCallbackBoundaryAllowedFlags = 0xF3;
+    private const byte HidCallbackBoundarySaturatedFlag = 1 << 4;
+    private const byte HidCallbackBoundaryAmbiguousFlag = 1 << 5;
+    private const byte HidCallbackBoundaryGenerationMismatchFlag = 1 << 6;
+    private const byte HidCallbackBoundaryCrossCoreFlag = 1 << 7;
+    private const int HidCallbackBoundarySampleRateHz = SampleRate;
     private const int HidAckTimeoutMs = 3000;
     private const int WasapiBufferErrorHresult = unchecked((int)0x88890018);
 
@@ -54,6 +64,7 @@ internal static class Program
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private static readonly int?[] CallbackUtilizationBucketUpperBoundsPermille = [100, 250, 500, 750, 1_000, 1_500, 2_000, null];
     private static readonly ushort[] CallbackInterarrivalBucketUpperBoundsPermille = [750, 900, 975, 1_025, 1_100, 1_500, 2_000];
+    private static readonly ushort[] CallbackBoundaryBucketUpperBoundsPermille = [100, 250, 500, 750, 1_000, 1_500, 2_000];
     private static readonly short[] SoftClipTable = Enumerable.Range(0, 257)
         .Select(index => SoftClipTableValue(index * 128)).ToArray();
 
@@ -886,6 +897,130 @@ internal static class Program
             !interarrivalDoesNotChangeAudioVerdict)
             throw new InvalidOperationException("HID callback interarrival report v1/v2 validation, percentile bounds, or optional diagnostic outcome rules failed.");
 
+        var boundaryGoldenVectors = ReadCallbackBoundaryGoldenVectors();
+        var boundaryPayload = boundaryGoldenVectors["measured"];
+        var boundary = ParseHidCallbackBoundaryReport(boundaryPayload);
+        var boundaryWithIdBytes = new byte[HidCallbackBoundaryReportLength];
+        boundaryWithIdBytes[0] = HidCallbackBoundaryReportId;
+        boundaryPayload.CopyTo(boundaryWithIdBytes, 1);
+        var boundaryWithId = ParseHidCallbackBoundaryReport(boundaryWithIdBytes);
+        var boundaryP50 = boundary.PercentileBucket(500);
+        var boundaryP95 = boundary.PercentileBucket(950);
+        var boundaryP99 = boundary.PercentileBucket(990);
+        var boundaryLengthRejected = ThrowsIOException(() =>
+            ParseHidCallbackBoundaryReport(boundaryPayload[..^1]));
+        var boundaryReportIdRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryWithIdBytes.Clone();
+            invalid[0] = HidPerformanceReportId;
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryVersionRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            invalid[0] = 2;
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryFlagsRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            invalid[1] |= 1 << 2;
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryCpuRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt16LittleEndian(invalid.AsSpan(2, 2), 0);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundarySampleRateRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(4, 4), 44_100);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryNominalRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(8, 4), 239_999);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryCountMismatchRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(12, 4), 999);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryErrorCountRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(16, 4), 9);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryExtremaBucketRejected = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryPayload.Clone();
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(28, 4), 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(invalid.AsSpan(32, 4), 2);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundarySaturationFlagRequired = ThrowsIOException(() =>
+        {
+            var invalid = (byte[])boundaryGoldenVectors["saturated"].Clone();
+            invalid[1] &= unchecked((byte)~HidCallbackBoundarySaturatedFlag);
+            _ = ParseHidCallbackBoundaryReport(invalid);
+        });
+        var boundaryResetRace = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["reset-race"]);
+        var boundaryLifecycleRace = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["lifecycle-race"]);
+        var boundaryGenerationAfterValid = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["generation-after-valid"]);
+        var boundaryWrap = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["wrap"]);
+        var boundaryCrossCore = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["cross-core"]);
+        var boundaryZeroDelta = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["zero-delta"]);
+        var boundarySaturated = ParseHidCallbackBoundaryReport(boundaryGoldenVectors["saturated"]);
+        var unsupportedBoundaryRead = new HidCallbackBoundaryReadResult(
+            "UNSUPPORTED", "INCONCLUSIVE", null, "Report 5 is not exposed.");
+        var malformedBoundaryRead = new HidCallbackBoundaryReadResult(
+            "PRESENT_BUT_INVALID", "FAIL", null, "Report 5 failed validation.");
+        var measuredBoundaryRead = new HidCallbackBoundaryReadResult(
+            "SUPPORTED", boundary.State, boundary, null);
+        var zeroFilledBoundaryResponse = new byte[HidCallbackBoundaryReportLength];
+        var idPreservedZeroPayloadBoundaryResponse = new byte[HidCallbackBoundaryReportLength];
+        idPreservedZeroPayloadBoundaryResponse[0] = HidCallbackBoundaryReportId;
+        var zeroFilledUnsupportedBoundaryIsNotRun =
+            IsUnadvertisedCallbackBoundaryResponse(zeroFilledBoundaryResponse) &&
+            IsUnadvertisedCallbackBoundaryResponse(idPreservedZeroPayloadBoundaryResponse) &&
+            !IsUnadvertisedCallbackBoundaryResponse(boundaryWithIdBytes) &&
+            EvaluateCallbackBoundarySnapshotOutcome(new HidCallbackBoundaryReadResult(
+                "UNSUPPORTED", "INCONCLUSIVE", null, "No report data.")) == "NOT-RUN";
+        var boundaryOptionalNotRun = EvaluateCallbackBoundarySnapshotOutcome(unsupportedBoundaryRead) == "NOT-RUN";
+        var boundaryMalformedFailsDiagnostic = EvaluateCallbackBoundarySnapshotOutcome(malformedBoundaryRead) == "FAIL";
+        var boundaryDoesNotChangeAudioVerdict = CombineOutcomes("PASS", "PASS", true) == "PASS" &&
+            boundaryOptionalNotRun && boundaryMalformedFailsDiagnostic && zeroFilledUnsupportedBoundaryIsNotRun;
+        var boundaryReportsEqual = CallbackBoundaryReportsEqual(boundary, boundaryWithId);
+        if (!boundaryReportsEqual || boundary.State != "MEASURED" || boundary.ValidSampleCount != 8 ||
+            boundary.ErrorReturnCount != 2 || boundary.MinimumElapsedCycles != 24_000 ||
+            boundary.MaximumElapsedCycles != 480_001 ||
+            boundaryP50 is not { BucketIndex: 3, UpperBoundNominalPermilleInclusive: 750, UpperBoundCyclesInclusive: 180_000 } ||
+            boundaryP95 is not { BucketIndex: 7, UpperBoundNominalPermilleInclusive: null, LowerBoundCyclesExclusive: 480_000 } ||
+            boundaryP99 is not { BucketIndex: 7, UpperBoundCyclesInclusive: null } ||
+            boundaryLengthRejected == false || boundaryReportIdRejected == false ||
+            boundaryVersionRejected == false || boundaryFlagsRejected == false ||
+            boundaryCpuRejected == false || boundarySampleRateRejected == false ||
+            boundaryNominalRejected == false || boundaryCountMismatchRejected == false ||
+            boundaryErrorCountRejected == false || boundaryExtremaBucketRejected == false ||
+            boundarySaturationFlagRequired == false ||
+            boundaryResetRace.State != "INCONCLUSIVE" || boundaryLifecycleRace.State != "INCONCLUSIVE" ||
+            boundaryGenerationAfterValid.State != "INCONCLUSIVE" ||
+            !boundaryGenerationAfterValid.GenerationMismatchObserved || boundaryGenerationAfterValid.ValidSampleCount != 1 ||
+            boundaryWrap.State != "MEASURED" || boundaryWrap.MinimumElapsedCycles != 336 ||
+            boundaryWrap.ErrorReturnCount != 1 || !boundaryCrossCore.CrossCoreObserved ||
+            boundaryCrossCore.State != "INCONCLUSIVE" || !boundaryZeroDelta.Ambiguous ||
+            boundaryZeroDelta.State != "INCONCLUSIVE" || !boundarySaturated.Saturated ||
+            boundarySaturated.PercentileBucket(500) is not null || !boundaryOptionalNotRun ||
+            !boundaryMalformedFailsDiagnostic || !zeroFilledUnsupportedBoundaryIsNotRun ||
+            !boundaryDoesNotChangeAudioVerdict)
+            throw new InvalidOperationException("HID callback-boundary report layout, arithmetic, error count, optional outcome, or invalid-report checks failed.");
+
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             outcome = "PASS",
@@ -934,6 +1069,26 @@ internal static class Program
                 legacyVersion1ZeroDeltaIsInconclusive = legacyZeroDeltaInterarrivalIsInconclusive,
                 emptyResetBaselineCanPassWithMeasuredEnd = interarrivalMeasuredEndPassesWithEmptyResetSnapshot,
                 optionalTelemetryDoesNotChangeAudioVerdict = interarrivalDoesNotChangeAudioVerdict,
+                allChecksPassed = true,
+            },
+            hidCallbackBoundary = new
+            {
+                validPayloadAndReportIdAccepted = boundaryReportsEqual,
+                sharedNativeGoldenVectorsConsumed = boundaryGoldenVectors.Count == 8,
+                validSamples = boundary.ValidSampleCount,
+                errorReturns = boundary.ErrorReturnCount,
+                p50UpperBoundCycles = boundaryP50?.UpperBoundCyclesInclusive,
+                p95BucketIsOpenEnded = boundaryP95 is { BucketIndex: 7, UpperBoundCyclesInclusive: null },
+                singleCcountWrapAccepted = boundaryWrap.State == "MEASURED" && boundaryWrap.MinimumElapsedCycles == 336,
+                resetAndLifecycleRaceSamplesDiscarded = boundaryResetRace.ValidSampleCount == 0 && boundaryLifecycleRace.ValidSampleCount == 0,
+                generationRaceAfterValidSampleIsInconclusive = boundaryGenerationAfterValid.State == "INCONCLUSIVE" &&
+                    boundaryGenerationAfterValid.GenerationMismatchObserved && boundaryGenerationAfterValid.ValidSampleCount == 1,
+                zeroDeltaAndCrossCoreAreInconclusive = boundaryZeroDelta.State == "INCONCLUSIVE" && boundaryCrossCore.State == "INCONCLUSIVE",
+                saturationSuppressesPercentiles = boundarySaturated.PercentileBucket(500) is null,
+                unsupportedIsNotRun = boundaryOptionalNotRun,
+                allZeroUnsupportedResponseIsNotRun = zeroFilledUnsupportedBoundaryIsNotRun,
+                malformedIsDiagnosticFail = boundaryMalformedFailsDiagnostic,
+                optionalTelemetryDoesNotChangeAudioVerdict = boundaryDoesNotChangeAudioVerdict,
                 allChecksPassed = true,
             },
             negativeChecks = new
@@ -1047,6 +1202,8 @@ internal static class Program
         using var hidStream = hid.Stream;
         var callbackInterarrival = ReadHidCallbackInterarrival(hid.Device, hidStream);
         var callbackInterarrivalOutcome = EvaluateCallbackInterarrivalSnapshotOutcome(callbackInterarrival);
+        var callbackBoundary = ReadHidCallbackBoundary(hid.Device, hidStream);
+        var callbackBoundaryOutcome = EvaluateCallbackBoundarySnapshotOutcome(callbackBoundary);
         var featureLength = hid.Device.GetMaxFeatureReportLength();
         if (featureLength < HidPerformancePayloadLength + 1)
         {
@@ -1059,6 +1216,11 @@ internal static class Program
                 {
                     outcome = callbackInterarrivalOutcome,
                     report = callbackInterarrival.ToObject(),
+                },
+                callbackBoundary = new
+                {
+                    outcome = callbackBoundaryOutcome,
+                    report = callbackBoundary.ToObject(),
                 },
             }, JsonOptions));
             return 4;
@@ -1078,6 +1240,12 @@ internal static class Program
                 outcome = callbackInterarrivalOutcome,
                 report = callbackInterarrival.ToObject(),
                 verdictScope = "Optional report 4 callback interarrival telemetry is reported separately and does not change the report 3 performance outcome.",
+            },
+            callbackBoundary = new
+            {
+                outcome = callbackBoundaryOutcome,
+                report = callbackBoundary.ToObject(),
+                verdictScope = "Optional report 5 caller-boundary elapsed-time telemetry is reported separately and does not change the report 3 performance outcome.",
             },
             interpretation = "The reported callback service values are elapsed core cycles from callback entry through PCM processing completion, plus a partial callback-to-metrics-lock-entry observation. They include preemption by interrupts or higher-priority tasks and are not exclusive CPU cycles attributable to this callback. The profile pins the UAC microphone task to core 1 so CCOUNT deltas use one per-core counter. A cross-core flag makes cycle measurements incomplete and the command INCONCLUSIVE. The pre-update observation ends immediately after metrics-lock entry; it does not measure counter updates, later histogram/accounting work, critical-section exit, or the rest of callback return. Host WASAPI service time and confirmed on-wire USB delivery are separate measurements.",
         }, JsonOptions));
@@ -3093,6 +3261,31 @@ internal static class Program
         return vectors;
     }
 
+    private static Dictionary<string, byte[]> ReadCallbackBoundaryGoldenVectors()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "callback-boundary-golden.txt");
+        if (!File.Exists(path))
+            throw new InvalidOperationException($"The shared callback-boundary golden vectors are missing: {path}.");
+
+        var vectors = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var line in File.ReadAllLines(path))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var separator = line.IndexOf('=');
+            if (separator <= 0 || separator == line.Length - 1)
+                throw new InvalidDataException("The callback-boundary golden-vector file contains a malformed line.");
+            var name = line[..separator];
+            var payload = Convert.FromHexString(line[(separator + 1)..]);
+            if (payload.Length != HidCallbackBoundaryPayloadLength || !vectors.TryAdd(name, payload))
+                throw new InvalidDataException($"The callback-boundary golden vector '{name}' has an invalid length or duplicate name.");
+        }
+
+        string[] expectedNames = ["measured", "reset-race", "lifecycle-race", "generation-after-valid", "wrap", "cross-core", "zero-delta", "saturated"];
+        if (vectors.Count != expectedNames.Length || expectedNames.Any(name => !vectors.ContainsKey(name)))
+            throw new InvalidDataException("The shared callback-boundary golden vectors do not contain the expected case set.");
+        return vectors;
+    }
+
     private static byte[] BuildLegacyZeroDeltaPayload()
     {
         var bytes = new byte[HidCallbackInterarrivalPayloadLength];
@@ -3701,6 +3894,160 @@ internal static class Program
         if (snapshot.Availability == "PRESENT_BUT_INVALID") return "FAIL";
         if (snapshot.Availability != "SUPPORTED" || snapshot.Report is null) return "NOT-RUN";
         return snapshot.Report.State == "MEASURED" ? "PASS" : "INCONCLUSIVE";
+    }
+
+    private static HidCallbackBoundaryReadResult ReadHidCallbackBoundary(HidDevice device, HidStream stream)
+    {
+        int maximumFeatureReportLength;
+        try { maximumFeatureReportLength = device.GetMaxFeatureReportLength(); }
+        catch (Exception ex)
+        {
+            return new("UNAVAILABLE", "INCONCLUSIVE", null,
+                $"Could not inspect HID Feature report capacity ({ex.GetType().Name}).");
+        }
+        if (maximumFeatureReportLength < HidCallbackBoundaryReportLength)
+            return new("UNSUPPORTED", "INCONCLUSIVE", null,
+                $"The HID interface advertises a maximum Feature report length of {maximumFeatureReportLength} bytes; report 5 requires {HidCallbackBoundaryReportLength} bytes including its report ID.");
+
+        var report = new byte[HidCallbackBoundaryReportLength];
+        report[0] = HidCallbackBoundaryReportId;
+        try { stream.GetFeature(report); }
+        catch (Exception ex)
+        {
+            return new("UNAVAILABLE", "INCONCLUSIVE", null,
+                $"The optional report 5 Feature request was unavailable ({ex.GetType().Name}).");
+        }
+        // Some HID stacks return a zero-filled buffer for an unadvertised report ID.
+        if (IsUnadvertisedCallbackBoundaryResponse(report))
+            return new("UNSUPPORTED", "INCONCLUSIVE", null,
+                "Report 5 is not exposed by this firmware or returned no payload.");
+        try
+        {
+            var parsed = ParseHidCallbackBoundaryReport(report);
+            return new("SUPPORTED", parsed.State, parsed, null);
+        }
+        catch (IOException ex)
+        {
+            return new("PRESENT_BUT_INVALID", "FAIL", null, ex.Message);
+        }
+    }
+
+    private static bool IsUnadvertisedCallbackBoundaryResponse(ReadOnlySpan<byte> report) =>
+        report.Length == HidCallbackBoundaryReportLength &&
+        (report.IndexOfAnyExcept((byte)0) < 0 ||
+         (report[0] == HidCallbackBoundaryReportId && report[1..].IndexOfAnyExcept((byte)0) < 0));
+
+    private static HidCallbackBoundaryReport ParseHidCallbackBoundaryReport(byte[] report)
+    {
+        int start;
+        if (report.Length == HidCallbackBoundaryReportLength)
+        {
+            if (report[0] != HidCallbackBoundaryReportId)
+                throw new IOException($"Invalid HID callback-boundary report ID {report[0]}; expected {HidCallbackBoundaryReportId}.");
+            start = 1;
+        }
+        else if (report.Length == HidCallbackBoundaryPayloadLength)
+        {
+            start = 0;
+        }
+        else
+        {
+            throw new IOException($"Invalid HID callback-boundary report length {report.Length}; expected {HidCallbackBoundaryPayloadLength} payload bytes or {HidCallbackBoundaryReportLength} bytes including report ID.");
+        }
+
+        var bytes = report.AsSpan(start, HidCallbackBoundaryPayloadLength);
+        var version = bytes[0];
+        if (version != HidCallbackBoundaryVersion)
+            throw new IOException($"Unsupported HID callback-boundary protocol version {version}; expected {HidCallbackBoundaryVersion}.");
+        var flags = bytes[1];
+        if ((flags & ~HidCallbackBoundaryAllowedFlags) != 0)
+            throw new IOException($"HID callback-boundary report contains reserved flag bits 0x{flags & ~HidCallbackBoundaryAllowedFlags:X2}.");
+
+        var cpuMHz = BinaryPrimitives.ReadUInt16LittleEndian(bytes[2..4]);
+        var sampleRateHz = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..8]);
+        var nominalIntervalCycles = BinaryPrimitives.ReadUInt32LittleEndian(bytes[8..12]);
+        var validSampleCount = BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..16]);
+        var errorReturnCount = BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..20]);
+        var minimumElapsedCycles = BinaryPrimitives.ReadUInt32LittleEndian(bytes[20..24]);
+        var maximumElapsedCycles = BinaryPrimitives.ReadUInt32LittleEndian(bytes[24..28]);
+        var histogram = new uint[8];
+        for (var index = 0; index < histogram.Length; index++)
+            histogram[index] = BinaryPrimitives.ReadUInt32LittleEndian(bytes.Slice(28 + index * 4, 4));
+
+        if (cpuMHz is 0 or > 1_000)
+            throw new IOException($"HID callback-boundary CPU clock metadata is invalid: {cpuMHz} MHz.");
+        if (sampleRateHz != HidCallbackBoundarySampleRateHz)
+            throw new IOException($"HID callback-boundary sample rate {sampleRateHz} Hz does not match the TRN-01 evaluator rate {HidCallbackBoundarySampleRateHz} Hz.");
+        var expectedNominalIntervalCycles = (uint)cpuMHz * 1_000u;
+        if (nominalIntervalCycles != expectedNominalIntervalCycles)
+            throw new IOException($"HID callback-boundary nominal interval {nominalIntervalCycles} cycles does not match the 1 ms interval at {cpuMHz} MHz ({expectedNominalIntervalCycles} cycles).");
+
+        var coreMask = (byte)(flags & 0x03);
+        var saturated = (flags & HidCallbackBoundarySaturatedFlag) != 0;
+        var ambiguous = (flags & HidCallbackBoundaryAmbiguousFlag) != 0;
+        var crossCore = (flags & HidCallbackBoundaryCrossCoreFlag) != 0;
+        if (ambiguous && coreMask == 0)
+            throw new IOException("HID callback-boundary ambiguity flag has no observed-core flag.");
+        var saturatedValuePresent = validSampleCount == uint.MaxValue || errorReturnCount == uint.MaxValue ||
+            histogram.Any(value => value == uint.MaxValue);
+        if (saturated != saturatedValuePresent)
+            throw new IOException("HID callback-boundary saturation flag does not match a saturated count or histogram field.");
+
+        var histogramTotal = histogram.Aggregate(0UL, (sum, count) => sum + count);
+        if (validSampleCount == 0)
+        {
+            if (errorReturnCount != 0 || histogramTotal != 0 || minimumElapsedCycles != 0 || maximumElapsedCycles != 0)
+                throw new IOException("HID callback-boundary report has counts or extrema but zero valid samples.");
+        }
+        else
+        {
+            if (coreMask == 0)
+                throw new IOException("HID callback-boundary report has valid samples but no observed-core flag.");
+            if (minimumElapsedCycles == 0 || maximumElapsedCycles < minimumElapsedCycles)
+                throw new IOException("HID callback-boundary minimum and maximum elapsed cycles are inconsistent.");
+            if (errorReturnCount > validSampleCount)
+                throw new IOException("HID callback-boundary error-return count exceeds the valid sample count.");
+            if (histogramTotal == 0 || (!saturated && histogramTotal != validSampleCount))
+                throw new IOException("HID callback-boundary histogram total does not match the valid sample count.");
+            if (!saturated)
+            {
+                var minimumBucket = CallbackBoundaryBucketIndex(minimumElapsedCycles, nominalIntervalCycles);
+                var maximumBucket = CallbackBoundaryBucketIndex(maximumElapsedCycles, nominalIntervalCycles);
+                if (histogram[minimumBucket] == 0 || histogram[maximumBucket] == 0)
+                    throw new IOException("HID callback-boundary histogram does not contain the reported minimum or maximum elapsed-time bucket.");
+            }
+        }
+
+        return new HidCallbackBoundaryReport(version, flags, cpuMHz, sampleRateHz,
+            nominalIntervalCycles, validSampleCount, errorReturnCount,
+            minimumElapsedCycles, maximumElapsedCycles, histogram);
+    }
+
+    private static int CallbackBoundaryBucketIndex(uint elapsedCycles, uint nominalIntervalCycles)
+    {
+        for (var index = 0; index < CallbackBoundaryBucketUpperBoundsPermille.Length; index++)
+        {
+            if ((ulong)elapsedCycles * 1_000 <=
+                (ulong)nominalIntervalCycles * CallbackBoundaryBucketUpperBoundsPermille[index])
+                return index;
+        }
+        return CallbackBoundaryBucketUpperBoundsPermille.Length;
+    }
+
+    private static bool CallbackBoundaryReportsEqual(HidCallbackBoundaryReport left,
+        HidCallbackBoundaryReport right) =>
+        left.Version == right.Version && left.Flags == right.Flags && left.CpuMHz == right.CpuMHz &&
+        left.SampleRateHz == right.SampleRateHz && left.NominalIntervalCycles == right.NominalIntervalCycles &&
+        left.ValidSampleCount == right.ValidSampleCount && left.ErrorReturnCount == right.ErrorReturnCount &&
+        left.MinimumElapsedCycles == right.MinimumElapsedCycles &&
+        left.MaximumElapsedCycles == right.MaximumElapsedCycles &&
+        left.Histogram.AsSpan().SequenceEqual(right.Histogram);
+
+    private static string EvaluateCallbackBoundarySnapshotOutcome(HidCallbackBoundaryReadResult snapshot)
+    {
+        if (snapshot.Availability == "PRESENT_BUT_INVALID") return "FAIL";
+        if (snapshot.Availability != "SUPPORTED" || snapshot.Report is null) return "NOT-RUN";
+        return snapshot.Report.State;
     }
 
     private static HidStatus ParseHidStatusReport(byte[] report)
@@ -4642,6 +4989,170 @@ internal static class Program
     }
 
     private sealed record CallbackInterarrivalBucketBounds(string Label, ushort? LowerPermilleExclusive,
+        ushort? UpperPermilleInclusive, uint? LowerCyclesExclusive, uint? UpperCyclesInclusive);
+
+    private sealed record HidCallbackBoundaryReadResult(string Availability, string State,
+        HidCallbackBoundaryReport? Report, string? Reason)
+    {
+        public object ToObject() => Report is { } report
+            ? report.ToObject()
+            : new
+            {
+                state = State,
+                availability = Availability,
+                reportId = HidCallbackBoundaryReportId,
+                reason = Reason,
+                semantics = "Report 5 is optional. An unsupported, unreadable, or invalid optional report does not change Report 3 status or the PCM qualification verdict.",
+            };
+    }
+
+    private sealed record HidCallbackBoundaryReport(byte Version, byte Flags, ushort CpuMHz,
+        uint SampleRateHz, uint NominalIntervalCycles, uint ValidSampleCount, uint ErrorReturnCount,
+        uint MinimumElapsedCycles, uint MaximumElapsedCycles, uint[] Histogram)
+    {
+        public byte ObservedCoreMask => (byte)(Flags & 0x03);
+        public bool Saturated => (Flags & HidCallbackBoundarySaturatedFlag) != 0;
+        public bool Ambiguous => (Flags & HidCallbackBoundaryAmbiguousFlag) != 0;
+        public bool GenerationMismatchObserved => (Flags & HidCallbackBoundaryGenerationMismatchFlag) != 0;
+        public bool CrossCoreObserved => (Flags & HidCallbackBoundaryCrossCoreFlag) != 0;
+        public ulong HistogramTotal => Histogram.Aggregate(0UL, (sum, count) => sum + count);
+        public string State => ValidSampleCount == 0 || Saturated || Ambiguous ||
+            GenerationMismatchObserved || CrossCoreObserved
+            ? "INCONCLUSIVE" : "MEASURED";
+
+        public HidCallbackBoundaryPercentileBucket? PercentileBucket(int percentilePermille)
+        {
+            if (percentilePermille is < 1 or > 1_000)
+                throw new ArgumentOutOfRangeException(nameof(percentilePermille));
+            if (Saturated || ValidSampleCount == 0 || HistogramTotal != ValidSampleCount) return null;
+            var targetRank = ((ulong)ValidSampleCount * (uint)percentilePermille + 999) / 1_000;
+            ulong cumulative = 0;
+            for (var index = 0; index < Histogram.Length; index++)
+            {
+                cumulative += Histogram[index];
+                if (cumulative < targetRank) continue;
+                var bounds = CallbackBoundaryBucketBoundsFor(index, NominalIntervalCycles);
+                return new HidCallbackBoundaryPercentileBucket(percentilePermille, targetRank, index,
+                    bounds.Label, bounds.LowerPermilleExclusive, bounds.UpperPermilleInclusive,
+                    bounds.LowerCyclesExclusive, bounds.UpperCyclesInclusive);
+            }
+            return null;
+        }
+
+        public object ToObject()
+        {
+            var reasons = new List<string>();
+            if (ValidSampleCount == 0) reasons.Add("No valid same-core caller-boundary samples have been recorded.");
+            if (CrossCoreObserved) reasons.Add("Cross-core CCOUNT samples were detected and excluded from the elapsed-time histogram.");
+            if (GenerationMismatchObserved) reasons.Add("At least one callback crossed a lifecycle/reset generation and was excluded from the elapsed-time histogram.");
+            if (Ambiguous) reasons.Add("A zero modulo CCOUNT delta was excluded because it may represent a full 32-bit counter wrap.");
+            if (Saturated) reasons.Add("A cumulative counter or histogram bin saturated; counts and percentile ranks may be inexact.");
+            if (HistogramTotal != ValidSampleCount && ValidSampleCount > 0)
+                reasons.Add("The histogram total differs from the valid sample count, so percentile ranks are unavailable.");
+
+            var histogram = Enumerable.Range(0, Histogram.Length).Select(index =>
+            {
+                var bounds = CallbackBoundaryBucketBoundsFor(index, NominalIntervalCycles);
+                return new
+                {
+                    bucketIndex = index,
+                    label = bounds.Label,
+                    lowerBoundNominalPermilleExclusive = bounds.LowerPermilleExclusive,
+                    upperBoundNominalPermilleInclusive = bounds.UpperPermilleInclusive,
+                    lowerBoundCyclesExclusive = bounds.LowerCyclesExclusive,
+                    upperBoundCyclesInclusive = bounds.UpperCyclesInclusive,
+                    lowerBoundMicrosecondsExclusive = bounds.LowerCyclesExclusive is { } lower
+                        ? lower / (double)CpuMHz : (double?)null,
+                    upperBoundMicrosecondsInclusive = bounds.UpperCyclesInclusive is { } upper
+                        ? upper / (double)CpuMHz : (double?)null,
+                    count = Histogram[index],
+                };
+            }).ToArray();
+
+            return new
+            {
+                state = State,
+                availability = "SUPPORTED",
+                reportId = HidCallbackBoundaryReportId,
+                version = Version,
+                flags = new
+                {
+                    raw = Flags,
+                    hex = $"0x{Flags:X2}",
+                    observedCoreMask = ObservedCoreMask,
+                    core0Observed = (ObservedCoreMask & 1) != 0,
+                    core1Observed = (ObservedCoreMask & 2) != 0,
+                    saturated = Saturated,
+                    ambiguous = Ambiguous,
+                    generationMismatchObserved = GenerationMismatchObserved,
+                    crossCoreObserved = CrossCoreObserved,
+                },
+                cpuMHz = CpuMHz,
+                sampleRateHz = SampleRateHz,
+                nominalIntervalCycles = NominalIntervalCycles,
+                nominalIntervalMicroseconds = NominalIntervalCycles / (double)CpuMHz,
+                validSampleCount = ValidSampleCount,
+                callbackErrorReturnCount = ErrorReturnCount,
+                minimumCallerBoundaryElapsedCycles = MinimumElapsedCycles,
+                minimumCallerBoundaryElapsedMicroseconds = MinimumElapsedCycles / (double)CpuMHz,
+                maximumCallerBoundaryElapsedCycles = MaximumElapsedCycles,
+                maximumCallerBoundaryElapsedMicroseconds = MaximumElapsedCycles / (double)CpuMHz,
+                histogramTotal = HistogramTotal,
+                histogram,
+                percentiles = new
+                {
+                    p50 = PercentileBucket(500)?.ToObject(CpuMHz),
+                    p95 = PercentileBucket(950)?.ToObject(CpuMHz),
+                    p99 = PercentileBucket(990)?.ToObject(CpuMHz),
+                },
+                reasons,
+                semantics = "Report 5 measures CCOUNT cycles from immediately before the pinned UAC microphone task invokes user_cfg.input_cb until immediately after it returns. Elapsed time includes time preempted by interrupts and higher-priority tasks; it is not exclusive CPU cycles, CPU utilization, host WASAPI service, or USB delivery. Error returns are included in the distribution and counted separately. Unsigned subtraction supports one 32-bit CCOUNT wrap; a zero modulo delta is excluded as ambiguous, and intervals spanning multiple full wraps can remain ambiguous. Percentiles are histogram bucket upper bounds, not exact quantiles.",
+            };
+        }
+    }
+
+    private sealed record HidCallbackBoundaryPercentileBucket(int PercentilePermille, ulong SampleRank,
+        int BucketIndex, string Label, ushort? LowerBoundNominalPermilleExclusive,
+        ushort? UpperBoundNominalPermilleInclusive, uint? LowerBoundCyclesExclusive,
+        uint? UpperBoundCyclesInclusive)
+    {
+        public object ToObject(ushort cpuMHz) => new
+        {
+            percentile = PercentilePermille / 10.0,
+            sampleRank = SampleRank,
+            bucketIndex = BucketIndex,
+            label = Label,
+            lowerBoundNominalPermilleExclusive = LowerBoundNominalPermilleExclusive,
+            upperBoundNominalPermilleInclusive = UpperBoundNominalPermilleInclusive,
+            lowerBoundCyclesExclusive = LowerBoundCyclesExclusive,
+            upperBoundCyclesInclusive = UpperBoundCyclesInclusive,
+            lowerBoundMicrosecondsExclusive = LowerBoundCyclesExclusive is { } lower
+                ? lower / (double)cpuMHz : (double?)null,
+            upperBoundMicrosecondsInclusive = UpperBoundCyclesInclusive is { } upper
+                ? upper / (double)cpuMHz : (double?)null,
+            estimateSemantics = "The percentile rank falls in this bucket; no interpolation within the bucket is implied.",
+        };
+    }
+
+    private static CallbackBoundaryBucketBounds CallbackBoundaryBucketBoundsFor(int index,
+        uint nominalIntervalCycles)
+    {
+        var lowerPermille = index == 0 ? (ushort?)null : CallbackBoundaryBucketUpperBoundsPermille[index - 1];
+        var upperPermille = index < CallbackBoundaryBucketUpperBoundsPermille.Length
+            ? CallbackBoundaryBucketUpperBoundsPermille[index] : (ushort?)null;
+        var lowerCycles = lowerPermille is { } lower
+            ? (uint)((ulong)nominalIntervalCycles * lower / 1_000) : (uint?)null;
+        var upperCycles = upperPermille is { } upper
+            ? (uint)((ulong)nominalIntervalCycles * upper / 1_000) : (uint?)null;
+        var label = lowerPermille is null
+            ? $"≤ {upperPermille!.Value / 1_000.0:F3}× nominal"
+            : upperPermille is null
+                ? $"> {lowerPermille.Value / 1_000.0:F3}× nominal"
+                : $"> {lowerPermille.Value / 1_000.0:F3}× and ≤ {upperPermille.Value / 1_000.0:F3}× nominal";
+        return new CallbackBoundaryBucketBounds(label, lowerPermille, upperPermille, lowerCycles, upperCycles);
+    }
+
+    private sealed record CallbackBoundaryBucketBounds(string Label, ushort? LowerPermilleExclusive,
         ushort? UpperPermilleInclusive, uint? LowerCyclesExclusive, uint? UpperCyclesInclusive);
 
     private readonly record struct HidStatus(uint PlaybackFrames, uint CaptureFrames, uint GeneratedFrames, uint UnderflowFrames,

@@ -23,6 +23,9 @@
 #if CONFIG_TRN01_CALLBACK_METRICS
 #define TRN01_HID_PERF_LEN      TRN01_CALLBACK_METRIC_REPORT_BYTES
 #endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+#define TRN01_HID_BOUNDARY_LEN  TRN01_CALLBACK_BOUNDARY_REPORT_BYTES
+#endif
 
 enum {
     MODE_GENERATED = 0,
@@ -80,6 +83,12 @@ _Static_assert(TRN01_HID_PERF_LEN + 1u <= CFG_TUD_HID_EP_BUFSIZE,
 _Static_assert(CONFIG_UAC_MIC_TASK_CORE == 1,
                "Cycle-counter performance measurements require the microphone callback task pinned to core 1");
 #endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+_Static_assert(TRN01_HID_BOUNDARY_LEN + 1u <= CFG_TUD_HID_EP_BUFSIZE,
+               "TRN-01 callback-boundary feature report must fit the configured HID report buffer");
+_Static_assert(CONFIG_UAC_MIC_TASK_CORE == 1,
+               "Callback-boundary cycle measurements require the microphone task pinned to core 1");
+#endif
 
 static const char *TAG = "trn01";
 static portMUX_TYPE s_state_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -92,6 +101,9 @@ static trn01_callback_metrics_t s_callback_metrics;
 #endif
 #if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
 static trn01_callback_interval_metrics_t s_callback_interval_metrics;
+#endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+static trn01_callback_boundary_metrics_t s_callback_boundary_metrics;
 #endif
 #if CONFIG_TRN01_CALLBACK_METRICS
 static _Atomic uint32_t s_callback_metrics_reset_generation;
@@ -226,6 +238,37 @@ static void record_callback_metrics(uint32_t callback_start_cycles, uint8_t call
                                                       reset_generation_now);
 #endif
     }
+    portEXIT_CRITICAL(&s_state_lock);
+}
+#endif
+
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+uint64_t trn01_callback_boundary_begin(void)
+{
+    uint32_t lifecycle_generation;
+    uint32_t reset_generation;
+    portENTER_CRITICAL(&s_state_lock);
+    lifecycle_generation = s_lifecycle.generation;
+    reset_generation = atomic_load_explicit(&s_callback_metrics_reset_generation, memory_order_relaxed);
+    portEXIT_CRITICAL(&s_state_lock);
+    return ((uint64_t)reset_generation << 32) | lifecycle_generation;
+}
+
+void trn01_callback_boundary_record(uint64_t token, uint32_t start_cycles,
+                                    uint32_t end_cycles, uint8_t start_core_id,
+                                    uint8_t end_core_id, int callback_result)
+{
+    const uint32_t lifecycle_generation_at_start = (uint32_t)token;
+    const uint32_t reset_generation_at_start = (uint32_t)(token >> 32);
+    portENTER_CRITICAL(&s_state_lock);
+    const uint32_t lifecycle_generation_now = s_lifecycle.generation;
+    const uint32_t reset_generation_now = atomic_load_explicit(
+        &s_callback_metrics_reset_generation, memory_order_relaxed);
+    trn01_callback_boundary_metrics_record(&s_callback_boundary_metrics,
+        start_cycles, end_cycles, start_core_id, end_core_id,
+        lifecycle_generation_at_start, lifecycle_generation_now,
+        reset_generation_at_start, reset_generation_now,
+        callback_result != ESP_OK);
     portEXIT_CRITICAL(&s_state_lock);
 }
 #endif
@@ -398,6 +441,9 @@ static void reset_counters(void)
 #if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     trn01_callback_interval_metrics_reset(&s_callback_interval_metrics);
 #endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+    trn01_callback_boundary_metrics_reset(&s_callback_boundary_metrics);
+#endif
 #endif
     portEXIT_CRITICAL(&s_state_lock);
 }
@@ -546,6 +592,23 @@ uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_t
         return length;
     }
 #endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+    if (report_id == TRN01_CALLBACK_BOUNDARY_REPORT_ID &&
+        report_type == HID_REPORT_TYPE_FEATURE && buffer != NULL && reqlen > 0) {
+        trn01_callback_boundary_metrics_t snapshot;
+        uint8_t report[TRN01_HID_BOUNDARY_LEN];
+        portENTER_CRITICAL(&s_state_lock);
+        snapshot = s_callback_boundary_metrics;
+        portEXIT_CRITICAL(&s_state_lock);
+        const size_t encoded = trn01_callback_boundary_metrics_encode(&snapshot, report, sizeof(report));
+        if (encoded == 0) {
+            return 0;
+        }
+        const uint16_t length = reqlen < encoded ? reqlen : (uint16_t)encoded;
+        memcpy(buffer, report, length);
+        return length;
+    }
+#endif
 #endif
     if (report_id != 2 || report_type != HID_REPORT_TYPE_INPUT || reqlen == 0) {
         return 0;
@@ -649,6 +712,11 @@ void app_main(void)
 #endif
 #if CONFIG_TRN01_CALLBACK_INTERVAL_METRICS
     trn01_callback_interval_metrics_init(&s_callback_interval_metrics, TRN01_SAMPLE_RATE,
+                                         CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
+                                         CONFIG_UAC_MIC_INTERVAL_MS * 1000u);
+#endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+    trn01_callback_boundary_metrics_init(&s_callback_boundary_metrics, TRN01_SAMPLE_RATE,
                                          CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ,
                                          CONFIG_UAC_MIC_INTERVAL_MS * 1000u);
 #endif
