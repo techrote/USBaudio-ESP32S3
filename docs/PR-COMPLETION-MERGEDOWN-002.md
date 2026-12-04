@@ -3,7 +3,7 @@
 **Original inventory snapshot:** 2026-12-04<br>
 **Repository:** `techrote/USBaudio-ESP32S3`<br>
 **Original snapshot main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
-**Latest refresh:** Campaign 014 follow-up, observed 2026-12-04 19:43 UTC, current main [`433317d6961f3ee1182362ad3f6e18377c970f47`](https://github.com/techrote/USBaudio-ESP32S3/commit/433317d6961f3ee1182362ad3f6e18377c970f47); see the [latest follow-up](#campaign-014-follow-up--post-pr-68-sync-and-pr-42-owner-freeze).<br>
+**Latest refresh:** Campaign 015, observed 2026-12-04 20:22 UTC, main snapshot used for Campaign 015 [`abe12422520d3386c6a2d1e9bfbd61412c8a1d21`](https://github.com/techrote/USBaudio-ESP32S3/commit/abe12422520d3386c6a2d1e9bfbd61412c8a1d21); see the Campaign 015 portfolio refresh below.<br>
 **Disposition:** active portfolio completion; no implementation PR currently satisfies the repository's promotion contract.
 
 This document extends the historical [PR completion ledger](PR-COMPLETION-MERGEDOWN-001.md). It gives every currently open issue a visible implementation/coverage disposition, records every open PR's exact head and target branch at this snapshot, and defines how future completion campaigns move work to `main` without conflating software evidence, physical qualification, and owner acceptance.
@@ -471,3 +471,45 @@ The older Campaign 013 table and publication note remain as an audit trail. Re-r
 - **Promotion and campaign boundary:** no implementation PR is ready to merge. #65 remains gated by physical qualification and owner review; #42 remains frozen; #36 remains conflicting with its stacked base and retains issue #34 physical/owner gates. No issue was closed, no implementation PR was merged, and no board was accessed or flashed in this follow-up.
 
 The previous Campaign 014 addendum preserves the `b6e3fc5` observation before PR #68; this follow-up is the later portfolio cut at `433317d`. Both are timestamped so the documentation does not conflate mainline commits or package states.
+
+
+
+## Current refresh addendum — Campaign 015 after PR #69 and current-main syncs
+
+**Observed:** 2026-12-04 20:22 UTC. Current main is `abe12422520d3386c6a2d1e9bfbd61412c8a1d21`, including the docs-only PR #69 merge. PR #68 previously merged docs-only at `433317d6961f3ee1182362ad3f6e18377c970f47`. Before opening this refresh documentation PR, GitHub reported **26 open issues and 15 open PRs, all Draft**. The 15-row snapshot below updates current head/base/merge-state pointers; historical tables above remain intact. At the time of this snapshot, no implementation PR meets its declared physical, owner and review gates for promotion.
+
+### Live open-PR head/base snapshot
+
+| PR | Head | Target branch at base SHA | GitHub merge state |
+|---:|---|---|---|
+| [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | `d96922b5` | `main` @ `f50f4a41` | CLEAN |
+| [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | `f41c01f9` | `main` @ `c3cc225d` | CLEAN |
+| [#30](https://github.com/techrote/USBaudio-ESP32S3/pull/30) | `9cd0da54` | `main` @ `c3cc225d` | CLEAN |
+| [#35](https://github.com/techrote/USBaudio-ESP32S3/pull/35) | `e5ec776d` | `tts/tts-foundry-001` @ `fa5b4801` | DIRTY |
+| [#36](https://github.com/techrote/USBaudio-ESP32S3/pull/36) | `9cf3a27f` | `tts/tts-foundry-001` @ `fa5b4801` | DIRTY |
+| [#40](https://github.com/techrote/USBaudio-ESP32S3/pull/40) | `140b9323` | `main` @ `21ec0774` | CLEAN |
+| [#42](https://github.com/techrote/USBaudio-ESP32S3/pull/42) | `2a6959dd` | `delivery/joint-recovered-002-windows` @ `3f5ab9f6` | UNSTABLE |
+| [#43](https://github.com/techrote/USBaudio-ESP32S3/pull/43) | `9867776a` | `delivery/joint-conditioned-003` @ `09cd5084` | CLEAN |
+| [#44](https://github.com/techrote/USBaudio-ESP32S3/pull/44) | `ddbe645b` | `main` @ `768c0af7` | DIRTY |
+| [#46](https://github.com/techrote/USBaudio-ESP32S3/pull/46) | `2ac966ee` | `main` @ `768c0af7` | CLEAN |
+| [#47](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | `001b2fe6` | `main` @ `abe12422` | CLEAN |
+| [#49](https://github.com/techrote/USBaudio-ESP32S3/pull/49) | `e3c11d81` | `main` @ `abe12422` | CLEAN |
+| [#56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) | `a4172f9d` | `main` @ `c3cc225d` | CLEAN |
+| [#65](https://github.com/techrote/USBaudio-ESP32S3/pull/65) | `12771401` | `main` @ `abe12422` | CLEAN |
+| [#66](https://github.com/techrote/USBaudio-ESP32S3/pull/66) | `73e4cfa3` | `main` @ `abe12422` | CLEAN |
+
+This table is a GitHub branch-state snapshot, not a review or acceptance verdict. `CLEAN` only reports GitHub's merge-state calculation at observation time; it does not mean reviewed, physically qualified, owner-accepted or ready to merge. All 15 PRs were Draft at the snapshot.
+
+### Exact-head refreshes and remaining gates
+
+- **#47 CMP-01:** ordinary merge head `001b2fe61fc38106a3e49a08907b884517eee787` has parents prior head `b91372650fd82ca0dc42013eea415141fc005477` and current main. Exact-head workflows passed 5/5: [CMP-01 47415472447](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47415472447), [RAG/archive 47415472677](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47415472677), and [WLD 47415472298](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47415472298). The app is 223,376 bytes, SHA-256 `52fdfd1866108beb9ba7f124ba1c7b7d7a4373320c470c70d9c166893bb9c831`; [target artifact 15885091324](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47415472447/artifacts/15885091324) binds the image and build receipt to the exact head. [Host evidence artifact 15884176178](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47415472447/artifacts/15884176178) reports 17/17 Python tests and native C protocol conformance PASS. Byte differences versus the preceding `b913726` hosted app are in the embedded revision/time, derived ELF hash and final image digest; source digest, lockfile, sdkconfig, USB descriptors and map output match. Physical CDC enumeration/traffic, reference output, reconnect recovery and target-versus-host performance remain NOT-RUN.
+- **#49 CLU-05:** ordinary merge head `e3c11d81d064dcf7f0c19bbd9e13c3ca47c34810` has parents prior head `81d821481a576e209dcde0f84568093e87cfcfbd` and current main. Only the completion-doc files changed in the sync. Exact-head workflows passed 6/6: [CLU-05 47417223028](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47417223028) (native protocol and two builds), [RAG/archive 47417222914](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47417222914), and [WLD 47417222937](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47417222937). Host app 221,568 bytes SHA-256 `32dc7184a08b70c7e1bc73e5d85184eaab365f5fe23d5c870ccfe4958ac03f36` ([artifact 15884033540](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47417223028/artifacts/15884033540)); worker app 218,528 bytes SHA-256 `bee3d3778f3d1e4bf302699d5930a61d327838cff7fe5dd52ac0f65a68f9663a` ([artifact 15884949476](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47417223028/artifacts/15884949476)). Both downloaded app binaries match their current-head receipts and sums. Physical USB connection and power admission, enumeration, RPC, disconnect recovery, endurance, device performance, and independent CDC-ACM comparison remain NOT-RUN.
+- **#65 FX-11:** current head `127714016f82ad1d19eb7ea072cba811483a0ba3` targets current main, passes 15/15 exact-head jobs across [FX 47413167858](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413167858), [RAG/archive 47413167036](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413167036), [WLD 47413167075](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413167075) and [Windows self-check 47413167614](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413167614). Rehashed app: 237,264 bytes, SHA-256 `9d5b4979b14b7f5b23c028c84bafab90cf6d6493cd1ccd4e33febb89ec2e8498`; [artifact 15882419739](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413167858/artifacts/15882419739) and target audit match. Physical USB/audio/duplex, on-wire descriptor capture and target CPU timing remain NOT-RUN.
+- **#66 DSP-01/02:** current head `73e4cfa3c11b7c54bad0b36c9ce07c1bb258a90a` targets current main and passes 5/5 exact-head jobs across [host oracle/S3 build 47413172705](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413172705), [RAG/archive 47413173024](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413173024), and [WLD 47413172249](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413172249). Rehashed S3 app: 190,016 bytes, SHA-256 `fb023b8e6c7961869ff44b74b67285fdb1b33de1d0d7dccdd55fd83489ea40a4`; [artifact 15881179423](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47413172705/artifacts/15881179423) matches the build receipt. Target execution and USB-loaded DSP remain NOT-RUN.
+- **#42:** preserve the owner freeze in [comment 7339740992](https://github.com/techrote/USBaudio-ESP32S3/pull/42#issuecomment-7339740992) until the qualified POLYGLOT handoff. No repack, artifact regeneration or hosted rerun was attempted.
+
+### Promotion disposition
+
+No implementation PR is ready to merge at this snapshot. The four refreshed candidates #47, #49, #65 and #66 have exact-head hosted software passes but still lack their stated physical gates. Other PRs retain stale bases, merge conflicts, owner-held delivery, or physical/owner acceptance work as shown by their exact branch pointers and PR records. The docs-only PR #68 and #69 merges introduced no issue closure or firmware qualification. No issue was closed and no board was reset, flashed or streamed in Campaign 015. This 15-PR table is the pre-publication snapshot; the separate docs-only refresh PR opened afterward is outside the implementation inventory.
+
+The prior Campaign 014 snapshots remain immutable historical evidence. This addendum is the newer portfolio cut.
