@@ -8,6 +8,19 @@ The older PR #30 candidate at `a993906` advertised MICROVOX `303A:80B1` and LPC-
 
 The corrective PR #30 source now assigns repository-local provisional identities `303A:80C1` and `303A:80C2`. Its compiled target receipt checks the exact application image's USB device descriptor and authenticated 211-byte UAC2+CDC configuration descriptor. The older overlay artifacts from merged PR #39 remain tied to their recorded source pins; they are not evidence for this corrected default build. Use only a receipt and firmware artifact produced by the same exact successful PR head. These provisional values are not external VID/PID allocations, and physical enumeration is still unqualified.
 
+### Corrected hosted build artifacts
+
+At exact source `4a7f76bfd259a6a9d4fe0420d7cf7eb35def80a2`, hosted [TTS run 47286070032](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47286070032) passed all six jobs, including both pinned ESP-IDF no-PSRAM builds. The uploaded target receipts report:
+
+| Specimen | VID:PID | App bytes | App SHA-256 | Configuration SHA-256 |
+|---|---:|---:|---|---|
+| MICROVOX | `303A:80C1` | 241,552 | `9b5be32d64a5d860e1daf77579ec1b2265fe5a0e716d42315fefd85d31d0131c` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
+| LPC-SPEAK | `303A:80C2` | 237,840 | `baeb48695e2cd9b034e1d1f5feb656e01f67d7c0d710f6b2f1488923fec1b8be` | `918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0` |
+
+Downloaded CI bundle hashes and lengths matched every bootloader, partition-table and application entry in both receipts. This establishes build artifact and descriptor bytes only; it does not establish Windows enumeration or physical audio behavior.
+
+Both receipts identify target `esp32s3`, report `no_psram: true`, and record ESP-IDF commit `880a203ae603d08a94d06aa01e0d6761958e5e9e`; the compiler receipt reports Xtensa GCC `14.2.0` (`esp-14.2.0_20260121`).
+
 ## 1. Freeze the exact candidate
 
 1. Record `git rev-parse HEAD`; it must match the successful PR workflow head.
