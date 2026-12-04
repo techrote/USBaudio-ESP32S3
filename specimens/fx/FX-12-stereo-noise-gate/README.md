@@ -81,7 +81,13 @@ Windows `build.cmd` applies the same commit check. Neither script flashes a
 board. Hosted workflow `FX-12 stereo gate` runs optimized and sanitizer native
 tests, a pinned target build, compiled-ELF descriptor checks (including FL/FR
 channel maps and master mute/volume controls), lifecycle hook linkage checks,
-and uploads hash-addressed receipts.
+and uploads hash-addressed receipts. Hosted run
+[47434144781](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47434144781)
+passed all three native jobs and the target/ELF audits. Its application image
+is 236,608 bytes, SHA-256
+`b6ac8f1bba7059e9a6b3eb609f5482fee6ec544c4f42a921ae572ea04937ffc9`. The build
+reports 16,384 / 16,384 bytes of IRAM used; target processing headroom remains
+unmeasured. Physical USB enumeration and streaming remain **NOT-RUN**.
 
 ## Ordinary host routing and owner evaluation
 
