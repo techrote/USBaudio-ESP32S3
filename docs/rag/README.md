@@ -18,7 +18,7 @@ status: convergence-draft-hold
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
-| [TTS-FOUNDRY-002 qualification](../tts/QUALIFICATION.md) | MICROVOX and LPC-SPEAK deterministic speech renderers, CDC control, UAC2 capture, host corpus and pinned no-PSRAM builds | Exact PR #30 head a993906 hosted software/build 9/9 PASS; physical UAC/CDC, continuity, target timing, reconnect and speech audition NOT-RUN; default IDs overlap SYN-01A/B |
+| [TTS-FOUNDRY-002 qualification](../tts/QUALIFICATION.md) | MICROVOX and LPC-SPEAK deterministic speech renderers, CDC control, UAC2 capture, host corpus and pinned no-PSRAM builds | Corrective source uses provisional 80C1/80C2; exact-head software/build and compiled descriptor receipts pending; prior 80B1/80B2 binaries collide with synth MIDI IDs; physical UAC/CDC, continuity, timing, reconnect and audition NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
