@@ -257,6 +257,14 @@ PR #23 and #28 were synchronized with ordinary merge commits after the earlier s
 
 All 13 remain Draft/HOLD. Green exact-head software checks establish their stated host/build scope only. The current snapshot did not establish physical qualification or formal submitted approval for any of these candidates.
 
+## Follow-up refresh — PR #56 revision and documentation PR #57
+
+**Observed:** 2026-12-04 08:09 UTC. Main remains `4a255b390e7eda34517271bbedbd873eb94d2800`. GitHub showed 26 open issues and 14 open PRs: 13 implementation candidates were Draft and the documentation refresh [PR #57](https://github.com/techrote/USBaudio-ESP32S3/pull/57) was ready for review. This follow-up supersedes only the PR #56 head/check state and the open-PR count above.
+
+- **PR #56:** head `e2199729b256555e5ebc02023fb1b2d037a4623f`, based on current main; 5/17 exact-head checks had passed, six were running and six queued in [run 47294697923](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47294697923), with no failure observed. The revision fixes a reviewed race where a stale DSP iteration could consume a panic token from a future stream generation. It keeps the common per-event check on the 32-bit serial and reads the coherent 64-bit token only after that serial changes. A new deterministic fixture injects a new-generation CC120 and following Note On after the previous generation's DSP snapshot, verifies that the stale iteration does not consume it, and verifies that the next generation applies the panic while preserving the note. Local host suites pass; target CI and physical MIDI lifecycle remain open.
+- **PR #57:** documentation head `00494dab3a719bff406c4d30b1873c6f3d9393f4` had 3/3 checks passing when first checked. This addendum updates the published snapshot before its merge; rerun checks on the resulting exact head before merging.
+- No implementation PR was promoted by this refresh. Issues #24/#25 and the rest of the physical/owner acceptance work remain open.
+
 ### TTS firmware artifact identities
 
 The exact hosted target artifacts for PR #30–#36 were downloaded and checked against their same-run receipts; this verifies the archived builds, not installation on a board:
