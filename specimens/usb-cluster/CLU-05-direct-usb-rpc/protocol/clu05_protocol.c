@@ -119,6 +119,34 @@ clu05_status_t clu05_frame_decode(const uint8_t *bytes, size_t length, clu05_fra
     return CLU05_STATUS_OK;
 }
 
+clu05_status_t clu05_validate_response(const clu05_frame_view_t *response,
+                                       uint8_t expected_opcode,
+                                       uint32_t expected_session_id,
+                                       uint32_t expected_transaction_id,
+                                       uint16_t expected_sample_count,
+                                       uint16_t expected_payload_length)
+{
+    if (response == NULL) {
+        return CLU05_STATUS_BAD_STATE;
+    }
+    if (response->status != CLU05_STATUS_OK) {
+        return response->status <= CLU05_STATUS_OVERFLOW ?
+               (clu05_status_t)response->status : CLU05_STATUS_BAD_STATE;
+    }
+    if (response->session_id != expected_session_id) {
+        return CLU05_STATUS_STALE_SESSION;
+    }
+    if (response->transaction_id != expected_transaction_id) {
+        return CLU05_STATUS_STALE_TRANSACTION;
+    }
+    if (response->opcode != expected_opcode || response->sample_count != expected_sample_count ||
+        response->payload_length != expected_payload_length ||
+        (expected_payload_length != 0u && response->payload == NULL)) {
+        return CLU05_STATUS_BAD_LENGTH;
+    }
+    return CLU05_STATUS_OK;
+}
+
 size_t clu05_bulk_receive_request_length(size_t message_length,
                                          size_t max_packet_bytes,
                                          size_t buffer_capacity)

@@ -1,0 +1,9 @@
+# CLU-05 v1 deterministic golden transcript; space-separated wire bytes.
+# H> is host-to-worker; W< is worker-to-host. Fixed session and zero timing fields.
+# Generated from clu05_frame_encode + clu05_execute_request; offline fixture, not a physical USB capture.
+H> 43 4c 55 35 01 01 00 00 d4 c3 b2 a1 00 00 00 00 00 00 00 00 ba 43 73 8c
+W< 43 4c 55 35 01 01 00 00 d4 c3 b2 a1 00 00 00 00 08 00 00 00 00 01 08 00 01 00 01 00 1d f1 d8 43
+H> 43 4c 55 35 01 02 00 00 d4 c3 b2 a1 01 00 00 00 08 00 04 00 ff 7f 00 00 00 00 00 00 12 80 56 45
+W< 43 4c 55 35 01 02 00 00 d4 c3 b2 a1 01 00 00 00 10 00 04 00 00 00 00 00 00 00 00 00 00 04 00 08 00 10 00 1c 82 f2 ce 77
+H> 43 4c 55 35 01 02 00 00 d4 c3 b2 a1 02 00 00 00 08 00 04 00 ff 7f 00 80 00 00 00 40 e2 c5 a4 ab
+W< 43 4c 55 35 01 02 00 00 d4 c3 b2 a1 02 00 00 00 10 00 04 00 00 00 00 00 00 00 00 00 00 04 00 04 00 08 00 0e 2b 35 ac 0b

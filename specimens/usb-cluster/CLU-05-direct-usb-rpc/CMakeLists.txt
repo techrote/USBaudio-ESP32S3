@@ -10,6 +10,8 @@ target_include_directories(clu05_protocol PUBLIC protocol)
 
 add_executable(clu05_protocol_tests tests/test_protocol.c)
 target_link_libraries(clu05_protocol_tests PRIVATE clu05_protocol)
+configure_file(tests/fixtures/clu05-v1-session.hex
+               "${CMAKE_CURRENT_BINARY_DIR}/clu05-v1-session.hex" COPYONLY)
 
 enable_testing()
 add_test(NAME clu05_protocol_tests COMMAND clu05_protocol_tests)

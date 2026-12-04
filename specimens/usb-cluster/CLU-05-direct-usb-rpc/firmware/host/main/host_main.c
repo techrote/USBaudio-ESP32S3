@@ -21,7 +21,6 @@
 #define CLU05_DEVICE_GONE_QUEUE_DEPTH 4u
 #define CLU05_TRANSFER_EVENT_QUEUE_DEPTH 4u
 #define CLU05_HOST_RX_BYTES (((CLU05_FRAME_MAX_BYTES + CLU05_BULK_PACKET_BYTES - 1u) / CLU05_BULK_PACKET_BYTES) * CLU05_BULK_PACKET_BYTES)
-#define CLU05_HOST_TIMEOUT_MS 2000u
 #define CLU05_TRANSFER_RETIRE_TIMEOUT_MS 2000u
 #define CLU05_RUNS_PER_SIZE 25u
 #define CLU05_HOST_TASK_STACK 8192u
@@ -284,11 +283,11 @@ static bool allocate_transfers(clu05_peer_t *peer)
     peer->out_transfer->device_handle = peer->device;
     peer->out_transfer->bEndpointAddress = peer->endpoint_out;
     peer->out_transfer->callback = transfer_callback;
-    peer->out_transfer->timeout_ms = CLU05_HOST_TIMEOUT_MS;
+    peer->out_transfer->timeout_ms = CLU05_RPC_TIMEOUT_MS;
     peer->in_transfer->device_handle = peer->device;
     peer->in_transfer->bEndpointAddress = peer->endpoint_in;
     peer->in_transfer->callback = transfer_callback;
-    peer->in_transfer->timeout_ms = CLU05_HOST_TIMEOUT_MS;
+    peer->in_transfer->timeout_ms = CLU05_RPC_TIMEOUT_MS;
     return true;
 }
 
@@ -395,12 +394,12 @@ static bool exchange(clu05_peer_t *peer, const uint8_t *request, size_t request_
     const esp_err_t out_err = usb_host_transfer_submit(peer->out_transfer);
     if (out_err != ESP_OK) {
         ESP_LOGW(TAG, "submit OUT failed: %s", esp_err_to_name(out_err));
-        (void)finish_transfer_pair(peer, false, true, CLU05_HOST_TIMEOUT_MS);
+        (void)finish_transfer_pair(peer, false, true, CLU05_RPC_TIMEOUT_MS);
         ++s_transfer_failures;
         return false;
     }
     peer->out_inflight = true;
-    if (!finish_transfer_pair(peer, true, true, CLU05_HOST_TIMEOUT_MS)) {
+    if (!finish_transfer_pair(peer, true, true, CLU05_RPC_TIMEOUT_MS)) {
         return false;
     }
     const int64_t finished_us = esp_timer_get_time();
@@ -501,12 +500,16 @@ static bool run_job(clu05_peer_t *peer, uint32_t session_id, uint32_t transactio
     }
 
     clu05_frame_view_t decoded;
-    if (clu05_frame_decode(response, response_length, &decoded) != CLU05_STATUS_OK ||
-        decoded.opcode != CLU05_OPCODE_FIR_Q15 || decoded.status != CLU05_STATUS_OK ||
-        decoded.session_id != session_id || decoded.transaction_id != transaction_id ||
-        decoded.sample_count != sample_count || decoded.payload_length != CLU05_RESPONSE_PREFIX_BYTES + sample_count * 2u) {
+    const clu05_status_t decode_status = clu05_frame_decode(response, response_length, &decoded);
+    const clu05_status_t validation_status = decode_status == CLU05_STATUS_OK ?
+        clu05_validate_response(&decoded, CLU05_OPCODE_FIR_Q15, session_id, transaction_id,
+                                sample_count,
+                                (uint16_t)(CLU05_RESPONSE_PREFIX_BYTES + sample_count * 2u)) :
+        decode_status;
+    if (validation_status != CLU05_STATUS_OK) {
         ++s_transfer_failures;
-        ESP_LOGE(TAG, "response framing/session/transaction/length check failed tx=%" PRIu32, transaction_id);
+        ESP_LOGE(TAG, "response framing/session/transaction/length check failed tx=%" PRIu32 " status=%u",
+                 transaction_id, (unsigned)validation_status);
         return false;
     }
 
@@ -558,9 +561,11 @@ static bool run_benchmark(clu05_peer_t *peer)
         return false;
     }
     clu05_frame_view_t hello_decoded;
-    if (clu05_frame_decode(hello_response, hello_expected_length, &hello_decoded) != CLU05_STATUS_OK ||
-        hello_decoded.opcode != CLU05_OPCODE_HELLO || hello_decoded.status != CLU05_STATUS_OK ||
-        hello_decoded.session_id != session_id || hello_decoded.payload_length != CLU05_HELLO_CAPS_BYTES ||
+    const clu05_status_t hello_decode_status = clu05_frame_decode(hello_response, hello_expected_length, &hello_decoded);
+    const clu05_status_t hello_validation_status = hello_decode_status == CLU05_STATUS_OK ?
+        clu05_validate_response(&hello_decoded, CLU05_OPCODE_HELLO, session_id, 0u, 0u,
+                                CLU05_HELLO_CAPS_BYTES) : hello_decode_status;
+    if (hello_validation_status != CLU05_STATUS_OK ||
         clu05_read_u16_le(&hello_decoded.payload[0]) != CLU05_MAX_SAMPLES ||
         clu05_read_u16_le(&hello_decoded.payload[2]) != CLU05_FIR_TAP_COUNT ||
         clu05_read_u16_le(&hello_decoded.payload[4]) != 1u ||

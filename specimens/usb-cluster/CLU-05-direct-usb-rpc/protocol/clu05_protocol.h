@@ -21,6 +21,7 @@ extern "C" {
 #define CLU05_FRAME_MAX_BYTES (CLU05_HEADER_BYTES + CLU05_PAYLOAD_MAX_BYTES + CLU05_CRC_BYTES)
 #define CLU05_FIR_TAP_COUNT 8u
 #define CLU05_BULK_PACKET_BYTES 64u
+#define CLU05_RPC_TIMEOUT_MS 2000u
 
 /* Local development identity only. It is not an allocated USB-IF VID/PID. */
 #define CLU05_USB_VID 0x303Au
@@ -98,6 +99,13 @@ typedef struct {
 uint32_t clu05_crc32(const void *data, size_t length);
 size_t clu05_frame_encode(const clu05_frame_view_t *frame, uint8_t *output, size_t capacity);
 clu05_status_t clu05_frame_decode(const uint8_t *bytes, size_t length, clu05_frame_view_t *frame);
+/* Validate a decoded response against the request that is currently outstanding. */
+clu05_status_t clu05_validate_response(const clu05_frame_view_t *response,
+                                       uint8_t expected_opcode,
+                                       uint32_t expected_session_id,
+                                       uint32_t expected_transaction_id,
+                                       uint16_t expected_sample_count,
+                                       uint16_t expected_payload_length);
 size_t clu05_bulk_receive_request_length(size_t message_length,
                                          size_t max_packet_bytes,
                                          size_t buffer_capacity);
