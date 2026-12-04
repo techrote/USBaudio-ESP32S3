@@ -46,7 +46,7 @@ The independent ELF descriptor audit passes for VID:PID 303A:80FB, product FX-11
 
 The linked memory map reports 117,240 bytes flash code, 44,632 bytes flash data, DIRAM use of 69,731/341,760 bytes, and IRAM use of 16,384/16,384 bytes. The full linker-reported IRAM region has no remaining static allocation space in this profile. The runtime heap, DSP callback cost and deadline margin were not measured; the compiled state values are not runtime high-water measurements.
 
-The population delivery packager was **NOT-RUN** locally. It requires same-source GCC-O2, Clang-O3 and ASan/UBSan receipts plus target artifacts for all seven specimens. This local slice produced one clean full-population Clang-O2/offline-audio run and the FX-11 target image and audits; hosted CI for the final pushed commit remains pending.
+The population delivery packager was **NOT-RUN** locally. It requires same-source GCC-O2, Clang-O3 and ASan/UBSan receipts plus target artifacts for all seven specimens. The pushed PR #65 head `75990add6717d5428b3601be4af56393ea3b2893` then passed all 14 exact-head GitHub checks in [workflow run 47372227354](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47372227354), including the three native configurations, all seven target ELF builds and delivery assembly. GitHub published the non-expired `USB-FX-POPULATION-001-owner-delivery` artifact (ID `15861165255`, 67,725,366 bytes) in that run. This hosted artifact is compiled and offline evidence; it does not qualify physical USB operation.
 
 ## FX11-005 — Physical and performance limits
 
