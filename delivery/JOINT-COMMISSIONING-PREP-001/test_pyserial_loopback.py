@@ -39,10 +39,22 @@ def run_case(name, events, expect_success):
                         time.sleep(max(0.0, origin + offset - time.monotonic()))
                         conn.sendall(data)
                     sent.set()
+                    # Keep the client open until the peer has collected any
+                    # extra commands. Closing with unread late response bytes
+                    # can reset the Windows socket during this observation.
+                    # The bounded idle window is fixture teardown only.
+                    drain_deadline = time.monotonic() + 0.25
                     while True:
-                        data = conn.recv(256)
-                        if not data:
+                        remaining = drain_deadline - time.monotonic()
+                        if remaining <= 0:
                             break
+                        conn.settimeout(remaining)
+                        try:
+                            data = conn.recv(256)
+                        except socket.timeout:
+                            break
+                        if not data:
+                            raise RuntimeError("client closed before peer verification")
                         received.extend(data)
             except Exception as exc:
                 failures.append(repr(exc))
@@ -79,6 +91,12 @@ def run_case(name, events, expect_success):
                     else:
                         raise AssertionError("lost controller admitted next command")
                 assert sent.wait(5), "peer send deadline"
+                # Finish the peer's command observation before the PySerial
+                # context closes. Never classify a reset as a successful read.
+                thread.join(6)
+                assert not thread.is_alive(), "peer did not finish while client open"
+                assert not failures, failures
+                assert received == b"STATUS\n", bytes(received)
         finally:
             thread.join(6)
         assert not thread.is_alive(), "peer did not finish"
