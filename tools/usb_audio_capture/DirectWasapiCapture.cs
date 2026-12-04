@@ -270,7 +270,7 @@ internal static class DirectWasapiCapture
             ? ContinuityOracle.AnalyzePcm16Stereo(captureStorage.AsSpan(0, checked((int)bytesWritten)))
             : (ContinuityOracleResult?)null;
         var qualification = CaptureQualification.Evaluate(new CaptureQualificationInput(
-            seconds, format.SampleRate, bufferFrames, capturedFrames, bytesWritten,
+            seconds, format.SampleRate, bufferFrames, format.BlockAlign, capturedFrames, bytesWritten,
             devicePositionDiscontinuityCount, discontinuityPacketCount, timestampErrorPacketCount,
             bufferErrorCount, silentPacketCount, callbackDeadlineMissCount, eventTimeoutCount,
             sequenceOracle, sequenceResult?.Outcome, error));
@@ -295,7 +295,7 @@ internal static class DirectWasapiCapture
             recordingDisposition,
             recordingMeaning = "PASS means WAVE and raw evidence were written with captured bytes and no recorder exception; it does not mean the requested frame count or strict continuity gate passed.",
             strictContinuity,
-            qualificationPolicy = "Strict PASS requires the requested frame count within the declared boundary tolerance, zero WASAPI position/flag/buffer/silent-packet errors, zero host service deadline misses, zero event wait timeouts, no recorder error, and a passing sequence oracle.",
+            qualificationPolicy = "Strict PASS requires captured bytes to encode exactly the reported number of complete frames; the requested frame count within one negotiated buffer, capped at 10 ms; zero WASAPI position/flag/buffer/silent-packet errors; zero host service deadline misses and event wait timeouts; no recorder error; and a passing sequence oracle.",
             continuityScope = sequenceOracle
                 ? "WASAPI device-position metadata plus the firmware's opt-in PCM16 frame-index/CRC sequence oracle."
                 : "WASAPI capture device-position metadata only. Strict PASS requires the frame-index/CRC sequence oracle to be enabled.",
@@ -333,6 +333,7 @@ internal static class DirectWasapiCapture
             frameCountToleranceFrames = qualification.FrameCountToleranceFrames,
             minimumRequiredFrames = qualification.MinimumRequiredFrames,
             enoughFrames = qualification.EnoughFrames,
+            capturedFrameByteCountMatches = qualification.CapturedFrameByteCountMatches,
             wavDurationSeconds = capturedFrames / (double)format.SampleRate,
             silentPacketCount,
             discontinuityPacketCount,

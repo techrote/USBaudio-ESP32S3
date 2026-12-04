@@ -2,6 +2,7 @@ internal sealed record CaptureQualificationInput(
     int RequestedSeconds,
     int SampleRate,
     int? NegotiatedBufferFrames,
+    int BlockAlign,
     long CapturedFrames,
     long CapturedBytes,
     long DevicePositionDiscontinuityCount,
@@ -20,6 +21,7 @@ internal sealed record CaptureQualificationResult(
     long FrameCountToleranceFrames,
     long MinimumRequiredFrames,
     bool EnoughFrames,
+    bool CapturedFrameByteCountMatches,
     string RecordingDisposition,
     string StrictOutcome,
     string[] StrictOutcomeReasons)
@@ -30,6 +32,7 @@ internal sealed record CaptureQualificationResult(
         frameCountToleranceFrames = FrameCountToleranceFrames,
         minimumRequiredFrames = MinimumRequiredFrames,
         enoughFrames = EnoughFrames,
+        capturedFrameByteCountMatches = CapturedFrameByteCountMatches,
         recordingDisposition = RecordingDisposition,
         strictOutcome = StrictOutcome,
         strictOutcomeReasons = StrictOutcomeReasons,
@@ -48,6 +51,7 @@ internal static class CaptureQualification
         if (input.RequestedSeconds <= 0) throw new ArgumentOutOfRangeException(nameof(input.RequestedSeconds));
         if (input.SampleRate <= 0) throw new ArgumentOutOfRangeException(nameof(input.SampleRate));
         if (input.NegotiatedBufferFrames is < 0) throw new ArgumentOutOfRangeException(nameof(input.NegotiatedBufferFrames));
+        if (input.BlockAlign <= 0) throw new ArgumentOutOfRangeException(nameof(input.BlockAlign));
         if (input.CapturedFrames < 0) throw new ArgumentOutOfRangeException(nameof(input.CapturedFrames));
         if (input.CapturedBytes < 0) throw new ArgumentOutOfRangeException(nameof(input.CapturedBytes));
         ValidateCounter(input.DevicePositionDiscontinuityCount, nameof(input.DevicePositionDiscontinuityCount));
@@ -64,6 +68,8 @@ internal static class CaptureQualification
             Math.Min(input.NegotiatedBufferFrames ?? 0, maximumBoundaryFrames));
         var minimumRequiredFrames = requestedFrames - frameCountToleranceFrames;
         var enoughFrames = input.CapturedFrames >= minimumRequiredFrames;
+        var frameByteCountMatches = input.CapturedFrames <= long.MaxValue / input.BlockAlign &&
+            input.CapturedBytes == input.CapturedFrames * input.BlockAlign;
         var recordingDisposition = input.Error is null && input.CapturedBytes > 0 ? "PASS" : "FAIL";
 
         var failures = new List<string>();
@@ -74,6 +80,12 @@ internal static class CaptureQualification
             if (input.CapturedBytes > 0) failures.Add("capture_error");
             else inconclusive.Add("capture_error_before_audio");
         }
+        else if (input.CapturedBytes == 0)
+        {
+            failures.Add("empty_capture");
+        }
+        if (!frameByteCountMatches)
+            failures.Add("captured_frame_byte_mismatch");
         if (!(input.Error is not null && input.CapturedBytes == 0) && !enoughFrames)
             failures.Add("insufficient_captured_frames");
 
@@ -94,7 +106,7 @@ internal static class CaptureQualification
 
         var outcome = failures.Count > 0 ? "FAIL" : inconclusive.Count > 0 ? "INCONCLUSIVE" : "PASS";
         return new CaptureQualificationResult(requestedFrames, frameCountToleranceFrames,
-            minimumRequiredFrames, enoughFrames, recordingDisposition, outcome,
+            minimumRequiredFrames, enoughFrames, frameByteCountMatches, recordingDisposition, outcome,
             [.. failures, .. inconclusive]);
     }
 
@@ -106,6 +118,8 @@ internal static class CaptureQualification
         var boundaryPass = Evaluate(CreateInput(minimumFrames));
         var oneFrameShort = Evaluate(CreateInput(minimumFrames - 1));
         var former95Percent = Evaluate(CreateInput(requestedFrames * 95 / 100));
+        var truncatedRecording = Evaluate(CreateInput(minimumFrames, bytes: minimumFrames * 4 - 1));
+        var inconsistentRecording = Evaluate(CreateInput(minimumFrames, bytes: 0));
         var bufferError = Evaluate(CreateInput(minimumFrames, bufferErrors: 1));
         var silentPacket = Evaluate(CreateInput(minimumFrames, silentPackets: 1));
         var deadlineMiss = Evaluate(CreateInput(minimumFrames, deadlineMisses: 1));
@@ -124,6 +138,12 @@ internal static class CaptureQualification
             "A capture one frame beyond the declared boundary tolerance must fail.");
         Require(former95Percent.StrictOutcome == "FAIL" && former95Percent.RecordingDisposition == "PASS",
             "The former 95 percent allowance must fail strict qualification while preserving its captured recording.");
+        Require(truncatedRecording.StrictOutcome == "FAIL" && truncatedRecording.RecordingDisposition == "PASS" &&
+                truncatedRecording.StrictOutcomeReasons.Contains("captured_frame_byte_mismatch"),
+            "A partial trailing frame must fail strict qualification while preserving the diagnostic recording.");
+        Require(inconsistentRecording.StrictOutcome == "FAIL" && inconsistentRecording.RecordingDisposition == "FAIL" &&
+                inconsistentRecording.StrictOutcomeReasons.Contains("empty_capture"),
+            "A claimed frame count without recorded bytes must not pass strict qualification.");
         Require(bufferError.StrictOutcome == "FAIL" && bufferError.StrictOutcomeReasons.Contains("wasapi_buffer_error"),
             "A WASAPI buffer error must prevent strict PASS.");
         Require(silentPacket.StrictOutcome == "FAIL" && silentPacket.StrictOutcomeReasons.Contains("wasapi_silent_packet"),
@@ -149,6 +169,9 @@ internal static class CaptureQualification
                 oneFrameBeyondToleranceRejected = oneFrameShort.StrictOutcome == "FAIL",
                 former95PercentThresholdRejected = former95Percent.StrictOutcome == "FAIL",
                 partialRecordingRetained = former95Percent.RecordingDisposition == "PASS",
+                truncatedFrameRecordingRejected = truncatedRecording.StrictOutcome == "FAIL",
+                partialFrameRecordingRetained = truncatedRecording.RecordingDisposition == "PASS",
+                missingPayloadCannotPass = inconsistentRecording.StrictOutcome == "FAIL",
                 bufferErrorRejected = bufferError.StrictOutcome == "FAIL",
                 silentPacketRejected = silentPacket.StrictOutcome == "FAIL",
                 hostServiceDeadlineMissRejected = deadlineMiss.StrictOutcome == "FAIL",
@@ -168,7 +191,7 @@ internal static class CaptureQualification
         long positionDiscontinuities = 0, long dataDiscontinuities = 0, long timestampErrors = 0,
         long bufferErrors = 0, long silentPackets = 0, long deadlineMisses = 0, long eventTimeouts = 0,
         bool sequenceOracleEnabled = true, string? sequenceOracleOutcome = "PASS", string? error = null) =>
-        new(SelfCheckRequestedSeconds, SelfCheckSampleRate, SelfCheckBufferFrames,
+        new(SelfCheckRequestedSeconds, SelfCheckSampleRate, SelfCheckBufferFrames, 4,
             capturedFrames, bytes ?? checked(capturedFrames * 4), positionDiscontinuities,
             dataDiscontinuities, timestampErrors, bufferErrors, silentPackets, deadlineMisses,
             eventTimeouts, sequenceOracleEnabled, sequenceOracleOutcome, error);
