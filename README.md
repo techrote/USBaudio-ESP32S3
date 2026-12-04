@@ -7,7 +7,7 @@ Research and experimental engineering for ESP32-S3 as a native USB audio device,
 [specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
 The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
 
-For TRN-01 build instructions and evidence, see the [specimen README](specimens/usb-transport/TRN-01-espressif-uac/README.md), [qualification record](specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), [instrument ports](specimens/usb-transport/TRN-01-espressif-uac/INSTRUMENT-PORTS.md) and [RAG record](docs/rag/USB-UAC-001-TRN-01.md). The source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) is merged; physical USB qualification remains separate and outstanding for the population.
+For TRN-01 build instructions and evidence, see the [specimen README](specimens/usb-transport/TRN-01-espressif-uac/README.md), [qualification record](specimens/usb-transport/TRN-01-espressif-uac/QUALIFICATION.md), [instrument ports](specimens/usb-transport/TRN-01-espressif-uac/INSTRUMENT-PORTS.md) and [RAG record](docs/rag/USB-AUDIO-TRANSPORT-CONVERGENCE-001.md). The source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) is merged; physical USB qualification remains separate and outstanding for the population.
 
 ## First instrument collection
 
