@@ -1,0 +1,30 @@
+PASS engine state is small and fixed
+PASS bypass preserves all signed PCM16 values and stereo ordering
+PASS bypass is exact for aliased in-place buffers
+PASS null input produces zero in bypass
+PASS three named presets are available without a host control utility
+PASS closed gate applies the documented -20 dB floor to stereo low-level input
+PASS threshold opens on the independently predicted 0.5 ms detector frame
+METRIC threshold_open_frame 17
+PASS sustained -32768 reaches a documented 0 dBFS opening threshold
+PASS sustained 0.5-amplitude PCM reaches its exact dBFS threshold
+PASS one loud channel opens the linked gate with shared stereo gain
+METRIC linked_channel_gain_delta 0
+PASS signal above opening threshold opens the gate
+PASS hysteresis holds the gate open between thresholds
+PASS hold time retains the open state after detector falls below close threshold
+PASS gate closes after hysteresis threshold and hold interval expire
+PASS 100 ms attack ramps gain instead of stepping open
+PASS attack gain matches an independent analytic one-pole oracle
+METRIC attack_oracle_abs_error 8.16026e-06
+PASS open gain reaches unity after a sustained above-threshold signal
+PASS release ramps closed gain after the detector falls below threshold
+PASS release gain matches an independent analytic one-pole oracle
+METRIC release_close_frame 2839 release_oracle_abs_error 9.81062e-05
+PASS long silence returns to the -60 dB floor without stale audio
+PASS arbitrary callback segmentation preserves deterministic output
+PASS non-bypass DSP supports exact in-place processing
+PASS reset clears detector, gate, hold and smoothed gain state
+PASS NaN, infinity and out-of-range parameters clamp to documented safe values
+PASS full-scale alternating PCM16 never exceeds its input magnitude
+SUMMARY 25 0

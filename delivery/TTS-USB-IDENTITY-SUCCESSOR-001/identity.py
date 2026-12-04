@@ -19,7 +19,7 @@ DESC_BLOB = "60721505ed22aad41473a838877dd4afa2a9bbd0"
 CONFIG_SHA = "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0"
 PREFIX = bytes.fromhex("12010002ef0201403a30")
 SUFFIX = bytes.fromhex("000101020301")
-RESERVED = {0x8001, 0x8051, *range(0x80A1, 0x80A7), *range(0x80B1, 0x80B7), *range(0x80F5, 0x80FB)}
+RESERVED = {0x8001, 0x8051, *range(0x80A1, 0x80A7), *range(0x80B1, 0x80B7), *range(0x80F5, 0x80FD)}
 
 
 def require(condition, message):
@@ -70,6 +70,7 @@ def verify_configuration(data):
 def verify_ledger():
     pids = [row[3] for row in ROWS.values()]
     require(len(set(pids)) == 4 and not set(pids) & RESERVED, "allocation collision")
+    require(set(range(0x80F5, 0x80FD)).issubset(RESERVED), "FX-05 through FX-12 repo-local reservations incomplete")
 
 
 def prepare(root, specimen, out):

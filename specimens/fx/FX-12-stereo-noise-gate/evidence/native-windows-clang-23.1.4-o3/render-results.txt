@@ -1,0 +1,4 @@
+{"file":"source.wav","frames":192000,"peak_pcm":9000,"rms_pcm":2525.32,"opening_noise_rms_pcm":127.777}
+{"file":"studio-expander.wav","frames":192000,"peak_pcm":9000,"rms_pcm":2520.06,"opening_noise_rms_pcm":0}
+{"file":"gentle-room.wav","frames":192000,"peak_pcm":9000,"rms_pcm":2525.31,"opening_noise_rms_pcm":126.777}
+{"file":"percussive-gate.wav","frames":192000,"peak_pcm":9000,"rms_pcm":2518.74,"opening_noise_rms_pcm":0}

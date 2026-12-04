@@ -1,0 +1,41 @@
+{
+  "schema": "fx12-native-v1",
+  "status": "PASS",
+  "evidence_class": "HOST-EXECUTED-NATIVE-TESTS",
+  "source_commit": "596ad69bb15f0238dc2642229acbdc3f1fc816cf",
+  "working_tree_dirty": true,
+  "dsp_sha256": "802a0742cd0940acecdb98ce04f9a5eb3a2c550424c9d62d5f5eacb6cbb3a99d",
+  "tests_sha256": "af305e2b84345d3224274c9a16083e6eebe6bd2c22646fe3b1a818d8535d251a",
+  "firmware_harness_sha256": "9c111e5195632421c8274a37101714321b26a9f2ee2e003561732642d3889174",
+  "renderer_sha256": "cf4862c44ec2b25a9093148bed83696fbe3ad3b439af7bac97e1fd60f3008ea2",
+  "host": "Windows-11-10.0.26300-SP0",
+  "compiler": "clang version 23.1.4 (https://github.com/llvm/llvm-project 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)",
+  "flags": [
+    "-O3"
+  ],
+  "checks": 25,
+  "failures": 0,
+  "firmware_adapter_checks": 15,
+  "firmware_adapter_failures": 0,
+  "test_compile_exit_code": 0,
+  "native_exit_code": 0,
+  "firmware_adapter_exit_code": 0,
+  "firmware_adapter_compile_exit_code": 0,
+  "renderer_exit_code": 0,
+  "renderer_compile_exit_code": 0,
+  "failure_reasons": [],
+  "demo_wav_sha256": {
+    "gentle-room.wav": "5e95b8facc08ea0f8af9871beb405239aa542b5d509e3ffff5e6866f257c9096",
+    "percussive-gate.wav": "dccb320991a9918557283385e80398c25a1c43d60300c78a134922b10ea470c7",
+    "source.wav": "0bba93adf95c48cbd576da78d3f878197a70752e41821446e15ee122fa182919",
+    "studio-expander.wav": "0aefb9f1a66cb8acf537c1240cc179a48abff2553aa8090f0f220c61d760cd51"
+  },
+  "renderer_output": [
+    "{\"file\":\"source.wav\",\"frames\":192000,\"peak_pcm\":9000,\"rms_pcm\":2525.32,\"opening_noise_rms_pcm\":127.777}",
+    "{\"file\":\"studio-expander.wav\",\"frames\":192000,\"peak_pcm\":9000,\"rms_pcm\":2520.06,\"opening_noise_rms_pcm\":0}",
+    "{\"file\":\"gentle-room.wav\",\"frames\":192000,\"peak_pcm\":9000,\"rms_pcm\":2525.31,\"opening_noise_rms_pcm\":126.777}",
+    "{\"file\":\"percussive-gate.wav\",\"frames\":192000,\"peak_pcm\":9000,\"rms_pcm\":2518.74,\"opening_noise_rms_pcm\":0}"
+  ],
+  "target_build": "NOT-RUN",
+  "physical_usb": "NOT-RUN"
+}
