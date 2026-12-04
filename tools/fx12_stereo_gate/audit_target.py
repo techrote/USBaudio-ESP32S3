@@ -114,8 +114,9 @@ def main():
     assert len(clocks) == 1 and clocks[0][3:6] == bytes((4, 3, 7))
     feature = [b for _, b, itf in parsed if itf == (0, 0) and b[1:3] == bytes((0x24, 6))]
     assert len(feature) == 1
-    assert feature[0][6:10] == bytes((0x0F, 0, 0, 0)), "Master mute and volume controls must be read/write"
-    assert feature[0][10:18] == bytes(8), "Per-channel controls remain unadvertised"
+    assert feature[0][5:9] == bytes((0x0F, 0, 0, 0)), "Master mute and volume controls must be read/write"
+    assert feature[0][9:17] == bytes(8), "Per-channel controls remain unadvertised"
+    assert feature[0][17] == 0, "Feature Unit string index must be zero"
     hid_desc = [b for _, b, _ in parsed if b[1] == 0x21]
     assert len(hid_desc) == 1 and int.from_bytes(hid_desc[0][7:9], "little") == len(hid)
     assert bytes((0x85, 1)) in hid and bytes((0xB1, 2)) in hid
