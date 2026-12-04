@@ -1,0 +1,68 @@
+{
+  "candidate": "WLD-01",
+  "evidence_class": "HOST-REPRODUCED",
+  "format": {
+    "channels": 2,
+    "encoding": "signed PCM16 little-endian",
+    "sample_rate_hz": 48000
+  },
+  "instrument": "Knotfield nonlinear feedback network",
+  "linear_reference": {
+    "frames": 192000,
+    "nonzero_sample_values": 380158,
+    "peak_abs_pcm16": 13799,
+    "render_elapsed_ns": 4296929800,
+    "rms_pcm16_integer": 1243,
+    "safe_peak_limit_pcm16": 26214,
+    "sample_values": 384000,
+    "saturation_percent": 0
+  },
+  "maximum_feedback_tail_probe": {
+    "damping_percent": 100,
+    "excitation_kind": "impulse",
+    "feedback_percent": 98,
+    "frames_until_tail_latched": 110485,
+    "last_nonzero_output_frame": 110483,
+    "maximum_probe_frames": 240000,
+    "peak_output_pcm16": 9441,
+    "sample_rate_hz": 8000,
+    "saturation_percent": 0,
+    "seed": 42,
+    "tail_latched": true,
+    "tail_silence_floor_internal_q15": 64
+  },
+  "mute_at_ms": null,
+  "nonlinear_render": {
+    "frames": 192000,
+    "nonzero_sample_values": 380058,
+    "pcm_sha256": "818d91e4800cabcf2a22b09a5079239ab701e1c5e00ce78fef8d82afacca3ebe",
+    "peak_abs_pcm16": 12130,
+    "render_elapsed_ns": 3710229300,
+    "rms_pcm16_integer": 960,
+    "safe_peak_limit_pcm16": 26214,
+    "sample_values": 384000,
+    "wav_bytes": 768044,
+    "wav_sha256": "96402c5bf1706caeaf78e4e9561f2d2d31f93e6e9127bbf714169921a26b920a"
+  },
+  "nonlinearity_delta": {
+    "max_abs_pcm16": 3010,
+    "rms_pcm16_integer": 321,
+    "sample_values_changed": 379675
+  },
+  "parameters": {
+    "damping_percent": 72,
+    "excitation_gain_percent": 100,
+    "excitation_kind": "pluck",
+    "excitation_milliseconds": 100,
+    "feedback_percent": 98,
+    "output_gain_percent": 40,
+    "sample_rate": 48000,
+    "saturation_percent": 100,
+    "seed": 42
+  },
+  "physical": "NOT-RUN",
+  "runtime": "CPython 3.13.16",
+  "schema": "WLD01-HOST-001/v1",
+  "source_commit": "c5e56ca6e7b07501cf374eef59095bd74d78debf",
+  "timing_scope": "host render duration; not firmware execution time or audio-device latency"
+}

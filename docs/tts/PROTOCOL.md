@@ -63,8 +63,14 @@ Important transport fields include:
 - `tx_partial`, `tx_block` — partial/temporarily blocked CDC transmission observations.
 - `completion_fail`, `audio_push_fail` — invariant-violation counters; these should remain zero in qualification.
 - `render_calls`, `render_total_us`, `render_max_us`, `render_over_1ms`, `r100`..`r1000` — target rendering timing evidence. The bucket fields are mutually exclusive upper-bound buckets.
+- `status_version=2` retains all version 1 fields and adds target-local queue and packet-pipeline telemetry. `app_queue_depth_approx` is a best-effort snapshot clamped to the eight-packet queue capacity. `app_queue_high_water_bound` is a producer-side upper bound; it may overstate the actual peak if the consumer drains packets while the producer is constructing one. Treat both as queue diagnostics, not proof of USB endpoint delivery.
+- `packet_build_calls`, `packet_build_total_us`, `packet_build_max_us`, and `packet_build_over_1ms` measure the synth task from immediately before the render call through PCM conversion and application-queue insertion. This scope includes rendering, gain/clipping, PCM packing, queue insertion, and the measurement boundary calls. The `packet_build_over_1ms` counter uses a strict `> 1000 us` threshold. It is separate from the existing render-only interval.
+- `say_phon_cmd_deq_to_first_app_packet_enq_calls`, `say_phon_cmd_deq_to_first_app_packet_enq_total_us`, and `say_phon_cmd_deq_to_first_app_packet_enq_max_us` measure command dequeue to the first matching PCM packet successfully enqueued in the application queue. `say_phon_first_packet_pending=1` means the current event has not completed. Events are discarded across cancel or stream/session/generation transitions. These values are firmware application milestones; they do not measure USB transmission, host receipt, or audible output.
+- New cumulative microsecond totals are uint32 and wrap after 71.6 minutes of accumulated measured time. Keep comparison intervals short enough to disambiguate counter wrap, or mark them inconclusive.
 - `heap_free`, `heap_largest`, `stack_synth`, `stack_usb` — live target memory telemetry.
 - `fifo_short` — short TinyUSB audio FIFO writes.
 - `cancel_app_max_packets` — application-side cancellation marker only; it is not host cancellation-to-silence evidence.
+
+Increasing response storage for STATUS v2 adds 3,072 bytes of static space across the completion and TX slots, plus 256 bytes to the synth task's local response buffer. This cost is calculated from the configured slot counts; target RAM and stack headroom remain unqualified until an ESP32-S3 build/map and physical runtime observation are captured.
 
 Protocol v2 remains specific to this TTS lane and is not a repository-wide ABI.
