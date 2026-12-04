@@ -1,8 +1,9 @@
 # Repository PR completion and mergedown epic
 
-**Snapshot:** 2026-12-04<br>
+**Original inventory snapshot:** 2026-12-04<br>
 **Repository:** `techrote/USBaudio-ESP32S3`<br>
-**Main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
+**Original snapshot main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
+**Latest refresh:** Campaign 014, observed 2026-12-04 19:23 UTC, current main [`b6e3fc57480a03a1c25d4f7858994c7ef50b7372`](https://github.com/techrote/USBaudio-ESP32S3/commit/b6e3fc57480a03a1c25d4f7858994c7ef50b7372); see the [current refresh addendum](#current-refresh-addendum--campaign-014-after-pr-67-merge).<br>
 **Disposition:** active portfolio completion; no implementation PR currently satisfies the repository's promotion contract.
 
 This document extends the historical [PR completion ledger](PR-COMPLETION-MERGEDOWN-001.md). It gives every currently open issue a visible implementation/coverage disposition, records every open PR's exact head and target branch at this snapshot, and defines how future completion campaigns move work to `main` without conflating software evidence, physical qualification, and owner acceptance.
@@ -30,7 +31,9 @@ Status words in the tables below:
 | **HOLD** | A required acceptance, review, integration or owner gate remains open. |
 | **UNCLAIMED** | No current open PR implements the issue's initial executable slice. |
 
-## Snapshot summary
+> The portfolio tables below preserve the original point-in-time audit. For current PR heads, checks and blockers, use the Campaign 014 addendum at the end; earlier snapshots remain historical evidence.
+
+## Original snapshot summary (historical)
 
 GitHub returned **26 open issues and 16 open PRs**. All 16 PRs were open Drafts. Latest retrieved Actions results were green where present; no exact-head workflow result was returned for #26, #37, or #43. Seven PRs were reported non-mergeable by GitHub. GitHub returned no submitted reviews or inline review threads for these 16 PRs; conversation comments can still carry requests and must be read before promotion. None is promoted by this snapshot. The earlier [#51 documentation ledger](https://github.com/techrote/USBaudio-ESP32S3/pull/51) is already merged at the main SHA above; its inventory remains historical and is not rewritten.
 
@@ -446,3 +449,15 @@ This was a documentation-only refresh. No board was connected, reset, streamed o
 ### Campaign 013 publication update — 2026-12-04 17:43 UTC
 
 After the pre-publication 15-PR audit cut, this refresh opened [PR #67](https://github.com/techrote/USBaudio-ESP32S3/pull/67), a docs-only Draft at head `46b969950e2c0f04341ae59360e035d429256a28` on main `bef949bc632bc190ca7ebac8ba5f17cfa1e069ab`. The live portfolio now has 16 open PRs; the 15 pre-existing implementation/evaluation PRs remain not merge-ready under their declared gates. PR #67 passed local docs/RAG validation and is being promoted for review after those checks. GitHub reports #67 mergeable/clean, but no exact-head Actions workflow or check-run is attached; it remains Draft. The 15-row inventory above is retained as the audit cut before #67 was created.
+
+## Current refresh addendum — Campaign 014 after PR 67 merge
+
+**Observed:** 2026-12-04 19:23 UTC. Main is `b6e3fc57480a03a1c25d4f7858994c7ef50b7372`. Before this documentation update was opened, GitHub showed 26 open issues and 15 open PRs, all Draft. This addendum supersedes the Campaign 013 publication note for present status; it does not rewrite that snapshot or the historical tables above. Detailed results and run links are in [Campaign 014](PR-COMPLETION-EXECUTION-LOG.md#campaign-014--pr-67-merge-and-pr-65-and-pr-42-refresh).
+
+- **PR #67:** merged docs-only at main `b6e3fc57480a03a1c25d4f7858994c7ef50b7372` (source head `0cdd36ac01c325cecd6b2688bb9aca4da800ed22`, base `bef949bc632bc190ca7ebac8ba5f17cfa1e069ab`). It closed no issue and qualified no firmware.
+- **PR #65 FX-11:** exact current head `e96132d4bc2439ba79fa20b98c6cf0a0ef80676e` targets current main; exact-head hosted checks pass 15/15, and its 237,264-byte application (`636bb276250e08d7039d2bd66714cb658bacb97872a5c69608ac937ce889d72f`) matches the hosted target receipt and sums. Keep Draft/HOLD: Windows physical enumeration, playback/capture/duplex continuity, descriptor capture, recovery, target timing/CPU, and owner acceptance remain NOT-RUN.
+- **PR #42:** current exact run fails because its one-day input artifact `15574660659` expired and returned HTTP 404; the Windows job was skipped. The earlier passing run applies to an older archive-source head, so current-head reproducibility, owner audition and independent Speech review remain open.
+- **PR #36:** software checks pass 15/15, but GitHub reports a conflict with its stacked TTS base. Issue #34's physical device, audio/control, recovery, endurance, resources/timing, authorization and owner audition gates remain open.
+- **Promotion:** no implementation PR is ready to merge under its declared acceptance contract. All 15 open implementation/evaluation PRs were Draft at the query time; the docs-only PR #67 is already merged. No issue was closed, no implementation PR was merged, and no board was accessed or flashed in Campaign 014.
+
+The older Campaign 013 table and publication note remain as an audit trail. Re-run the portfolio query before any later promotion; branch state, reviews, required checks, artifact retention and owner authorization may change independently.
