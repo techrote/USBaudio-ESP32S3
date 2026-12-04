@@ -43,7 +43,7 @@ builds pass, current main has this known synth lifecycle edge case.
 
 ## USB-FX-POPULATION-001 — implemented population, Draft/HOLD
 
-The six independent FX firmware/source directories were originally delivered by
+The six original independent FX firmware/source directories were delivered by
 [PR #27](https://github.com/techrote/USBaudio-ESP32S3/pull/27) and are included in
 the merged cumulative source integration [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38).
 The [campaign index](../research/usb-fx-population-001/README.md) describes
@@ -60,6 +60,7 @@ success is distinct from physical streaming.
 | FX-08 | [Resonant filtering](../specimens/fx/FX-08-resonant-filter/README.md) | 26/26 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Velvet wah, vowel orbit, resonant scissors |
 | FX-09 | [FDN reverb](../specimens/fx/FX-09-fdn-reverb/README.md) | 23/23 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Short room, wide hall, glass orbit |
 | FX-10 | [Granular cloud](../specimens/fx/FX-10-granular-cloud/README.md) | 37/37 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Pitch cloud, reverse mist, captured freeze |
+| FX-11 | [Stereo-linked compressor](../specimens/fx/FX-11-stereo-compressor/README.md) · [qualification receipt](../specimens/fx/FX-11-stereo-compressor/evidence/qualification-2026-12-04.json) | 23/23 native checks; population harness and offline audition PASS | IDF 5.5.6 build, descriptor and linkage audits PASS locally | NOT-RUN | Glue compressor, punch bus, fast safety |
 
 All target profiles are ESP32-S3, UAC2 48 kHz stereo PCM16 duplex, internal RAM, no radio/external hardware. Product/PID/serial distinguish each specimen from TRN-01. Provisional transport lineage is pinned to `4e0243e9d71bffa20da7dbcd53b32a2b3d1bc073`; local integration differences and the rejected initial linkage build are documented. This does not promote the transport or certify Windows/USB behavior. Existing FX-01 through FX-04 briefs are unchanged. Refer to the [scoped RAG note](rag/FX-POPULATION-001.md) and [negative results](../research/usb-fx-population-001/NEGATIVE-RESULTS.md) when comparing candidates.
 

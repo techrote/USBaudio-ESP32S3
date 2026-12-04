@@ -10,6 +10,7 @@
     {"id":"FX-07","directory":"FX-07-adaa-saturator","namespace":"fx07","title":"ADAA Saturator","pid":33015,"presets":3},
     {"id":"FX-08","directory":"FX-08-resonant-filter","namespace":"fx08","title":"Resonant Filter","pid":33016,"presets":3},
     {"id":"FX-09","directory":"FX-09-fdn-reverb","namespace":"fx09","title":"FDN Reverb","pid":33017,"presets":3},
-    {"id":"FX-10","directory":"FX-10-granular-cloud","namespace":"fx10","title":"Granular Cloud","pid":33018,"presets":3}
+    {"id":"FX-10","directory":"FX-10-granular-cloud","namespace":"fx10","title":"Granular Cloud","pid":33018,"presets":3},
+    {"id":"FX-11","directory":"FX-11-stereo-compressor","namespace":"fx11","title":"Stereo Compressor","pid":33019,"presets":3}
   ]
 }
