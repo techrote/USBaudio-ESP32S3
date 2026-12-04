@@ -43,3 +43,13 @@ if(WIN32)
     target_link_options(instrument-evaluate PRIVATE -static -static-libgcc -static-libstdc++)
   endif()
 endif()
+
+# Independently compile the S3-selected subset against the unrenamed donor.
+add_executable(selected-graph-evaluate embedded/test_selected.cpp embedded/main/selected_graph.cpp
+  "${SYNTH_ROOT}/SYN-02A-phase-garden/synth.c")
+target_include_directories(selected-graph-evaluate PRIVATE "${SYNTH_ROOT}/SYN-02A-phase-garden")
+if(NOT MSVC)
+  target_compile_options(selected-graph-evaluate PRIVATE -ffp-contract=off)
+  target_link_libraries(selected-graph-evaluate PRIVATE m)
+endif()
+add_test(NAME selected-graph COMMAND selected-graph-evaluate)

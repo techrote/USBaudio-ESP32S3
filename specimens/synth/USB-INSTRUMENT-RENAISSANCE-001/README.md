@@ -83,3 +83,7 @@ with active owners; verify compiled descriptors and pinned target image;
 then test enumerated MIDI/UAC, exclusive and shared audio, exact continuity
 oracle, block timing under USB load, generation/CC120/123/reconnect/suspend,
 and recorded musical response. No automatic installation or flash.
+
+## Selected S3 compile candidate
+
+The separate embedded/ project compiles only Phase Garden and the compact FX-08/07 chain without PSRAM, with a reusable bounded graph and finite diagnostic app. It has no USB descriptors, hardware I/O or assigned PID. Its native test is independent of the six-engine desktop graph. The exact pinned ESP-IDF build emits size reports and image hashes; no physical execution or UAC claim. See embedded/README.md.
