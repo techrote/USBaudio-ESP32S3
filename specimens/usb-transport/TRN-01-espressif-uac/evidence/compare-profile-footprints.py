@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare matched hosted Report 3/Report 4 firmware build footprints."""
+"""Compare matched hosted Report 3/4/5 firmware build footprints."""
 
 from __future__ import annotations
 
@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Any
 
 
-PROFILES = ("perf-control", "perf-report3", "perf")
+PROFILES = ("perf-control", "perf-report3", "perf", "perf-boundary")
 EXPECTED_IDF_VERSION = "ESP-IDF v5.5.6"
 EXPECTED_IDF_COMMIT = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
 TELEMETRY_CONFIG_KEYS = (
     "CONFIG_TRN01_CALLBACK_METRICS",
     "CONFIG_TRN01_CALLBACK_INTERVAL_METRICS",
+    "CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS",
 )
 SIZE_FIELDS = (
     "dram_data", "dram_bss", "used_dram",
@@ -29,16 +30,19 @@ EXPECTED_FEATURES = {
     "perf-control": {},
     "perf-report3": {"3": 480},
     "perf": {"3": 480, "4": 480},
+    "perf-boundary": {"3": 480, "4": 480, "5": 480},
 }
 EXPECTED_HID_DESCRIPTOR_LENGTHS = {
     "perf-control": 31,
     "perf-report3": 39,
     "perf": 47,
+    "perf-boundary": 55,
 }
 EXPECTED_CONFIG_FLAGS = {
-    "perf-control": (False, False),
-    "perf-report3": (True, False),
-    "perf": (True, True),
+    "perf-control": (False, False, False),
+    "perf-report3": (True, False, False),
+    "perf": (True, True, False),
+    "perf-boundary": (True, True, True),
 }
 
 
@@ -147,6 +151,8 @@ def load_profile(artifact_dir: Path, profile: str) -> dict[str, Any]:
              f"{profile}: Report 3 descriptor/profile validation failed")
     _require(descriptor.get("validation", {}).get("callbackIntervalMetricsFeatureMatchesProfile") is True,
              f"{profile}: Report 4 descriptor/profile validation failed")
+    _require(descriptor.get("validation", {}).get("callbackBoundaryMetricsFeatureMatchesProfile") is True,
+             f"{profile}: Report 5 descriptor/profile validation failed")
     config_length = descriptor.get("configurationDescriptor", {}).get("length")
     _require(isinstance(config_length, int), f"{profile}: configuration descriptor length is missing")
     hid_descriptor_length = descriptor.get("hidReportDescriptor", {}).get("length")
@@ -224,7 +230,7 @@ def compare_profiles(profiles: dict[str, dict[str, Any]]) -> dict[str, Any]:
         }
 
     return {
-        "schema": "trn01-callback-reports-static-footprint-v1",
+        "schema": "trn01-callback-reports-static-footprint-v2",
         "evidenceClass": "HOSTED-SOFTWARE-STATIC-COMPARISON",
         "physicalQualification": "NOT_RUN",
         "sourceCommit": reference_receipt.get("sourceCommit"),
@@ -250,17 +256,18 @@ def compare_profiles(profiles: dict[str, dict[str, Any]]) -> dict[str, Any]:
         },
         "matchedProfileChecks": {
             "sameSourceAndToolchain": True,
-            "sdkconfigMatchesExceptReport3AndReport4Options": True,
+            "sdkconfigMatchesExceptReport3Report4AndReport5Options": True,
             "sameConfigurationDescriptorLength": True,
-            "featureReportsAreControlThenReport3ThenReports3And4": True,
+            "featureReportsAreControlThenReport3ThenReports3And4ThenReport5": True,
             "firmwareArtifactHashesVerified": True,
         },
         "staticDeltas": {
             "report3VsControl": delta("perf-control", "perf-report3"),
             "report4VsReport3": delta("perf-report3", "perf"),
+            "report5VsReports3And4": delta("perf", "perf-boundary"),
         },
         "interpretation": (
-            "Static link-map size and file-size differences from three hosted builds. "
+            "Static link-map size and file-size differences from four hosted builds. "
             "These comparisons attribute linked image and statically allocated memory "
             "to each descriptor/profile step; they do not measure runtime CPU cost, "
             "callback overhead, USB delivery, or streaming continuity."
@@ -287,6 +294,7 @@ def main() -> int:
         "sourceCommit": result["sourceCommit"],
         "report3ApplicationDeltaBytes": result["staticDeltas"]["report3VsControl"]["applicationImageBytes"],
         "report4ApplicationDeltaBytes": result["staticDeltas"]["report4VsReport3"]["applicationImageBytes"],
+        "report5ApplicationDeltaBytes": result["staticDeltas"]["report5VsReports3And4"]["applicationImageBytes"],
         "outcome": "PASS",
     }, indent=2))
     return 0

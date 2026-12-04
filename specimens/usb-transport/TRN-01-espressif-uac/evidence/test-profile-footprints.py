@@ -22,12 +22,13 @@ SPEC.loader.exec_module(MODULE)
 def fixture() -> dict[str, dict[str, Any]]:
     profiles: dict[str, dict[str, Any]] = {}
     flags = {
-        "perf-control": (False, False, {}),
-        "perf-report3": (True, False, {"3": 480}),
-        "perf": (True, True, {"3": 480, "4": 480}),
+        "perf-control": (False, False, False, {}),
+        "perf-report3": (True, False, False, {"3": 480}),
+        "perf": (True, True, False, {"3": 480, "4": 480}),
+        "perf-boundary": (True, True, True, {"3": 480, "4": 480, "5": 480}),
     }
     for index, name in enumerate(MODULE.PROFILES):
-        report3, report4, features = flags[name]
+        report3, report4, report5, features = flags[name]
         sizes = {key: 1000 + index * 100 for key in MODULE.SIZE_FIELDS}
         profiles[name] = {
             "hostedArtifactName": f"trn01-hosted-firmware-{name}-123456",
@@ -44,6 +45,7 @@ def fixture() -> dict[str, dict[str, Any]]:
                 "CONFIG_UAC_MIC_INTERVAL_MS=1\n"
                 f"CONFIG_TRN01_CALLBACK_METRICS={'y' if report3 else 'n'}\n"
                 f"CONFIG_TRN01_CALLBACK_INTERVAL_METRICS={'y' if report4 else 'n'}\n"
+                f"CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS={'y' if report5 else 'n'}\n"
             ),
             "configurationDescriptorBytes": 261,
             "hidReportDescriptorBytes": MODULE.EXPECTED_HID_DESCRIPTOR_LENGTHS[name],
@@ -135,6 +137,7 @@ def test_loader_checks_artifact_hash() -> None:
                 "performanceProfileCpuClockAndPowerSettingsMatch": True,
                 "callbackMetricsFeatureMatchesProfile": True,
                 "callbackIntervalMetricsFeatureMatchesProfile": True,
+                "callbackBoundaryMetricsFeatureMatchesProfile": True,
             },
         }
         (root / "descriptor-evidence.json").write_text(json.dumps(descriptor), encoding="utf-8")
@@ -177,26 +180,33 @@ def main() -> int:
     result = MODULE.compare_profiles(fixture())
     report3_delta = result["staticDeltas"]["report3VsControl"]
     report4_delta = result["staticDeltas"]["report4VsReport3"]
-    if report3_delta["applicationImageBytes"] != 100 or report4_delta["applicationImageBytes"] != 100:
+    report5_delta = result["staticDeltas"]["report5VsReports3And4"]
+    if (report3_delta["applicationImageBytes"] != 100 or
+            report4_delta["applicationImageBytes"] != 100 or
+            report5_delta["applicationImageBytes"] != 100):
         raise AssertionError("Application-image delta attribution is incorrect")
     if report3_delta["idfSizeSummaryBytes"]["flash_code"] != 100:
         raise AssertionError("Report 3 linker-size delta is incorrect")
     if report4_delta["idfSizeSummaryBytes"]["used_diram"] != 100:
         raise AssertionError("Report 4 linker-size delta is incorrect")
+    if report5_delta["idfSizeSummaryBytes"]["flash_rodata"] != 100:
+        raise AssertionError("Report 5 linker-size delta is incorrect")
 
     expect_rejected("unexpected non-telemetry sdkconfig difference", lambda p: p["perf"].__setitem__("sdkconfigComparable", "CONFIG_UAC_MIC_INTERVAL_MS=2\nCONFIG_UAC_MIC_TASK_CORE=1\n"))
     expect_rejected("source revision mismatch", lambda p: p["perf"]["receipt"].__setitem__("sourceCommit", "c" * 40))
     expect_rejected("wrong Report 3-only descriptor", lambda p: p["perf-report3"].__setitem__("hidReportFeatures", {"3": 480, "4": 480}))
     expect_rejected("wrong Report 3-only descriptor length", lambda p: p["perf-report3"].__setitem__("hidReportDescriptorBytes", 47))
+    expect_rejected("wrong Report 5 descriptor", lambda p: p["perf-boundary"].__setitem__("hidReportFeatures", {"3": 480, "4": 480}))
+    expect_rejected("wrong Report 5 sdkconfig", lambda p: p["perf-boundary"].__setitem__("sdkconfigText", p["perf-boundary"]["sdkconfigText"].replace("CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y", "CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=n")))
     expect_rejected("wrong Report 4 sdkconfig", lambda p: p["perf-report3"].__setitem__("sdkconfigText", "CONFIG_TRN01_CALLBACK_METRICS=y\nCONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y\n"))
     expect_rejected("configuration descriptor length mismatch", lambda p: p["perf"].__setitem__("configurationDescriptorBytes", 262))
     test_loader_checks_artifact_hash()
     test_sdkconfig_hash_normalization_is_distinct_from_comparison()
 
     print(json.dumps({
-        "schema": "trn01-callback-report-footprint-tests-v1",
+        "schema": "trn01-callback-report-footprint-tests-v2",
         "outcome": "PASS",
-        "cases": 9,
+        "cases": 11,
         "hardwareAccessed": False,
     }, indent=2))
     return 0

@@ -8,7 +8,8 @@ elseif(CONFIG_TRN01_RENDER_SYN_R3)
 endif()
 
 set(TRN01_METRICS_SOURCES)
-if(CONFIG_TRN01_CALLBACK_METRICS OR CONFIG_TRN01_CALLBACK_INTERVAL_METRICS)
+if(CONFIG_TRN01_CALLBACK_METRICS OR CONFIG_TRN01_CALLBACK_INTERVAL_METRICS OR
+   CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS)
     list(APPEND TRN01_METRICS_SOURCES "trn01_callback_metrics.c")
 endif()
 
@@ -41,3 +42,8 @@ target_include_directories(${UAC_COMPONENT_LIB} BEFORE PRIVATE
     "${UAC_COMPONENT_ROOT}/tusb"
     "${UAC_COMPONENT_ROOT}/tusb_uac"
 )
+
+# The optional caller-boundary patch reads CCOUNT in the managed UAC task.
+# Expose ESP-IDF's inline cycle-counter API to that component when compiling it.
+idf_component_get_property(ESP_HW_SUPPORT_COMPONENT_LIB esp_hw_support COMPONENT_LIB)
+target_link_libraries(${UAC_COMPONENT_LIB} PRIVATE ${ESP_HW_SUPPORT_COMPONENT_LIB})

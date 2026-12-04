@@ -102,6 +102,12 @@ static uint8_t const hid_report_desc[] = {
     0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
     0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
 #endif
+#if CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS
+    0x85, 0x05,                   // Report ID 5: input callback caller-boundary elapsed-time snapshot
+    0x09, 0x14,                   // Usage (callback caller-boundary timing)
+    0x95, HID_REPORT_PERF_LEN,    // Report Count (60-byte feature payload)
+    0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+#endif
 #endif
     0xC0,                         // End Collection
 };

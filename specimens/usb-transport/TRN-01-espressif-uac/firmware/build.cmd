@@ -7,6 +7,8 @@ set "TRN01_EXPECTED_METRICS="
 set "TRN01_EXPECTED_METRICS_OFF="
 set "TRN01_EXPECTED_INTERVAL_METRICS="
 set "TRN01_EXPECTED_INTERVAL_METRICS_OFF="
+set "TRN01_EXPECTED_BOUNDARY_METRICS="
+set "TRN01_EXPECTED_BOUNDARY_METRICS_OFF="
 set "TRN01_EXPECTED_CPU_FREQ="
 set "TRN01_EXPECTED_MIC_CORE="
 set "TRN01_EXPECTED_PM_SETTING="
@@ -32,6 +34,18 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
   set "TRN01_EXPECTED_METRICS=CONFIG_TRN01_CALLBACK_METRICS=y"
   set "TRN01_EXPECTED_INTERVAL_METRICS=CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y"
+  set "TRN01_EXPECTED_BOUNDARY_METRICS_OFF=# CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS is not set"
+  set "TRN01_EXPECTED_CPU_FREQ=CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240"
+  set "TRN01_EXPECTED_MIC_CORE=CONFIG_UAC_MIC_TASK_CORE=1"
+  set "TRN01_EXPECTED_PM_SETTING=# CONFIG_PM_ENABLE is not set"
+) else if /I "%TRN01_PROFILE%"=="perf-boundary" (
+  set "TRN01_SDKCONFIG_DEFAULTS=%~dp0sdkconfig.defaults;%~dp0sdkconfig.mic-1ms.defaults;%~dp0sdkconfig.performance.defaults;%~dp0sdkconfig.callback-metrics.defaults;%~dp0sdkconfig.callback-interval-metrics.defaults;%~dp0sdkconfig.callback-boundary-metrics.defaults"
+  set "TRN01_SDKCONFIG=%~dp0sdkconfig.perf-boundary"
+  set "TRN01_BUILD_DIR=build-perf-boundary"
+  set "TRN01_EXPECTED_MIC_INTERVAL_MS=1"
+  set "TRN01_EXPECTED_METRICS=CONFIG_TRN01_CALLBACK_METRICS=y"
+  set "TRN01_EXPECTED_INTERVAL_METRICS=CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y"
+  set "TRN01_EXPECTED_BOUNDARY_METRICS=CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y"
   set "TRN01_EXPECTED_CPU_FREQ=CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240"
   set "TRN01_EXPECTED_MIC_CORE=CONFIG_UAC_MIC_TASK_CORE=1"
   set "TRN01_EXPECTED_PM_SETTING=# CONFIG_PM_ENABLE is not set"
@@ -73,7 +87,7 @@ if /I "%TRN01_PROFILE%"=="baseline" (
   set "TRN01_EXPECTED_MIC_INTERVAL_MS=10"
   set "TRN01_EXPECTED_RENDER=CONFIG_TRN01_RENDER_SYN_R3=y"
 ) else (
-  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag^|perf-control^|perf-report3^|perf^|syn-r1^|syn-r2^|syn-r3] 1>&2
+  echo Usage: build.cmd [baseline^|mic-1ms^|phy-diag^|perf-control^|perf-report3^|perf^|perf-boundary^|syn-r1^|syn-r2^|syn-r3] 1>&2
   exit /b 2
 )
 if not defined IDF_PATH set "IDF_PATH=C:\Espressif\frameworks\esp-idf-v5.5.6"
@@ -93,6 +107,11 @@ call "%IDF_PATH%\export.bat"
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0"
 echo Building TRN-01 profile "%TRN01_PROFILE%"
+idf.py -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" set-target esp32s3
+if errorlevel 1 (
+  popd
+  exit /b 1
+)
 idf.py -B "%TRN01_BUILD_DIR%" -D "SDKCONFIG=%TRN01_SDKCONFIG%" -D "SDKCONFIG_DEFAULTS=%TRN01_SDKCONFIG_DEFAULTS%" reconfigure
 if errorlevel 1 (
   popd
@@ -144,6 +163,22 @@ if defined TRN01_EXPECTED_INTERVAL_METRICS_OFF (
     exit /b 1
   )
 )
+if defined TRN01_EXPECTED_BOUNDARY_METRICS (
+  findstr /X /C:"%TRN01_EXPECTED_BOUNDARY_METRICS%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected callback-boundary metrics setting "%TRN01_EXPECTED_BOUNDARY_METRICS%" in "%TRN01_SDKCONFIG%". Refusing to build the wrong profile. 1>&2
+    popd
+    exit /b 1
+  )
+)
+if defined TRN01_EXPECTED_BOUNDARY_METRICS_OFF (
+  findstr /X /C:"%TRN01_EXPECTED_BOUNDARY_METRICS_OFF%" "%TRN01_SDKCONFIG%" >nul
+  if errorlevel 1 (
+    echo Expected callback-boundary metrics to be disabled with "%TRN01_EXPECTED_BOUNDARY_METRICS_OFF%" in "%TRN01_SDKCONFIG%". Refusing an unmatched profile. 1>&2
+    popd
+    exit /b 1
+  )
+)
 if defined TRN01_EXPECTED_CPU_FREQ (
   findstr /X /C:"%TRN01_EXPECTED_CPU_FREQ%" "%TRN01_SDKCONFIG%" >nul
   if errorlevel 1 (
@@ -184,6 +219,11 @@ if errorlevel 1 (
   exit /b 1
 )
 python "%~dp0patches\apply_uac_capture_pacing_patch.py" "%~dp0managed_components\espressif__usb_device_uac"
+if errorlevel 1 (
+  popd
+  exit /b 1
+)
+python "%~dp0patches\apply_uac_callback_boundary_patch.py" "%~dp0managed_components\espressif__usb_device_uac"
 if errorlevel 1 (
   popd
   exit /b 1

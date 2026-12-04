@@ -26,11 +26,12 @@ def main() -> int:
         0x85, 0x01, 0x95, 0x08, 0x91, 0x02,
         0x85, 0x03, 0x95, 0x3C, 0xB1, 0x02,
         0x85, 0x04, 0x95, 0x3C, 0xB1, 0x02,
+        0x85, 0x05, 0x95, 0x3C, 0xB1, 0x02,
     ))
     expected = {
         "input": {"2": 384},
         "output": {"1": 64},
-        "feature": {"3": 480, "4": 480},
+        "feature": {"3": 480, "4": 480, "5": 480},
     }
     actual = MODULE.parse_hid_report_layout(report)
     if actual != expected:
@@ -49,6 +50,15 @@ def main() -> int:
     report3_actual = MODULE.parse_hid_report_layout(report3_only)
     if report3_actual != report3_expected:
         raise AssertionError(f"Unexpected Report 3-only HID payload layout: {report3_actual!r}")
+
+    report3_report4 = report[:-6]
+    report3_report4_expected = {
+        "input": {"2": 384},
+        "output": {"1": 64},
+        "feature": {"3": 480, "4": 480},
+    }
+    if MODULE.parse_hid_report_layout(report3_report4) != report3_report4_expected:
+        raise AssertionError("Unexpected matched Reports 3 and 4 HID payload layout")
 
     malformed = report[:-1]
     try:

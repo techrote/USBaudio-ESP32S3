@@ -17,6 +17,7 @@ static uint32_t read_u32_le(const uint8_t *bytes)
 }
 
 #define CALLBACK_INTERVAL_GOLDEN_FILE "callback-interarrival-golden.txt"
+#define CALLBACK_BOUNDARY_GOLDEN_FILE "callback-boundary-golden.txt"
 
 static bool build_callback_interval_golden(const char *name,
                                            trn01_callback_interval_metrics_t *metrics)
@@ -156,6 +157,201 @@ static void test_callback_interval_golden_vectors(void)
             continue;
         }
         assert_callback_interval_golden(names[i], &metrics);
+    }
+}
+
+static bool build_callback_boundary_golden(const char *name,
+                                           trn01_callback_boundary_metrics_t *metrics)
+{
+    trn01_callback_boundary_metrics_init(metrics, 48000u, 240u, 1000u);
+    if (strcmp(name, "measured") == 0) {
+        static const uint32_t elapsed[TRN01_CALLBACK_BOUNDARY_BUCKETS] = {
+            24000u, 60000u, 120000u, 180000u, 240000u, 360000u, 480000u, 480001u,
+        };
+        for (size_t i = 0; i < TRN01_CALLBACK_BOUNDARY_BUCKETS; ++i) {
+            trn01_callback_boundary_metrics_record(metrics, 1000u, 1000u + elapsed[i],
+                1u, 1u, 7u, 7u, 9u, 9u, i == 1u || i == 7u);
+        }
+        return true;
+    }
+    if (strcmp(name, "reset-race") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 1u, 7u, 7u, 8u, 9u, true);
+        return true;
+    }
+    if (strcmp(name, "lifecycle-race") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 1u, 7u, 8u, 9u, 9u, true);
+        return true;
+    }
+    if (strcmp(name, "generation-after-valid") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 1u, 7u, 7u, 9u, 9u, false);
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 1u, 7u, 8u, 9u, 9u, true);
+        return true;
+    }
+    if (strcmp(name, "wrap") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, UINT32_MAX - 255u, 0x50u,
+            1u, 1u, 7u, 7u, 9u, 9u, true);
+        return true;
+    }
+    if (strcmp(name, "cross-core") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 0u, 7u, 7u, 9u, 9u, true);
+        return true;
+    }
+    if (strcmp(name, "zero-delta") == 0) {
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 1000u,
+            1u, 1u, 7u, 7u, 9u, 9u, false);
+        return true;
+    }
+    if (strcmp(name, "saturated") == 0) {
+        metrics->valid_sample_count = UINT32_MAX - 1u;
+        metrics->error_return_count = UINT32_MAX - 1u;
+        metrics->elapsed_histogram[0] = UINT32_MAX - 1u;
+        metrics->min_elapsed_cycles = 24000u;
+        metrics->max_elapsed_cycles = 24000u;
+        trn01_callback_boundary_metrics_record(metrics, 1000u, 25000u,
+            1u, 1u, 7u, 7u, 9u, 9u, true);
+        return true;
+    }
+    return false;
+}
+
+static void report_to_hex_boundary(const uint8_t report[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES],
+                                   char hex[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES * 2u + 1u])
+{
+    static const char digits[] = "0123456789abcdef";
+    for (size_t i = 0; i < TRN01_CALLBACK_BOUNDARY_REPORT_BYTES; ++i) {
+        hex[i * 2u] = digits[report[i] >> 4];
+        hex[i * 2u + 1u] = digits[report[i] & 0x0Fu];
+    }
+    hex[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES * 2u] = '\0';
+}
+
+static void assert_callback_boundary_golden(const char *name,
+                                            const trn01_callback_boundary_metrics_t *metrics)
+{
+    uint8_t report[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES];
+    char actual_hex[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES * 2u + 1u];
+    const size_t encoded = trn01_callback_boundary_metrics_encode(metrics, report, sizeof(report));
+    assert(encoded == sizeof(report));
+    if (encoded != sizeof(report)) {
+        return;
+    }
+    report_to_hex_boundary(report, actual_hex);
+
+    FILE *fixture = fopen(CALLBACK_BOUNDARY_GOLDEN_FILE, "r");
+    assert(fixture != NULL);
+    if (fixture == NULL) {
+        return;
+    }
+    const size_t name_length = strlen(name);
+    char line[256];
+    unsigned matches = 0u;
+    while (fgets(line, sizeof(line), fixture) != NULL) {
+        if (strncmp(line, name, name_length) != 0 || line[name_length] != '=') {
+            continue;
+        }
+        char *expected_hex = line + name_length + 1u;
+        expected_hex[strcspn(expected_hex, "\r\n")] = '\0';
+        assert(strlen(expected_hex) == sizeof(actual_hex) - 1u);
+        assert(strcmp(expected_hex, actual_hex) == 0);
+        ++matches;
+    }
+    assert(fclose(fixture) == 0);
+    assert(matches == 1u);
+}
+
+static int emit_callback_boundary_golden_vectors(void)
+{
+    static const char *const names[] = {
+        "measured", "reset-race", "lifecycle-race", "generation-after-valid",
+        "wrap", "cross-core", "zero-delta", "saturated",
+    };
+    FILE *fixture = fopen(CALLBACK_BOUNDARY_GOLDEN_FILE, "w");
+    if (fixture == NULL) {
+        return 1;
+    }
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        trn01_callback_boundary_metrics_t metrics;
+        uint8_t report[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES];
+        char hex[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES * 2u + 1u];
+        if (!build_callback_boundary_golden(names[i], &metrics) ||
+            trn01_callback_boundary_metrics_encode(&metrics, report, sizeof(report)) != sizeof(report)) {
+            (void)fclose(fixture);
+            return 1;
+        }
+        report_to_hex_boundary(report, hex);
+        if (fprintf(fixture, "%s=%s\n", names[i], hex) < 0) {
+            (void)fclose(fixture);
+            return 1;
+        }
+    }
+    return fclose(fixture) == 0 ? 0 : 1;
+}
+
+static void test_callback_boundary_golden_vectors(void)
+{
+    static const char *const names[] = {
+        "measured", "reset-race", "lifecycle-race", "generation-after-valid",
+        "wrap", "cross-core", "zero-delta", "saturated",
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        trn01_callback_boundary_metrics_t metrics;
+        const bool built = build_callback_boundary_golden(names[i], &metrics);
+        assert(built);
+        if (built) {
+            assert_callback_boundary_golden(names[i], &metrics);
+        }
+    }
+}
+
+static void test_callback_boundary_reset_preserves_profile(void)
+{
+    trn01_callback_boundary_metrics_t metrics;
+    trn01_callback_boundary_metrics_init(&metrics, 48000u, 240u, 1000u);
+    trn01_callback_boundary_metrics_record(&metrics, 1000u, 25000u,
+        1u, 1u, 7u, 7u, 9u, 9u, true);
+    assert(metrics.valid_sample_count == 1u && metrics.error_return_count == 1u);
+    trn01_callback_boundary_metrics_reset(&metrics);
+    assert(metrics.sample_rate_hz == 48000u && metrics.cpu_mhz == 240u);
+    assert(metrics.nominal_interval_us == 1000u && metrics.nominal_interval_cycles == 240000u);
+    assert(metrics.valid_sample_count == 0u && metrics.error_return_count == 0u);
+    assert(metrics.min_elapsed_cycles == 0u && metrics.max_elapsed_cycles == 0u);
+    for (size_t i = 0; i < TRN01_CALLBACK_BOUNDARY_BUCKETS; ++i) {
+        assert(metrics.elapsed_histogram[i] == 0u);
+    }
+}
+
+static void test_callback_boundary_wire_and_bounds(void)
+{
+    trn01_callback_boundary_metrics_t metrics;
+    trn01_callback_boundary_metrics_init(&metrics, 48000u, 240u, 1000u);
+    trn01_callback_boundary_metrics_record(&metrics, 1000u, 25000u,
+        1u, 1u, 7u, 7u, 9u, 9u, true);
+    uint8_t report[TRN01_CALLBACK_BOUNDARY_REPORT_BYTES + 1u];
+    memset(report, 0xA5, sizeof(report));
+    assert(trn01_callback_boundary_metrics_encode(&metrics, report, sizeof(report) - 2u) == 0u);
+    assert(report[0] == 0xA5u);
+    assert(trn01_callback_boundary_metrics_encode(&metrics, report, sizeof(report)) ==
+           TRN01_CALLBACK_BOUNDARY_REPORT_BYTES);
+    assert(report[0] == TRN01_CALLBACK_BOUNDARY_REPORT_VERSION);
+    assert(report[1] == 0x02u);
+    assert(read_u16_le(report + 2) == 240u);
+    assert(read_u32_le(report + 4) == 48000u);
+    assert(read_u32_le(report + 8) == 240000u);
+    assert(read_u32_le(report + 12) == 1u);
+    assert(read_u32_le(report + 16) == 1u);
+    assert(read_u32_le(report + 20) == 24000u);
+    assert(read_u32_le(report + 24) == 24000u);
+    assert(read_u32_le(report + 28u + 0u * 4u) == 1u);
+    static const uint16_t expected_bounds[TRN01_CALLBACK_BOUNDARY_BUCKETS] = {
+        100u, 250u, 500u, 750u, 1000u, 1500u, 2000u, UINT16_MAX,
+    };
+    for (size_t i = 0; i < TRN01_CALLBACK_BOUNDARY_BUCKETS; ++i) {
+        assert(trn01_callback_boundary_upper_permille[i] == expected_bounds[i]);
     }
 }
 
@@ -488,6 +684,9 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "--emit-interarrival-golden") == 0) {
         return emit_callback_interval_golden_vectors();
     }
+    if (argc == 2 && strcmp(argv[1], "--emit-boundary-golden") == 0) {
+        return emit_callback_boundary_golden_vectors();
+    }
     assert(argc == 1);
     test_utilization_bins_and_deadline();
     test_deadline_utilization_rounds_up();
@@ -503,6 +702,9 @@ int main(int argc, char **argv)
     test_interval_thresholds_clamp_when_nominal_saturates();
     test_interval_report_encoding();
     test_callback_interval_golden_vectors();
-    puts("TRN-01 callback metric and interval tests: PASS");
+    test_callback_boundary_golden_vectors();
+    test_callback_boundary_reset_preserves_profile();
+    test_callback_boundary_wire_and_bounds();
+    puts("TRN-01 callback metric, interval, and caller-boundary tests: PASS");
     return 0;
 }

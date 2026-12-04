@@ -62,6 +62,11 @@ jobs:
             sdkconfig: sdkconfig.perf
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults;sdkconfig.callback-interval-metrics.defaults
             mic_interval_ms: 1
+          - profile: perf-boundary
+            build_dir: build-perf-boundary
+            sdkconfig: sdkconfig.perf-boundary
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.mic-1ms.defaults;sdkconfig.performance.defaults;sdkconfig.callback-metrics.defaults;sdkconfig.callback-interval-metrics.defaults;sdkconfig.callback-boundary-metrics.defaults
+            mic_interval_ms: 1
           - profile: syn-r1
             build_dir: build-syn-r1
             sdkconfig: sdkconfig.syn-r1
@@ -115,20 +120,25 @@ jobs:
           grep -Fx "CONFIG_UAC_MIC_INTERVAL_MS=$MIC_INTERVAL_MS" "$SDKCONFIG_PATH"
           grep -Fx 'CONFIG_APP_REPRODUCIBLE_BUILD=y' "$SDKCONFIG_PATH"
           case "$PROFILE" in
-            perf-control|perf-report3|perf)
+            perf-control|perf-report3|perf|perf-boundary)
               grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y' "$SDKCONFIG_PATH"
               grep -Fx 'CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240' "$SDKCONFIG_PATH"
               grep -Fx '# CONFIG_PM_ENABLE is not set' "$SDKCONFIG_PATH"
               grep -Fx 'CONFIG_UAC_MIC_TASK_CORE=1' "$SDKCONFIG_PATH"
-              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-report3 ]; then
+              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-report3 ] || [ "$PROFILE" = perf-boundary ]; then
                 grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
               else
                 ! grep -Fx 'CONFIG_TRN01_CALLBACK_METRICS=y' "$SDKCONFIG_PATH"
               fi
-              if [ "$PROFILE" = perf ]; then
+              if [ "$PROFILE" = perf ] || [ "$PROFILE" = perf-boundary ]; then
                 grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
               else
                 ! grep -Fx 'CONFIG_TRN01_CALLBACK_INTERVAL_METRICS=y' "$SDKCONFIG_PATH"
+              fi
+              if [ "$PROFILE" = perf-boundary ]; then
+                grep -Fx 'CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y' "$SDKCONFIG_PATH"
+              else
+                ! grep -Fx 'CONFIG_TRN01_CALLBACK_BOUNDARY_METRICS=y' "$SDKCONFIG_PATH"
               fi
               ;;
             syn-r1) grep -Fx 'CONFIG_TRN01_RENDER_SYN_R1=y' "$SDKCONFIG_PATH" ;;
@@ -147,6 +157,9 @@ jobs:
           python "$FIRMWARE_PATH/patches/apply_uac_capture_pacing_patch.py" \
             "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/capture-pacing-patch.log
+          python "$FIRMWARE_PATH/patches/apply_uac_callback_boundary_patch.py" \
+            "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
+            2>&1 | tee evidence/callback-boundary-patch.log
           python "$FIRMWARE_PATH/patches/apply_uac_usb_phy_result_patch.py" \
             "$FIRMWARE_PATH/managed_components/espressif__usb_device_uac" \
             2>&1 | tee evidence/usb-phy-result-patch.log
@@ -247,6 +260,7 @@ jobs:
           mkdir -p evidence
           git rev-parse HEAD | tee evidence/source-commit.txt
           python "$FIRMWARE/tests/test_capture_pacing_patch.py" 2>&1 | tee evidence/capture-pacing-patch-test.log
+          python "$FIRMWARE/tests/test_callback_boundary_patch.py" 2>&1 | tee evidence/callback-boundary-patch-test.log
           python "$FIRMWARE/tests/test_usb_phy_result_patch.py" 2>&1 | tee evidence/usb-phy-result-patch-test.log
           cmake -S "$FIRMWARE/tests" -B build/trn01-audio-core -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/trn01-audio-core --parallel 2>&1 | tee evidence/build.log
@@ -265,7 +279,7 @@ jobs:
               "evidenceClass": "HOSTED-SOFTWARE-TEST",
               "physicalQualification": "NOT_RUN",
               "testStatus": "PASS",
-              "tests": ["audio_core", "instrument_renderers", "callback_metrics"],
+              "tests": ["audio_core", "instrument_renderers", "callback_metrics", "callback_boundary_patch"],
               "sourceCommit": Path("evidence/source-commit.txt").read_text().strip(),
               "machineReadableResults": "ctest-junit.xml",
           }
@@ -281,7 +295,7 @@ jobs:
           if-no-files-found: warn
 
   static-footprint:
-    name: Matched static footprint comparison for Reports 3 and 4
+    name: Matched static footprint comparison for Reports 3, 4, and 5
     needs: firmware-build
     runs-on: ubuntu-24.04
     steps:
