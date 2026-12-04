@@ -1,0 +1,117 @@
+name: Native instrument studio
+on:
+  push:
+    branches: [renaissance/usb-instrument-001]
+    paths:
+      - 'specimens/synth/USB-INSTRUMENT-RENAISSANCE-001/**'
+      - '.github/workflows/native-instrument-studio.yml'
+  pull_request:
+    paths:
+      - 'specimens/synth/USB-INSTRUMENT-RENAISSANCE-001/**'
+      - '.github/workflows/native-instrument-studio.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          lfs: false
+      - name: Linux configure
+        if: runner.os == 'Linux'
+        run: cmake -S specimens/synth/USB-INSTRUMENT-RENAISSANCE-001 -B build-instrument -DCMAKE_BUILD_TYPE=Release
+      - name: Windows configure (hosted MinGW)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          gcc --version
+          g++ --version
+          cmake -S specimens/synth/USB-INSTRUMENT-RENAISSANCE-001 -B build-instrument -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and graph tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build-instrument --config Release
+          ctest --test-dir build-instrument -C Release --output-on-failure -V
+      - name: Linux native auditions and benchmarks
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p instrument-delivery
+          git rev-parse HEAD > instrument-delivery/source.txt
+          git status --porcelain --untracked-files=no > instrument-delivery/tracked-status.txt
+          gcc --version > instrument-delivery/compiler.txt
+          ./build-instrument/instrument-evaluate test | tee instrument-delivery/tests.txt
+          ./build-instrument/instrument-evaluate benchmark > instrument-delivery/benchmark.csv
+          ./build-instrument/instrument-evaluate audition instrument-delivery/auditions | tee instrument-delivery/auditions.txt
+          cp build-instrument/instrument-evaluate instrument-delivery/
+          (cd instrument-delivery && find . -type f -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS)
+          mv SHA256SUMS instrument-delivery/
+      - name: Windows native studio and offline qualification
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force instrument-delivery | Out-Null
+          git rev-parse HEAD | Set-Content instrument-delivery/source.txt
+          (git status --porcelain --untracked-files=no | Out-String) | Set-Content instrument-delivery/tracked-status.txt
+          gcc --version | Set-Content instrument-delivery/compiler.txt
+          & ./build-instrument/instrument-evaluate.exe test | Tee-Object instrument-delivery/tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./build-instrument/instrument-evaluate.exe benchmark | Set-Content instrument-delivery/benchmark.csv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./build-instrument/instrument-evaluate.exe audition instrument-delivery/auditions | Tee-Object instrument-delivery/auditions.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item build-instrument/InstrumentStudio.exe -Destination instrument-delivery -ErrorAction Stop
+          Copy-Item build-instrument/instrument-evaluate.exe -Destination instrument-delivery
+          Get-ChildItem instrument-delivery -File -Recurse | ForEach-Object { "$( (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() )  $( $_.FullName.Substring((Resolve-Path instrument-delivery).Path.Length+1) )" } | Set-Content instrument-delivery/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-instrument-${{ matrix.os }}
+          path: instrument-delivery
+          if-no-files-found: error
+
+  selected-target:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          lfs: false
+          persist-credentials: false
+      - name: Build selected no-USB S3 graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          source "$IDF_PATH/export.sh"
+          mkdir -p selected-target-receipt
+          git rev-parse HEAD > selected-target-receipt/source.txt
+          git -C "$IDF_PATH" rev-parse HEAD > selected-target-receipt/idf-commit.txt
+          test "$(cat selected-target-receipt/idf-commit.txt)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          xtensa-esp32s3-elf-gcc --version > selected-target-receipt/compiler.txt
+          project="$GITHUB_WORKSPACE/specimens/synth/USB-INSTRUMENT-RENAISSANCE-001/embedded"
+          build="$GITHUB_WORKSPACE/build-selected"
+          idf.py -C "$project" -B "$build" -D SDKCONFIG="$build/sdkconfig" -D SDKCONFIG_DEFAULTS="$project/sdkconfig.defaults" set-target esp32s3
+          idf.py -C "$project" -B "$build" -D SDKCONFIG="$build/sdkconfig" -D SDKCONFIG_DEFAULTS="$project/sdkconfig.defaults" build 2>&1 | tee selected-target-receipt/build.log
+          idf.py -C "$project" -B "$build" size | tee selected-target-receipt/size.txt
+          idf.py -C "$project" -B "$build" size-components | tee selected-target-receipt/size-components.txt
+          cp "$build/usb_instrument_selected.bin" "$build/usb_instrument_selected.elf" "$build/usb_instrument_selected.map" "$build/sdkconfig" selected-target-receipt/
+          printf 'physical_execution=NOT-RUN\nusb=ABSENT\nflash_authorization=NONE\n' > selected-target-receipt/scope.txt
+          (cd selected-target-receipt && find . -type f -print0 | sort -z | xargs -0 sha256sum > ../SELECTED-SHA256SUMS)
+          mv SELECTED-SHA256SUMS selected-target-receipt/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: selected-S3-build-only
+          path: selected-target-receipt
+          if-no-files-found: error
