@@ -1,36 +1,219 @@
 #!/usr/bin/env python3
-"""Compile and upload a POLYGLOT PGP1 profile over an already-enumerated CDC port.
-Never flashes firmware. Profile replacement is transactional on the device."""
-import argparse,binascii,pathlib,re,sys,time
-sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
-from compile_profile import compile_profile,load
-try: import serial
-except ImportError: raise SystemExit("pyserial required")
-ID=re.compile(r"\bid=(\d+)\b")
-def issue(s,line,timeout):
- s.write((line+"\n").encode("ascii"));s.flush();deadline=time.monotonic()+timeout;admit=None
- while time.monotonic()<deadline:
-  raw=s.readline()
-  if not raw: continue
-  text=raw.decode("ascii","replace").rstrip();print(text)
-  m=ID.search(text);rid=int(m.group(1)) if m else None
-  if text.startswith("ACK ") and " ADMITTED" in text: admit=rid;continue
-  if text.startswith(("OK ","ERR ")) and ((admit is None) or rid==admit): return text.startswith("OK ")
- raise TimeoutError(line)
-def main():
- ap=argparse.ArgumentParser();ap.add_argument("--port",required=True);ap.add_argument("--baud",type=int,default=115200);ap.add_argument("--timeout",type=float,default=2);ap.add_argument("profile",type=pathlib.Path);a=ap.parse_args()
- data=compile_profile(load(a.profile));chunks=[data[i:i+160] for i in range(0,len(data),160)]
- with serial.Serial(a.port,a.baud,timeout=min(a.timeout,.2),write_timeout=a.timeout) as s:
-  if not issue(s,"PGSTATUS",a.timeout):return 1
-  if not issue(s,f"PGBEGIN {len(data)}",a.timeout):return 1
-  try:
-   for chunk in chunks:
-    if not issue(s,"PGDATA "+binascii.hexlify(chunk).decode("ascii"),a.timeout):return 1
-   if not issue(s,"PGCOMMIT",a.timeout):return 1
-   if not issue(s,"PGSTATUS",a.timeout):return 1
-  except BaseException:
-   try: issue(s,"PGABORT",a.timeout)
-   except BaseException: pass
-   raise
- print(f"PASS profile_bytes={len(data)} chunks={len(chunks)}");return 0
-if __name__=="__main__":raise SystemExit(main())
+"""Compile and upload a POLYGLOT PGP1 profile through an explicit CDC port.
+
+This tool never flashes firmware. Any uncertain exchange ends the session; it
+does not send another profile command or attempt an automatic retry.
+"""
+
+import argparse
+import binascii
+import math
+import pathlib
+import re
+import time
+
+from compile_profile import compile_profile, load
+
+
+ACK = re.compile(r"ACK id=(\d+) ADMITTED\Z")
+TERMINAL = re.compile(r"(OK|ERR) id=(\d+) (.+)\Z")
+MAX_LINE_BYTES = 4096
+MAX_COMMAND_BYTES = 383
+MAX_READ_SLICE_S = 0.2
+CHUNK_BYTES = 160
+
+
+class SessionLost(RuntimeError):
+    """The response stream is ambiguous; no further command may be sent."""
+
+
+class CommandRejected(RuntimeError):
+    """The device returned a complete, matched ERR response."""
+
+
+class Controller:
+    """One strict protocol-v2 command session over a serial-like port."""
+
+    def __init__(self, port, timeout=2.0, emit=print, clock=time.monotonic):
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("timeout must be finite and positive")
+        self.port = port
+        self.timeout = timeout
+        self.emit = emit
+        self.clock = clock
+        self.last_id = None
+        self.lost = False
+
+    def issue(self, line):
+        if self.lost:
+            raise SessionLost("session already lost; no command sent")
+        clean = line.rstrip("\r\n")
+        try:
+            payload = clean.encode("ascii", "strict")
+        except UnicodeError as exc:
+            raise ValueError("CDC command must be ASCII") from exc
+        if (not payload or len(payload) > MAX_COMMAND_BYTES or b"\r" in payload
+                or b"\n" in payload or b"\0" in payload):
+            raise ValueError("invalid or overlength CDC command")
+
+        self.emit("SEND " + clean)
+        try:
+            return self._exchange(payload + b"\n")
+        except Exception:
+            self.lost = True
+            raise
+
+    def _new_id(self, ident):
+        return (0 <= ident <= 0xFFFFFFFF
+                and (self.last_id is None or ident > self.last_id))
+
+    def _exchange(self, payload):
+        original_timeout = self.port.timeout
+        pending = bytearray()
+        admitted = None
+        deadline = self.clock() + self.timeout
+        try:
+            if self.port.write(payload) != len(payload):
+                raise SessionLost("partial CDC command write")
+            self.port.flush()
+            if self.clock() >= deadline:
+                raise SessionLost("command write consumed the completion deadline")
+
+            while True:
+                remaining = deadline - self.clock()
+                if remaining <= 0:
+                    break
+                budget = min(MAX_READ_SLICE_S, remaining)
+                if original_timeout is not None:
+                    budget = min(budget, max(0.0, original_timeout))
+                self.port.timeout = budget
+                raw = self.port.read(1)
+                if self.clock() >= deadline:
+                    break
+                if not raw:
+                    continue
+                if raw != b"\n":
+                    pending.extend(raw)
+                    if len(pending) > MAX_LINE_BYTES:
+                        raise SessionLost("CDC response line exceeds the host bound")
+                    continue
+
+                if pending.endswith(b"\r"):
+                    del pending[-1]
+                try:
+                    reply = pending.decode("ascii", "strict")
+                except UnicodeDecodeError as exc:
+                    raise SessionLost("non-ASCII CDC response") from exc
+                pending.clear()
+                self.emit(reply)
+
+                ack = ACK.fullmatch(reply)
+                if ack:
+                    ident = int(ack[1])
+                    if admitted is not None or not self._new_id(ident):
+                        raise SessionLost("duplicate, stale, or unexpected admission")
+                    admitted = ident
+                    continue
+
+                terminal = TERMINAL.fullmatch(reply)
+                if not terminal:
+                    raise SessionLost("unrecognized or incomplete CDC response")
+                kind, ident_text, detail = terminal.groups()
+                ident = int(ident_text)
+                if admitted is None:
+                    if kind != "ERR" or detail not in ("BUSY", "LINE_TOO_LONG"):
+                        raise SessionLost("terminal response without a matching admission")
+                    if not self._new_id(ident):
+                        raise SessionLost("stale pre-admission rejection")
+                elif ident != admitted:
+                    raise SessionLost("terminal response ID does not match admission")
+
+                self.last_id = ident
+                return {"ok": kind == "OK", "id": ident, "detail": detail,
+                        "raw": reply}
+
+            raise SessionLost(
+                f"completion timeout (admitted_id={admitted}, partial_bytes={len(pending)})")
+        finally:
+            self.port.timeout = original_timeout
+
+
+def expect_ok(controller, command, expected_detail):
+    response = controller.issue(command)
+    if not response["ok"]:
+        raise CommandRejected(response["raw"])
+    matches = (response["detail"].startswith(expected_detail)
+               if expected_detail.endswith(" ") else response["detail"] == expected_detail)
+    if not matches:
+        controller.lost = True
+        raise SessionLost("unexpected response for " + command.split(" ", 1)[0])
+    return response["detail"]
+
+
+def status(controller):
+    detail = expect_ok(controller, "PGSTATUS", "PGSTATUS ")
+    if not re.fullmatch(
+            r"PGSTATUS phones=\d+ rules=\d+ staging=0 received=0 expected=0", detail):
+        controller.lost = True
+        raise SessionLost("device reports an incomplete profile upload")
+    return detail
+
+
+def upload(controller, data):
+    if len(data) < 12:
+        raise ValueError("compiled PGP1 profile is shorter than its header")
+    status(controller)
+    opened = False
+    try:
+        expect_ok(controller, f"PGBEGIN {len(data)}", f"PGBEGIN bytes={len(data)}")
+        opened = True
+        for start in range(0, len(data), CHUNK_BYTES):
+            chunk = data[start:start + CHUNK_BYTES]
+            command = "PGDATA " + binascii.hexlify(chunk).decode("ascii")
+            received = start + len(chunk)
+            remaining = len(data) - received
+            expected = f"PGDATA received={received} remaining={remaining}"
+            expect_ok(controller, command, expected)
+        expect_ok(controller, "PGCOMMIT",
+                  f"PGCOMMIT phones={data[4]} rules={data[5]}")
+        opened = False
+        expect_ok(controller, "PGSTATUS",
+                  f"PGSTATUS phones={data[4]} rules={data[5]} staging=0 received=0 expected=0")
+    except CommandRejected:
+        # A complete matching ERR leaves the response stream synchronized.
+        # Only this known case may issue the explicit abort command.
+        if opened and not controller.lost:
+            try:
+                expect_ok(controller, "PGABORT", "PGABORT")
+            except (CommandRejected, SessionLost):
+                pass
+        raise
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", required=True)
+    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--timeout", type=float, default=2.0)
+    parser.add_argument("profile", type=pathlib.Path)
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be finite and positive")
+
+    data = compile_profile(load(args.profile))
+    try:
+        import serial
+    except ImportError:
+        raise SystemExit("pyserial is required; no package was installed")
+
+    with serial.Serial(args.port, args.baud,
+                       timeout=min(args.timeout, MAX_READ_SLICE_S),
+                       write_timeout=args.timeout) as port:
+        controller = Controller(port, args.timeout)
+        upload(controller, data)
+    print(f"PASS profile_bytes={len(data)} chunks={(len(data) + CHUNK_BYTES - 1) // CHUNK_BYTES}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

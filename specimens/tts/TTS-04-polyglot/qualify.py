@@ -5,11 +5,13 @@ out=root/"out"/"polyglot";out.mkdir(parents=True,exist_ok=True)
 base=load(here/"profiles/base.json");invented=load(here/"profiles/vesper.json")
 for name,p in (("base",base),("vesper",invented)):
  (out/(name+".pgp")).write_bytes(compile_profile(p))
+subprocess.run([sys.executable,str(here/"compile_profile.py"),str(here/"profiles/base.json"),"--header",str(out/"pg_default.h")],check=True)
 for modify in (lambda p:p["phones"].append(p["phones"][0]),lambda p:p["phones"][0].update(ms=9999),lambda p:p["rules"].update(x=["NOPE"])):
  p=copy.deepcopy(base);modify(p)
  try:compile_profile(p)
  except ValueError:pass
  else:raise AssertionError("invalid profile admitted")
+subprocess.run([sys.executable,"-B","-m","unittest","-v","test_upload_profile.py"],cwd=here,check=True)
 cc=os.environ.get("CC","gcc");flags=shlex.split(os.environ.get("CFLAGS","-O2 -Wall -Wextra -Werror"))
 exe=out/("polyglot.exe" if os.name=="nt" else "polyglot")
 subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-ffp-contract=off","-I"+str(root/"support/tts-frontend"),"-I"+str(root/"support/tts-uac-cdc"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"polyglot.c"),str(here/"native.c"),"-lm","-o",str(exe)],check=True)
@@ -29,9 +31,20 @@ for item in items:
 assert all(r["rms"]>0 for r in rows)
 d={r["id"]:r for r in rows};assert d["same-base"]["sha256"]!=d["same-vesper"]["sha256"]
 elapsed=time.perf_counter()-start
-# Compile and execute the real adapter command-dispatch seam with the optional hook.
-adapter=out/("polyglot-adapter.exe" if os.name=="nt" else "polyglot-adapter")
+# Compile and execute the real production adapter, POLYGLOT binding, and engine.
+adapter_sources=[str(root/"support/tts-uac-cdc/audio_queue.c"),
+                 str(root/"support/tts-uac-cdc/transport_core.c"),
+                 str(root/"support/tts-frontend/tts_frontend.c"),
+                 str(here/"polyglot.c"),
+                 str(here/"firmware/main/engine_binding.c")]
 mock=root/"tests/tts/adapter_mocks"
-subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-DTTS_ENGINE_CONTROL=1","-I"+str(mock),"-I"+str(root/"support/tts-uac-cdc"),"-I"+str(root/"support/tts-frontend"),str(root/"support/tts-uac-cdc/audio_queue.c"),str(root/"support/tts-uac-cdc/transport_core.c"),str(root/"support/tts-frontend/tts_frontend.c"),str(here/"test_control_adapter.c"),"-lm","-o",str(adapter)],check=True)
-subprocess.run([str(adapter)],check=True)
-(out/"receipt.json").write_text(json.dumps(dict(rows=rows,host_wall_s=elapsed,host_rtf_including_two_renders=elapsed/(2*sum(r["seconds"] for r in rows))),indent=2)+"\n")
+include_args=["-I"+str(mock),"-I"+str(root/"support/tts-uac-cdc"),
+              "-I"+str(root/"support/tts-frontend"),"-I"+str(here),"-I"+str(out)]
+for test_name,run_args in (("test_control_adapter.c",["phon"]),
+                           ("test_control_adapter.c",["text"]),
+                           ("test_distinct_profile_adapter.c",[str(out/"vesper.pgp")])):
+ tag="distinct" if test_name.startswith("test_distinct") else run_args[0]
+ adapter=out/(pathlib.Path(test_name).stem+"-"+tag+(".exe" if os.name=="nt" else ""))
+ subprocess.run([cc,"-std=c11","-D_POSIX_C_SOURCE=200809L",*flags,"-DTTS_ENGINE_CONTROL=1",*include_args,*adapter_sources,str(here/test_name),"-lm","-o",str(adapter)],check=True)
+ subprocess.run([str(adapter),*run_args],check=True)
+(out/"receipt.json").write_text(json.dumps(dict(rows=rows,host_wall_s=elapsed,host_rtf_including_two_renders=elapsed/(2*sum(r["seconds"] for r in rows)),upload_controller_regression_methods=7),indent=2)+"\n")
