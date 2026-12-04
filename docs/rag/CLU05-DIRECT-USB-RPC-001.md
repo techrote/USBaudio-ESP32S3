@@ -1,7 +1,7 @@
 ---
 id: CLU05-DIRECT-USB-RPC-001
-version: 1.0.0
-as_of: 2026-12-03
+version: 1.1.0
+as_of: 2026-12-04
 status: DRAFT-HOLD
 tags: [esp32-s3, usb-host, tinyusb, vendor-bulk, rpc, dsp-offload]
 ---
@@ -29,9 +29,22 @@ Both build receipts, SDK configuration, dependency locks, bootloader, partition 
 
 The wire protocol uses versioned little-endian frames, CRC-32, a HELLO-established session, strictly increasing transaction IDs, bounded parsing and an 8-tap Q15 FIR job with a separate host numerical reference. Passing these native tests establishes codec/oracle behavior; it does not establish USB enumeration or on-wire exchange.
 
+## CLU05-REPLAY-002 — Golden offline transcript and response-fault injection
+
+**HOST-REPRODUCED** at local source commit `8eec07071dddd12c85e822f5056bb6a41f3819c1`, after ordinary merge commit `c978c55905bcb719ea98ec32659faca1415630b3` integrated current `main` `21ec077427e4faac0a88d757763e86d1d671fb52`.
+
+- Fixture: [`clu05-v1-session.hex`](../../specimens/usb-cluster/CLU-05-direct-usb-rpc/tests/fixtures/clu05-v1-session.hex), six direction-tagged frames (HELLO, then FIR transactions 1 and 2), fixed session ID `0xA1B2C3D4`, deterministic inputs and zeroed timing fields. Replies are generated from the production `clu05_frame_encode` and `clu05_execute_request` behavior and checked byte-for-byte. This is an offline golden transcript, **not a physical USB capture**.
+- Replay: native tests fragment and feed request/reply bytes through `clu05_parser_feed`; the worker oracle executes decoded requests. The host side validates response opcode, session, transaction, sample count and payload length through `clu05_validate_response`, now shared with host firmware.
+- Injected cases: corrupted CRC followed by valid recovery; no response; duplicate transaction 1 while waiting for transaction 2; transaction 2 arriving before transaction 1; and responder loss after a partial frame. The missing/lost cases advance a deterministic test clock to the shared `CLU05_RPC_TIMEOUT_MS` (2,000 ms) boundary; they do not sleep or call USB transfer APIs.
+- Local checks: CMake 3.31.6/CTest with MSVC 19.38.33145 passed 1/1. A separate GCC 13.3.0 WSL run passed the same protocol suite with `-Wall -Wextra -Wpedantic -Werror`, AddressSanitizer and UndefinedBehaviorSanitizer. Output: `CLU-05 protocol tests: PASS`.
+- Hosted baseline: exact-head run [47275489093](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489093) passed 3/3 native, host firmware and worker firmware jobs on prior head `d461fdd`; [RAG 47275489069](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489069) passed 2/2 and [WLD 47275489092](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47275489092) passed 1/1. These runs predate commit `8eec070`; there is no hosted run on this local, unpushed source.
+- Target status: current local host firmware rebuild is **NOT-RUN** because ESP-IDF export reports its required tool registrations as uninstalled in this environment. The worker source was not changed by this test follow-up.
+
+This evidence covers host-side framing, parser recovery, request execution and response correlation only. It does not exercise USB transfer timeout callbacks, host-controller fault handling, electrical behavior or board reset/re-enumeration.
+
 ## CLU05-MEASURE-001 — Measurement harness, results not yet collected
 
-**BUILD-REPRODUCED; physical measurements NOT-RUN.** The host firmware schedules 25 sequential exchanges for each 1-, 16-, 64- and 256-sample request. It reports RPC RTT nearest-rank p50/p95/p99/max, worker final-chunk queue wait and compute time, validated-harness sample rate, byte totals, mismatch/transfer failures, and host free/largest internal heap and host-task stack high-water mark. These are implemented telemetry fields; no S3 runtime values, CPU utilization, worker stack margin, in-flight-depth comparison or single-S3 matched baseline has been measured.
+**BUILD-REPRODUCED; physical measurements NOT-RUN.** The pre-change host firmware schedules 25 sequential exchanges for each 1-, 16-, 64- and 256-sample request. It reports RPC RTT nearest-rank p50/p95/p99/max, worker final-chunk queue wait and compute time, validated-harness sample rate, byte totals, mismatch/transfer failures, and host free/largest internal heap and host-task stack high-water mark. These are implemented telemetry fields; no S3 runtime values, CPU utilization, worker stack margin, in-flight-depth comparison or single-S3 matched baseline has been measured. The local response-validator refactor in `8eec070` has no target build receipt yet.
 
 ## CLU05-RECOVERY-001 — Bounded host fault response
 
