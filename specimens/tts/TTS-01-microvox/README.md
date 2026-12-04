@@ -1,7 +1,7 @@
 # TTS-01 MICROVOX
 
-**Issue:** #29 (`TTS-FOUNDRY-001`)  
-**Status:** IMPLEMENTED / host-tested locally; target build and physical execution pending CI/evidence. Draft/HOLD.
+**Issue:** #29 (`TTS-FOUNDRY-001`)
+**Status:** BUILD-QUALIFIED / HOST-QUALIFIED at candidate `fa5b480` (13/13 exact-head hosted checks, including pinned ESP32-S3 builds; see [PR #30 checks](https://github.com/techrote/USBaudio-ESP32S3/pull/30/checks)). Physical UAC/CDC enumeration, capture continuity, timing, reconnect and speech audition remain NOT-RUN. Draft/HOLD.
 
 ## Hypothesis
 
