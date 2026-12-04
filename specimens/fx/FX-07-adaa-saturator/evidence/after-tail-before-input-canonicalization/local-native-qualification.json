@@ -1,0 +1,104 @@
+{
+  "specimen": "FX-07",
+  "scope": "native host qualification, no target hardware or USB streaming",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "physical_usb_streaming": "NOT-RUN",
+  "target_cpu_time": "NOT-RUN",
+  "negative_results": [
+    {
+      "gate": "LeakSanitizer local execution",
+      "status": "BLOCKED",
+      "message": "detect_leaks=1 aborts under this ptrace-based container: LeakSanitizer does not work under ptrace. ASan/UBSan rerun with detect_leaks=0 PASS; leak detection requires hosted CI."
+    }
+  ],
+  "timestamp_utc": "2026-11-28T04:16:02Z",
+  "source_files_sha256": {
+    "dsp.hpp": "c9c9be9eba23ba80d5a0333c3db3f7c80dbbde16ebb568f8e38473633cf662a0",
+    "tests.cpp": "f65fd8a87e8818bde356bd46d196c5825c31091936b91100064768465fd0b155",
+    "study.cpp": "a15b210e895abf564167daf585fcec5835bd07112fba4629e068ce8adb4f6a8f"
+  },
+  "runs": [
+    {
+      "name": "optimized",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "specimens/fx/FX-07-adaa-saturator/tests.cpp",
+        "-o",
+        "/tmp/FX-07-adaa-saturator-optimized"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "98e981edd8adcf152b79e443423f7de45b1899f0199b2e8daf085601da2a3a61",
+      "run_exit_code": 0,
+      "stdout_file": "optimized.txt",
+      "stdout_sha256": "9f00fc04dd1cd15847f869f6af28ceb3d6a13df4060e03d6cfbfbcbd8a8390f2",
+      "stderr": "",
+      "environment_overrides": {}
+    },
+    {
+      "name": "address_undefined",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "specimens/fx/FX-07-adaa-saturator/tests.cpp",
+        "-o",
+        "/tmp/FX-07-adaa-saturator-address_undefined"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "6c3899b2ac1af7132b0be7a5c3e45e5be7de7adff854ea935373a1ad90e94807",
+      "run_exit_code": 0,
+      "stdout_file": "address_undefined.txt",
+      "stdout_sha256": "9f00fc04dd1cd15847f869f6af28ceb3d6a13df4060e03d6cfbfbcbd8a8390f2",
+      "stderr": "",
+      "environment_overrides": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1"
+      }
+    },
+    {
+      "name": "study",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "specimens/fx/FX-07-adaa-saturator/study.cpp",
+        "-o",
+        "/tmp/FX-07-adaa-saturator-study"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "0612885adb36d3d73aa10ab4265cbd5ba9d2010d5e66f30dcb265c34993a07bd",
+      "run_exit_code": 0,
+      "stdout_file": "study.json",
+      "stdout_sha256": "5562eb05df682df7780d66db03e2ac6c0545a17db89182c9a96c5a3e0e4e4311",
+      "stderr": "",
+      "environment_overrides": {}
+    }
+  ],
+  "revision_notes": [
+    "Explicit int32_t min/max fixes Xtensa long-vs-int type mismatch without changing PCM arithmetic.",
+    "Tiny recursive/control values are flushed below1e-20; silent-tail regressions reject subnormal DSP state.",
+    "Initial receipts retained in initial-before-target-and-tail-fixes/."
+  ]
+}

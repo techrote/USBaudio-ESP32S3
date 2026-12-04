@@ -1,0 +1,20 @@
+{
+  "schema": "fx-actual-linkage-v1",
+  "evidence_class": "BUILD-LINKED-CALL-SITES",
+  "disassembly_sha256": "7e58adeca2384fb43dd892067d8527af010e673ebb4788089bd1a806e8d5bc4f",
+  "checks": {
+    "tinyusb_calls___wrap_tud_audio_set_itf_cb": false,
+    "__wrap_tud_audio_set_itf_cb_calls_original": false,
+    "tinyusb_no_direct_tud_audio_set_itf_cb": false,
+    "tinyusb_calls___wrap_tud_audio_set_itf_close_ep_cb": false,
+    "__wrap_tud_audio_set_itf_close_ep_cb_calls_original": false,
+    "tinyusb_no_direct_tud_audio_set_itf_close_ep_cb": false
+  },
+  "status": "FAIL",
+  "physical_usb_execution": "NOT-RUN",
+  "source_commit": "8781379d344a8a83aba5bb6d73c58aa3c59804de",
+  "workflow_run": 46105802011,
+  "artifact_id": 15247586622,
+  "artifact_sha256": "ed64c5918c5cd565a61f4b9960f1bd87fb1b44b6c0c5945aba6b215c207de0bf",
+  "disposition": "REJECTED: build and descriptor checks passed but lifecycle hooks were not linked; superseded with explicit component callback renaming and call-site audit"
+}

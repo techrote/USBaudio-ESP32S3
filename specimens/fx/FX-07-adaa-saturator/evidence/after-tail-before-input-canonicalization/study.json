@@ -1,0 +1,15 @@
+{
+"specimen":"FX-07","scope":"native host/offline; not S3 timing or USB capture","sample_rate_hz":48000,"engine_state_bytes":120,
+"spectral_method":"48000 coherent samples; cubic input peak 0.9; exact fundamental and third bins; no tone/DC/mix stages",
+"spectral_rows":[
+{"frequency_hz":1000,"third_bin_hz":3000,"third_is_alias":false,"plain_fundamental":1.076624999,"adaa_fundamental":1.075097766,"plain_third":0.09112497789,"adaa_third":0.09015195046,"third_relative_reduction_db":0.08091616616,"adaa_fundamental_droop_db":-0.0123300083},
+{"frequency_hz":4000,"third_bin_hz":12000,"third_is_alias":false,"plain_fundamental":1.076624932,"adaa_fundamental":1.051732321,"plain_third":0.09112501144,"adaa_third":0.07622753481,"third_relative_reduction_db":1.347330179,"adaa_fundamental_droop_db":-0.2031842387},
+{"frequency_hz":7000,"third_bin_hz":21000,"third_is_alias":false,"plain_fundamental":1.076624999,"adaa_fundamental":0.9975705474,"plain_third":0.09112497789,"adaa_third":0.0497525713,"third_relative_reduction_db":4.594021275,"adaa_fundamental_droop_db":-0.6624168286},
+{"frequency_hz":10000,"third_bin_hz":18000,"third_is_alias":true,"plain_fundamental":1.076624972,"adaa_fundamental":0.9077271813,"plain_third":0.09112499103,"adaa_third":0.01871111651,"third_relative_reduction_db":12.26857373,"adaa_fundamental_droop_db":-1.482182175},
+{"frequency_hz":11000,"third_bin_hz":15000,"third_is_alias":true,"plain_fundamental":1.076624999,"adaa_fundamental":0.8690184011,"plain_third":0.09112497789,"adaa_third":0.008942524035,"third_relative_reduction_db":18.30283665,"adaa_fundamental_droop_db":-1.860709745},
+{"frequency_hz":14000,"third_bin_hz":6000,"third_is_alias":true,"plain_fundamental":1.076624972,"adaa_fundamental":0.7252386967,"plain_third":0.09112499103,"adaa_third":0.01435756233,"third_relative_reduction_db":12.61946616,"adaa_fundamental_droop_db":-3.431669605},
+{"frequency_hz":17000,"third_bin_hz":3000,"third_is_alias":true,"plain_fundamental":1.076624999,"adaa_fundamental":0.5410178542,"plain_third":0.09112497789,"adaa_third":0.0245352525,"third_relative_reduction_db":5.419880838,"adaa_fundamental_droop_db":-5.977057245}
+],
+"matched_arithmetic_comparison":{"baseline":"double antiderivative divided difference rounded to float","candidate":"float factored polynomial and knot-split integration","frames_per_trial":262080,"trials":7,"max_abs_error":5.960464478e-08,"tolerance":5e-7,"pass":true,"fast_ns_per_mono_sample":[1.625839438,1.681742216,1.69041514,1.687206197,1.625530372,1.625492216,1.836122558],"reference_ns_per_mono_sample":[3.344494048,3.023580586,2.949297924,3.005773046,3.027785409,3.181707875,2.993967491],"memoryless_ns_per_mono_sample":[1.08501221,1.084210928,1.091433913,1.149400946,1.084325397,1.084363553,1.153258547]},
+"limitations":["ADAA changes high-frequency response and phase; alias reduction is not free or alias-free","No arbitrary input alias guarantee; clipping generates additional harmonics","Benchmark excludes transport, format conversion and full engine; host timing cannot establish S3 capacity"]
+}
