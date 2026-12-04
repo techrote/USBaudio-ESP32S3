@@ -28,9 +28,29 @@ candidates discoverable. Do not count a plan, issue, simulation or untested
 source as an owner-qualified specimen. See [delivery contract](SPECIMEN-CONTRACT.md)
 for status semantics.
 
+The synth rows identify PR #26 as their original donor history. The cumulative
+source integration in [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged to main; the historical source PR remains linked for provenance. The
+current mainline integration does not change the physical status: none of the six
+synths has passed target USB qualification.
+
+Post-merge adapter verification found that an out-of-band CC120/CC123 panic could
+cross a stream stop/reopen and disarm the next deterministic demo. The production
+adapter reproducer is documented in [PR #38's follow-up comment](https://github.com/techrote/USBaudio-ESP32S3/pull/38#issuecomment-7403771448);
+[PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) adds a generation-scoped
+correction and regression checks. Until that successor is reviewed and its target
+builds pass, current main has this known synth lifecycle edge case.
+
 ## USB-FX-POPULATION-001 — implemented population, Draft/HOLD
 
-[PR #27](https://github.com/techrote/USBaudio-ESP32S3/pull/27) delivers six independent firmware/source directories. The [campaign index](../research/usb-fx-population-001/README.md) describes reproduction and the gated owner-delivery artifact. Exact native/build SHA identities, source hashes, workflow run and application SHA-256 values are in the generated `delivery.json`, target/native receipts and PR closure record. Build success is distinct from physical streaming.
+The six independent FX firmware/source directories were originally delivered by
+[PR #27](https://github.com/techrote/USBaudio-ESP32S3/pull/27) and are included in
+the merged cumulative source integration [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38).
+The [campaign index](../research/usb-fx-population-001/README.md) describes
+reproduction and the gated owner-delivery artifact. Exact native/build SHA
+identities, source hashes, workflow run and application SHA-256 values are in the
+generated `delivery.json`, target/native receipts and PR closure record. Build
+success is distinct from physical streaming.
 
 | ID | Purpose / source | Native algorithm suite | Target / descriptor / linkage gates | Physical USB | Useful presets |
 |---|---|---|---|---|---|
@@ -42,3 +62,15 @@ for status semantics.
 | FX-10 | [Granular cloud](../specimens/fx/FX-10-granular-cloud/README.md) | 37/37 local PASS; hosted receipts per source | Required by delivery CI | NOT-RUN | Pitch cloud, reverse mist, captured freeze |
 
 All target profiles are ESP32-S3, UAC2 48 kHz stereo PCM16 duplex, internal RAM, no radio/external hardware. Product/PID/serial distinguish each specimen from TRN-01. Provisional transport lineage is pinned to `4e0243e9d71bffa20da7dbcd53b32a2b3d1bc073`; local integration differences and the rejected initial linkage build are documented. This does not promote the transport or certify Windows/USB behavior. Existing FX-01 through FX-04 briefs are unchanged. Refer to the [scoped RAG note](rag/FX-POPULATION-001.md) and [negative results](../research/usb-fx-population-001/NEGATIVE-RESULTS.md) when comparing candidates.
+
+## Native USB transport and DSP candidates — Draft/HOLD
+
+The transport and physical DSP results remain in separate candidate histories and
+must not be attributed to the merged instrument population.
+
+| Candidate | Evidence | Remaining physical boundary |
+|---|---|---|
+| [TRN-01, PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) | Windows UAC2/HID enumeration; reported 180 s exclusive-mode full-duplex digital identity with 8,616,000 compared frames and zero mismatches; onboard effects, generated audio and controls demonstrated | Shared-mode exact identity fails; on-wire descriptor capture, playback-only lifecycle, suspend/reconnect recovery, DAW routing and lower stable periods remain open |
+| [USB-DSP-PHYSICAL-001, PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | Corrected recorder's reported 30 min exclusive capture: 86.41M stereo frames, zero host position gaps, zero service deadline misses; exact branch/current checks are listed in the PR | Source-sample continuity is unqualified without the sequence oracle; integrated R1/R2/R3 profiles have not been physically qualified |
+
+Keep both PRs Draft/HOLD until their stated physical and review gates are completed.
