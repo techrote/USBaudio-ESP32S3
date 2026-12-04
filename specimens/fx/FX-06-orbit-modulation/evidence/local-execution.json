@@ -1,0 +1,41 @@
+{
+  "specimen": "FX-06",
+  "scope": "Local native numerical and comparative execution; not target or physical execution",
+  "recorded_at_utc": "2026-11-28T04:17:03.567447+00:00",
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.14"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "native_flags": "-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+  "sanitizer_flags": "-std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer",
+  "sanitizer_environment": {
+    "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1"
+  },
+  "native_checks": 27,
+  "native_failed": 0,
+  "sanitizer_checks": 27,
+  "sanitizer_failed": 0,
+  "sanitizer_process_exit": 0,
+  "leak_sanitizer": {
+    "status": "UNAVAILABLE_IN_LOCAL_ENVIRONMENT",
+    "initial_attempt_exit": 1,
+    "diagnostic": "LeakSanitizer has encountered a fatal error. LeakSanitizer does not work under ptrace (strace, gdb, etc).",
+    "handling": "Retained failure; successful address and undefined-behavior rerun disabled only leak detection. No local leak-check pass claimed."
+  },
+  "source_files_sha256": {
+    "dsp.hpp": "f17ed2d083914e0bfb5680dd4aa18851d77e091cd899793faddec64704ae211f",
+    "tests.cpp": "c8a58314a50875e3e2c3d8e9804a04268653a97ab5c5a67d608ced77a02792c2",
+    "study.cpp": "f8b7a248db7ad2d72d14c01365d5a6e0561ac59f190702c4d34c4246831d0c8b",
+    "sine_table.hpp": "f9c1cd036283e62031d6919f3de3000fecc89a7ad6fd595722c04ee712bb5be8"
+  },
+  "timing_raw_file": "native-block-timings.csv (local generated artifact; reproduce with study.cpp)",
+  "target_build": "See final population qualification receipt; not established by this local native record",
+  "physical": "NOT-RUN",
+  "revision_notes": [
+    "Scoped MIT headers/license added to original DSP/tests/studies; firmware licenses untouched.",
+    "History/damping/control values below 1e-20 are zeroed where applicable; regressions reject persistent subnormal states."
+  ]
+}

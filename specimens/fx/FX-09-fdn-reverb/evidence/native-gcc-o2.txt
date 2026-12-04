@@ -1,0 +1,38 @@
+PASS internal-RAM Engine below 96 KiB
+PASS butterfly vs dense float matrix: matched 256-vector workload within 2e-6
+METRIC mix_max_absolute_error 0
+METRIC host_dense_mix_ns 71.74134
+METRIC host_butterfly_mix_ns 10.391945
+METRIC mix_checksum -19834.49915
+PASS short-room
+PASS wide-hall
+PASS glass-orbit
+PASS bypass preserves all 65536 PCM16 codes in both channels
+PASS bypass supports exact in-place PCM
+PASS wet=0 level=1 preserves all PCM16 codes
+PASS first fully wet reflection at exact 1493+516=2009-frame delay
+PASS dense double-matrix reference: max float error < 2e-7 over 2 seconds
+PASS dense double-matrix reference: PCM difference <= 1 LSB
+METRIC reference_max_float_error 5.066394804e-09
+METRIC reference_max_pcm_lsb 0
+PASS undamped EDC T20 extrapolated RT60 within 0.1 seconds of 1.8-second model
+METRIC undamped_rt60_seconds 1.797292455
+PASS wide-hall decay is more than twice short-room decay
+METRIC short_room_rt60_seconds 0.5996880601
+METRIC wide_hall_rt60_seconds 1.551439641
+PASS left impulse produces decorrelated stereo tail
+PASS FDN produces dense nonzero late reverberation
+METRIC late_stereo_correlation -0.1194578325
+PASS processing is invariant to arbitrary block segmentation
+PASS DSP supports exact in-place buffers
+PASS reset removes complete reverb and early-reflection history
+PASS bypass transitions clear stale tail
+PASS parameter nonfinite fallback and range clamp
+PASS two-second zero-control smoothing does not strand subnormals
+PASS subnormal control requests snap to documented zero floor
+PASS 10-second full-scale/control-corner stress remains finite and state bounded
+METRIC stress_float_output_peak 0.9797400832
+METRIC state_bytes 83352
+METRIC host_benchmark_us_per_128_frame_block 9.9146465
+METRIC benchmark_checksum 128881334
+SUMMARY 23 0

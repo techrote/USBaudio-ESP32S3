@@ -1,0 +1,104 @@
+{
+  "specimen": "FX-08",
+  "scope": "native host qualification, no target hardware or USB streaming",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "physical_usb_streaming": "NOT-RUN",
+  "target_cpu_time": "NOT-RUN",
+  "negative_results": [
+    {
+      "gate": "LeakSanitizer local execution",
+      "status": "BLOCKED",
+      "message": "detect_leaks=1 aborts under this ptrace-based container: LeakSanitizer does not work under ptrace. ASan/UBSan rerun with detect_leaks=0 PASS; leak detection requires hosted CI."
+    }
+  ],
+  "timestamp_utc": "2026-11-28T04:16:06Z",
+  "source_files_sha256": {
+    "dsp.hpp": "a6c6ac2efd9c377a9c881180511ea7d8dabb94329e917765e6028389b60b5d2a",
+    "tests.cpp": "e2c41ede96ac0d5583583fa644736acee2af64845a4ce0f74500625813f3d5dd",
+    "study.cpp": "10eaf79544a6f1299984251dc0a7bff211a7c0b1ae205fca0d546a153ce17ea5"
+  },
+  "runs": [
+    {
+      "name": "optimized",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "specimens/fx/FX-08-resonant-filter/tests.cpp",
+        "-o",
+        "/tmp/FX-08-resonant-filter-optimized"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "bc79ecde4b4a680222fa29a542782a9009aebd0be85058263c0787f2c78091c2",
+      "run_exit_code": 0,
+      "stdout_file": "optimized.txt",
+      "stdout_sha256": "50591803a20cb998bca79e75628d3deb515fb637d9261e8247234c024a13daca",
+      "stderr": "",
+      "environment_overrides": {}
+    },
+    {
+      "name": "address_undefined",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "specimens/fx/FX-08-resonant-filter/tests.cpp",
+        "-o",
+        "/tmp/FX-08-resonant-filter-address_undefined"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "7f36d893e66f00ae90a48215f10d5f4881b3b74edd6d969d49bdab83585216e4",
+      "run_exit_code": 0,
+      "stdout_file": "address_undefined.txt",
+      "stdout_sha256": "50591803a20cb998bca79e75628d3deb515fb637d9261e8247234c024a13daca",
+      "stderr": "",
+      "environment_overrides": {
+        "ASAN_OPTIONS": "detect_leaks=0",
+        "UBSAN_OPTIONS": "halt_on_error=1"
+      }
+    },
+    {
+      "name": "study",
+      "build_argv": [
+        "g++",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-ffp-contract=off",
+        "-O2",
+        "specimens/fx/FX-08-resonant-filter/study.cpp",
+        "-o",
+        "/tmp/FX-08-resonant-filter-study"
+      ],
+      "build_exit_code": 0,
+      "build_stderr": "",
+      "binary_sha256": "74a4eaf2c403a935f12990aed3c06daa8073ce90649dcd54397bbdd41d0ee332",
+      "run_exit_code": 0,
+      "stdout_file": "study.json",
+      "stdout_sha256": "2ba4f22a65f23d7992e3035fce0da330e437206df39d0ecc2520c7630f211063",
+      "stderr": "",
+      "environment_overrides": {}
+    }
+  ],
+  "revision_notes": [
+    "Explicit int32_t min/max fixes Xtensa long-vs-int type mismatch without changing PCM arithmetic.",
+    "Tiny recursive/control values are flushed below1e-20; silent-tail regressions reject subnormal DSP state.",
+    "Initial receipts retained in initial-before-target-and-tail-fixes/."
+  ]
+}

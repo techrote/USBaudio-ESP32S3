@@ -1,0 +1,229 @@
+/* Execute the actual producer and MIDI task control flow. Fake external APIs
+ * make scheduling deterministic; this does not emulate the ESP32 USB controller. */
+#define SYNTH_ADAPTER_TEST 1
+#include "../main.c"
+#include <stdio.h>
+#include <stdlib.h>
+
+static unsigned checks,failures,step,midi_ticks,delay_calls;
+static int64_t fake_clock;
+static unsigned selected_preset,reset_count,note_on_count,note_off_count,panic_count;
+static unsigned demo_render_count,live_render_count,last_on_preset;
+static unsigned event_log[256],log_count;
+static bool note_active[128],engine_demo;
+static uint32_t note_event_cost=250;
+static uint8_t midi_input[256][4];
+static unsigned midi_read,midi_write;
+static int16_t last_usb_packet[AUDIO_PACKET_SAMPLES];
+static unsigned usb_writes;
+static unsigned renders_before_full;
+static bool inject_restart;
+static bool inject_panic_during_drain;
+static unsigned panic_test_note_count;
+static unsigned panic_test_panic_count;
+
+static void check(int ok,const char *message) {
+    ++checks;
+    if(!ok){++failures;fprintf(stderr,"FAIL step %u: %s\n",step,message);}
+}
+static unsigned sounding(void) {
+    unsigned count=0;for(unsigned i=0;i<128;++i)count+=note_active[i];return count;
+}
+static void input(uint8_t cin,uint8_t status,uint8_t a,uint8_t b) {
+    if(midi_write>=256)abort();
+    midi_input[midi_write][0]=cin;midi_input[midi_write][1]=status;
+    midi_input[midi_write][2]=a;midi_input[midi_write][3]=b;++midi_write;
+}
+static void run_midi(unsigned ticks) {midi_ticks=ticks;midi_task(NULL);}
+void synth_adapter_test_before_events(uint32_t generation) {
+    if(!inject_restart)return;
+    inject_restart=false;
+    next_stream(false);next_stream(true);
+    input(9,0x90,72,100);run_midi(1);
+    check(generation!=atomic_load(&epoch),"fixture injects an actual epoch change after the DSP snapshot");
+}
+bool synth_adapter_test_midi_tick(void) {
+    if(!midi_ticks)return false;
+    --midi_ticks;return true;
+}
+bool tud_midi_packet_read(uint8_t packet[4]) {
+    if(midi_read==midi_write)return false;
+    memcpy(packet,midi_input[midi_read++],4);return true;
+}
+int64_t esp_timer_get_time(void) {fake_clock+=10;return fake_clock;}
+void vTaskDelay(uint32_t ticks) {++delay_calls;fake_clock+=1000*ticks;}
+uint16_t tud_audio_write(const void *data,uint16_t len) {
+    if(len!=sizeof(last_usb_packet))abort();
+    memcpy(last_usb_packet,data,len);++usb_writes;return len;
+}
+bool tud_audio_buffer_and_schedule_control_xfer(uint8_t p,const tusb_control_request_t *r,const void *b,uint16_t n) {
+    (void)p;(void)r;(void)b;(void)n;return true;
+}
+void tud_task(void) {}
+int usb_new_phy(const usb_phy_config_t *c,usb_phy_handle_t *p) {(void)c;*p=NULL;return 0;}
+bool tusb_init(unsigned p,const tusb_rhport_init_t *c) {(void)p;(void)c;return true;}
+int xTaskCreatePinnedToCore(void (*e)(void *),const char *n,unsigned s,void *a,unsigned p,void *h,unsigned c) {
+    (void)e;(void)n;(void)s;(void)a;(void)p;(void)h;(void)c;return pdPASS;
+}
+unsigned synth_preset_count(void) {return 6;}
+void synth_init(uint32_t seed) {(void)seed;memset(note_active,0,sizeof(note_active));engine_demo=false;}
+void synth_set_preset(unsigned p) {selected_preset=p;memset(note_active,0,sizeof(note_active));}
+void synth_demo_reset(uint32_t seed) {
+    (void)seed;++reset_count;engine_demo=true;memset(note_active,0,sizeof(note_active));fake_clock+=400;
+}
+void synth_panic(void) {++panic_count;engine_demo=false;memset(note_active,0,sizeof(note_active));}
+void synth_note_on(uint8_t note,uint8_t velocity) {
+    (void)velocity;note_active[note]=true;++note_on_count;last_on_preset=selected_preset;
+    event_log[log_count++]=0x100u+note;fake_clock+=note_event_cost;
+    if(inject_panic_during_drain && note==77) {
+        inject_panic_during_drain=false;
+        input(11,0xb0,120,0);input(9,0x90,78,100);run_midi(1);
+    }
+}
+void synth_note_off(uint8_t note) {
+    note_active[note]=false;++note_off_count;event_log[log_count++]=0x200u+note;
+}
+void synth_control(uint8_t cc,uint8_t value) {(void)cc;(void)value;}
+void synth_render(float *out,size_t frames) {
+    ++live_render_count;fake_clock+=200;
+    for(size_t i=0;i<2*frames;++i)out[i]=sounding()?.25f:0;
+}
+void synth_demo_render(float *out,size_t frames) {
+    ++demo_render_count;fake_clock+=200;
+    for(size_t i=0;i<2*frames;++i)out[i]=engine_demo?.5f:0;
+}
+size_t synth_state_bytes(void) {return sizeof(note_active);}
+
+bool synth_adapter_test_tick(void) {
+    /* One host-service opportunity between producer iterations. Real queue and
+     * callback execute; bus packet scheduling is deliberately not emulated. */
+    if((step<37 || step>=47) && audio_queue_count(&audio_queue))
+        (void)tud_audio_tx_done_isr(0,192,0,0x81,1);
+    switch(step++) {
+    case 0:
+        next_stream(false);
+        check(!atomic_load(&active),"new inactive epoch awaits stream activation");break;
+    case 1:
+        check(demo_render_count==0&&reset_count==0,"inactive transient cannot initialize then disarm demo");
+        next_stream(true);break;
+    case 2:
+        check(demo_render_count==1&&engine_demo,"first active epoch starts demo");
+        input(9,0x90,60,100);input(8,0x80,60,0);run_midi(1);break;
+    case 3:
+        check(note_on_count==0&&atomic_load(&event_tail)==0,"demo handover leaves first note queued");break;
+    case 6:
+        check(note_on_count==0&&note_off_count==0&&!engine_demo,"engine resets only after four fade packets");break;
+    case 7:
+        check(note_on_count==1&&note_off_count==1&&sounding()==0,"handover preserves note-on/note-off pair");
+        check(log_count==2&&event_log[0]==0x13cu&&event_log[1]==0x23cu,"musical events retain their exact order");
+        input(12,0xc0,2,0);input(9,0x90,67,100);run_midi(1);break;
+    case 8:
+        check(note_on_count==1,"note following program change waits for preset replacement");break;
+    case 11:
+        check(selected_preset==2&&note_on_count==1,"preset applied before deferred note");break;
+    case 12:
+        check(note_on_count==2&&last_on_preset==2&&note_active[67],"program-change note survives in requested preset");
+        input(11,0xb0,119,0);run_midi(1);break;
+    case 16:
+        check(engine_demo&&reset_count==2&&sounding()==0,"live-to-demo handover resets only at mute");
+        input(9,0x90,64,100);run_midi(1);break;
+    case 17:
+        check(note_on_count==2,"new demo-to-live note still waiting during fade");
+        input(11,0xb0,120,0);run_midi(1);break;
+    case 18:
+        check(!engine_demo&&sounding()==0&&note_on_count==2,"out-of-band panic prevents queued note restart");
+        check(atomic_load(&event_tail)==atomic_load(&event_head),"panic discards queued note-ons");
+        for(unsigned i=0;i<70;++i)input(9,0x90,(uint8_t)(30+i),100);
+        run_midi(5);break;
+    case 19:
+        check(atomic_load(&synth_transport_stats.midi_overflow)==6,"70-message burst records six queue overflows");
+        check(note_on_count==2&&sounding()==0,"overflow panic prevents sustained notes from a dropped note-off");
+        tud_umount_cb();break;
+    case 20:
+        tud_resume_cb();
+        check(!atomic_load(&active),"late resume after unmount cannot revive stale stream selection");break;
+    case 21: {
+        tud_mount_cb();tusb_control_request_t request={.wIndex=1,.wValue=1};
+        check(tud_audio_set_itf_cb(0,&request),"capture alternate one is accepted");break;
+    }
+    case 22:
+        check(reset_count==3&&sounding()==0&&engine_demo,"reopen restarts selected deterministic demo");
+        input(9,0x90,65,100);run_midi(1);break;
+    case 23:
+        check(!note_active[65]&&engine_demo,"reopen demo uses normal handover for first live note");break;
+    case 27:
+        check(note_active[65],"reopened capture remains playable after bounded handover");
+        tud_suspend_cb(false);break;
+    case 28:
+        check(!atomic_load(&active)&&sounding()==0,"suspend clears synthesis state");
+        tud_resume_cb();break;
+    case 29:
+        check(atomic_load(&active)&&reset_count==4&&sounding()==0&&engine_demo,"resume restarts audible deterministic demo");
+        note_event_cost=1400;input(9,0x90,66,100);run_midi(1);break;
+    case 34:
+        check(atomic_load(&synth_transport_stats.event_max_us)>=1400,"event-cost scope includes note-on work");
+        check(atomic_load(&synth_transport_stats.producer_over_1ms)>=1,"producer budget includes expensive note event");
+        check(atomic_load(&synth_transport_stats.render_max_us)<1000,"isolated render scope remains distinct");
+        note_event_cost=250;input(0x19,0x90,70,100);run_midi(1);break;
+    case 35: {
+        check(atomic_load(&synth_transport_stats.midi_invalid)==1,"malformed cable is rejected by actual MIDI task");
+        input(9,0x90,80,100);run_midi(1);
+        tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+        (void)tud_audio_set_itf_cb(0,&stop);(void)tud_audio_set_itf_cb(0,&start);break;
+    }
+    case 36: {
+        check(!note_active[80]&&note_on_count==4,"events from previous generation cannot cross reopen");
+        check(atomic_load(&synth_transport_stats.lifecycle_max_us)>=400,"stream initialization has a separate measured scope");
+        check(atomic_load(&synth_transport_stats.transition_max_us)>=400,"preset/demo reset cost has a separate scope");
+        check(usb_writes>20&&delay_calls>0,"fixture exercised actual producer, consumer and inactive paths");
+        tusb_control_request_t invalid={.wIndex=2,.wValue=1};
+        check(!tud_audio_set_itf_cb(0,&invalid)&&atomic_load(&active),"invalid interface cannot disturb active stream");
+        break;
+    }
+    case 44:
+        renders_before_full=live_render_count+demo_render_count;break;
+    case 45:
+        check(audio_queue_count(&audio_queue)==AUDIO_QUEUE_PACKETS,"producer queue is bounded at eight complete packets");
+        check(live_render_count+demo_render_count==renders_before_full,"full queue pauses synthesis time without dropping rendered frames");break;
+    case 48:
+        check(live_render_count+demo_render_count==renders_before_full+1,"consumer service resumes exactly one producer block");
+        inject_restart=true;break;
+    case 49:
+        check(atomic_load(&event_head)-atomic_load(&event_tail)==1,"fresh note arriving across restart remains queued");
+        check(note_on_count==4,"old-generation producer must not consume fresh note");break;
+    case 54:
+        check(note_active[72],"fresh-generation note survives reset and is delivered exactly once");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        input(9,0x90,73,100);input(11,0xb0,120,0);input(9,0x90,74,100);run_midi(1);break;
+    case 55:
+        check(!note_active[73]&&note_active[74]&&note_on_count==panic_test_note_count+1&&
+              panic_count==panic_test_panic_count+1,
+              "CC120 drops queued pre-panic note and delivers same-batch post-panic note");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        input(9,0x90,75,100);input(11,0xb0,123,0);input(9,0x90,76,100);run_midi(1);break;
+    case 56:
+        check(!note_active[75]&&note_active[76]&&note_on_count==panic_test_note_count+1&&
+              panic_count==panic_test_panic_count+1,
+              "CC123 drops queued pre-panic note and delivers same-batch post-panic note");
+        panic_test_note_count=note_on_count;
+        panic_test_panic_count=panic_count;
+        inject_panic_during_drain=true;
+        input(9,0x90,77,100);input(9,0x90,79,100);run_midi(1);break;
+    case 57:
+        check(!note_active[77]&&!note_active[79]&&note_active[78]&&
+              note_on_count==panic_test_note_count+2&&
+              panic_count==panic_test_panic_count+1&&
+              event_log[log_count-2]==0x14du&&event_log[log_count-1]==0x14eu,
+              "panic during event draining drops older queued note and preserves later note");
+        return false;
+    default:break;
+    }
+    return true;
+}
+int main(void) {
+    audio_queue_init(&audio_queue);synth_init(1);synth_task(NULL);
+    printf("{\"suite\":\"actual-adapter-control-flow\",\"checks\":%u,\"failures\":%u,\"producer_iterations\":%u,\"external_apis\":\"native deterministic stubs\",\"timing\":\"synthetic scope assertions, not hardware measurements\",\"physical_usb\":\"NOT-RUN\"}\n",checks,failures,step);
+    return failures?1:0;
+}
