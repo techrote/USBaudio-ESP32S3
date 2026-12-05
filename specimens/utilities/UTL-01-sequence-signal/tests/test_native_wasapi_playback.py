@@ -709,10 +709,17 @@ class FirmwareQueueDiagnosticsTests(unittest.TestCase):
 
 
 class OfflineCliTests(unittest.TestCase):
+    def test_python_self_test_requires_no_native_runtime_or_device(self):
+        receipt = probe.run_self_tests()
+        self.assertEqual(receipt["verdict"], "PASS")
+        self.assertEqual(receipt["device_queries"], 0)
+        self.assertFalse(receipt["audio_stream_opened"])
+
+    @unittest.skipUnless(shutil.which("dotnet"), "native CLI self-test requires the .NET SDK; Python checks run separately")
     def test_self_test_is_no_device_path(self):
         script = Path(probe.__file__).resolve()
         result = subprocess.run([sys.executable, str(script), "--self-test"],
-                                capture_output=True, text=True, check=False, timeout=30)
+                                capture_output=True, text=True, check=False, timeout=180)
         self.assertEqual(result.returncode, 0, result.stderr)
         receipt = json.loads(result.stdout)
         self.assertEqual(receipt["verdict"], "PASS")

@@ -610,16 +610,17 @@ internal static class Program
         Equal(1, events.TailWaitEvents, "tail-wait event subset count");
         var timing = new EventTiming();
         var intervals = new List<long>();
+        var oneSecondTicks = Stopwatch.Frequency;
         timing.Record(110, intervals);
-        timing.Record(210, intervals);
-        timing.Record(410, intervals);
-        Require(timing.FirstQpcTicks == 110 && timing.LastQpcTicks == 410,
+        timing.Record(110 + oneSecondTicks, intervals);
+        timing.Record(110 + 3 * oneSecondTicks, intervals);
+        Require(timing.FirstQpcTicks == 110 && timing.LastQpcTicks == 110 + 3 * oneSecondTicks,
                 "event QPC range uses the first and last serviced wakes");
-        Require(timing.TotalIntervalTicks == 300 && timing.TotalIntervalTicks == timing.LastQpcTicks - timing.FirstQpcTicks,
+        Require(timing.TotalIntervalTicks == 3 * oneSecondTicks && timing.TotalIntervalTicks == timing.LastQpcTicks - timing.FirstQpcTicks,
                 "exact interval tick sum matches event QPC endpoints");
-        Require(timing.IntervalCount == 2 && Math.Abs(timing.MeanIntervalUs - 15d) < 1e-9,
+        Require(timing.IntervalCount == 2 && Math.Abs(timing.MeanIntervalUs - 1_500_000d) < 1e-9,
                 "mean interval uses exact QPC ticks rather than rounded percentile samples");
-        Require(intervals.SequenceEqual(new long[] { 10, 20 }),
+        Require(intervals.SequenceEqual(new long[] { 1_000_000, 2_000_000 }),
                 "legacy rounded interval distribution remains available");
         try
         {
