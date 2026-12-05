@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdio.h>
 
+#include "sdkconfig.h"
 #include "esp_mac.h"
 #include "esp_err.h"
 #include "tusb.h"
@@ -60,6 +61,15 @@ static uint8_t const hid_report_desc[] = {
     0x75, 0x08,                   // Report Size (8 bits)
     0x95, HID_REPORT_STATUS_LEN,  // Report Count (63 bytes)
     0x81, 0x02,                   // Input (Data, Variable, Absolute)
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+    0x85, 0x03,                   // Report ID 3: on-demand queue diagnostics
+    0x09, 0x12,                   // Usage (queue diagnostics payload)
+    0x15, 0x00,                   // Logical Minimum (0)
+    0x26, 0xFF, 0x00,             // Logical Maximum (255)
+    0x75, 0x08,                   // Report Size (8 bits)
+    0x95, HID_REPORT_STATUS_LEN,  // Report Count (63 bytes)
+    0xB1, 0x02,                   // Feature (Data, Variable, Absolute)
+#endif
     0xC0,                         // End Collection
 };
 

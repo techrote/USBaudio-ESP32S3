@@ -11,11 +11,15 @@ from pathlib import Path
 HID_REPORT_DESCRIPTOR = bytes.fromhex(
     "0600ff0901a10185020911150026ff007508953f8102c0"
 )
+HID_REPORT_DESCRIPTOR_QUEUE_DIAG = bytes.fromhex(
+    "0600ff0901a10185020911150026ff007508953f8102"
+    "85030912150026ff007508953fb102c0"
+)
 
 
 def validate_hid_report(raw: bytes) -> None:
-    if raw != HID_REPORT_DESCRIPTOR:
-        raise ValueError("compiled HID report must be vendor input report ID 2 with 63 payload bytes")
+    if raw not in (HID_REPORT_DESCRIPTOR, HID_REPORT_DESCRIPTOR_QUEUE_DIAG):
+        raise ValueError("compiled HID report must be the reviewed ID 2 input descriptor, optionally followed by ID 3 Feature")
 
 
 def elf32_symbols(path: Path) -> dict[str, tuple[int, int, int]]:
@@ -299,7 +303,8 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
             raise ValueError(f"endpoint {key} has wrong role, packet size, or interval")
         endpoint_summary.append(endpoint)
 
-    if raw[4] == 4 and hid_descriptors[0]["report_descriptor_length"] != len(HID_REPORT_DESCRIPTOR):
+    expected_hid_lengths = {len(HID_REPORT_DESCRIPTOR), len(HID_REPORT_DESCRIPTOR_QUEUE_DIAG)}
+    if raw[4] == 4 and hid_descriptors[0]["report_descriptor_length"] not in expected_hid_lengths:
         raise ValueError("HID descriptor report length does not match the UTL-01 report descriptor")
 
     if len(clock_sources) != 1:
@@ -329,7 +334,14 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
         },
         "clock_sources": clock_sources,
         "hid": ({"interface": 3, "report_id": 2, "payload_bytes": 63,
-                 "wire_bytes_with_report_id": 64, "descriptor": hid_descriptors[0]}
+                 "wire_bytes_with_report_id": 64,
+                 "feature_report_id": (
+                     3 if hid_descriptors[0]["report_descriptor_length"] ==
+                     len(HID_REPORT_DESCRIPTOR_QUEUE_DIAG) else None
+                 ),
+                 "feature_payload_bytes": 63 if hid_descriptors[0]["report_descriptor_length"] ==
+                     len(HID_REPORT_DESCRIPTOR_QUEUE_DIAG) else None,
+                 "descriptor": hid_descriptors[0]}
                 if raw[4] == 4 else None),
         "configuration_hex": raw.hex(),
     }

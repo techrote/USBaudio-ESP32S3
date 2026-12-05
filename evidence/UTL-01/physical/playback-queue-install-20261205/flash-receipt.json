@@ -1,0 +1,38 @@
+{
+  "schema": "utl01-app-only-install-receipt-1",
+  "created_utc": "2026-12-05T10:26:06Z",
+  "target": "owner-marked Sharpie UTL-01 device; ROM port mapped by disappearance of its UTL endpoints and newly arrived ROM interface (raw hardware ID and COM number omitted)",
+  "firmware_profile": "speaker-playback-queue",
+  "application": {
+    "file": "../../target-speaker-playback-queue/utl01_sequence.bin",
+    "bytes": 227936,
+    "sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da"
+  },
+  "package_checksum_preflight": {
+    "verdict": "PASS",
+    "files": 11
+  },
+  "rom_identification": {
+    "chip": "ESP32-S3",
+    "flash": "see sanitized command record; 4 MiB expected and verified",
+    "utl_identity_match": "PASS by observed endpoint-to-ROM transition",
+    "raw_mac_and_com_port": "omitted"
+  },
+  "tool": {
+    "name": "esptool.py",
+    "version": "4.14.0"
+  },
+  "write": {
+    "verdict": "PASS",
+    "scope": "application image only",
+    "offset": "0x10000",
+    "write_flash_verify": "PASS",
+    "explicit_readback_bytes": 227936,
+    "explicit_readback_sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da"
+  },
+  "bootloader_written": false,
+  "partition_table_written": false,
+  "efuses_written": false,
+  "state_at_receipt": "ROM mode; owner reset pending",
+  "source_reproducibility": "pinned source manifest and build receipt included in target-speaker-playback-queue package"
+}

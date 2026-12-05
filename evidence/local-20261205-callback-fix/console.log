@@ -1,0 +1,1095 @@
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "FAIL",
+  "reason": "stream/evidence error, frame-count mismatch, queue overflow, PortAudio input/output underflow, or callback deadline miss",
+  "created_start_utc": "2026-12-05T08:23:29.421Z",
+  "created_end_utc": "2026-12-05T08:23:29.456Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "callback-serviced duplex",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.034646,
+    "audio_stream_interval_seconds_monotonic": 0.033332,
+    "host_observed_capture_rate_hz": 14400.446,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio callback input-overflow status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 3216,
+      "p95": 3496,
+      "p99": 3496,
+      "maximum": 3520,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "callback execution wall time for deterministic source generation and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": {
+      "invocations": 10,
+      "frames_min": 48,
+      "frames_max": 48,
+      "deadline_misses": 10,
+      "deadline_meaning": "callback wall time exceeded frames/sample_rate; excludes USB transfer and host scheduling before callback entry"
+    }
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": null,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+    "device_serial": null,
+    "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream"
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 0,
+    "output_underflow_observability": "PortAudio callback output_underflow status counted per callback",
+    "input_overflow_observability": "PortAudio callback input_overflow status counted per callback"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "FAIL",
+  "reason": "stream/evidence error, frame-count mismatch, queue overflow, PortAudio input/output underflow, or callback deadline miss",
+  "created_start_utc": "2026-12-05T08:23:29.515Z",
+  "created_end_utc": "2026-12-05T08:23:29.516Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "callback-serviced duplex",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.001701,
+    "audio_stream_interval_seconds_monotonic": 0.000492,
+    "host_observed_capture_rate_hz": 975411.502,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio callback input-overflow status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 20,
+      "p95": 22,
+      "p99": 22,
+      "maximum": 29,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "callback execution wall time for deterministic source generation and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": {
+      "invocations": 10,
+      "frames_min": 48,
+      "frames_max": 48,
+      "deadline_misses": 0,
+      "deadline_meaning": "callback wall time exceeded frames/sample_rate; excludes USB transfer and host scheduling before callback entry"
+    }
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": null,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+    "device_serial": null,
+    "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream"
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 10,
+    "output_underflow_blocks": 10,
+    "output_underflow_observability": "PortAudio callback output_underflow status counted per callback",
+    "input_overflow_observability": "PortAudio callback input_overflow status counted per callback"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "INCONCLUSIVE",
+  "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+  "created_start_utc": "2026-12-05T08:23:29.527Z",
+  "created_end_utc": "2026-12-05T08:23:29.529Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "callback-serviced duplex",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.002039,
+    "audio_stream_interval_seconds_monotonic": 0.000927,
+    "host_observed_capture_rate_hz": 518078.791,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio callback input-overflow status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 42,
+      "p95": 44,
+      "p99": 44,
+      "maximum": 50,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "callback execution wall time for deterministic source generation and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": {
+      "invocations": 10,
+      "frames_min": 48,
+      "frames_max": 48,
+      "deadline_misses": 0,
+      "deadline_meaning": "callback wall time exceeded frames/sample_rate; excludes USB transfer and host scheduling before callback entry"
+    }
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": null,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+    "device_serial": null,
+    "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream"
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 0,
+    "output_underflow_observability": "PortAudio callback output_underflow status counted per callback",
+    "input_overflow_observability": "PortAudio callback input_overflow status counted per callback"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "INCONCLUSIVE",
+  "reason": "fresh HID baseline and in-trial reports are unavailable",
+  "created_start_utc": "2026-12-05T08:23:29.547Z",
+  "created_end_utc": "2026-12-05T08:23:29.549Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "sequential blocking duplex baseline",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.001481,
+    "audio_stream_interval_seconds_monotonic": 0.000385,
+    "host_observed_capture_rate_hz": 1245782.507,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 35,
+      "p95": 39,
+      "p99": 39,
+      "maximum": 52,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "host signal generation, sequential blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": null
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": {
+      "product_family": "UTL-01 diagnostics",
+      "usage_page": 65280,
+      "usage": 1,
+      "device_selected": true,
+      "device_identity": "redacted"
+    },
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": "IdentityMismatch: container mismatch",
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "fresh HID baseline and in-trial reports are unavailable",
+    "device_selected": true,
+    "device_identity": "redacted",
+    "audio_hid_container_binding_verified": false,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": "IdentityMismatch: container mismatch",
+    "evidence_scope": "fresh application playback-callback status; not on-wire USB transfer proof",
+    "generation_trace": {
+      "baseline": null,
+      "active_reports_observed": 0,
+      "active_generations": [],
+      "first_active": null,
+      "last_active": null,
+      "final": null,
+      "generation_change_during_active": false
+    }
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 0,
+    "output_underflow_observability": "PortAudio RawStream.write underflowed status counted per output block",
+    "input_overflow_observability": "PortAudio blocking RawStream.read overflow flag counted per read"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "FAIL",
+  "reason": "stream/evidence error, frame-count mismatch, queue overflow, PortAudio input/output underflow, or callback deadline miss",
+  "created_start_utc": "2026-12-05T08:23:29.560Z",
+  "created_end_utc": "2026-12-05T08:23:29.561Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "sequential blocking duplex baseline",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.001531,
+    "audio_stream_interval_seconds_monotonic": 0.000414,
+    "host_observed_capture_rate_hz": 1160261.059,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 35,
+      "p95": 52,
+      "p99": 52,
+      "maximum": 66,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "host signal generation, sequential blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": null
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": null,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+    "device_serial": null,
+    "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream"
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 10,
+    "output_underflow_observability": "PortAudio RawStream.write underflowed status counted per output block",
+    "input_overflow_observability": "PortAudio blocking RawStream.read overflow flag counted per read"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "PASS",
+  "reason": "capture-only indexed sequence was contiguous with no host input overflow",
+  "created_start_utc": "2026-12-05T08:23:29.587Z",
+  "created_end_utc": "2026-12-05T08:23:29.588Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "blocking capture-only",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": 0.01,
+    "elapsed_seconds_host_monotonic": 0.001295,
+    "audio_stream_interval_seconds_monotonic": 0.0002,
+    "host_observed_capture_rate_hz": 2397602.398,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 18,
+      "p95": 19,
+      "p99": 19,
+      "maximum": 29,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "blocking capture read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": null
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": null
+  },
+  "diagnostic_hid": null,
+  "playback_callback_receipt": null,
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": null,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": null,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": null,
+    "output_underflow_observability": "not applicable to capture-only operation",
+    "input_overflow_observability": "PortAudio blocking RawStream.read overflow flag counted per read"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": null,
+    "next_sequence": null,
+    "sha256_pcm": null,
+    "retained_wav": null
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "INCONCLUSIVE",
+  "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+  "created_start_utc": "2026-12-05T08:23:29.600Z",
+  "created_end_utc": "2026-12-05T08:23:29.602Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "sequential blocking duplex baseline",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 48,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.01,
+      0.01
+    ],
+    "elapsed_seconds_host_monotonic": 0.001518,
+    "audio_stream_interval_seconds_monotonic": 0.000376,
+    "host_observed_capture_rate_hz": 1276256.315,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 10,
+      "sample_count": 10,
+      "p50": 35,
+      "p95": 37,
+      "p99": 37,
+      "maximum": 49,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "host signal generation, sequential blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": null
+  },
+  "devices": {
+    "capture": {
+      "index": 1,
+      "name": "USB Audio device 1",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 2,
+      "name": "USB Audio device 2",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": null,
+    "reports_received": 0,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": null,
+    "audio_endpoint_container_binding_verified": false
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "INCONCLUSIVE",
+    "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+    "device_serial": null,
+    "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream"
+  },
+  "counts": {
+    "requested_frames": 480,
+    "captured_frames": 480,
+    "capture_frames_written": 480,
+    "source_frames_written": 480,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 0,
+    "output_underflow_observability": "PortAudio RawStream.write underflowed status counted per output block",
+    "input_overflow_observability": "PortAudio blocking RawStream.read overflow flag counted per read"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "PASS",
+    "reason": "all captured frames form a valid contiguous indexed sequence",
+    "frames": 480,
+    "indexed_sequence_frames": 480,
+    "startup_silence_frames": 0,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 0,
+    "forward_gap_frames": 0,
+    "late_arrival_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480,
+      "expected_last_sequence": 479,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 479,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 0,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": true,
+      "matches": true,
+      "errors": []
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 8073.732723
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480,
+    "sha256_pcm": "3fbb9a8c9e7a8753f40f8cfb155824efed0ea60338d0ed1da2dc989a23719901",
+    "retained_wav": "capture.tx.wav"
+  },
+  "capture_wav": "capture.wav",
+  "stream_errors": []
+}
+test_baseline_must_precede_stream_and_be_inactive (tests.test_host_oracle.HidStatusTests.test_baseline_must_precede_stream_and_be_inactive) ... ok
+test_callback_generation_must_advance_from_baseline (tests.test_host_oracle.HidStatusTests.test_callback_generation_must_advance_from_baseline) ... ok
+test_firmware_sequence_errors_and_source_mismatch_fail (tests.test_host_oracle.HidStatusTests.test_firmware_sequence_errors_and_source_mismatch_fail) ... ok
+test_fresh_matching_generation_and_exact_source_range_pass (tests.test_host_oracle.HidStatusTests.test_fresh_matching_generation_and_exact_source_range_pass) ... ok
+test_generation_change_during_active_window_fails (tests.test_host_oracle.HidStatusTests.test_generation_change_during_active_window_fails) ... ok
+test_hid_enumeration_requires_matching_serial_interface_and_vendor_usage (tests.test_host_oracle.HidStatusTests.test_hid_enumeration_requires_matching_serial_interface_and_vendor_usage) ... ok
+test_hid_status_parser_checks_report_identity_and_little_endian_fields (tests.test_host_oracle.HidStatusTests.test_hid_status_parser_checks_report_identity_and_little_endian_fields) ... ok
+test_hid_status_parser_rejects_wrong_id_version_length_and_reserved_flags (tests.test_host_oracle.HidStatusTests.test_hid_status_parser_rejects_wrong_id_version_length_and_reserved_flags) ... ok
+test_inactive_generation_notifications_may_advance_before_stable_active_generation (tests.test_host_oracle.HidStatusTests.test_inactive_generation_notifications_may_advance_before_stable_active_generation) ... ok
+test_malformed_hid_reports_cannot_qualify_a_callback_receipt (tests.test_host_oracle.HidStatusTests.test_malformed_hid_reports_cannot_qualify_a_callback_receipt) ... ok
+test_missing_container_binding_or_missing_boundary_is_inconclusive (tests.test_host_oracle.HidStatusTests.test_missing_container_binding_or_missing_boundary_is_inconclusive) ... ok
+test_parsed_wire_reports_drive_callback_receipt_verdict (tests.test_host_oracle.HidStatusTests.test_parsed_wire_reports_drive_callback_receipt_verdict) ... ok
+test_receipt_metadata_redacts_mac_derived_usb_serial (tests.test_host_oracle.HidStatusTests.test_receipt_metadata_redacts_mac_derived_usb_serial) ... ok
+test_saturated_status_is_inconclusive_and_insufficient_frames_fail (tests.test_host_oracle.HidStatusTests.test_saturated_status_is_inconclusive_and_insufficient_frames_fail) ... ok
+test_stale_callback_during_active_stream_fails (tests.test_host_oracle.HidStatusTests.test_stale_callback_during_active_stream_fails) ... ok
+test_stale_report_sequence_is_inconclusive (tests.test_host_oracle.HidStatusTests.test_stale_report_sequence_is_inconclusive) ... ok
+test_unavailable_hid_control_cannot_qualify_duplex (tests.test_host_oracle.HidStatusTests.test_unavailable_hid_control_cannot_qualify_duplex) ... ok
+test_analyze_json_cannot_overwrite_input_or_hard_link (tests.test_host_oracle.SequenceCodecTests.test_analyze_json_cannot_overwrite_input_or_hard_link) ... ok
+test_callback_deadline_miss_fails_strict_verdict (tests.test_host_oracle.SequenceCodecTests.test_callback_deadline_miss_fails_strict_verdict) ... ok
+test_callback_duplex_portaudio_input_overflow_and_output_underflow_fail (tests.test_host_oracle.SequenceCodecTests.test_callback_duplex_portaudio_input_overflow_and_output_underflow_fail) ... ok
+test_callback_duplex_services_input_and_output_together_with_exact_evidence (tests.test_host_oracle.SequenceCodecTests.test_callback_duplex_services_input_and_output_together_with_exact_evidence) ... ok
+test_channel_swap_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_channel_swap_is_rejected) ... ok
+test_clean_sequence_and_incremental_chunking (tests.test_host_oracle.SequenceCodecTests.test_clean_sequence_and_incremental_chunking) ... ok
+test_codec_round_trip_across_wrap_and_large_sample (tests.test_host_oracle.SequenceCodecTests.test_codec_round_trip_across_wrap_and_large_sample) ... ok
+test_conflicting_duplicate_fmt_chunk_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_conflicting_duplicate_fmt_chunk_is_rejected) ... ok
+test_data_chunk_before_fmt_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_data_chunk_before_fmt_is_rejected) ... ok
+test_declared_post_window_drain_is_bounded_and_reported (tests.test_host_oracle.SequenceCodecTests.test_declared_post_window_drain_is_bounded_and_reported) ... ok
+test_declared_stop_boundary_tolerance_is_bounded_and_reported (tests.test_host_oracle.SequenceCodecTests.test_declared_stop_boundary_tolerance_is_bounded_and_reported) ... ok
+test_diagnostic_serial_only_selects_hid_path_and_container_join_is_required (tests.test_host_oracle.SequenceCodecTests.test_diagnostic_serial_only_selects_hid_path_and_container_join_is_required) ... ok
+test_duplex_output_underflow_fails_strict_verdict (tests.test_host_oracle.SequenceCodecTests.test_duplex_output_underflow_fails_strict_verdict) ... ok
+test_duplex_stream_uses_input_then_output_portaudio_order (tests.test_host_oracle.SequenceCodecTests.test_duplex_stream_uses_input_then_output_portaudio_order) ... ok
+test_exact_startup_silence_is_bounded_and_reported (tests.test_host_oracle.SequenceCodecTests.test_exact_startup_silence_is_bounded_and_reported) ... ok
+test_expected_sequence_boundaries_reject_missing_prefix_and_suffix (tests.test_host_oracle.SequenceCodecTests.test_expected_sequence_boundaries_reject_missing_prefix_and_suffix) ... ok
+test_expected_sequence_boundaries_support_modular_wrap (tests.test_host_oracle.SequenceCodecTests.test_expected_sequence_boundaries_support_modular_wrap) ... ok
+test_expected_sequence_boundary_arguments_are_validated (tests.test_host_oracle.SequenceCodecTests.test_expected_sequence_boundary_arguments_are_validated) ... ok
+test_fake_wasapi_capture_exercises_writer_and_pass_receipt (tests.test_host_oracle.SequenceCodecTests.test_fake_wasapi_capture_exercises_writer_and_pass_receipt) ... ok
+test_fake_wasapi_duplex_order_and_sink_ack_remain_inconclusive (tests.test_host_oracle.SequenceCodecTests.test_fake_wasapi_duplex_order_and_sink_ack_remain_inconclusive) ... ok
+test_generator_rejects_nonpositive_chunk_size (tests.test_host_oracle.SequenceCodecTests.test_generator_rejects_nonpositive_chunk_size) ... ok
+test_generator_writes_reproducible_pcm_wave (tests.test_host_oracle.SequenceCodecTests.test_generator_writes_reproducible_pcm_wave) ... ok
+test_missing_duplicate_and_reordered_frames_are_separate (tests.test_host_oracle.SequenceCodecTests.test_missing_duplicate_and_reordered_frames_are_separate) ... ok
+test_missing_odd_chunk_pad_at_riff_end_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_missing_odd_chunk_pad_at_riff_end_is_rejected) ... ok
+test_modular_counter_wrap_is_not_a_gap (tests.test_host_oracle.SequenceCodecTests.test_modular_counter_wrap_is_not_a_gap) ... ok
+test_noncanonical_pcm_prefix_and_post_sync_silence_fail (tests.test_host_oracle.SequenceCodecTests.test_noncanonical_pcm_prefix_and_post_sync_silence_fail) ... ok
+test_out_of_window_reorder_cannot_evict_a_recent_duplicate (tests.test_host_oracle.SequenceCodecTests.test_out_of_window_reorder_cannot_evict_a_recent_duplicate) ... ok
+test_partial_final_stereo_frame_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_partial_final_stereo_frame_is_rejected) ... ok
+test_partial_frame_and_insufficient_capture_are_not_pass (tests.test_host_oracle.SequenceCodecTests.test_partial_frame_and_insufficient_capture_are_not_pass) ... ok
+test_pcm_header_requires_full_pcm16_format_fields (tests.test_host_oracle.SequenceCodecTests.test_pcm_header_requires_full_pcm16_format_fields) ... ok
+test_pcm_high_bits_are_rejected_instead_of_masked (tests.test_host_oracle.SequenceCodecTests.test_pcm_high_bits_are_rejected_instead_of_masked) ... ok
+test_sequence_detects_corruption_and_silence (tests.test_host_oracle.SequenceCodecTests.test_sequence_detects_corruption_and_silence) ... ok
+test_startup_silence_limit_is_enforced_separately (tests.test_host_oracle.SequenceCodecTests.test_startup_silence_limit_is_enforced_separately) ... ok
+test_truncated_data_is_rejected_against_wave_header (tests.test_host_oracle.SequenceCodecTests.test_truncated_data_is_rejected_against_wave_header) ... ok
+test_valid_extensible_pcm16_stereo_is_supported (tests.test_host_oracle.SequenceCodecTests.test_valid_extensible_pcm16_stereo_is_supported) ... ok
+test_wrong_format_is_rejected (tests.test_host_oracle.SequenceCodecTests.test_wrong_format_is_rejected) ... ok
+test_capture_endpoint_container_mismatch_fails_closed (tests.test_windows_identity.WindowsIdentityJoinTests.test_capture_endpoint_container_mismatch_fails_closed) ... ok
+test_ctypes_layout_matches_32_or_64_bit_windows_sdk (tests.test_windows_identity.WindowsIdentityJoinTests.test_ctypes_layout_matches_32_or_64_bit_windows_sdk) ... ok
+test_exact_selected_container_join_passes_without_friendly_name_identity (tests.test_windows_identity.WindowsIdentityJoinTests.test_exact_selected_container_join_passes_without_friendly_name_identity) ... ok
+test_export_smoke_rejects_missing_pinned_portaudio_symbol (tests.test_windows_identity.WindowsIdentityJoinTests.test_export_smoke_rejects_missing_pinned_portaudio_symbol) ... ok
+test_export_smoke_uses_sounddevice_library_path_without_device_access (tests.test_windows_identity.WindowsIdentityJoinTests.test_export_smoke_uses_sounddevice_library_path_without_device_access) ... ok
+test_hid_container_mismatch_fails_closed (tests.test_windows_identity.WindowsIdentityJoinTests.test_hid_container_mismatch_fails_closed) ... ok
+test_invalid_indices_and_empty_path_are_rejected (tests.test_windows_identity.WindowsIdentityJoinTests.test_invalid_indices_and_empty_path_are_rejected) ... ok
+test_missing_capture_or_playback_identity_fails_closed (tests.test_windows_identity.WindowsIdentityJoinTests.test_missing_capture_or_playback_identity_fails_closed) ... ok
+test_missing_or_ambiguous_hid_path_fails_closed (tests.test_windows_identity.WindowsIdentityJoinTests.test_missing_or_ambiguous_hid_path_fails_closed) ... ok
+test_null_malformed_and_missing_container_ids_are_rejected (tests.test_windows_identity.WindowsIdentityJoinTests.test_null_malformed_and_missing_container_ids_are_rejected) ... ok
+test_playback_endpoint_container_mismatch_fails_closed (tests.test_windows_identity.WindowsIdentityJoinTests.test_playback_endpoint_container_mismatch_fails_closed) ... ok
+test_propvariant_vt_clsid_decodes_windows_guid_byte_order (tests.test_windows_identity.WindowsIdentityJoinTests.test_propvariant_vt_clsid_decodes_windows_guid_byte_order) ... ok
+test_unsupported_identity_api_is_inconclusive_input_to_verdict (tests.test_windows_identity.WindowsIdentityJoinTests.test_unsupported_identity_api_is_inconclusive_input_to_verdict) ... ok
+test_compiled_stereo_uac2_pcm16_fixture_passes (test_descriptor_audit.CompiledDescriptorAuditTests.test_compiled_stereo_uac2_pcm16_fixture_passes) ... ok
+test_composite_uac2_hid_status_extension_preserves_audio_descriptors (test_descriptor_audit.CompiledDescriptorAuditTests.test_composite_uac2_hid_status_extension_preserves_audio_descriptors) ... ok
+test_rejects_broken_audio_control_entity_graph (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_broken_audio_control_entity_graph) ... ok
+test_rejects_data_endpoint_masquerading_as_feedback (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_data_endpoint_masquerading_as_feedback) ... ok
+test_rejects_hid_report_id_or_length_drift (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_hid_report_id_or_length_drift) ... ok
+test_rejects_missing_feedback_endpoint_count (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_missing_feedback_endpoint_count) ... ok
+test_rejects_missing_hid_descriptor (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_missing_hid_descriptor) ... ok
+test_rejects_non_pcm_format_mask_and_wrong_terminal_link (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_non_pcm_format_mask_and_wrong_terminal_link) ... ok
+test_rejects_packed_24_bit_playback (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_packed_24_bit_playback) ... ok
+test_rejects_uac1_interface_protocol (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_uac1_interface_protocol) ... ok
+test_rejects_underreported_playback_packet_size (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_underreported_playback_packet_size) ... ok
+test_rejects_wrong_hid_descriptor_length (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_wrong_hid_descriptor_length) ... ok
+test_rejects_wrong_hid_endpoint_address_type_size_and_interval (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_wrong_hid_endpoint_address_type_size_and_interval) ... ok
+test_rejects_wrong_hid_interface_class (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_wrong_hid_interface_class) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 0.245s
+
+OK
+UTL-01 sequence codec/tracker checks PASS

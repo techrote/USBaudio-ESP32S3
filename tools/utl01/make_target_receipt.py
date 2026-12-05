@@ -25,12 +25,25 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _sdkconfig_value(path: Path, key: str) -> int | None:
+    prefix = key + "="
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith(prefix):
+            try:
+                return int(line[len(prefix):], 10)
+            except ValueError:
+                return None
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-dir", required=True, type=Path)
     parser.add_argument("--build-dir", required=True, type=Path)
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("--idf-revision", required=True)
+    parser.add_argument("--sdkconfig", type=Path,
+                        help="exact generated sdkconfig used for this build; defaults to project-dir/sdkconfig")
     parser.add_argument("--descriptor-audit", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
@@ -40,11 +53,12 @@ def main() -> int:
     if len(application_candidates) != 1:
         raise SystemExit(f"expected one root application image, found {[p.name for p in application_candidates]}")
 
+    sdkconfig_path = args.sdkconfig or (args.project_dir / "sdkconfig")
     artifacts = {
         "application": application_candidates[0],
         "bootloader": args.build_dir / "bootloader" / "bootloader.bin",
         "partition_table": args.build_dir / "partition_table" / "partition-table.bin",
-        "sdkconfig": args.project_dir / "sdkconfig",
+        "sdkconfig": sdkconfig_path,
         "dependencies_lock": args.project_dir / "dependencies.lock",
         "descriptor_audit": args.descriptor_audit,
     }
@@ -84,6 +98,13 @@ def main() -> int:
         "idf_revision": args.idf_revision,
         "target": "esp32s3",
         "profile": {"uac": "2.0", "sample_rate_hz": 48000, "channels": 2, "sample_format": "PCM16"},
+        "task_scheduling": {
+            "speaker_task_core": _sdkconfig_value(sdkconfig_path, "CONFIG_UAC_SPK_TASK_CORE"),
+            "speaker_task_priority": _sdkconfig_value(sdkconfig_path, "CONFIG_UAC_SPK_TASK_PRIORITY"),
+            "tinyusb_task_core": _sdkconfig_value(sdkconfig_path, "CONFIG_UAC_TINYUSB_TASK_CORE"),
+            "tinyusb_task_priority": _sdkconfig_value(sdkconfig_path, "CONFIG_UAC_TINYUSB_TASK_PRIORITY"),
+            "evidence_scope": "configured FreeRTOS affinity and priority; physical scheduling still requires measurement",
+        },
         "dependencies": {
             "espressif/usb_device_uac": "1.3.2",
             "espressif/tinyusb": "0.19.0~3",

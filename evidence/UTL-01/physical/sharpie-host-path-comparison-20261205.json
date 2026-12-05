@@ -1,6 +1,6 @@
 {
   "schema": "utl01-host-path-comparison-1",
-  "classification": "PHYSICAL-REPORTED; firmware identity unverified",
+  "classification": "PHYSICAL-REPORTED; exploratory pre-V5 host-path comparison with firmware identity unverified",
   "observed_at_utc": "2026-12-05T06:41:40Z",
   "board_alias": "Sharpie",
   "usb_identity_scope": {
@@ -276,7 +276,7 @@
             "p99_upper_bound_us": -1,
             "maximum_observed_us": 11005,
             "over_10ms_samples": 397,
-            "meaning": "packet QPC interarrival telemetry; p95/p99 -1 is unavailable, not a percentile"
+            "meaning": "delta between successive GetBuffer QPC timestamps associated with each packet's first frame/device position; not event-wake interval or host service time. p95/p99 -1 means the percentile ranks fell in the >10000 us histogram overflow bucket, so exact values are unavailable"
           },
           "host_packet_service_time": {
             "samples": 1001,
@@ -393,7 +393,7 @@
             "p99_upper_bound_us": -1,
             "maximum_observed_us": 11030,
             "over_10ms_samples": 11983,
-            "meaning": "packet QPC interarrival telemetry; p95/p99 -1 is unavailable, not a percentile"
+            "meaning": "delta between successive GetBuffer QPC timestamps associated with each packet's first frame/device position; not event-wake interval or host service time. p95/p99 -1 means the percentile ranks fell in the >10000 us histogram overflow bucket, so exact values are unavailable"
           },
           "host_packet_service_time": {
             "samples": 30003,
@@ -414,15 +414,16 @@
     "The separate native event-driven WASAPI runs on the same owner-marked endpoint show zero device-position, packet, buffer, timeout, and host-deadline errors. UTL-01 sequence analysis found no internal missing, duplicate, reordered, or mismatched frames.",
     "The five-minute native trial exactly reproduces the deterministic raw PCM hash from earlier pre-fix Trial C, while its own receipt records a new capture interval. This is consistent with the deterministic generator; it does not prove the current application image hash.",
     "The result supports an issue in the PortAudio capture path or its host integration, but does not localize the missing/reordered data or prove a firmware fault. A matched API comparison with a hash-identified image remains required.",
-    "Packet-QPC interarrival telemetry shows 397/1000 (10 s) and 11983/30002 (300 s) observations above 10 ms, with maximum 11005 us and 11030 us respectively; p95/p99 are unavailable (-1). The separate packet-service execution metric reports zero deadline misses. Continuity PASS does not qualify 10 ms scheduling or latency."
+    "Packet QPC deltas are differences between successive GetBuffer QPC timestamps associated with packet first-frame device positions; they are not event-wake intervals. They exceed 10 ms in 397/1000 (10 s) and 11983/30002 (300 s) observations, with maxima 11005 us and 11030 us respectively. The p95/p99 ranks fall in the >10000 us histogram overflow bucket, so exact percentiles are unavailable. With a requested 10 ms period this recorder waits up to 30 ms per event wait; zero event timeouts only means that timeout did not fire and does not establish a 10 ms wake cadence. The separate packet-service execution metric reports zero deadline misses, but it excludes event-wait/wake latency. These QPC deltas alone establish neither missing audio nor late host service. Continuity PASS does not qualify a 10 ms timing profile."
   ],
   "qualification": {
     "capture_only_10s": "PASS_FOR_THIS_CAPTURE continuity gate only; installed app hash unknown; timing profile unqualified",
     "capture_only_5min": "PASS_FOR_THIS_CAPTURE continuity gate only; installed app hash unknown; timing profile unqualified",
     "portaudio_capture_path": "FAIL for all three runs",
-    "v5_physical_qualification": "NOT-CONFIRMED / NOT-RUN",
+    "v5_physical_qualification": "NOT-CONFIRMED / NOT-RUN for these unidentified-image trials only",
     "playback_duplex_lifecycle": "NOT-RUN",
-    "native_packet_qpc_timing": "INCONCLUSIVE; many interarrival observations exceed 10 ms and p95/p99 are unavailable, despite zero recorder packet-service deadline misses"
+    "native_packet_qpc_timing": "NOT-QUALIFIED; packet first-frame QPC timestamp deltas often exceed 10 ms, but event-wake/service cadence was not measured. The recorder waits up to 30 ms per event wait for a 10 ms period, so zero event timeouts is not a 10 ms wake guarantee. The zero packet-service deadline counter excludes event-wait/wake latency; the QPC deltas alone do not establish missing audio or late host service. Exact p95/p99 values are unavailable because both ranks fall in the >10000 us histogram overflow bucket.",
+    "subsequent_hosted_v5_capture_only_result": "See sharpie-pr75-after-reset-qualification-20261205.json; two separate 10 s and 300 s UTL sequence boundary checks passed after reported hosted-app readback and reset. These later results do not apply to the unidentified-image trials above."
   },
   "retention": {
     "raw_and_wav_files": "Full WAV and native RAW captures are retained in the draft evidence release; compact sanitized receipts are committed on PR #75. The local originals are excluded from Git.",

@@ -93,9 +93,17 @@ jobs:
       - name: Check pinned WASAPI identity export without opening streams
         shell: pwsh
         run: python specimens/utilities/UTL-01-sequence-signal/host/windows_identity.py
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.402'
       - name: Run offline host evaluator tests
         shell: pwsh
         run: python tools/utl01/run_host_suite.py --skip-native --output evidence/windows-host --source-revision (git rev-parse HEAD)
+      - name: Self-test native renderer without audio devices
+        shell: pwsh
+        run: |
+          dotnet run --project specimens/utilities/UTL-01-sequence-signal/host/native_wasapi_renderer/NativeWasapiRenderer.csproj -- --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -160,6 +168,35 @@ jobs:
         with:
           name: utl01-target-${{ github.event.pull_request.head.sha || github.sha }}
           path: evidence/target/
+          retention-days: 90
+
+  queue-target:
+    name: Pinned ${{ matrix.profile }} target and descriptors
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [speaker-playback-queue, speaker-playback-queue-diag]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Rebuild isolated profile and audit exact images
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          source "$IDF_PATH/export.sh"
+          mkdir -p evidence/queue-target
+          bash tools/utl01/build_queue_profile.sh '${{ matrix.profile }}' evidence/queue-target 2>&1 | tee evidence/queue-target/build.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: utl01-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence/queue-target/
           retention-days: 90
 
   documentation:

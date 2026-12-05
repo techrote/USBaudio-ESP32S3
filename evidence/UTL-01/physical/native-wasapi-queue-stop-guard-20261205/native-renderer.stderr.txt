@@ -1,0 +1,14 @@
+[wasapi-stage] endpoint-activation-start
+[wasapi-stage] endpoint-resolved
+[wasapi-stage] format-supported
+[wasapi-stage] initialized buffer_frames=480 negotiated_period_100ns=100000
+[wasapi-stage] event-registered
+[wasapi-stage] initial-buffer-primed
+[wasapi-stage] stream-started
+[wasapi-stage] source-progress submitted_frames=480480 events=1000
+[wasapi-stage] source-submitted frames=482400
+[wasapi-stage] drain-event completed=1
+[wasapi-stage] drain-event completed=2
+[wasapi-stage] stream-stopped
+[wasapi-stage] teardown-start
+[wasapi-stage] teardown-complete

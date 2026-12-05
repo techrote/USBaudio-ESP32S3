@@ -1,0 +1,216 @@
+{
+  "schema": "utl01-startup-anomaly-source-review-1",
+  "review_type": "source review and derived interpretation",
+  "physical_execution_by_reviewer": false,
+  "firmware_source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a",
+  "profile": "speaker-playback-queue-diag",
+  "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+  "observations": {
+    "early_fail_trials": [
+      {
+        "trial": "first 3-wake drain trial",
+        "freshness": "no ordered control Report2/ID3/Report2 bracket; historical ID3 association weaker",
+        "first_valid_mismatch": {
+          "callback": 29,
+          "frame_offset": 0,
+          "expected": 960,
+          "received": 0
+        },
+        "invalid_codeword_frames": 960,
+        "sequence_mismatch_frames": 2559,
+        "reordered_frames": 1599,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "callback_bytes": 1956732,
+        "indexed_frames": 487839,
+        "derived_unclassified_complete_frames": 384
+      },
+      {
+        "trial": "first 2-drain plus 7ms tail-wait trial",
+        "freshness": "stable ordered Report2/ID3/Report2 bracket for stopped generation",
+        "first_valid_mismatch": {
+          "callback": 29,
+          "frame_offset": 0,
+          "expected": 960,
+          "received": 0
+        },
+        "invalid_codeword_frames": 960,
+        "sequence_mismatch_frames": 2998,
+        "reordered_frames": 2038,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "callback_bytes": 1958488,
+        "indexed_frames": 488278,
+        "derived_unclassified_complete_frames": 384
+      }
+    ],
+    "clean_tail_trials": {
+      "target_prefix": "482400 frames, PASS",
+      "other_runs": "clean 3-wake repeat and 7ms/1ms tail-wait repeats",
+      "post_target_first_mismatch": {
+        "expected": 487200,
+        "received": 486240
+      },
+      "reordered_frames": [
+        135,
+        135,
+        136
+      ],
+      "full_source": "FAIL"
+    },
+    "post_reset_campaign": {
+      "trials": 3,
+      "target_prefix": "PASS in 3/3",
+      "full_source": "FAIL in 3/3",
+      "indexed_frames": [
+        487140,
+        487335,
+        487335
+      ],
+      "short_or_reordered": {
+        "trial1_short_frames": 60,
+        "trial2_reordered_frames": 135,
+        "trial3_reordered_frames": 135
+      }
+    },
+    "queue": {
+      "queue_high_water_or_prefill_bytes": 960,
+      "fifo_capacity_bytes": 2156,
+      "observed_queue_high_water_packets": 5,
+      "queue_faults_observed": 0,
+      "queue_depth_after_stop": 0,
+      "enqueue_dequeue_packets_and_bytes_balanced": true
+    },
+    "host_renderer": "Exact 487200 source frames and PCM SHA-256 were submitted in all three post-reset trials; native renderer verdict PASS; receipts report no render-event timeout or empty event.",
+    "counter_provenance": "Per-trial totals are taken from each receipt: the first 3-wake receipt and the independently bracketed first 7-ms receipt differ in total mismatches/reorders even though their first-valid-mismatch tuple and invalid-frame count agree."
+  },
+  "semantics_and_inferences": [
+    {
+      "kind": "source semantics",
+      "finding": "The firmware field named first_discontinuity records the first valid decoded sample whose sequence differs from the synchronized tracker expectation. Invalid codewords are counted separately and their positions are not retained."
+    },
+    {
+      "kind": "observation",
+      "finding": "Expected 960 / received 0 is a backward valid-sequence mismatch by 960 frames at callback 29 offset 0. It is not proof of a host or firmware sequence reset, replay length, or first bad frame."
+    },
+    {
+      "kind": "derived count",
+      "finding": "The failing receipts show 2998 total sequence mismatches and 2038 reorders; the difference of 960 matches the invalid-codeword count. This is consistent with all counted invalid codewords occurring after synchronization, but does not locate them relative to the valid backward mismatch."
+    },
+    {
+      "kind": "units",
+      "finding": "960 invalid_codeword_frames is a count of PCM frames (20 ms at 48 kHz). The separate 960-byte queue prefill/high-water is 240 stereo PCM16 frames (5 ms). These values are different quantities."
+    },
+    {
+      "kind": "derived inference",
+      "finding": "Per-receipt callback-byte accounting leaves 384 frames (8 ms) in the two early failures, clean 3-wake repeat, clean 7-ms repeat and post-reset repeats; it leaves 432 frames (9 ms) in the 1-ms probe and post-reset trial 1. This is consistent with accepted pre-synchronization silence only if every complete callback frame reached Tracker. It is derived, not a directly reported silence count and not a cause determination."
+    },
+    {
+      "kind": "source review",
+      "finding": "Queue code has one ISR producer and one draining task consumer, FIFO-order slots retained through the callback, and generation checks before commit/admission. Clean full/stale/invalid/sampled FIFO counters, zero final depth and balanced totals make ordinary queue overflow or stale-generation reuse less likely, not impossible."
+    },
+    {
+      "kind": "component limitation",
+      "finding": "The first receive callback after more than 100 ms idle clears the TinyUSB OUT FIFO without a discarded-byte count. Current diagnostics cannot determine whether sequence loss/reordering occurs before queue admission, during FIFO clear/read, or at callback handoff."
+    }
+  ],
+  "causal_disposition": "UNRESOLVED. Firmware callback counters are not USB wire capture; exact host submission does not prove what reached the device.",
+  "recommended_next_instrumentation": {
+    "scope": "isolated diagnostic firmware profile only; no change to ordinary UAC operation or accepted transport",
+    "ingress_trace": "For the first 64 per-generation receive operations, retain callback index, generation, FIFO bytes before any clear, bytes discarded on clear, read chunk length, first/last decoded sequence and invalid-frame count.",
+    "callback_trace": "Retain callback index/length, first/last valid sequence, invalid and silence counts, and tracker expected sequence before/after for the first 64 callbacks.",
+    "retrieval": "Bounded static ring with an on-demand paged HID Feature report read only after streaming; no formatting, allocation or blocking in the audio path.",
+    "discriminator": "If ingress already has a gap/rewind, investigate upstream host/USB/TinyUSB FIFO. If ingress is continuous but consumer trace rewinds, investigate queue/task ordering. A USB protocol capture is still needed to separate wire delivery from controller/software handling."
+  },
+  "limitations": [
+    "This is a source review plus interpretation of existing physical receipts, not a new physical cause determination.",
+    "The 384-frame startup-silence value is inferred from byte/index accounting, not a directly exposed count.",
+    "No firmware was built or flashed for this review."
+  ],
+  "derived_startup_silence_estimates": {
+    "method": "playback_callback_bytes / 4 - indexed_frames - invalid_codeword_frames; invalid_bytes was zero in these receipts",
+    "per_trial": [
+      {
+        "trial": "first-3-wake-failure",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-drain-sweep-20261205/sharpie-native-wasapi-drain3.public.receipt.json",
+        "callback_bytes": 1956732,
+        "indexed_frames": 487839,
+        "invalid_codeword_frames": 960,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      },
+      {
+        "trial": "clean-3-wake-repeat",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-drain-sweep-20261205/sharpie-native-wasapi-drain3-repeat.public.receipt.json",
+        "callback_bytes": 1950876,
+        "indexed_frames": 487335,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      },
+      {
+        "trial": "first-7ms-failure",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-tailwait7-control-bracket-20261205/sharpie-native-wasapi-drain2-tailwait7.public.receipt.json",
+        "callback_bytes": 1958488,
+        "indexed_frames": 488278,
+        "invalid_codeword_frames": 960,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      },
+      {
+        "trial": "clean-7ms-repeat",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-tailwait7-control-bracket-20261205/sharpie-native-wasapi-drain2-tailwait7-repeat.public.receipt.json",
+        "callback_bytes": 1950876,
+        "indexed_frames": 487335,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      },
+      {
+        "trial": "1ms-probe",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-tailwait7-control-bracket-20261205/sharpie-native-wasapi-drain2-tailwait1.public.receipt.json",
+        "callback_bytes": 1951072,
+        "indexed_frames": 487336,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 432,
+        "equivalent_ms_at_48khz": 9.0
+      },
+      {
+        "trial": "postreset-trial-1",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-postreset-tailwait7-20261205/sharpie-postreset-tailwait7.public.receipt.json",
+        "callback_bytes": 1950288,
+        "indexed_frames": 487140,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 432,
+        "equivalent_ms_at_48khz": 9.0
+      },
+      {
+        "trial": "postreset-trial-2",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-postreset-tailwait7-20261205/sharpie-postreset-tailwait7-repeat02.public.receipt.json",
+        "callback_bytes": 1950876,
+        "indexed_frames": 487335,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      },
+      {
+        "trial": "postreset-trial-3",
+        "receipt": "evidence/UTL-01/physical/queue-diag-id3-postreset-tailwait7-20261205/sharpie-postreset-tailwait7-repeat03.public.receipt.json",
+        "callback_bytes": 1950876,
+        "indexed_frames": 487335,
+        "invalid_codeword_frames": 0,
+        "invalid_bytes": 0,
+        "derived_unclassified_complete_frames": 384,
+        "equivalent_ms_at_48khz": 8.0
+      }
+    ],
+    "interpretation": "These residual complete frames are consistent with accepted pre-synchronization silence only if every complete callback frame reached Tracker and no other classification is omitted. They are derived estimates, not direct silence counters and do not identify why source frames were unindexed."
+  }
+}

@@ -1,8 +1,28 @@
 # Reproducible local/CI output, not source evidence.
 **/build/
+**/build-speaker-core1/
+**/build-speaker-playback-queue/
+**/build-speaker-playback-queue-diag/
 **/managed_components/
 **/sdkconfig
 **/sdkconfig.old
 **/__pycache__/
 out/
 *.pyc
+
+!evidence/UTL-01/target-speaker-core1/sdkconfig
+!evidence/UTL-01/target-speaker-playback-queue/sdkconfig
+!evidence/UTL-01/target-speaker-playback-queue-diag/sdkconfig
+
+# Regenerated .NET products and private flash readback copies.
+specimens/utilities/UTL-01-sequence-signal/host/native_wasapi_renderer/bin/
+specimens/utilities/UTL-01-sequence-signal/host/native_wasapi_renderer/obj/
+evidence/UTL-01/physical/**/installed-app-readback.bin
+
+# Local physical payloads/private host receipts are retained on disk and
+# published separately when selected; compact sanitized receipts stay trackable.
+evidence/UTL-01/physical/**/*.wav
+evidence/UTL-01/physical/**/*.raw
+evidence/UTL-01/physical/**/*.receipt.json
+!evidence/UTL-01/physical/**/*.public.receipt.json
+evidence/UTL-01/physical/**/sharpie-playback.json

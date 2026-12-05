@@ -1,0 +1,228 @@
+{
+  "schema": "utl01-physical-evidence-archive-1",
+  "date": "2026-12-05",
+  "archive": {
+    "file": "utl01-physical-wav-evidence-20261205.zip",
+    "bytes": 245419673,
+    "sha256": "386e62bb1c73dcced8ac736ad47f847fa11a178643a056542ecded0a40013d63"
+  },
+  "release": {
+    "repository": "techrote/USBaudio-ESP32S3",
+    "tag": "utl01-host-path-evidence-2026-12-05",
+    "state": "draft; authenticated owner access required",
+    "asset_id": 836850369,
+    "asset_url": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-821270ba1d4935ba91ae/utl01-physical-wav-evidence-20261205.zip",
+    "api_url": "https://api.github.com/repos/techrote/USBaudio-ESP32S3/releases/assets/836850369",
+    "uploaded": true,
+    "github_digest_matches_local_sha256": true
+  },
+  "files": [
+    {
+      "path": "evidence/UTL-01/physical/callback-serviced-10s-20261205/sharpie-callback-duplex-10s-rx.wav",
+      "bytes": 1920044,
+      "sha256": "dc60343efc01a54e74b9bf8f5f397381f636bd3cb7585b9cc5fb43b53e6eaf91"
+    },
+    {
+      "path": "evidence/UTL-01/physical/callback-serviced-10s-20261205/sharpie-callback-duplex-10s-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/callback-serviced-10s-high-20261205/sharpie-callback-duplex-10s-rx.wav",
+      "bytes": 1920044,
+      "sha256": "d4db0e04ff35a513af111a14deb7f90e35a1c6bb0cd8c0cb57b46d160be81113"
+    },
+    {
+      "path": "evidence/UTL-01/physical/callback-serviced-10s-high-20261205/sharpie-callback-duplex-10s-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/native-wasapi-queue-stop-guard-20261205/sharpie-native-wasapi-guard-source.wav",
+      "bytes": 1929644,
+      "sha256": "cb1a507cad7ccdb848c887e7a39e1893b7cfde3dd9476ea41b2e9bd57949b4b0"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-callback-10s-20261205/utl01-playback-only-10s-source.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-core1-10s-20261205/sharpie-playback-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-queue-10s-20261205/sharpie-playback-queue-source.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-queue-48f-10s-20261205/sharpie-playback-queue-48f-source.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-queue-960f-10s-20261205/sharpie-playback-queue-960f-source.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-reported-v5-20261205/sharpie-playback-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-only-v5-repeat-10s-20261205/sharpie-playback-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-queue-blocking-duplex-10s-20261205/sharpie-queue-blocking-capture.wav",
+      "bytes": 1920044,
+      "sha256": "94028ccc18561b84df913cdd936e12dd18645ee72aa2445803384d2d1a8a9d0d"
+    },
+    {
+      "path": "evidence/UTL-01/physical/playback-queue-blocking-duplex-10s-20261205/sharpie-queue-blocking-source.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/queue-diag-id3-guard-20261205/sharpie-id3-guard-source.wav",
+      "bytes": 1929644,
+      "sha256": "cb1a507cad7ccdb848c887e7a39e1893b7cfde3dd9476ea41b2e9bd57949b4b0"
+    },
+    {
+      "path": "evidence/UTL-01/physical/queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+      "bytes": 1948844,
+      "sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-after-reset-exclusive-10s-20ms.wav",
+      "bytes": 1920044,
+      "sha256": "ee0b5f7e0d3c63229d34cf38ac7ce2c8b7cbe6c7628d6f5f1d43f9cfe489d9b5"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-after-reset-exclusive-10s-high.wav",
+      "bytes": 1920044,
+      "sha256": "12a3e49dfc5ef050f09d1a42d5eeaf5fc236989f858a80c6b45bc0627d645ede"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-after-reset-exclusive-10s.wav",
+      "bytes": 1920044,
+      "sha256": "5cd14613e9817dac41b4edde0d935cc74028e0b47472ef2cb15587e71ce96be4"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-capture-exclusive-100ms-read.wav",
+      "bytes": 1920044,
+      "sha256": "40ffe21d7d72f20015e7925f4663b27e552d3ba405f86e065bbdac0621e15653"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-capture-exclusive-10ms-block.wav",
+      "bytes": 1920044,
+      "sha256": "b3053f92a35a558478da68726a3585d2375fe410c5f7f97e93062aeb4f048ff9"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-capture-exclusive-10s.wav",
+      "bytes": 1919084,
+      "sha256": "30f2a33f536cca028465a42fec0f35124ac52520a0b3927f182d08c4dcaab145"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-capture-exclusive-30s-rerun.wav",
+      "bytes": 5760044,
+      "sha256": "cd94ea82bbb424e1dd28b1476e8d02ed0f1a51fcd2b616b31f85edf31b53ce5a"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-duplex-exclusive-10s-rx.wav",
+      "bytes": 1920044,
+      "sha256": "7b0f97ba4fd80711d566254e31bc1de029868307f10511e44a4da86065f8e1f0"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-duplex-exclusive-10s-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-native-wasapi-exclusive-10ms-10s-repeat.wav",
+      "bytes": 1921966,
+      "sha256": "3433174787639b4093300f99735c7e2ad6a6942c138f6b1981dff7f505fdfa7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-native-wasapi-exclusive-10ms-30s.wav",
+      "bytes": 5761966,
+      "sha256": "9fbe43c6177937be5269e4f3bdf715a564a4be618bdad4c93a0fd833bb89a427"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-native-wasapi-exclusive-10ms-5min-A.wav",
+      "bytes": 57603886,
+      "sha256": "38f95bdd1ceb7d686c7844ef6b1b857a70c2223d7ff871c21d5ddd2c443c061e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-native-wasapi-exclusive-10ms-5min-B.wav",
+      "bytes": 57605806,
+      "sha256": "8101b31fa3f5209ef3fbe0b668c9c101ae7c8dfba5c150e09e6622c98f821e9a"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-native-wasapi-exclusive-10ms-5min-C.wav",
+      "bytes": 57605806,
+      "sha256": "4962e406857a4c6bca7496bc7ec0c0d480e8a8cd4be32568703f1fd032450c7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-parallel-output-test-15s.wav",
+      "bytes": 2881966,
+      "sha256": "564c1e9797d6c034a249982c093edd77852b5454c0fefdca3e8f480e2babd3de"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-post-reset-native-wasapi-exclusive-10s.wav",
+      "bytes": 1921966,
+      "sha256": "3433174787639b4093300f99735c7e2ad6a6942c138f6b1981dff7f505fdfa7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-post-reset-native-wasapi-exclusive-5min.wav",
+      "bytes": 57605806,
+      "sha256": "4962e406857a4c6bca7496bc7ec0c0d480e8a8cd4be32568703f1fd032450c7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-pr75-after-reset-native-wasapi-10s.wav",
+      "bytes": 1921966,
+      "sha256": "3433174787639b4093300f99735c7e2ad6a6942c138f6b1981dff7f505fdfa7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-pr75-after-reset-native-wasapi-30min.wav",
+      "bytes": 345626926,
+      "sha256": "3d76c4587c0d3d54d7a19ff19110530078742776818307d0d9dfebdf57b24df7"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-pr75-after-reset-native-wasapi-5min.wav",
+      "bytes": 57605806,
+      "sha256": "4962e406857a4c6bca7496bc7ec0c0d480e8a8cd4be32568703f1fd032450c7e"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-v5-duplex-10s-high-rx.wav",
+      "bytes": 1920044,
+      "sha256": "db21365fd4be04ca373dab84df002046e140f9b25c6b181ee72863bca5b8f96b"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-v5-duplex-10s-high-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-v5-duplex-10s-rx.wav",
+      "bytes": 1920044,
+      "sha256": "fb6d2f97593bafe1e99b3fcaaaba9da9e115dd38bd6755d619dc1327de1efa49"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-v5-duplex-10s-tx.wav",
+      "bytes": 1920044,
+      "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    {
+      "path": "evidence/UTL-01/physical/sharpie-v5-portaudio-capture-only-10s.wav",
+      "bytes": 1920044,
+      "sha256": "0b0dc124414870840f47987eb877920c3b0a8e20b118e628dd637e0b5276b3e5"
+    }
+  ],
+  "scope": "Lossless WAV files for all 41 local UTL-01 physical captures and deterministic source fixtures at checkpoint. No private host receipts, raw identifiers, flash readbacks or credentials. Existing older release assets are retained.",
+  "raw_payload_policy": "Raw PCM copies remain local. WAV PCM is lossless; raw counterparts can be reconstructed only where the WAV format matches, without assuming bytes match until independently checked."
+}

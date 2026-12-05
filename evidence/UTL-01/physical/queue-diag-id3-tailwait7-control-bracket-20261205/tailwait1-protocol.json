@@ -1,0 +1,37 @@
+{
+  "schema": "utl01-id3-tailwait1-control-bracket-protocol-1",
+  "test": "two required drain wakes plus a single 1 ms no-submit event wait",
+  "declared_before_execution": true,
+  "question": "Does a shorter 1 ms WaitOne time out before the next roughly 10 ms WASAPI event, and what is its actual QPC duration?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "readback_provenance": "prior app-only installation receipt; no intervening firmware write, but no immediate pre-trial readback",
+    "installation_during_trial": false
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "target_prefix_frames": 482400
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "requested_period_hns": 100000,
+    "required_drain_events": 2,
+    "optional_tail_wait_timeout_ms": 1,
+    "extra_pcm_submitted_during_wait": false,
+    "endpoint_selection": "explicit Windows PnP-bound Sharpie playback/HID composite device",
+    "generation_bracket": "ordered control Report 2 / Feature ID 3 / control Report 2",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "renderer": "Require exact host frame/hash submission, complete required drains, and internally consistent QPC and event accounting. The optional wait does not add samples.",
+    "target_prefix": "Require exact sequence criteria, zero non-localizable errors, generation association, and a stable ordered control-read bracket.",
+    "full_source": "Require zero unexplained callback errors across all 487200 frames.",
+    "limits": "Event QPC timing and callback reports do not prove USB wire delivery or exact sample presentation."
+  },
+  "physical_status": "EXECUTED: host renderer PASS; one optional event arrived after 9.979 ms; generation bracket STABLE; target prefix PASS; full source FAIL with 136 post-prefix reordered frames"
+}

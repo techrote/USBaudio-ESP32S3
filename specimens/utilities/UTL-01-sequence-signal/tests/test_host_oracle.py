@@ -5,6 +5,8 @@ import wave
 import json
 import io
 import contextlib
+import time
+import hashlib
 from pathlib import Path
 from unittest.mock import patch
 
@@ -48,6 +50,32 @@ def write_riff_wave(path, fmt, pcm, extra_chunks=()):
 
 
 class SequenceCodecTests(unittest.TestCase):
+    def test_record_cli_requires_explicit_firmware_provenance(self):
+        arguments = [
+            "record", "--input-device", "1", "--output", "capture.wav", "--duration", "1",
+        ]
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            utl01.parser().parse_args(arguments)
+        self.assertEqual(raised.exception.code, 2)
+
+        parsed = utl01.parser().parse_args(arguments + [
+            "--firmware-profile", "utl01-test-profile", "--firmware-sha256", "a" * 64,
+        ])
+        self.assertEqual(parsed.firmware_profile, "utl01-test-profile")
+        self.assertEqual(parsed.firmware_sha256, "a" * 64)
+
+    def test_record_rejects_invalid_firmware_provenance_before_loading_audio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = record_args(Path(tmp) / "capture.wav")
+            with patch.object(utl01, "_load_sounddevice", side_effect=AssertionError("audio must not load")):
+                args.firmware_profile = "invalid profile"
+                with self.assertRaisesRegex(ValueError, "firmware-profile"):
+                    utl01.record(args)
+                args.firmware_profile = "utl01-test-profile"
+                args.firmware_sha256 = "not-a-sha256"
+                with self.assertRaisesRegex(ValueError, "firmware-sha256"):
+                    utl01.record(args)
+
     def test_codec_round_trip_across_wrap_and_large_sample(self):
         for value in (0, 1, 0x123456, 0x07FFFFF, 0x0800000, 0x0FFFFFFE, 0x0FFFFFFF, 0x10000000):
             frame = encode_frame(value)
@@ -406,6 +434,11 @@ class SequenceCodecTests(unittest.TestCase):
         self.assertEqual(fake.duplex_kwargs["channels"], (2, 2))
         self.assertEqual(fake.duplex_kwargs["extra_settings"], (wasapi, wasapi))
 
+        callback = object()
+        result = _open_wasapi_stream(fake, 4, 9, wasapi, 480, "low", callback=callback)
+        self.assertEqual(result, "duplex")
+        self.assertIs(fake.duplex_kwargs["callback"], callback)
+
         result = _open_wasapi_stream(fake, 4, None, wasapi, 480, "low")
         self.assertEqual(result, "input")
         self.assertEqual(fake.input_kwargs["device"], 4)
@@ -429,6 +462,22 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             self.assertEqual(receipt["verdict"], "PASS")
             self.assertEqual(receipt["schema"], "utl01-windows-receipt-2")
+            self.assertEqual(receipt["firmware_provenance"], {
+                "profile": "utl01-test-profile",
+                "application_sha256": "a" * 64,
+            })
+            host_provenance = receipt["host_source_provenance"]
+            self.assertEqual(
+                set(host_provenance),
+                {"utl01.py", "windows_identity.py", "requirements-windows.txt"},
+            )
+            for item in host_provenance.values():
+                self.assertEqual(len(item["sha256"]), 64)
+                self.assertGreater(item["bytes"], 0)
+            self.assertEqual(
+                host_provenance["utl01.py"]["sha256"],
+                hashlib.sha256(Path(utl01.__file__).read_bytes()).hexdigest(),
+            )
             self.assertEqual(receipt["counts"]["captured_frames"], 480)
             self.assertEqual(receipt["counts"]["capture_frames_written"], 480)
             self.assertEqual(receipt["capture_sequence_oracle"]["indexed_sequence_frames"], 480)
@@ -457,6 +506,78 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertEqual(receipt["counts"]["output_underflow_blocks"], 0)
             self.assertIn("underflowed status counted", receipt["counts"]["output_underflow_observability"])
             self.assertTrue((root / "capture.tx.wav").is_file())
+
+    def test_callback_duplex_services_input_and_output_together_with_exact_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sd = FakeSoundDevice()
+            args = record_args(root / "capture.wav")
+            args.output_device = 2
+            args.service_model = "callback"
+            with patch.object(utl01, "_load_sounddevice", return_value=sd), \
+                    patch.object(utl01.platform, "system", return_value="Windows"):
+                exit_code = utl01.record(args)
+            receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
+            self.assertEqual(exit_code, 3)  # HID is optional but required for a duplex PASS.
+            self.assertEqual(receipt["verdict"], "INCONCLUSIVE")
+            self.assertEqual(receipt["transport"]["service_model"], "callback-serviced duplex")
+            self.assertEqual(receipt["transport"]["callback_service"]["invocations"], 10)
+            self.assertEqual(receipt["transport"]["callback_service"]["frames_min"], 48)
+            self.assertEqual(receipt["transport"]["callback_service"]["frames_max"], 48)
+            self.assertEqual(receipt["transport"]["callback_service"]["deadline_misses"], 0)
+            self.assertIn("PortAudio callback input-overflow status", receipt["transport"]["host_continuity_source"])
+            self.assertEqual(receipt["capture_sequence_oracle"]["verdict"], "PASS")
+            self.assertEqual(receipt["counts"]["captured_frames"], 480)
+            self.assertEqual(receipt["counts"]["source_frames_written"], 480)
+            self.assertEqual(receipt["counts"]["input_overflow_blocks"], 0)
+            self.assertEqual(receipt["counts"]["output_underflow_blocks"], 0)
+            self.assertTrue(callable(sd.last_stream_kwargs["callback"]))
+            self.assertEqual(sd.last_stream_kwargs["device"], (1, 2))
+            self.assertTrue((root / "capture.wav").is_file())
+            self.assertTrue((root / "capture.tx.wav").is_file())
+
+    def test_callback_duplex_portaudio_input_overflow_and_output_underflow_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sd = FakeSoundDevice()
+            sd.input_overflow = True
+            sd.output_underflow = True
+            args = record_args(root / "capture.wav")
+            args.output_device = 2
+            args.service_model = "callback"
+            with patch.object(utl01, "_load_sounddevice", return_value=sd), \
+                    patch.object(utl01.platform, "system", return_value="Windows"):
+                exit_code = utl01.record(args)
+            receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
+            self.assertEqual(exit_code, 2)
+            self.assertEqual(receipt["verdict"], "FAIL")
+            self.assertEqual(receipt["counts"]["input_overflow_blocks"], 10)
+            self.assertEqual(receipt["counts"]["output_underflow_blocks"], 10)
+            self.assertIn("input_overflow status counted", receipt["counts"]["input_overflow_observability"])
+            self.assertIn("output_underflow status counted", receipt["counts"]["output_underflow_observability"])
+
+    def test_callback_deadline_miss_fails_strict_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sd = FakeSoundDevice()
+            args = record_args(root / "capture.wav")
+            args.output_device = 2
+            args.service_model = "callback"
+            original_pcm_block = utl01.pcm_block
+
+            def slow_pcm_block(first_sequence, frames):
+                time.sleep(0.003)  # > the 1 ms block budget in record_args
+                return original_pcm_block(first_sequence, frames)
+
+            with patch.object(utl01, "_load_sounddevice", return_value=sd), \
+                    patch.object(utl01, "pcm_block", side_effect=slow_pcm_block), \
+                    patch.object(utl01.platform, "system", return_value="Windows"):
+                exit_code = utl01.record(args)
+            receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
+            self.assertEqual(exit_code, 2)
+            self.assertEqual(receipt["transport"]["callback_service"]["deadline_misses"], 10)
+            self.assertEqual(receipt["verdict"], "FAIL")
+            self.assertIn("callback deadline miss", receipt["reason"])
 
     def test_duplex_output_underflow_fails_strict_verdict(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -713,6 +834,29 @@ class HidStatusTests(unittest.TestCase):
         result = self.qualify(baseline=baseline, reports=[active, final])
         self.assertEqual(result["verdict"], "PASS", result)
         self.assertEqual(result["indexed_frames"], 480)
+        self.assertEqual(result["generation_trace"]["active_generations"], [10])
+        self.assertEqual(result["generation_trace"]["baseline"]["current_generation"], 9)
+        self.assertEqual(result["generation_trace"]["final"]["current_generation"], 11)
+
+    def test_inactive_generation_notifications_may_advance_before_stable_active_generation(self):
+        baseline = self.baseline(current_generation=20)
+        active = self.status(current_generation=22, snapshot_generation=22)
+        final = self.final(current_generation=23, snapshot_generation=22)
+        result = self.qualify(baseline=baseline, reports=[active, final])
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertEqual(result["generation"], 22)
+        self.assertEqual(result["generation_delta_from_baseline"], 2)
+        self.assertEqual(result["generation_trace"]["active_generations"], [22])
+        self.assertEqual(result["generation_trace"]["generation_delta_after_stop"], 1)
+        self.assertNotIn("0123456789AB", str(result["generation_trace"]))
+
+    def test_callback_generation_must_advance_from_baseline(self):
+        baseline = self.baseline(current_generation=10)
+        active = self.status(current_generation=10, snapshot_generation=10)
+        final = self.final(current_generation=11, snapshot_generation=10)
+        result = self.qualify(baseline=baseline, reports=[active, final])
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+        self.assertEqual(result["reason"], "active playback generation did not advance from the fresh baseline")
 
     def test_stale_report_sequence_is_inconclusive(self):
         final = self.final(report_sequence=100)
@@ -771,12 +915,15 @@ def record_args(output: Path):
     return utl01.argparse.Namespace(
         input_device=1,
         output_device=None,
+        firmware_profile="utl01-test-profile",
+        firmware_sha256="a" * 64,
         output=str(output),
         receipt=None,
         source_output=None,
         keep_source=True,
         duration=0.01,
         mode="exclusive",
+        service_model="blocking",
         block_frames=48,
         minimum_frames=480,
         start_sequence=0,
@@ -788,11 +935,13 @@ def record_args(output: Path):
 
 
 class FakeStream:
-    def __init__(self, kwargs, write_underflow=False):
+    def __init__(self, kwargs, write_underflow=False, sounddevice=None):
         self.kwargs = kwargs
         self.latency = (0.01, 0.01) if isinstance(kwargs.get("device"), tuple) else 0.01
         self.next_sequence = 0
         self.write_underflow = write_underflow
+        self.sounddevice = sounddevice
+        self.active = False
 
     def __enter__(self):
         return self
@@ -808,8 +957,47 @@ class FakeStream:
         self.next_sequence += frames
         return pcm, False
 
+    def start(self):
+        callback = self.kwargs.get("callback")
+        if callback is None:
+            self.active = True
+            return
+        self.active = True
+        frames = self.kwargs["blocksize"]
+        while self.active:
+            indata = pcm_for(range(self.next_sequence, self.next_sequence + frames))
+            self.next_sequence += frames
+            outdata = bytearray(frames * utl01.FRAME_BYTES)
+            status = type("CallbackStatus", (), {
+                "input_overflow": bool(self.sounddevice.input_overflow),
+                "output_underflow": bool(self.sounddevice.output_underflow),
+            })()
+            try:
+                callback(indata, outdata, frames, None, status)
+            except self.sounddevice.CallbackStop:
+                self.active = False
+                break
+            except self.sounddevice.CallbackAbort:
+                self.active = False
+                break
+
+    def stop(self):
+        self.active = False
+
+    def abort(self):
+        self.active = False
+
+    def close(self):
+        self.active = False
+
 
 class FakeSoundDevice:
+    class CallbackStop(Exception):
+        pass
+
+    class CallbackAbort(Exception):
+        pass
+
     class WasapiSettings:
         def __init__(self, **kwargs):
             self.kwargs = kwargs
@@ -817,6 +1005,7 @@ class FakeSoundDevice:
     def __init__(self):
         self.last_stream_kwargs = None
         self.output_underflow = False
+        self.input_overflow = False
 
     def query_hostapis(self, index=None):
         result = [{"name": "Windows WASAPI"}]
@@ -840,11 +1029,11 @@ class FakeSoundDevice:
         return None
 
     def RawInputStream(self, **kwargs):
-        return FakeStream(kwargs)
+        return FakeStream(kwargs, sounddevice=self)
 
     def RawStream(self, **kwargs):
         self.last_stream_kwargs = kwargs
-        return FakeStream(kwargs, write_underflow=self.output_underflow)
+        return FakeStream(kwargs, write_underflow=self.output_underflow, sounddevice=self)
 
 
 if __name__ == "__main__":

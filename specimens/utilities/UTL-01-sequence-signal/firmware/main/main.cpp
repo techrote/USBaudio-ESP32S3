@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "sdkconfig.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -11,12 +12,19 @@
 #include "usb_device_uac.h"
 #include "sequence.hpp"
 #include "hid_status.hpp"
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+#include "hid_queue_diagnostics.hpp"
+#endif
 
 static_assert(CONFIG_UAC_SAMPLE_RATE == utl01::kSampleRate, "UTL-01 is fixed at 48 kHz");
 static_assert(CONFIG_UAC_BIT_RESOLUTION == 16, "UTL-01 is fixed at PCM16");
 static_assert(CONFIG_UAC_SPEAKER_CHANNEL_NUM == 2 && CONFIG_UAC_MIC_CHANNEL_NUM == 2,
               "UTL-01 is fixed at stereo duplex");
 static_assert(utl01::kHidStatusPayloadBytes == 63, "UTL-01 HID status descriptor size must match");
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+static_assert(utl01::kHidQueueDiagnosticsPayloadBytes == 63,
+              "UTL-01 queue diagnostics Feature descriptor size must match");
+#endif
 
 extern "C" esp_err_t utl01_identity_init(void);
 extern "C" const uint32_t utl01_usb_budget[8];
@@ -64,6 +72,19 @@ static uint32_t capture_max_callback_us = 0;
 static uint64_t playback_invalid_bytes = 0;
 static uint64_t playback_callback_budget_overruns = 0;
 static uint32_t playback_max_callback_us = 0;
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+struct PlaybackQueueCallbackDiagnostics {
+    uint32_t callback_count;
+    uint32_t callback_bytes;
+    uint32_t first_discontinuity_callback;
+    uint32_t first_discontinuity_expected;
+    uint32_t first_discontinuity_received;
+    uint16_t first_discontinuity_frame_offset;
+    uint8_t last_callback_byte_length;
+    bool first_discontinuity_valid;
+};
+static PlaybackQueueCallbackDiagnostics playback_queue_callback_diagnostics{};
+#endif
 
 static int16_t read_i16_le(const uint8_t *p) {
     return int16_t(uint16_t(p[0]) | (uint16_t(p[1]) << 8));
@@ -80,6 +101,14 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
     uint32_t generation;
     bool active;
     bool reset_tracker;
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+    uint32_t callback_index;
+    bool first_discontinuity_already_recorded;
+    bool first_discontinuity_found = false;
+    uint32_t first_discontinuity_expected = 0;
+    uint32_t first_discontinuity_received = 0;
+    uint16_t first_discontinuity_frame_offset = 0;
+#endif
     portENTER_CRITICAL(&playback_lock);
     generation = playback_stream_generation;
     active = playback_active;
@@ -89,7 +118,17 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
         playback_invalid_bytes = 0;
         playback_callback_budget_overruns = 0;
         playback_max_callback_us = 0;
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+        playback_queue_callback_diagnostics = PlaybackQueueCallbackDiagnostics{};
+#endif
     }
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+    callback_index = playback_queue_callback_diagnostics.callback_count == UINT32_MAX
+                         ? UINT32_MAX
+                         : playback_queue_callback_diagnostics.callback_count + 1u;
+    first_discontinuity_already_recorded =
+        playback_queue_callback_diagnostics.first_discontinuity_valid;
+#endif
     portEXIT_CRITICAL(&playback_lock);
     if (!active) return ESP_OK;
     if (reset_tracker) playback_tracker = utl01::Tracker{};
@@ -98,10 +137,24 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
     const size_t frames = length / frame_bytes;
     const size_t invalid = length % frame_bytes;
     for (size_t i = 0; i < frames; ++i) {
-        playback_tracker.accept({
+        const utl01::Frame frame{
             read_i16_le(buffer + i * frame_bytes),
             read_i16_le(buffer + i * frame_bytes + 2),
-        });
+        };
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+        if (!first_discontinuity_already_recorded && !first_discontinuity_found &&
+            playback_tracker.synchronized) {
+            const utl01::Decoded decoded = utl01::decode(frame);
+            if (decoded.valid && decoded.sequence != playback_tracker.expected_sequence) {
+                first_discontinuity_found = true;
+                first_discontinuity_expected = playback_tracker.expected_sequence;
+                first_discontinuity_received = decoded.sequence;
+                first_discontinuity_frame_offset = static_cast<uint16_t>(
+                    std::min<size_t>(i, UINT16_MAX));
+            }
+        }
+#endif
+        playback_tracker.accept(frame);
     }
     const uint32_t elapsed = uint32_t(esp_timer_get_time() - start_us);
     portENTER_CRITICAL(&playback_lock);
@@ -131,6 +184,29 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
         playback_snapshot.max_callback_us = playback_max_callback_us;
         playback_snapshot.first_sequence = playback_tracker.first_sequence;
         playback_snapshot.last_sequence = playback_tracker.last_sequence;
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+        if (playback_queue_callback_diagnostics.callback_count != UINT32_MAX) {
+            ++playback_queue_callback_diagnostics.callback_count;
+        }
+        const uint32_t callback_bytes = static_cast<uint32_t>(
+            std::min<size_t>(length, UINT32_MAX));
+        if (UINT32_MAX - playback_queue_callback_diagnostics.callback_bytes < callback_bytes) {
+            playback_queue_callback_diagnostics.callback_bytes = UINT32_MAX;
+        } else {
+            playback_queue_callback_diagnostics.callback_bytes += callback_bytes;
+        }
+        playback_queue_callback_diagnostics.last_callback_byte_length =
+            static_cast<uint8_t>(std::min<size_t>(length, UINT8_MAX));
+        if (first_discontinuity_found &&
+            !playback_queue_callback_diagnostics.first_discontinuity_valid) {
+            playback_queue_callback_diagnostics.first_discontinuity_valid = true;
+            playback_queue_callback_diagnostics.first_discontinuity_callback = callback_index;
+            playback_queue_callback_diagnostics.first_discontinuity_expected = first_discontinuity_expected;
+            playback_queue_callback_diagnostics.first_discontinuity_received = first_discontinuity_received;
+            playback_queue_callback_diagnostics.first_discontinuity_frame_offset =
+                first_discontinuity_frame_offset;
+        }
+#endif
     }
     portEXIT_CRITICAL(&playback_lock);
     return ESP_OK;
@@ -174,17 +250,86 @@ static void make_hid_status(uint8_t *buffer) {
     utl01::encode_hid_playback_status(status, buffer);
 }
 
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+static void make_hid_queue_diagnostics(
+    uint8_t (&buffer)[utl01::kHidQueueDiagnosticsPayloadBytes]) {
+    PlaybackQueueCallbackDiagnostics callback_snapshot{};
+    portENTER_CRITICAL(&playback_lock);
+    callback_snapshot = playback_queue_callback_diagnostics;
+    portEXIT_CRITICAL(&playback_lock);
+
+    uac_speaker_queue_stats_t queue{};
+    const bool queue_available = uac_device_get_speaker_queue_stats(&queue) == ESP_OK;
+    utl01::HidQueueDiagnostics status{};
+    if (queue_available) {
+        status.flags |= utl01::kQueueDiagFlagAvailable;
+        if (queue.fifo_capacity_bytes != 0) {
+            status.flags |= utl01::kQueueDiagFlagFifoObservationAvailable;
+        }
+        status.queued_packets = static_cast<uint8_t>(std::min<uint32_t>(queue.queued_packets, UINT8_MAX));
+        status.queue_high_water_packets = static_cast<uint8_t>(
+            std::min<uint32_t>(queue.high_water_packets, UINT8_MAX));
+        status.full_events = queue.full_events;
+        status.stale_packets = queue.stale_packets;
+        status.invalid_packets = queue.invalid_packets;
+        status.fifo_overflow_observations = queue.fifo_overflow_observations;
+        status.fifo_high_water_bytes = static_cast<uint16_t>(
+            std::min<uint32_t>(queue.fifo_high_water_bytes, UINT16_MAX));
+        status.fifo_capacity_bytes = static_cast<uint16_t>(
+            std::min<uint32_t>(queue.fifo_capacity_bytes, UINT16_MAX));
+        status.enqueued_packets = queue.enqueued_packets;
+        status.dequeued_packets = queue.dequeued_packets;
+        status.enqueued_bytes = queue.enqueued_bytes;
+        status.dequeued_bytes = queue.dequeued_bytes;
+        if (queue.full_events == UINT32_MAX || queue.stale_packets == UINT32_MAX ||
+            queue.invalid_packets == UINT32_MAX || queue.fifo_overflow_observations == UINT32_MAX ||
+            queue.enqueued_packets == UINT32_MAX || queue.dequeued_packets == UINT32_MAX ||
+            queue.enqueued_bytes == UINT32_MAX || queue.dequeued_bytes == UINT32_MAX) {
+            status.flags |= utl01::kQueueDiagFlagCounterSaturated;
+        }
+    }
+    status.playback_callback_count = callback_snapshot.callback_count;
+    status.playback_callback_bytes = callback_snapshot.callback_bytes;
+    status.first_discontinuity_callback = callback_snapshot.first_discontinuity_callback;
+    status.first_discontinuity_expected = callback_snapshot.first_discontinuity_expected;
+    status.first_discontinuity_received = callback_snapshot.first_discontinuity_received;
+    status.first_discontinuity_frame_offset = callback_snapshot.first_discontinuity_frame_offset;
+    status.last_callback_byte_length = callback_snapshot.last_callback_byte_length;
+    if (callback_snapshot.callback_count == UINT32_MAX ||
+        callback_snapshot.callback_bytes == UINT32_MAX) {
+        status.flags |= utl01::kQueueDiagFlagCounterSaturated;
+    }
+    if (callback_snapshot.first_discontinuity_valid) {
+        status.flags |= utl01::kQueueDiagFlagFirstDiscontinuity;
+    }
+    utl01::encode_hid_queue_diagnostics(status, buffer);
+}
+#endif
+
 extern "C" uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id,
                                             hid_report_type_t report_type,
                                             uint8_t *buffer, uint16_t requested_length) {
-    if (instance != 0 || report_id != utl01::kHidStatusReportId ||
-        report_type != HID_REPORT_TYPE_INPUT || !buffer) return 0;
-    uint8_t report[utl01::kHidStatusPayloadBytes];
-    make_hid_status(report);
-    const uint16_t count = static_cast<uint16_t>(
-        std::min<size_t>(requested_length, sizeof(report)));
-    std::memcpy(buffer, report, count);
-    return count;
+    if (instance != 0 || !buffer) return 0;
+    if (report_id == utl01::kHidStatusReportId && report_type == HID_REPORT_TYPE_INPUT) {
+        uint8_t report[utl01::kHidStatusPayloadBytes];
+        make_hid_status(report);
+        const uint16_t count = static_cast<uint16_t>(
+            std::min<size_t>(requested_length, sizeof(report)));
+        std::memcpy(buffer, report, count);
+        return count;
+    }
+#if defined(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+    if (report_id == utl01::kHidQueueDiagnosticsReportId &&
+        report_type == HID_REPORT_TYPE_FEATURE) {
+        uint8_t report[utl01::kHidQueueDiagnosticsPayloadBytes];
+        make_hid_queue_diagnostics(report);
+        const uint16_t count = static_cast<uint16_t>(
+            std::min<size_t>(requested_length, sizeof(report)));
+        std::memcpy(buffer, report, count);
+        return count;
+    }
+#endif
+    return 0;
 }
 
 extern "C" void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id,

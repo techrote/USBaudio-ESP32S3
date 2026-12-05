@@ -1,0 +1,4 @@
+# Experimental UTL-01 playback scheduling discriminator.
+# Keep the speaker consumer off the core shared by the TinyUSB task.
+CONFIG_UAC_SPK_TASK_PRIORITY=5
+CONFIG_UAC_SPK_TASK_CORE=1

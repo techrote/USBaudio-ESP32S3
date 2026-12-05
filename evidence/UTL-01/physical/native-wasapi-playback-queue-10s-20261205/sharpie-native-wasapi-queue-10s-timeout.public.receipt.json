@@ -1,0 +1,64 @@
+{
+  "schema": "utl01-native-wasapi-playback-timeout-1",
+  "verdict": "INCONCLUSIVE",
+  "reason": "The native renderer subprocess did not return a receipt within its 90-second host timeout; the stage at timeout is unknown.",
+  "attempt_window_utc_approximate": {
+    "started": "2026-12-05T10:51:52Z",
+    "timed_out": "2026-12-05T10:53:23Z"
+  },
+  "board_alias": "Sharpie",
+  "firmware": {
+    "profile": "speaker-playback-queue",
+    "application_sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da",
+    "identity_basis": "matches the app-only flash readback receipt"
+  },
+  "source": {
+    "wav": "../playback-only-queue-10s-20261205/sharpie-playback-queue-source.wav",
+    "wav_sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+    "pcm_sha256": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+    "frames": 480000,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "format": "PCM16"
+  },
+  "host_preflight": {
+    "api": "IAudioClient/IAudioRenderClient",
+    "mode": "exclusive event-driven WASAPI",
+    "endpoint_index": 17,
+    "requested_period_ms": 10,
+    "pnp_audio_hid_container_binding_verified": true,
+    "playback_endpoint_fingerprint": "68b7eb0cc9c4ccf7",
+    "container_fingerprint": "2e053479a6faeb51",
+    "native_renderer_assembly_sha256": "02f7b1ecef8547200683191e0ba0dbf418307122cd19f428540cfd7dedf64ab0",
+    "native_renderer_returned_receipt": false,
+    "process_timeout_seconds": 90,
+    "process_exit_code": null,
+    "raw_renderer_stdout_available": false
+  },
+  "post_attempt_hid_observation": {
+    "playback_active": false,
+    "report_sequence": 16544,
+    "current_generation": 21,
+    "snapshot_generation": 20,
+    "uptime_ms": 1654775,
+    "last_callback_uptime_ms": 1615821,
+    "indexed_frames": 2193120,
+    "first_sequence": 0,
+    "last_sequence": 479,
+    "invalid_codeword_frames": 2192689,
+    "sequence_mismatch_frames": 4385329,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 2192640,
+    "callback_budget_overruns": 0,
+    "counter_saturated": false,
+    "interpretation": "Fresh status received after the timed-out host process showed playback inactive and substantial callback activity. With no native receipt or stage log, these counters cannot be attributed exclusively to this invocation or used to qualify its host submission."
+  },
+  "qualification_scope": {
+    "direct_wasapi_output": "INCONCLUSIVE; the host process timed out before returning actual negotiated buffer size, event count, submitted frame count, or error HRESULT",
+    "firmware_playback_callback": "post-attempt counters observed, but no time-bounded trial receipt; not qualified",
+    "usb_out_wire_delivery": "not measured",
+    "roundtrip_latency": "not measured",
+    "device_state_after_attempt": "UTL-01 speakers, microphone and HID endpoints remained present; no firmware write was performed"
+  }
+}

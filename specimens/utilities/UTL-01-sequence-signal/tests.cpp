@@ -1,6 +1,7 @@
 #include "sequence.hpp"
 #include "hid_status.hpp"
 #include "firmware/main/utl01_mic_pending.h"
+#include "firmware/main/utl01_spk_queue.h"
 
 #include <algorithm>
 #include <array>
@@ -71,6 +72,97 @@ static void test_mic_pending_handoff() {
     CHECK(!utl01_mic_pending_publish(&pending, 1924, 1920, frame_bytes));
     CHECK(pending.faulted); // callback may not publish past the length it was given
     utl01_mic_pending_clear(&pending);
+}
+
+static void test_speaker_packet_queue() {
+    constexpr size_t frame_bytes = 4; // stereo PCM16
+    std::array<uint8_t, UTL01_SPK_QUEUE_SLOTS * UTL01_SPK_QUEUE_PACKET_BYTES> storage{};
+    utl01_spk_queue_t queue{};
+    CHECK(sizeof(queue) == 88u);
+    CHECK(storage.size() == 2156u);
+    uint8_t slot_index = 0;
+    size_t packet_bytes = 0;
+    uint32_t generation = 0;
+
+    CHECK(utl01_spk_new_play_interval_us(10) == 10000);
+    CHECK(utl01_spk_new_play_interval_us(100) == 100000);
+
+    CHECK(utl01_spk_queue_count(&queue) == 0u);
+    CHECK(utl01_spk_queue_free(&queue) == UTL01_SPK_QUEUE_SLOTS);
+    CHECK(!utl01_spk_queue_peek(&queue, &slot_index, &packet_bytes, &generation));
+
+    // The first-start prefill is 5 ms / 960 B. Split it into five bounded,
+    // frame-aligned chunks: four 196-byte slots and one 176-byte remainder.
+    const size_t prefill_lengths[] = {196, 196, 196, 196, 176};
+    for (unsigned packet = 0; packet < 5; ++packet) {
+        CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+        auto *payload = storage.data() + slot_index * UTL01_SPK_QUEUE_PACKET_BYTES;
+        std::fill(payload, payload + prefill_lengths[packet], static_cast<uint8_t>(packet + 1));
+        CHECK(utl01_spk_queue_commit(&queue, slot_index, prefill_lengths[packet], frame_bytes, 7));
+    }
+    CHECK(utl01_spk_queue_count(&queue) == 5u);
+    CHECK(utl01_spk_queue_free(&queue) == 6u);
+
+    // A consumer holds the head slot until its callback completes. The payload
+    // remains intact, and release in order is required before the ring can wrap.
+    CHECK(utl01_spk_queue_peek(&queue, &slot_index, &packet_bytes, &generation));
+    CHECK(slot_index == 0u && packet_bytes == 196u && generation == 7u);
+    const uint8_t held_byte = storage[0];
+    CHECK(!utl01_spk_queue_release(&queue, 1u, false));
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(slot_index == 5u);
+    CHECK(storage[0] == held_byte);
+
+    // A full ring reports pressure without overwriting the consumer-owned slot.
+    for (unsigned packet = 5; packet < UTL01_SPK_QUEUE_SLOTS; ++packet) {
+        CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+        auto *payload = storage.data() + slot_index * UTL01_SPK_QUEUE_PACKET_BYTES;
+        std::fill(payload, payload + 196, static_cast<uint8_t>(packet + 1));
+        CHECK(utl01_spk_queue_commit(&queue, slot_index, 196, frame_bytes, 7));
+    }
+    CHECK(utl01_spk_queue_count(&queue) == UTL01_SPK_QUEUE_SLOTS);
+    CHECK(!utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(storage[0] == held_byte);
+
+    // Release then enqueue across the wrap boundary. FIFO order and variable
+    // frame-aligned packet lengths survive the wrap unchanged.
+    CHECK(utl01_spk_queue_release(&queue, 0u, false));
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(slot_index == 0u);
+    auto *wrapped_payload = storage.data() + slot_index * UTL01_SPK_QUEUE_PACKET_BYTES;
+    std::fill(wrapped_payload, wrapped_payload + 188, 0xA5);
+    CHECK(utl01_spk_queue_commit(&queue, slot_index, 188, frame_bytes, 8));
+
+    // Drop entries from the previous lifecycle generation without invoking the
+    // callback; a new generation can then consume the wrapped slot.
+    uint8_t expected_old_payload = 2u;
+    while (utl01_spk_queue_peek(&queue, &slot_index, &packet_bytes, &generation)) {
+        if (generation != 8u) {
+            CHECK(storage[slot_index * UTL01_SPK_QUEUE_PACKET_BYTES] == expected_old_payload++);
+            CHECK(utl01_spk_queue_release(&queue, slot_index, true));
+            continue;
+        }
+        CHECK(packet_bytes == 188u);
+        CHECK(generation == 8u);
+        CHECK(wrapped_payload[0] == 0xA5);
+        CHECK(utl01_spk_queue_release(&queue, slot_index, false));
+    }
+    CHECK(utl01_spk_queue_count(&queue) == 0u);
+
+    // Misaligned or oversized payloads are rejected and remain visible in stats.
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(!utl01_spk_queue_commit(&queue, slot_index, 191, frame_bytes, 9));
+    CHECK(utl01_spk_queue_count(&queue) == 0u);
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(!utl01_spk_queue_commit(&queue, slot_index, 200, frame_bytes, 9));
+
+    utl01_spk_queue_stats_t stats{};
+    utl01_spk_queue_get_stats(&queue, &stats);
+    CHECK(stats.queued_packets == 0u);
+    CHECK(stats.high_water_packets == UTL01_SPK_QUEUE_SLOTS);
+    CHECK(stats.full_events == 1u);
+    CHECK(stats.stale_packets == UTL01_SPK_QUEUE_SLOTS - 1u);
+    CHECK(stats.invalid_packets == 2u);
 }
 
 #ifdef UTL01_TEST_TINYUSB_FIFO
@@ -158,12 +250,66 @@ static void test_mic_pending_with_pinned_tinyusb_fifo() {
     CHECK(tu_fifo_read_n(&fifo, restarted.data(), static_cast<uint16_t>(restarted.size())) == restarted.size());
     CHECK(std::equal(second.begin(), second.end(), restarted.begin()));
 }
+
+static void test_speaker_queue_overwritable_tinyusb_fifo() {
+    constexpr uint16_t fifo_depth = 392; // two maximum 49-frame stereo PCM16 packets
+    constexpr size_t frame_bytes = 4;
+    std::array<uint8_t, fifo_depth> storage{};
+    tu_fifo_t fifo{};
+    CHECK(tu_fifo_config(&fifo, storage.data(), fifo_depth, 1, true));
+
+    utl01_spk_queue_t queue{};
+    uint8_t slot_index = 0;
+    for (unsigned packet = 0; packet < UTL01_SPK_QUEUE_SLOTS; ++packet) {
+        CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+        CHECK(utl01_spk_queue_commit(&queue, slot_index, 196, frame_bytes, 4));
+    }
+    CHECK(utl01_spk_queue_count(&queue) == UTL01_SPK_QUEUE_SLOTS);
+
+    std::array<uint8_t, fifo_depth> initial{};
+    std::array<uint8_t, 196> overflow_packet{};
+    std::array<uint8_t, 196> consumed{};
+    for (size_t i = 0; i < initial.size(); ++i) initial[i] = static_cast<uint8_t>(i);
+    for (size_t i = 0; i < overflow_packet.size(); ++i)
+        overflow_packet[i] = static_cast<uint8_t>(0x80u + i % 0x7fu);
+
+    // When the app ring is full, leave the TinyUSB OUT FIFO unread. Its pinned
+    // overwritable mode replaces the oldest packet as later USB data arrives.
+    CHECK(tu_fifo_write_n(&fifo, initial.data(), static_cast<uint16_t>(initial.size())) == initial.size());
+    CHECK(!utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(tu_fifo_write_n(&fifo, overflow_packet.data(), static_cast<uint16_t>(overflow_packet.size())) == overflow_packet.size());
+
+    // Free one app slot, then verify recovery receives the retained FIFO suffix
+    // followed by the newest packet. The overwritten prefix is intentionally
+    // reported as a full event, not misrepresented as recovered audio.
+    CHECK(utl01_spk_queue_release(&queue, 0u, false));
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(slot_index == 0u);
+    CHECK(tu_fifo_read_n(&fifo, consumed.data(), static_cast<uint16_t>(consumed.size())) == consumed.size());
+    CHECK(std::equal(consumed.begin(), consumed.end(), initial.begin() + 196));
+    CHECK(utl01_spk_queue_commit(&queue, slot_index, 196, frame_bytes, 4));
+
+    CHECK(!utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(utl01_spk_queue_release(&queue, 1u, false));
+    CHECK(utl01_spk_queue_reserve(&queue, &slot_index));
+    CHECK(slot_index == 1u);
+    CHECK(tu_fifo_read_n(&fifo, consumed.data(), static_cast<uint16_t>(consumed.size())) == consumed.size());
+    CHECK(consumed == overflow_packet);
+    CHECK(utl01_spk_queue_commit(&queue, slot_index, 196, frame_bytes, 4));
+
+    utl01_spk_queue_stats_t stats{};
+    utl01_spk_queue_get_stats(&queue, &stats);
+    CHECK(stats.full_events == 2u);
+    CHECK(stats.high_water_packets == UTL01_SPK_QUEUE_SLOTS);
+}
 #endif
 
 int main() {
     test_mic_pending_handoff();
+    test_speaker_packet_queue();
 #ifdef UTL01_TEST_TINYUSB_FIFO
     test_mic_pending_with_pinned_tinyusb_fifo();
+    test_speaker_queue_overwritable_tinyusb_fifo();
 #endif
     utl01::HidPlaybackStatus hid_status{};
     hid_status.active = true;

@@ -1,0 +1,63 @@
+{
+  "schema": "utl01-tailwait-control-bracket-results-1",
+  "physical_date": "2026-12-05",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "provenance_scope": "prior app-only flash/readback receipt; no write during these trials; image was not reread immediately before this campaign",
+    "board": "Sharpie; private HID serial matched, not published"
+  },
+  "source": {
+    "wave": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "frames": 487200,
+    "target_prefix_frames": 482400,
+    "guard_tail_frames": 4800
+  },
+  "transport": {
+    "host_api": "WASAPI exclusive event-driven playback",
+    "format": "stereo PCM16 at 48000 Hz",
+    "requested_period_100ns": 100000,
+    "negotiated_period_100ns": 100000,
+    "wasapi_buffer_frames": 480,
+    "required_drain_events": 2,
+    "optional_tail_wait_ms": 7,
+    "extra_pcm_submitted_during_wait": false,
+    "generation_bracket": "ordered control Report 2 / Feature Report 3 / control Report 2; stable in both trials"
+  },
+  "trial_count": 3,
+  "renderer_pass_count": 3,
+  "target_prefix_pass_count": 2,
+  "target_prefix_fail_count": 1,
+  "target_prefix_inconclusive_count": 0,
+  "full_source_pass_count": 0,
+  "overall_disposition": "FAIL: all three exact host submissions failed full-source callback continuity; one run failed inside the target and two independently qualified the target prefix",
+  "observations": [
+    "The two 7 ms WaitOne requests returned on a further render event after 10.077 ms and 9.971 ms; neither timed out before the next event.",
+    "A separate 1 ms WaitOne probe also returned on a further render event after 9.979 ms. All three requested waits therefore observed the next event near the 10 ms negotiated period; no trial isolated whether late host resumption or Windows timer behavior caused the observed duration.",
+    "Trial 1's first sequence discontinuity was expected 960 / received 0 at callback 29, frame offset 0. It recorded 960 invalid codewords, 2998 sequence mismatches, and 2038 reordered frames; target prefix FAIL.",
+    "Trial 2 (7 ms) had zero invalid codewords. Its first sequence discontinuity was expected 487200 / received 486240 after the target; it recorded 135 reordered frames and zero missing or duplicated frames. Target prefix PASS; full source FAIL.",
+    "Trial 3 (1 ms) had zero invalid codewords. Its first sequence discontinuity was expected 487200 / received 486240 after the target; it recorded 136 reordered frames and zero missing or duplicated frames. Target prefix PASS; full source FAIL.",
+    "All three runs ended with queue depth zero, balanced enqueued/dequeued packets and bytes, and zero queue-full, stale-packet, invalid-packet, or sampled FIFO-overflow observations.",
+    "These requested tail waits behaved like third event wakes in these runs. This does not establish a general Windows timeout-rounding rule or that the event represents exact USB delivery."
+  ],
+  "limitations": [
+    "Firmware callback counters are not USB OUT wire capture.",
+    "WASAPI QPC event timing is host-side scheduling evidence, not physical sample presentation timing.",
+    "No capture, host loopback, analog monitor, USB protocol analyzer, or roundtrip latency measurement was used.",
+    "The installed app hash is inherited from the prior app-only write/readback receipt and was not reread immediately before this campaign."
+  ],
+  "receipts": [
+    "sharpie-native-wasapi-drain2-tailwait7.public.receipt.json",
+    "sharpie-native-wasapi-drain2-tailwait7-repeat.public.receipt.json",
+    "sharpie-native-wasapi-drain2-tailwait1.public.receipt.json"
+  ],
+  "diagnostic_field_semantics": {
+    "first_discontinuity": "The first valid decoded sequence mismatch after synchronization; not the earliest stream error.",
+    "invalid_codeword_frames": "Counter is in PCM frames; invalid-frame positions are not retained by this report.",
+    "first_failure_interpretation": "Expected 960 / received 0 at callback 29, offset 0 is a backward valid sequence mismatch. It does not establish a host/source reset or exact replay length.",
+    "unit_separation": "The 960 invalid codeword count is frames; queue prefill/high-water 960 is bytes (240 stereo PCM16 frames).",
+    "cause": "UNRESOLVED"
+  }
+}

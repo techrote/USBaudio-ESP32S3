@@ -1,0 +1,224 @@
+{
+  "schema": "utl01-compiled-descriptor-audit-1",
+  "verdict": "PASS",
+  "evidence_class": "compiled ELF descriptor extraction; not physical on-wire capture",
+  "vid": "303A",
+  "pid": "80FD",
+  "device_descriptor_hex": "12010002ef0201403a30fd80010001020301",
+  "configuration": {
+    "total_length": 261,
+    "advertised_interfaces": 4,
+    "interfaces": [
+      {
+        "number": 0,
+        "alternate_setting": 0,
+        "declared_endpoints": 0,
+        "class": 1,
+        "subclass": 1,
+        "protocol": 32,
+        "key": [
+          0,
+          0
+        ]
+      },
+      {
+        "number": 1,
+        "alternate_setting": 0,
+        "declared_endpoints": 0,
+        "class": 1,
+        "subclass": 2,
+        "protocol": 32,
+        "key": [
+          1,
+          0
+        ]
+      },
+      {
+        "number": 1,
+        "alternate_setting": 1,
+        "declared_endpoints": 2,
+        "class": 1,
+        "subclass": 2,
+        "protocol": 32,
+        "key": [
+          1,
+          1
+        ]
+      },
+      {
+        "number": 2,
+        "alternate_setting": 0,
+        "declared_endpoints": 0,
+        "class": 1,
+        "subclass": 2,
+        "protocol": 32,
+        "key": [
+          2,
+          0
+        ]
+      },
+      {
+        "number": 2,
+        "alternate_setting": 1,
+        "declared_endpoints": 1,
+        "class": 1,
+        "subclass": 2,
+        "protocol": 32,
+        "key": [
+          2,
+          1
+        ]
+      },
+      {
+        "number": 3,
+        "alternate_setting": 0,
+        "declared_endpoints": 1,
+        "class": 3,
+        "subclass": 0,
+        "protocol": 0,
+        "key": [
+          3,
+          0
+        ]
+      }
+    ],
+    "endpoints": [
+      {
+        "interface": 1,
+        "alternate_setting": 1,
+        "address": 1,
+        "attributes": 5,
+        "max_packet_bytes": 196,
+        "interval": 1
+      },
+      {
+        "interface": 1,
+        "alternate_setting": 1,
+        "address": 129,
+        "attributes": 17,
+        "max_packet_bytes": 4,
+        "interval": 1
+      },
+      {
+        "interface": 2,
+        "alternate_setting": 1,
+        "address": 130,
+        "attributes": 5,
+        "max_packet_bytes": 196,
+        "interval": 1
+      },
+      {
+        "interface": 3,
+        "alternate_setting": 0,
+        "address": 131,
+        "attributes": 3,
+        "max_packet_bytes": 64,
+        "interval": 10
+      }
+    ],
+    "audio_control_entities": {
+      "4": {
+        "kind": "clock_source",
+        "clock_id": 4,
+        "attributes": 3,
+        "controls": 7,
+        "associated_terminal": 0,
+        "string_index": 0
+      },
+      "1": {
+        "kind": "input_terminal",
+        "terminal_type": 257,
+        "associated_terminal": 0,
+        "clock_source": 4,
+        "channels": 2,
+        "channel_config": 3
+      },
+      "2": {
+        "kind": "feature_unit",
+        "source_id": 1
+      },
+      "3": {
+        "kind": "output_terminal",
+        "terminal_type": 769,
+        "associated_terminal": 0,
+        "source_id": 2,
+        "clock_source": 4
+      },
+      "17": {
+        "kind": "input_terminal",
+        "terminal_type": 513,
+        "associated_terminal": 19,
+        "clock_source": 4,
+        "channels": 2,
+        "channel_config": 3
+      },
+      "19": {
+        "kind": "output_terminal",
+        "terminal_type": 257,
+        "associated_terminal": 0,
+        "source_id": 17,
+        "clock_source": 4
+      }
+    },
+    "stream_formats": {
+      "1:1": {
+        "as_general": {
+          "terminal_link": 1,
+          "controls": 0,
+          "format_type": 1,
+          "formats": 1,
+          "channels": 2,
+          "channel_config": 3
+        },
+        "type_i": {
+          "format_type": 1,
+          "subslot_bytes": 2,
+          "bit_resolution": 16
+        }
+      },
+      "2:1": {
+        "as_general": {
+          "terminal_link": 19,
+          "controls": 0,
+          "format_type": 1,
+          "formats": 1,
+          "channels": 2,
+          "channel_config": 3
+        },
+        "type_i": {
+          "format_type": 1,
+          "subslot_bytes": 2,
+          "bit_resolution": 16
+        }
+      }
+    },
+    "clock_sources": [
+      {
+        "kind": "clock_source",
+        "clock_id": 4,
+        "attributes": 3,
+        "controls": 7,
+        "associated_terminal": 0,
+        "string_index": 0
+      }
+    ],
+    "hid": {
+      "interface": 3,
+      "report_id": 2,
+      "payload_bytes": 63,
+      "wire_bytes_with_report_id": 64,
+      "feature_report_id": 3,
+      "feature_payload_bytes": 63,
+      "descriptor": {
+        "interface": 3,
+        "hid_version": 273,
+        "country_code": 0,
+        "report_descriptor_type": 34,
+        "report_descriptor_length": 38
+      }
+    },
+    "configuration_hex": "090205010401008032080b0003010020000904000000010120040924010002045d000008240a0403070000112402010101000402030000000004000012240602010f0000000000000000000000000c240303010300020400000011240211010213040203000000000400000c24031301010011040000000904010000010220050904010102010220051024010100010100000002030000000006240201021007050105c400010825010000010100070581110400010904020000010220060904020101010220061024011300010100000002030000000006240201021007058205c4000108250100000000000904030001030000070921110100012226000705830340000a"
+  },
+  "hid_report_descriptor_hex": "0600ff0901a10185020911150026ff007508953f810285030912150026ff007508953fb102c0",
+  "usb_wire_descriptor_capture": "NOT-RUN"
+}

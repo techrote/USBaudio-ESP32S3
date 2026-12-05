@@ -1,0 +1,51 @@
+{
+  "schema": "utl01-separated-output-overlap-1",
+  "scope": "exploratory split-path host coexistence; not strict duplex qualification",
+  "playback": {
+    "api": "PortAudio RawOutputStream via WASAPI exclusive",
+    "endpoint_selection": "Windows WASAPI index 17; UTL-01 Speakers endpoint name matched the owner-marked board serial",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "format": "PCM16",
+    "block_frames": 480,
+    "source_frames": 480000,
+    "write_blocks": 1000,
+    "reported_output_underflow_blocks": 0,
+    "elapsed_seconds": 10.163883,
+    "source_file": "sharpie-v5-duplex-10s-tx.wav",
+    "source_sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+  },
+  "capture": {
+    "file": "sharpie-parallel-output-test-15s.wav",
+    "recorder_receipt": "sharpie-parallel-output-test-15s.public.receipt.json",
+    "sequence_assessment": "sharpie-parallel-output-test-15s.sequence-continuity.json",
+    "recorder_strict_outcome": "INCONCLUSIVE; sequence oracle ran separately",
+    "sequence_oracle_verdict": "PASS",
+    "captured_frames": 720480,
+    "indexed_frames": 719989,
+    "startup_silence_frames": 491,
+    "sequence_mismatch_frames": 0,
+    "missing_frames": 0,
+    "duplicated_frames": 0,
+    "reordered_frames": 0,
+    "wasapi_position_gaps": 0,
+    "position_overlaps": 0,
+    "discontinuity_packets": 0,
+    "timestamp_error_packets": 0,
+    "silent_packets": 0,
+    "buffer_errors": 0,
+    "event_timeouts": 0,
+    "service_deadline_misses": 0,
+    "maximum_packet_service_us": 942
+  },
+  "timing": {
+    "recorder_started_utc": "2026-12-05T08:06:35.9181953+00:00",
+    "shared_playback_capture_start_stop_timestamp": "NOT-RECORDED",
+    "overlap": "Playback was launched after the capture command returned its long-running session handle; nominal overlap was approximately five seconds based on the 15.082-second capture duration and command sequence, but no shared-clock start/stop receipt exists."
+  },
+  "limitations": [
+    "The endpoint names indicated the same UTL-01 device, but no PnP ContainerId join was recorded for this split-path experiment.",
+    "The capture sequence passed internally across the entire recording; the test did not independently prove exact playback timing or on-wire delivery.",
+    "A post-run HID snapshot is recorded separately and contains playback callback errors; no pre/post HID baseline was collected for this output-only run."
+  ]
+}

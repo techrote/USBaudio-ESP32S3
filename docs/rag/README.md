@@ -19,7 +19,7 @@ status: convergence-draft-hold
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
-| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, optional HID playback-callback receipt, PnP ContainerId join, continuity oracle, PortAudio and native WASAPI capture | Physical UAC2/HID enumeration and PCM16/48 kHz format admission observed; native WASAPI plus UTL oracle scoped capture-only continuity passed at 10 s and 300 s on an unidentified image; three PortAudio blocking trials failed the sequence oracle. Hosted V5 identity, per-run audio/HID PnP join, playback, duplex, lifecycle/recovery, timing qualification and latency remain unqualified; callback receipt is not on-wire proof. See dated result and limitations in the specimen record. |
+| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, PnP ContainerId identity, continuity oracle and callback telemetry | Hosted V5 capture-only 10 s/5 min gates passed; its 30 min capture missed the frozen duration boundary by 6,229 frames. Blocking and callback-serviced duplex paths failed. Playback queue PortAudio blocks failed callback continuity. ID 3 now builds, installs/readbacks, enumerates as UAC/HID, and answers Feature GET_REPORT. Three 482,400-frame playback trials pass their 480,000-frame prefix but fail full-stream by 190/385/385 frames. Two 487,200-frame extensions pass the whole previous 482,400-frame prefix and end 353 frames short, so the loss follows the stop boundary. Queue/FIFO counters remain balanced/clean; the exact host/USB cause and on-wire delivery are unresolved. The strict evaluator now retains prefix PASS separately but reports overall FAIL. No latency, audible output, duplex or lifecycle qualification is claimed; PR #75 remains Draft/HOLD. |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
@@ -45,16 +45,24 @@ not qualify the merged synth/FX population or any other firmware image.
   app `efcd2297…`: trial A failed with one matching 480-frame WASAPI/sequence gap,
   B was exploratory clean, and C was a scoped five-minute pass. Its policy and raw
   captures are in a [hash-verified baseline bundle](https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-821270ba1d4935ba91ae/utl01-pre-fix-native-wasapi-baseline-20261205.zip).
-  On the later then-running but unidentified image, native event-driven WASAPI plus
+  On the later then-running but unidentified pre-V5 image, native event-driven WASAPI plus
   the UTL sequence oracle passed capture-only continuity for one 10 s and one 300 s
   trial; all three 10 s PortAudio blocking trials failed sequence continuity despite
-  zero reported input overflow. Native packet-QPC telemetry also contains many
-  interarrival observations above 10 ms and unavailable (`-1`) p95/p99 fields, while
-  the recorder's separate service-time deadline counter is zero. These observations
-  are not a qualified timing profile or firmware attribution. The installed image
-  hash and per-run audio/HID ContainerId join are unknown; V5, playback, duplex,
-  lifecycle/recovery, latency and owner acceptance remain open. See the [dated
-  UTL-01 result](UTL-01-SEQUENCE-SIGNAL.md#physical-host-path-comparison--2026-12-05)
+  zero reported input overflow. These were exploratory captures on an unidentified
+  pre-V5 image. Successive packet first-frame `GetBuffer` QPC timestamp deltas exceed
+  10 ms in many observations, but are not event-wake intervals. The p95/p99 ranks fall
+  in the `>10,000 μs` histogram overflow bucket. The separate packet-service-duration
+  counter is zero but excludes event-wait/wake latency. These observations neither
+  establish missed audio nor late host service; timing remains unqualified and they
+  do not attribute the PortAudio failures to firmware. Later, the hosted V5 app-only
+  write/readback was reported PASS and Sharpie completed capture-only 10 s and 300 s
+  WASAPI runs with separate UTL sequence PASS results; those runs have no per-run
+  audio/HID ContainerId join. Subsequent blocking-duplex trials verified the join
+  but failed sequence integrity, so full-duplex remains NOT-QUALIFIED. The split
+  client had no per-run join and remains exploratory. Lifecycle/recovery, latency
+  and owner acceptance remain open. For the later hosted V5 app-only readback and
+  physical trials, see the [dated
+  UTL-01 result](UTL-01-SEQUENCE-SIGNAL.md#post-reset-hosted-v5-capture--2026-12-05)
   for scope, counts and evidence links.
 
 These records are complementary, not independent proof of the same firmware or
@@ -119,3 +127,7 @@ Do not silently change historical claim values, suppress failures or collapse di
 - Can the initial 4.416 Mbaud SDR result support four continuous audio channels? EMP-SDR-001: finite source-matched recovery with conditional BER; continuous playout not demonstrated.
 
 Future prompts should target missing evidence with reproducible experiments and real implementations, then update this corpus with results rather than merely expand the prose.
+
+## UTL-01 publication checkpoint — 2026-12-05
+
+The [checkpoint](../UTL01-CHECKPOINT-20261205.md) consolidates the installed image, source changes, physical failures and scoped passes, capture recovery and restart instructions. Three post-reset trials passed their 482,400-frame target prefixes but all failed strict full-source acceptance. Causal attribution and reliability remain open. The archive retains 41 WAV files losslessly outside Git, with a committed hash manifest and verifier. New clean-checkout tests use a hash-pinned offline fixture; hosted builds now exercise both queue profiles separately from the conservative baseline.

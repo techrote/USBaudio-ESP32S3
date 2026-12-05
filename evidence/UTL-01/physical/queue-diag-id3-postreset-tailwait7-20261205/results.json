@@ -1,0 +1,210 @@
+{
+  "schema": "utl01-id3-post-reset-replay-results-2",
+  "physical_date": "2026-12-05",
+  "trial_count": 3,
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "readback_scope": "prior app-only readback; no intervening firmware write; no immediate pre-trial flash readback"
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "target_prefix_frames": 482400,
+    "guard_tail_frames": 4800
+  },
+  "campaign_verdicts": {
+    "native_renderer_pass_count": 3,
+    "target_prefix_pass_count": 3,
+    "full_source_pass_count": 0,
+    "overall": "FAIL; no full-source trial passed"
+  },
+  "trials": [
+    {
+      "trial_index": 1,
+      "receipt": "sharpie-postreset-tailwait7.public.receipt.json",
+      "renderer_verdict": "PASS",
+      "host_frames_submitted": 487200,
+      "host_pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+      "pnp_binding_verified": true,
+      "negotiated_period_hns": 100000,
+      "buffer_frames": 480,
+      "required_drain_events": 2,
+      "requested_tail_wait_ms": 7,
+      "tail_wait_event_count": 0,
+      "tail_wait_elapsed_ms": 5.575,
+      "event_interarrival_us": {
+        "observations": 1015,
+        "p50": 9996,
+        "p95": 10056,
+        "p99": 10153,
+        "maximum": 12425
+      },
+      "render_service_us": {
+        "observations": 1014,
+        "p50": 41,
+        "p95": 56,
+        "p99": 80,
+        "maximum": 389
+      },
+      "generation": 52,
+      "generation_bracket": "STABLE",
+      "target_prefix_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "callback_indexed_frames": 487140,
+      "source_shortfall_frames": 60,
+      "first_sequence": 0,
+      "last_sequence": 487139,
+      "invalid_codeword_frames": 0,
+      "sequence_mismatch_frames": 0,
+      "missing_frames": 0,
+      "duplicated_frames": 0,
+      "reordered_frames": 0,
+      "callback_budget_overruns": 0,
+      "first_discontinuity_expected": 0,
+      "first_discontinuity_received": 0,
+      "queue_depth_after_stop": 0,
+      "queue_high_water_packets": 5,
+      "queue_faults_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "sampled_fifo_overflow_observations": 0
+      },
+      "enqueued_dequeued_packet_counts_equal": true,
+      "enqueued_dequeued_byte_counts_equal": true
+    },
+    {
+      "trial_index": 2,
+      "receipt": "sharpie-postreset-tailwait7-repeat02.public.receipt.json",
+      "renderer_verdict": "PASS",
+      "host_frames_submitted": 487200,
+      "host_pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+      "pnp_binding_verified": true,
+      "negotiated_period_hns": 100000,
+      "buffer_frames": 480,
+      "required_drain_events": 2,
+      "requested_tail_wait_ms": 7,
+      "tail_wait_event_count": 0,
+      "tail_wait_elapsed_ms": 9.96,
+      "event_interarrival_us": {
+        "observations": 1015,
+        "p50": 9994,
+        "p95": 10064,
+        "p99": 10185,
+        "maximum": 12089
+      },
+      "render_service_us": {
+        "observations": 1014,
+        "p50": 41,
+        "p95": 60,
+        "p99": 107,
+        "maximum": 708
+      },
+      "generation": 56,
+      "generation_bracket": "STABLE",
+      "target_prefix_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "callback_indexed_frames": 487335,
+      "source_shortfall_frames": 0,
+      "first_sequence": 0,
+      "last_sequence": 487199,
+      "invalid_codeword_frames": 0,
+      "sequence_mismatch_frames": 135,
+      "missing_frames": 0,
+      "duplicated_frames": 0,
+      "reordered_frames": 135,
+      "callback_budget_overruns": 0,
+      "first_discontinuity_expected": 487200,
+      "first_discontinuity_received": 486240,
+      "queue_depth_after_stop": 0,
+      "queue_high_water_packets": 5,
+      "queue_faults_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "sampled_fifo_overflow_observations": 0
+      },
+      "enqueued_dequeued_packet_counts_equal": true,
+      "enqueued_dequeued_byte_counts_equal": true
+    },
+    {
+      "trial_index": 3,
+      "receipt": "sharpie-postreset-tailwait7-repeat03.public.receipt.json",
+      "renderer_verdict": "PASS",
+      "host_frames_submitted": 487200,
+      "host_pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+      "pnp_binding_verified": true,
+      "negotiated_period_hns": 100000,
+      "buffer_frames": 480,
+      "required_drain_events": 2,
+      "requested_tail_wait_ms": 7,
+      "tail_wait_event_count": 1,
+      "tail_wait_elapsed_ms": 9.937,
+      "event_interarrival_us": {
+        "observations": 1016,
+        "p50": 9995,
+        "p95": 10052,
+        "p99": 10189,
+        "maximum": 13679
+      },
+      "render_service_us": {
+        "observations": 1014,
+        "p50": 42,
+        "p95": 63,
+        "p99": 95,
+        "maximum": 2154
+      },
+      "generation": 60,
+      "generation_bracket": "STABLE",
+      "target_prefix_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "callback_indexed_frames": 487335,
+      "source_shortfall_frames": 0,
+      "first_sequence": 0,
+      "last_sequence": 487199,
+      "invalid_codeword_frames": 0,
+      "sequence_mismatch_frames": 135,
+      "missing_frames": 0,
+      "duplicated_frames": 0,
+      "reordered_frames": 135,
+      "callback_budget_overruns": 0,
+      "first_discontinuity_expected": 487200,
+      "first_discontinuity_received": 486240,
+      "queue_depth_after_stop": 0,
+      "queue_high_water_packets": 5,
+      "queue_faults_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "sampled_fifo_overflow_observations": 0
+      },
+      "enqueued_dequeued_packet_counts_equal": true,
+      "enqueued_dequeued_byte_counts_equal": true
+    }
+  ],
+  "interpretation": [
+    "All three exact host submissions passed and every direct Report 2 / ID 3 / Report 2 generation bracket was stable.",
+    "All three 482400-frame target prefixes passed. None of the full 487200-frame trials passed.",
+    "Trial 1 had no sequence errors but stopped 60 indexed frames short. Trials 2 and 3 recorded 135 post-target reorders each; their first discontinuity was expected 487200 / received 486240.",
+    "The optional 7 ms wait was not repeatable as a fixed-duration probe: observed outcomes were 5.575 ms/no event, 9.960 ms/no event, and 9.937 ms/one event. Do not treat this parameter as a flush rule.",
+    "Queue returned to zero, enqueue/dequeue counts balanced and sampled queue/FIFO fault counters remained zero. These are firmware callback/queue observations, not USB wire proof.",
+    "The earlier expected 960 / received 0 report is the firmware first valid sequence mismatch after synchronization; positions of the separate 960 invalid codeword frames are not retained. It does not prove an exact sequence reset or replay.",
+    "The queue figure 960 is bytes (240 stereo PCM16 frames); the 960 invalid-codeword value is frames. Keep the units distinct.",
+    "A source review recommends a bounded, on-demand first-64 receive/callback trace. No diagnostic firmware patch or flash was performed."
+  ],
+  "limitations": [
+    "Three trials only; not sustained/endurance qualification.",
+    "The app hash derives from an earlier app-only readback; no immediate pre-trial flash readback occurred.",
+    "No USB bus analyzer, electrical measurement or host capture was used; exact on-wire delivery and sample presentation timing remain unproven."
+  ],
+  "protocol": "protocol.json",
+  "repeat_protocols": [
+    "repeat-02-protocol.json",
+    "repeat-03-protocol.json"
+  ],
+  "startup_anomaly_review": "startup-anomaly-source-review.json",
+  "pr_disposition": "Draft/HOLD"
+}

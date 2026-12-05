@@ -1,0 +1,31 @@
+{
+  "schema": "utl01-trial-verdict-correction-1",
+  "original_receipt": "sharpie-native-wasapi-id3-guard.public.receipt.json",
+  "original_receipt_modified": false,
+  "finding": "The first ID 3 physical receipt labeled the overall trial PASS because the wrapper promoted the passing target-prefix outcome, even though its full-stream callback result was FAIL.",
+  "corrected_disposition": {
+    "overall": "FAIL",
+    "host_renderer": "PASS",
+    "target_prefix": "PASS",
+    "full_stream": "FAIL",
+    "source_frames_submitted_by_host": 482400,
+    "target_frames": 480000,
+    "firmware_indexed_frames": 482210,
+    "missing_trailing_sequence_frames": 190
+  },
+  "diagnostics": {
+    "report_id_3": "AVAILABLE",
+    "queued_packets_after_stream": 0,
+    "queue_high_water_packets": 5,
+    "queue_full_events": 0,
+    "stale_packets": 0,
+    "invalid_packets": 0,
+    "fifo_overflow_observations": 0,
+    "fifo_high_water_bytes": 960,
+    "fifo_capacity_bytes": 2156,
+    "enqueued_bytes_equal_dequeued_bytes": true,
+    "interpretation": "No firmware queue backlog, queue-full/stale/invalid observation, or sampled FIFO-overflow observation explains this callback tail shortfall. Callback and FIFO counters still do not prove USB wire delivery."
+  },
+  "cause": "The full-source failure is preserved. Its physical layer is not established; host stop/drain timing and USB/UAC delivery remain candidates.",
+  "correction": "The native WASAPI evaluator now uses the full-source disposition for the overall trial and retains target-prefix PASS separately. An offline regression test prevents a target-prefix PASS from promoting a full-stream FAIL to overall PASS."
+}

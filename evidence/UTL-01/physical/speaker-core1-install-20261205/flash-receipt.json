@@ -1,0 +1,40 @@
+{
+  "schema": "utl01-app-only-install-receipt-1",
+  "created_utc": "2026-12-05T09:47:00Z",
+  "target": "owner-marked Sharpie UTL-01 device; ROM identity was mapped by the disappeared UTL endpoints and matching identifier (raw hardware ID omitted)",
+  "firmware_profile": "speaker-core1-priority5",
+  "application": {
+    "file": "../../target-speaker-core1/utl01_sequence.bin",
+    "bytes": 226976,
+    "sha256": "8166743c460e00d921c472231e00de54bf3e6439d8dace0bf2a2dfa702533003"
+  },
+  "package_checksum_preflight": {
+    "verdict": "PASS",
+    "files": 11
+  },
+  "rom_identification": {
+    "chip": "ESP32-S3 revision 0.2",
+    "usb_mode": "USB-Serial/JTAG",
+    "flash": "4 MiB XMC",
+    "embedded_psram": "2 MiB AP_3v3",
+    "utl_identity_match": "PASS",
+    "raw_mac_and_com_port": "omitted"
+  },
+  "tool": {
+    "name": "esptool.py",
+    "version": "4.14.0"
+  },
+  "write": {
+    "verdict": "PASS",
+    "scope": "application image only",
+    "offset": "0x10000",
+    "write_flash_verify": "PASS",
+    "explicit_readback_bytes": 226976,
+    "explicit_readback_sha256": "8166743c460e00d921c472231e00de54bf3e6439d8dace0bf2a2dfa702533003"
+  },
+  "bootloader_written": false,
+  "partition_table_written": false,
+  "efuses_written": false,
+  "state_at_receipt": "still in ROM download mode; owner reset pending",
+  "source_reproducibility": "The exact app binary is identified by SHA-256. The archived source manifest currently has a dirty-source mismatch against clean HEAD; see core1 provenance audit before claiming a clean source rebuild."
+}

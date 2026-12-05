@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "compiler": "C:\\Program Files\\LLVM\\bin\\clang++.exe",
+  "c_compiler": null,
+  "compiler_version": [
+    "clang version 23.1.4 (https://github.com/llvm/llvm-project 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)",
+    "Target: x86_64-pc-windows-msvc"
+  ],
+  "flags": [
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror"
+  ],
+  "compile_exit_code": 0,
+  "compile_stdout": "",
+  "compile_stderr": "",
+  "tinyusb_fifo": {
+    "verdict": "NOT-RUN",
+    "source_sha256": null,
+    "source_compile_exit_code": null,
+    "source_compile_stdout": "",
+    "source_compile_stderr": ""
+  },
+  "run_exit_code": 0,
+  "run_stdout": "UTL-01 sequence codec/tracker checks PASS\n",
+  "run_stderr": ""
+}

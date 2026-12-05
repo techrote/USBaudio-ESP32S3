@@ -1,0 +1,120 @@
+{
+  "schema": "utl01-target-playback-queue-diag-build-receipt-2",
+  "verdict": "BUILD-PASS",
+  "source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a",
+  "idf_revision": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "target": "esp32s3",
+  "profile": {
+    "name": "speaker-playback-queue-diag",
+    "base_profile": "speaker-playback-queue",
+    "uac": "2.0",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "queue_slots": 11,
+    "queue_packet_bytes": 196
+  },
+  "dependencies": {
+    "espressif/usb_device_uac": "1.3.2",
+    "espressif/tinyusb": "0.19.0~3"
+  },
+  "toolchain": {
+    "c_compiler": {
+      "executable": "xtensa-esp32s3-elf-gcc.EXE",
+      "version": "xtensa-esp-elf-gcc.EXE (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+      "sha256": "ac8d55c45dbcaefe082299357245d7f12786c61a4e3c06a8e21f31d6890fb29e"
+    },
+    "cxx_compiler": {
+      "executable": "xtensa-esp32s3-elf-g++.EXE",
+      "version": "xtensa-esp-elf-g++.EXE (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+      "sha256": "ac8d55c45dbcaefe082299357245d7f12786c61a4e3c06a8e21f31d6890fb29e"
+    },
+    "cmake": {
+      "executable": "cmake.EXE",
+      "version": "cmake version 3.30.2",
+      "sha256": "52e92ee42d17fa73998efb7cc9abcbb183f76ab8274dd3f0948c22181e6215e5"
+    },
+    "ninja": {
+      "executable": "ninja.exe",
+      "version": "1.12.1",
+      "sha256": "68865c3276d449d746cea5065fdec2baf755d7813e161ab04205b0907b2629b8"
+    },
+    "python": {
+      "executable": "python.exe",
+      "version": "Python 3.13.16",
+      "sha256": "21bba195c88bcc007c8fd8e99603e9c0d82be1e08cff2f23bd5b2264f3148289"
+    }
+  },
+  "diagnostics": {
+    "hid_input_report_id_2": "byte-for-byte unchanged descriptor and serializer; periodic interrupt only",
+    "hid_feature_report_id_3": {
+      "payload_bytes": 63,
+      "retrieval": "on-demand HID control GET_REPORT; no periodic interrupt traffic",
+      "fields": [
+        "queue_depth_high_water_full_stale_invalid",
+        "TinyUSB_OUT_FIFO_overflow_observations_high_water_capacity",
+        "enqueue_dequeue_packet_and_byte_totals",
+        "playback_callback_count_total_bytes_and_last_callback_byte_length",
+        "first_callback_sequence_discontinuity_expected_received_callback_and_frame_offset"
+      ]
+    },
+    "qualification_policy": "diagnostic fields never alter the existing playback FAIL criteria; missing report is NOT-AVAILABLE/INCONCLUSIVE",
+    "generation_association": "report ID 3 omits a duplicate generation word; associate per-generation callback counters with the final report ID 2 snapshot_generation, which identifies the latest callback snapshot, and record current_generation separately"
+  },
+  "component_overlays": {
+    "usb_device_uac_lifecycle": {
+      "patcher_sha256": "8e784244fcb7c3ff598467d108371eedb48e25bfa56b681aabbab31666fe3fcc",
+      "pending_helper_sha256": "cc72ac5aca4670fc8292107ad118fd7a9e929b8e58aeaa64f576eb20e1c6ec89",
+      "scope": "same pinned lifecycle behavior as the base queue image"
+    },
+    "usb_device_uac_playback_queue": {
+      "patcher_sha256": "03c02ca6d65e3147fbdfe127cee310d3bd932ac6b5ccce9be599785b9e4c625f",
+      "base_queue_source_sha256": "6363346bb31077a10151d83573f819297951e82d61920741a15de575a6a3b898",
+      "base_queue_header_sha256": "b82c19ee7992d3c96688823d35269cdd8f2d405b0cf9133961be72953d9caa16",
+      "queue_helper_sha256": "e9e6a592000df5a5f2083c3097431f3662774ab9bf43cb1c3b2a7b66fb4b4575",
+      "scope": "same independently reviewed bounded queue implementation as the base queue image"
+    },
+    "usb_device_uac_queue_diagnostics": {
+      "patcher_sha256": "78b359047042a850184458dfb41c7edda2d6d3f8bfee514e743bda2fd56f454f",
+      "patched_source_sha256": "8c80c6b6630bbd4f173f39fe08a1f0dbc1c3a6cef51803a4549c9168cc19a14e",
+      "patched_header_sha256": "2faa57b4cf933918e116467b61438e732a73c4150f7a90c89cf6b4460b315ae4",
+      "helper_sha256": "c5b7faf8d14c205ed0599dc80c025b6b6eaee3559a873689b9fad7e08327e286",
+      "base_queue_profile_preserved_as_parent": true,
+      "scope": "FIFO overflow is a flag observation sampled at the audio RX callback; queue packet totals count ring chunks, not USB bus transactions; no field proves on-wire delivery"
+    }
+  },
+  "artifacts": {
+    "application": {
+      "file": "utl01_sequence.bin",
+      "bytes": 229824,
+      "sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916"
+    },
+    "bootloader": {
+      "file": "bootloader.bin",
+      "bytes": 20464,
+      "sha256": "bab223470e69b26c6314f4e05221e4701e6f387f320fe5ad4707923abe981ffa"
+    },
+    "partition_table": {
+      "file": "partition-table.bin",
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "file": "sdkconfig",
+      "bytes": 77811,
+      "sha256": "b1b4d2d822c35cc14ee7c9da688ed74d7618c85f558e7f1162020ea99ac9ca93"
+    },
+    "dependencies_lock": {
+      "file": "dependencies.lock",
+      "bytes": 1630,
+      "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f"
+    },
+    "descriptor_audit": {
+      "file": "compiled-descriptors.json",
+      "bytes": 5704,
+      "sha256": "d0e8cbfa4c6fb60c21d191ef55592ccecbcea6dd7a76426d4a29b13a538c5bad"
+    }
+  },
+  "physical_qualification": "NOT-RUN",
+  "warning": "This build receipt does not establish physical enumeration, Feature GET_REPORT support, or playback/FIFO behavior."
+}

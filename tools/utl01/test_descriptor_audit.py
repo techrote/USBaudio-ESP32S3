@@ -20,12 +20,13 @@ class CompiledDescriptorAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, ".+"):
             inspect_configuration(bytes(raw))
 
-    def hid_fixture(self):
+    def hid_fixture(self, report_descriptor_length=23):
         raw = bytearray(self.baseline)
-        hid = bytes.fromhex(
-            "090403000103000007"  # interface 3, HID class, one endpoint
-            "092111010001221700"  # HID 1.11, 23-byte report descriptor
-            "0705830340000a"      # interrupt IN 0x83, 64 bytes, 10 ms
+        hid = (
+            bytes.fromhex("090403000103000007")  # interface 3, HID class, one endpoint
+            + bytes.fromhex("09211101000122")
+            + report_descriptor_length.to_bytes(2, "little")
+            + bytes.fromhex("0705830340000a")  # interrupt IN 0x83, 64 bytes, 10 ms
         )
         raw[2:4] = (len(raw) + len(hid)).to_bytes(2, "little")
         raw[4] = 4
@@ -66,6 +67,12 @@ class CompiledDescriptorAuditTests(unittest.TestCase):
             {(0x01, 196), (0x81, 4), (0x82, 196)},
         )
 
+    def test_composite_uac2_queue_diagnostics_feature_profile_is_admitted(self):
+        result = inspect_configuration(self.hid_fixture(report_descriptor_length=38))
+        self.assertEqual(result["hid"]["report_id"], 2)
+        self.assertEqual(result["hid"]["feature_report_id"], 3)
+        self.assertEqual(result["hid"]["feature_payload_bytes"], 63)
+
     def test_rejects_wrong_hid_interface_class(self):
         self.expect_invalid_hid_mutation(
             bytes.fromhex("090403000103000007"),
@@ -104,6 +111,15 @@ class CompiledDescriptorAuditTests(unittest.TestCase):
             report[offset : offset + len(old)] = new
             with self.assertRaisesRegex(ValueError, "HID report"):
                 validate_hid_report(bytes(report))
+
+    def test_id3_feature_is_appended_without_changing_id2_input_descriptor(self):
+        base = bytes.fromhex("0600ff0901a10185020911150026ff007508953f8102c0")
+        diagnostic = bytes.fromhex(
+            "0600ff0901a10185020911150026ff007508953f8102"
+            "85030912150026ff007508953fb102c0"
+        )
+        validate_hid_report(diagnostic)
+        self.assertEqual(diagnostic[: len(base) - 1], base[:-1])
 
     def test_rejects_missing_hid_descriptor(self):
         raw = bytearray(self.hid_fixture())

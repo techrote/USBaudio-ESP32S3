@@ -1,0 +1,42 @@
+{
+  "schema": "utl01-id3-post-reset-replay-protocol-1",
+  "test": "trial 2: repeat the exact deterministic playback with two required drain wakes plus one bounded 7 ms no-submit event wait; no intervening firmware write",
+  "declared_before_execution": true,
+  "question": "After Sharpie reset, does a clean playback start without stale state, and does the previously observed early-start variation or post-target tail reorder recur under the same source, endpoint, firmware profile, and host settings?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "readback_scope": "prior app-only readback; no intervening firmware write; no immediate pre-trial flash readback",
+    "installation_during_trial": false
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "target_prefix_frames": 482400,
+    "guard_tail_frames": 4800
+  },
+  "host": {
+    "mode": "Windows WASAPI exclusive event-driven playback",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "requested_period_hns": 100000,
+    "required_drain_events": 2,
+    "optional_tail_wait_ms": 7,
+    "extra_pcm_submitted_during_wait": false,
+    "output_endpoint_index": 17,
+    "endpoint_binding": "preflight PnP ContainerId match to Sharpie HID diagnostic interface; exact private identifiers omitted",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "renderer": "PASS only with exact full source frame/hash submission, both required drain wakes, valid event accounting, and consistent QPC event/stream timestamps",
+    "target_prefix": "PASS only if the ordered control Report 2 / Feature Report 3 / Report 2 bracket is stable for the stopped generation and no unexplained target-region integrity error exists",
+    "full_source": "PASS only with zero unexplained errors across all 487200 source frames; a target-prefix PASS does not promote the full-source trial",
+    "limitations": "WASAPI event wakes and firmware counters are host/callback observations, not USB wire-transfer or precise sample-presentation proof"
+  },
+  "physical_status": "EXECUTED: renderer PASS (487200 exact frames/hash); stable generation bracket; target-prefix PASS; full-source FAIL; tail event 0 after 9.96 ms; callback-indexed 487335 frames with 135 post-target reorder frames",
+  "trial_index": 2
+}

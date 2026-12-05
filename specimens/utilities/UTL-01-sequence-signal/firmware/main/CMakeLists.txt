@@ -26,3 +26,7 @@ target_include_directories(${UAC_COMPONENT_LIB} BEFORE PRIVATE
 
 target_compile_features(${COMPONENT_LIB} PRIVATE cxx_std_17)
 target_compile_options(${COMPONENT_LIB} PRIVATE -ffp-contract=off)
+
+if(CONFIG_UTL01_QUEUE_DIAGNOSTICS)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE CONFIG_UTL01_QUEUE_DIAGNOSTICS=1)
+endif()

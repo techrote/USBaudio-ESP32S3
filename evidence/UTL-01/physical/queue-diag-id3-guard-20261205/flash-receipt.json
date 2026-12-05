@@ -1,0 +1,40 @@
+{
+  "schema": "utl01-app-install-receipt-1",
+  "board_label": "Sharpie (pink-marked)",
+  "mapping": "UTL audio endpoints disappeared when Sharpie entered ROM; COM23 appeared; COM16 and COM27 remained present and were not accessed",
+  "source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a",
+  "profile": "speaker-playback-queue-diag",
+  "chip": {
+    "type": "ESP32-S3",
+    "revision": "0.2",
+    "flash": "4 MiB XMC",
+    "embedded_psram": "2 MiB"
+  },
+  "read_only_security_state": {
+    "secure_boot": false,
+    "flash_encryption": false,
+    "spi_boot_crypt_count": "0x0"
+  },
+  "operation": {
+    "port": "COM23",
+    "kind": "application-only",
+    "offset": "0x10000",
+    "bootloader_written": false,
+    "partition_table_written": false,
+    "efuses_written": false,
+    "started_utc": "2026-12-05T11:47:34.263444+00:00",
+    "finished_utc": "2026-12-05T11:47:45.9611984+00:00"
+  },
+  "artifact": {
+    "file": "../../target-speaker-playback-queue-diag/utl01_sequence.bin",
+    "bytes": 229824,
+    "sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916"
+  },
+  "readback": {
+    "file": "installed-app-readback.bin",
+    "bytes": 229824,
+    "sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "matches_artifact": true
+  },
+  "next": "Windows restored the UAC endpoints; Feature report ID 3 is AVAILABLE. Three baseline and two extended-tail playback trials are captured in campaign-summary.json. Strict full-stream disposition is FAIL; target prefixes pass."
+}

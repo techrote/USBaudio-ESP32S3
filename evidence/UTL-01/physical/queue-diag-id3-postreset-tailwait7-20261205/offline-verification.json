@@ -1,0 +1,65 @@
+{
+  "schema": "utl01-postreset-continuity-verification-1",
+  "date": "2026-12-05",
+  "source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a",
+  "working_tree": "dirty; no commit or push in this continuation",
+  "offline_checks": [
+    {
+      "command": "python -m unittest discover -s tests -q",
+      "working_directory": "specimens/utilities/UTL-01-sequence-signal",
+      "verdict": "PASS",
+      "tests": 111,
+      "duration_seconds": 15.894,
+      "scope": "full Windows-host Python test suite; test output retained in local temporary log, aggregate status recorded here"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_native_wasapi_playback.py -v",
+      "verdict": "PASS",
+      "tests": 31,
+      "scope": "native WASAPI playback wrapper, strict verdict and HID bracket tests"
+    },
+    {
+      "command": "dotnet run --project host/native_wasapi_renderer/NativeWasapiRenderer.csproj -- --self-test",
+      "verdict": "PASS",
+      "assertions": 43,
+      "audio_stream_opened": false,
+      "device_enumerated": false
+    },
+    {
+      "command": "git diff --check",
+      "verdict": "PASS",
+      "note": "Git emitted only LF-to-CRLF normalization warnings for dirty firmware/test sources; no whitespace errors."
+    },
+    {
+      "command": "JSON parse and local-link existence checks for the post-reset evidence",
+      "verdict": "PASS"
+    }
+  ],
+  "exploratory_wait_sanity": {
+    "operation": "Windows PowerShell AutoResetEvent.WaitOne(7) with an unsignaled event, 10 observations",
+    "signaled_count": 0,
+    "elapsed_ms": [
+      32.37,
+      20.73,
+      17.31,
+      12.31,
+      13.33,
+      15.74,
+      15.03,
+      14.68,
+      16.41,
+      15.14
+    ],
+    "scope": "Shell-runtime observation; runtime version was not recorded and it is not the .NET 10 WASAPI renderer. It demonstrates wait overshoot in this shell only and does not explain the 5.575 ms native-renderer measurement."
+  },
+  "physical_checks": {
+    "native_renderer": "PASS 3/3 exact source/hash submissions",
+    "target_prefix": "PASS 3/3 at 482400 frames",
+    "full_source": "PASS 0/3; all three fail strict full-source acceptance",
+    "pnp_endpoint_binding": "One stereo playback and one stereo capture endpoint matched Sharpie diagnostic HID ContainerId at final read-only status check.",
+    "final_playback_active": false,
+    "final_queue_depth_packets": 0
+  },
+  "firmware_activity": "The owner reset Sharpie before these post-reset trials. No firmware build or flash, bootloader/partition/eFuse write, or reset by the agent occurred during this continuation. Blankie and COM16/COM27 were untouched.",
+  "final_disposition": "Playback transport remains unqualified; PR #75 remains Draft/HOLD. This short campaign is closed at the owner request to pause testing before the computer reboot."
+}

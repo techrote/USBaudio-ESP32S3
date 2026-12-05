@@ -1,0 +1,80 @@
+{
+  "schema": "utl01-native-wasapi-stop-tail-campaign-1",
+  "created_utc": "2026-12-05",
+  "board_alias": "Sharpie",
+  "firmware_profile": "speaker-playback-queue",
+  "firmware_application_sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da",
+  "audio_hid_container_binding_verified": true,
+  "format": "48 kHz stereo PCM16",
+  "protocol": "protocol.json",
+  "source_oracle": {
+    "file": "source-oracle.json",
+    "verdict": "PASS",
+    "frames": 482400,
+    "pcm_sha256": "ac997016a1ae27c6b216cf5e46e213e8a0c636706a5296f086a0e1b5fcef8d22",
+    "first_sequence": 0,
+    "last_sequence": 482399,
+    "sequence_errors": 0
+  },
+  "native_renderer": {
+    "source_file_sha256": "3ae7315e6a1f8fd233e9f6c577ad43ed14ed603974e321c3614ec23a225e0ee4",
+    "assembly_sha256": "5603db33fcf76bcf30207a93b07c10932502da289b94e3c060d8ea690e463a82",
+    "offline_build": "PASS; zero warnings and zero errors",
+    "offline_self_test": "PASS; 19 assertions; no device enumeration or audio stream opened"
+  },
+  "runs": [
+    {
+      "receipt": "../native-wasapi-playback-queue-10s-20261205/sharpie-native-wasapi-queue-10s-trial2.public.receipt.json",
+      "source_frames": 480000,
+      "target_prefix_frames": 480000,
+      "host_submission": "PASS; 480000/480000 frames; buffer=480; 1001 events; zero event timeouts and empty events",
+      "host_event_interarrival_us": {"p50": 9996, "p95": 10041, "p99": 10151, "maximum": 13056},
+      "firmware_callback": "FAIL strict frame count; 479673 indexed frames, sequence 0..479672",
+      "firmware_sequence_errors": 0,
+      "missing_suffix_frames_at_stop": 327,
+      "renderer_assembly_sha256": "02f7b1ecef8547200683191e0ba0dbf418307122cd19f428540cfd7dedf64ab0"
+    },
+    {
+      "receipt": "sharpie-native-wasapi-guard.public.receipt.json",
+      "source_frames": 482400,
+      "target_prefix_frames": 480000,
+      "host_submission": "PASS; 482400/482400 frames; buffer=480; 1006 events; zero event timeouts",
+      "host_event_interarrival_us": {"p50": 9997, "p95": 10030, "p99": 10096, "maximum": 13294},
+      "firmware_target_prefix": "PASS",
+      "firmware_full_stream": "FAIL; 481868 indexed frames, 532 trailing guard frames absent at stop",
+      "firmware_sequence_errors": 0
+    },
+    {
+      "receipt": "sharpie-native-wasapi-guard-trial-02.public.receipt.json",
+      "source_frames": 482400,
+      "target_prefix_frames": 480000,
+      "host_submission": "PASS; 482400/482400 frames; buffer=480; 1006 events; zero event timeouts",
+      "host_event_interarrival_us": {"p50": 9996, "p95": 10032, "p99": 10086, "maximum": 13712},
+      "firmware_target_prefix": "PASS",
+      "firmware_full_stream": "FAIL; 482015 indexed frames, 385 trailing guard frames absent at stop",
+      "firmware_sequence_errors": 0
+    },
+    {
+      "receipt": "sharpie-native-wasapi-guard-trial-03.public.receipt.json",
+      "source_frames": 482400,
+      "target_prefix_frames": 480000,
+      "host_submission": "PASS; 482400/482400 frames; buffer=480; 1006 events; zero event timeouts",
+      "host_event_interarrival_us": {"p50": 9997, "p95": 10030, "p99": 10064, "maximum": 12920},
+      "firmware_target_prefix": "PASS",
+      "firmware_full_stream": "FAIL; 482015 indexed frames, 385 trailing guard frames absent at stop",
+      "firmware_sequence_errors": 0
+    }
+  ],
+  "interpretation": [
+    "The native WASAPI renderer submits the full host frame count on all four corrected physical runs and reports no event timeout or empty event.",
+    "For the three valid-sequence guard trials, the first 480000 target frames were observed in order with zero callback sequence, alignment, or deadline errors.",
+    "Every run ended with fewer callback frames than host-submitted frames. The shortfall is confined to the trailing boundary; no internal missing, duplicated, reordered, invalid, or mismatched frames were reported.",
+    "This repeatable tail-only loss is consistent with queued playback data being discarded when the USB playback interface stops, but that mechanism is not yet confirmed. The pending queue/FIFO telemetry profile is intended to distinguish queue backlog, stale-packet discard, and TinyUSB OUT FIFO loss.",
+    "The HID report proves application callback accounting, not USB OUT wire delivery. No roundtrip latency or audible output was measured."
+  ],
+  "device_state_after_campaign": {
+    "Sharpie": "queue profile running; UTL-01 playback, capture and HID endpoints present; playback inactive",
+    "Blankie": "untouched",
+    "COM16_and_COM27": "not used"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "utl01-queue-diag-id3-guard-protocol-1",
+  "test": "exclusive native WASAPI playback with queue/FIFO Feature report ID 3",
+  "declared_before_physical_execution": true,
+  "purpose": "Collect independent firmware queue, TinyUSB OUT-FIFO and playback-callback observations during the deterministic stop-guard test that previously ended 327 to 532 frames short.",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "application_bytes": 229824,
+    "install_offset": "0x10000",
+    "write_scope": "application only"
+  },
+  "format": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "transport": "UAC2 full-speed playback"
+  },
+  "source": {
+    "file": "sharpie-id3-guard-source.wav",
+    "wave_sha256": "cb1a507cad7ccdb848c887e7a39e1893b7cfde3dd9476ea41b2e9bd57949b4b0",
+    "pcm_sha256": "ac997016a1ae27c6b216cf5e46e213e8a0c636706a5296f086a0e1b5fcef8d22",
+    "source_frames": 482400,
+    "first_sequence": 0,
+    "last_sequence": 482399,
+    "prefix_target_frames": 480000,
+    "valid_guard_frames": 2400,
+    "preflight_oracle": "PASS",
+    "historical_identity_limit": "The prior stop-guard receipts did not record the source WAV or PCM hash. The current source matches the declared sequence, frame count, format, peak and RMS; byte-for-byte identity with the historical non-retained WAV is not independently proven."
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "requested_period_hns": 100000,
+    "endpoint_selection": "explicit Windows playback endpoint bound to the selected HID diagnostic interface by PnP ContainerId",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "telemetry": {
+    "report_2": "take a fresh pre-stream snapshot and a final post-stream snapshot",
+    "report_3": "read the HID Feature report once after the final fresh Report 2 snapshot and before closing HID",
+    "scope": "Report 2/3 counters are firmware callback and queue observations, not USB bus capture or proof of on-wire delivery",
+    "diagnostic_failure_effect": "missing, unsupported or malformed ID 3 is INCONCLUSIVE diagnostics and does not change the audio playback verdict"
+  },
+  "acceptance": {
+    "host_full_source": "submit all 482400 frames; zero event timeouts or empty events; validate the full source receipt",
+    "firmware_target_prefix": "sequence begins at 0, at least 480000 indexed target frames, and zero errors in the target prefix",
+    "firmware_full_stream": "482400 indexed frames through sequence 482399 and zero unexplained sequence/callback errors",
+    "verdict_policy": "A passing target prefix with a short trailing guard is TARGET_PREFIX_PASS and FULL_STREAM_FAIL, never overall PASS.",
+    "continuity_limit": "Callback accounting cannot prove every USB OUT frame reached the device."
+  },
+  "physical_status": "APP-WRITE-READBACK-UAC-ENUMERATION-AND-REPORT3-PASS; 3-OF-3-TARGET-PREFIX-PASS; 3-OF-3-FULL-STREAM-FAIL",
+  "open_audit": "Earlier guard receipts retain event count and interval percentiles but not the exact sum of event intervals; those percentiles do not establish an exact aggregate duration. The current renderer records exact first/last event QPC and interval tick-sum/mean fields; compare them with the stream-boundary timestamps before making timing claims."
+}

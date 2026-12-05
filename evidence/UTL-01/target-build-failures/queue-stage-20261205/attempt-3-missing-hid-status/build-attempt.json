@@ -1,0 +1,8 @@
+{
+  "attempt": 3,
+  "status": "FAIL",
+  "failure": "staging omitted specimen-root hid_status.hpp",
+  "log_sha256": "7009321b8c134e19b31cd99d338610cafa7d4f95912b572dd801e499ed52200e",
+  "compiler_diagnostic": "firmware/main/main.cpp:13 fatal error: hid_status.hpp: No such file or directory",
+  "fix": "build-speaker-playback-queue.ps1 now stages hid_status.hpp alongside sequence.hpp"
+}
