@@ -26,12 +26,12 @@ The board is expected to already have an ESP-IDF bootloader and partition table.
 With the ESP-IDF Python environment active, the app-only command for the available esptool 4.x syntax is:
 
 ```powershell
-python -m esptool --chip esp32s3 --port COMxx --baud 460800 write_flash 0x10000 .\utl01_sequence.bin
-python -m esptool --chip esp32s3 --port COMxx read_flash 0x10000 226976 .\readback.bin
+python -m esptool --chip esp32s3 --port COMxx --baud 460800 --before no_reset --after no_reset write_flash --verify 0x10000 .\utl01_sequence.bin
+python -m esptool --chip esp32s3 --port COMxx --before no_reset --after no_reset read_flash 0x10000 226976 .\readback.bin
 Get-FileHash .\readback.bin -Algorithm SHA256
 ```
 
-The readback must be 226,976 bytes and hash to `15fa9b8d09dbb18837af58873e3f9880553cca364a8eb59960114940810368af` before resetting into the app. Keep the sole write address at `0x10000`; do not erase flash or write other offsets. The installed image hash must be recorded before any physical result is attributed to V5.
+`--before no_reset` avoids toggling the board out of the ROM session; `--after no_reset` leaves it there so the readback can be checked before the owner resets into the app. The readback must be 226,976 bytes and hash to `15fa9b8d09dbb18837af58873e3f9880553cca364a8eb59960114940810368af`. Keep the sole write address at `0x10000`; do not erase flash or write other offsets. The installed image hash must be recorded before any physical result is attributed to V5.
 
 ## Qualification boundary
 
