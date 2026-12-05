@@ -24,6 +24,9 @@ def main() -> int:
     header_text = (args.component_dir / "include/usb_device_uac.h").read_text(encoding="utf-8")
     app_source = Path(__file__).resolve().parents[2] / "specimens/utilities/UTL-01-sequence-signal/firmware/main/main.cpp"
     app_text = app_source.read_text(encoding="utf-8")
+    set_interface_start = source_text.index("bool tud_audio_set_itf_cb(")
+    set_interface_end = source_text.index("\nbool tud_audio_rx_done_isr(", set_interface_start)
+    set_interface_text = source_text[set_interface_start:set_interface_end]
     invariants = {
         "one_speaker_generation_increment": source_text.count("++s_uac_device->spk_generation;") == 1,
         "one_microphone_generation_increment": source_text.count("++s_uac_device->mic_generation;") == 1,
@@ -33,9 +36,9 @@ def main() -> int:
             "input_cb(write_buf, bytes_require, &bytes_read, generation, s_uac_device->user_cfg.cb_ctx)"
         ) == 1,
         "public_input_callback_carries_generation": "size_t *bytes_read, uint32_t stream_generation, void *cb_ctx" in header_text,
-        "component_mic_increment_precedes_app_callback": source_text.index("++s_uac_device->mic_generation;") < source_text.index(
+        "component_mic_increment_precedes_app_callback": set_interface_text.index("++s_uac_device->mic_generation;") < set_interface_text.index(
             "s_uac_device->user_cfg.set_interface_cb(itf, alt, s_uac_device->user_cfg.cb_ctx)"
-        ) < source_text.index("s_uac_device->mic_active = true;"),
+        ) < set_interface_text.index("s_uac_device->mic_active = true;"),
     }
     if not all(invariants.values()):
         raise SystemExit(f"lifecycle generation invariants failed: {invariants}")
