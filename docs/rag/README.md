@@ -19,7 +19,7 @@ status: convergence-draft-hold
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
-| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, optional HID playback-callback receipt, PnP ContainerId join, continuity oracle, PortAudio WASAPI recorder, exact evidence boundaries | Host implementation `76c8bbc9`; local Windows offline suite 68/68 and pinned PortAudio/ctypes smoke pass; exact-head CI 9/9 PASS; physical UAC/HID binding and streaming remain NOT-RUN; callback receipt is not on-wire proof |
+| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, optional HID playback-callback receipt, PnP ContainerId join, continuity oracle, PortAudio WASAPI recorder, exact evidence boundaries | Host implementation `76c8bbc9`; evidence snapshot `afca8cac`; exact-head UTL/RAG CI 8/8 PASS; evidence artifact and hashes in the specimen record; physical UAC/HID binding and streaming remain NOT-RUN; callback receipt is not on-wire proof |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
