@@ -1,0 +1,10 @@
+{
+  "schema": "utl01-descriptor-mutation-tests-1",
+  "verdict": "PASS",
+  "source_revision": "fc4b39439a6a5413d11671a8521dcc16ab0a1d31",
+  "tests_run": 8,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "stdout": "test_compiled_stereo_uac2_pcm16_fixture_passes (test_descriptor_audit.CompiledDescriptorAuditTests.test_compiled_stereo_uac2_pcm16_fixture_passes) ... ok\ntest_rejects_broken_audio_control_entity_graph (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_broken_audio_control_entity_graph) ... ok\ntest_rejects_data_endpoint_masquerading_as_feedback (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_data_endpoint_masquerading_as_feedback) ... ok\ntest_rejects_missing_feedback_endpoint_count (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_missing_feedback_endpoint_count) ... ok\ntest_rejects_non_pcm_format_mask_and_wrong_terminal_link (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_non_pcm_format_mask_and_wrong_terminal_link) ... ok\ntest_rejects_packed_24_bit_playback (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_packed_24_bit_playback) ... ok\ntest_rejects_uac1_interface_protocol (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_uac1_interface_protocol) ... ok\ntest_rejects_underreported_playback_packet_size (test_descriptor_audit.CompiledDescriptorAuditTests.test_rejects_underreported_playback_packet_size) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nOK\n"
+}

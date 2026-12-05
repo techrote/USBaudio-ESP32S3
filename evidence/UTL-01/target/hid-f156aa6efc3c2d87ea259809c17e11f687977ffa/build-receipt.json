@@ -1,0 +1,60 @@
+{
+  "schema": "utl01-target-build-receipt-1",
+  "verdict": "BUILD-PASS",
+  "source_revision": "f156aa6efc3c2d87ea259809c17e11f687977ffa",
+  "idf_revision": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "target": "esp32s3",
+  "profile": {
+    "uac": "2.0",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16"
+  },
+  "dependencies": {
+    "espressif/usb_device_uac": "1.3.2",
+    "espressif/tinyusb": "0.19.0~3"
+  },
+  "component_overlays": {
+    "usb_device_uac_stream_lifecycle_hook": {
+      "pinned_upstream_commit": "58c2f852125cb1606c2137fc9b697efc3ce1c3d0",
+      "patcher_sha256": "c1f6b9395f163976e0e686918718e9f27f6b6fcc271473bd2ba7245986474a17",
+      "patched_source_sha256": "50e0b4e251278916667ffb071b718ea7e020a6b7f51da3ca197106b833fd94f3",
+      "patched_public_header_sha256": "2a0d6322a3da8f9ea36dfef8a53a4972b9b652f28f858d3f180e77e6c49e90eb",
+      "scope": "each stream generation advances once per SET_INTERFACE change before activation; the microphone lease generation reaches the application, which rejects a stale callback before consuming a new reset; the component also discards stale output before FIFO publication"
+    }
+  },
+  "artifacts": {
+    "application": {
+      "file": "utl01_sequence.bin",
+      "bytes": 226560,
+      "sha256": "216f6bd4334f3de5024818750b012d9d4561f9823398c2569a614f4095890a1c"
+    },
+    "bootloader": {
+      "file": "bootloader.bin",
+      "bytes": 20464,
+      "sha256": "76e16688d04af8671c1e3db239e3408286a53667171fae0e9c81ecd44cc4bfc9"
+    },
+    "partition_table": {
+      "file": "partition-table.bin",
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "file": "sdkconfig",
+      "bytes": 75165,
+      "sha256": "8676edca14e84f927cad3299b1f04f01bb240a53afe2e210906cabbb274108b2"
+    },
+    "dependencies_lock": {
+      "file": "dependencies.lock",
+      "bytes": 1569,
+      "sha256": "09c8f322befcba986c41ee722a41600fc52ebca2f9848df3fdd87d74a010d0ae"
+    },
+    "descriptor_audit": {
+      "file": "compiled-descriptors.json",
+      "bytes": 5385,
+      "sha256": "72b24c30d4b13e67f49c04d088b6dd76f66f9e9d76e3f01a9bae00ac44e5f657"
+    }
+  },
+  "physical_qualification": "NOT-RUN",
+  "warning": "A target build and compiled descriptor audit do not establish physical enumeration or transport continuity."
+}

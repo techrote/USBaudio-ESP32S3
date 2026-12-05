@@ -1,0 +1,31 @@
+{
+  "schema": "utl01-windows-portaudio-enumeration-1",
+  "verdict": "ENDPOINT-PAIR-PRESENT",
+  "observed_at_utc": "2026-12-05T06:05:30Z",
+  "host_library": "python-sounddevice",
+  "host_library_version": "0.5.6",
+  "portaudio_version": "PortAudio V19.7.0-devel, revision unknown",
+  "selection": "owner-marked Sharpie UTL01 endpoints selected by live Windows WASAPI friendly-name prefix; unique suffix omitted",
+  "endpoints": [
+    {
+      "direction": "playback",
+      "host_api": "Windows WASAPI",
+      "channels": 2,
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_sample_rate_hz": 48000
+    },
+    {
+      "direction": "capture",
+      "host_api": "Windows WASAPI",
+      "channels": 2,
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_sample_rate_hz": 48000
+    }
+  ],
+  "audio_stream_opened": false,
+  "format_support_tested": false,
+  "installed_firmware_hash_read": false,
+  "physical_audio_qualification": "NOT-RUN"
+}

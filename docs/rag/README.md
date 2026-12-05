@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
-version: 0.2.0
-as_of: 2026-12-03
+version: 0.3.0
+as_of: 2026-12-05
 status: convergence-draft-hold
 ---
 
@@ -19,10 +19,11 @@ status: convergence-draft-hold
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
+| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, optional HID playback-callback receipt, PnP ContainerId join, continuity oracle, PortAudio and native WASAPI capture | Physical UAC2/HID enumeration and PCM16/48 kHz format admission observed; native WASAPI plus UTL oracle scoped capture-only continuity passed at 10 s and 300 s on an unidentified image; three PortAudio blocking trials failed the sequence oracle. Hosted V5 identity, per-run audio/HID PnP join, playback, duplex, lifecycle/recovery, timing qualification and latency remain unqualified; callback receipt is not on-wire proof. See dated result and limitations in the specimen record. |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
-## Current physical USB evidence boundary (2026-12-04)
+## Current physical USB evidence boundary (2026-12-05)
 
 The physical observations below are attached to the open candidate branches and do
 not qualify the merged synth/FX population or any other firmware image.
@@ -37,6 +38,24 @@ not qualify the merged synth/FX population or any other firmware image.
   position gaps and service deadline misses. The firmware image was not reread for
   that run and no source-index oracle was active, so continuous source-sample delivery
   remains unqualified.
+- [UTL-01, PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75): Windows
+  physically enumerated Sharpie's UTL-01 `303A:80FD` UAC2/HID composite endpoint, and
+  stereo PCM16/48 kHz format admission passed in shared and exclusive mode without a
+  stream. A separate earlier three-trial baseline used the readback-verified pre-fix
+  app `efcd2297…`: trial A failed with one matching 480-frame WASAPI/sequence gap,
+  B was exploratory clean, and C was a scoped five-minute pass. Its policy and raw
+  captures are in a [hash-verified baseline bundle](https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-821270ba1d4935ba91ae/utl01-pre-fix-native-wasapi-baseline-20261205.zip).
+  On the later then-running but unidentified image, native event-driven WASAPI plus
+  the UTL sequence oracle passed capture-only continuity for one 10 s and one 300 s
+  trial; all three 10 s PortAudio blocking trials failed sequence continuity despite
+  zero reported input overflow. Native packet-QPC telemetry also contains many
+  interarrival observations above 10 ms and unavailable (`-1`) p95/p99 fields, while
+  the recorder's separate service-time deadline counter is zero. These observations
+  are not a qualified timing profile or firmware attribution. The installed image
+  hash and per-run audio/HID ContainerId join are unknown; V5, playback, duplex,
+  lifecycle/recovery, latency and owner acceptance remain open. See the [dated
+  UTL-01 result](UTL-01-SEQUENCE-SIGNAL.md#physical-host-path-comparison--2026-12-05)
+  for scope, counts and evidence links.
 
 These records are complementary, not independent proof of the same firmware or
 transport profile. Keep each tested source, target image, host path, workload and

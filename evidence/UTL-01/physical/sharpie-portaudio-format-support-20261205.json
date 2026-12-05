@@ -1,0 +1,42 @@
+{
+  "schema": "utl01-portaudio-format-support-1",
+  "verdict": "PASS",
+  "observed_at_utc": "2026-12-05T06:10:12Z",
+  "host_library": "python-sounddevice",
+  "host_library_version": "0.5.6",
+  "portaudio_version": "PortAudio V19.7.0-devel, revision unknown",
+  "selection": "live WASAPI endpoints matching owner-selected UTL01 device; endpoint identifiers omitted",
+  "checks": [
+    {
+      "direction": "playback",
+      "mode": "shared",
+      "format": "PCM16 stereo 48000 Hz",
+      "verdict": "SUPPORTED",
+      "error": null
+    },
+    {
+      "direction": "capture",
+      "mode": "shared",
+      "format": "PCM16 stereo 48000 Hz",
+      "verdict": "SUPPORTED",
+      "error": null
+    },
+    {
+      "direction": "playback",
+      "mode": "exclusive",
+      "format": "PCM16 stereo 48000 Hz",
+      "verdict": "SUPPORTED",
+      "error": null
+    },
+    {
+      "direction": "capture",
+      "mode": "exclusive",
+      "format": "PCM16 stereo 48000 Hz",
+      "verdict": "SUPPORTED",
+      "error": null
+    }
+  ],
+  "audio_stream_opened": false,
+  "installed_firmware_hash_read": false,
+  "physical_qualification": "NOT-RUN"
+}
