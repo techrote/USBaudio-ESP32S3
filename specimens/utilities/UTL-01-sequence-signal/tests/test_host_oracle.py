@@ -170,6 +170,107 @@ class SequenceCodecTests(unittest.TestCase):
         short.update(pcm_for(range(10)))
         self.assertEqual(short.result(100)["verdict"], "INCONCLUSIVE")
 
+    def test_expected_sequence_boundaries_reject_missing_prefix_and_suffix(self):
+        missing_prefix = SequenceAnalyzer()
+        missing_prefix.update(pcm_for(range(5, 10)))
+        prefix_result = missing_prefix.result(
+            1, expected_first_sequence=0, expected_sequence_frames=10
+        )
+        self.assertEqual(prefix_result["verdict"], "FAIL")
+        self.assertEqual(
+            prefix_result["sequence_boundary_check"]["missing_prefix_frames"], 5
+        )
+        self.assertEqual(
+            prefix_result["sequence_boundary_check"]["missing_suffix_frames"], 0
+        )
+
+        missing_suffix = SequenceAnalyzer()
+        missing_suffix.update(pcm_for(range(10)))
+        suffix_result = missing_suffix.result(
+            1, expected_first_sequence=0, expected_sequence_frames=12
+        )
+        self.assertEqual(suffix_result["verdict"], "FAIL")
+        self.assertEqual(
+            suffix_result["sequence_boundary_check"]["missing_suffix_frames"], 2
+        )
+
+    def test_expected_sequence_boundaries_support_modular_wrap(self):
+        start = 0x0FFFFFFC
+        analyzer = SequenceAnalyzer()
+        analyzer.update(pcm_for(range(start, start + 8)))
+        result = analyzer.result(
+            8, expected_first_sequence=start, expected_sequence_frames=8
+        )
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertTrue(result["sequence_boundary_check"]["matches"])
+
+    def test_declared_stop_boundary_tolerance_is_bounded_and_reported(self):
+        within = SequenceAnalyzer()
+        within.update(pcm_for(range(8)))
+        result = within.result(
+            1, expected_first_sequence=0, expected_sequence_frames=10,
+            stop_boundary_tolerance_frames=2,
+        )
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertFalse(result["sequence_boundary_check"]["exact_match"])
+        self.assertEqual(
+            result["sequence_boundary_check"]["tolerated_stop_shortfall_frames"], 2
+        )
+
+        beyond = SequenceAnalyzer()
+        beyond.update(pcm_for(range(7)))
+        result = beyond.result(
+            1, expected_first_sequence=0, expected_sequence_frames=10,
+            stop_boundary_tolerance_frames=2,
+        )
+        self.assertEqual(result["verdict"], "FAIL")
+        self.assertEqual(
+            result["sequence_boundary_check"]["missing_suffix_frames"], 3
+        )
+
+    def test_declared_post_window_drain_is_bounded_and_reported(self):
+        within = SequenceAnalyzer()
+        within.update(pcm_for(range(13)))
+        result = within.result(
+            1, expected_first_sequence=0, expected_sequence_frames=10,
+            post_window_tolerance_frames=3,
+        )
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertFalse(result["sequence_boundary_check"]["exact_match"])
+        self.assertEqual(
+            result["sequence_boundary_check"]["tolerated_post_window_frames"], 3
+        )
+
+        beyond = SequenceAnalyzer()
+        beyond.update(pcm_for(range(14)))
+        result = beyond.result(
+            1, expected_first_sequence=0, expected_sequence_frames=10,
+            post_window_tolerance_frames=3,
+        )
+        self.assertEqual(result["verdict"], "FAIL")
+        self.assertEqual(
+            result["sequence_boundary_check"]["unexpected_suffix_frames"], 4
+        )
+
+    def test_startup_silence_limit_is_enforced_separately(self):
+        analyzer = SequenceAnalyzer()
+        analyzer.update(bytes(4 * 3) + pcm_for(range(2)))
+        result = analyzer.result(
+            1, expected_first_sequence=0, expected_sequence_frames=2,
+            maximum_startup_silence_frames=2,
+        )
+        self.assertEqual(result["verdict"], "FAIL")
+        self.assertTrue(any("startup silence" in error for error in
+                            result["sequence_boundary_check"]["errors"]))
+
+    def test_expected_sequence_boundary_arguments_are_validated(self):
+        with self.assertRaises(ValueError):
+            SequenceAnalyzer().result(expected_first_sequence=0x10000000)
+        with self.assertRaises(ValueError):
+            SequenceAnalyzer().result(expected_sequence_frames=0)
+        with self.assertRaises(ValueError):
+            SequenceAnalyzer().result(post_window_tolerance_frames=-1)
+
     def test_generator_writes_reproducible_pcm_wave(self):
         with tempfile.TemporaryDirectory() as tmp:
             first = Path(tmp) / "first.wav"
@@ -327,9 +428,13 @@ class SequenceCodecTests(unittest.TestCase):
             receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
             self.assertEqual(exit_code, 0)
             self.assertEqual(receipt["verdict"], "PASS")
+            self.assertEqual(receipt["schema"], "utl01-windows-receipt-2")
             self.assertEqual(receipt["counts"]["captured_frames"], 480)
             self.assertEqual(receipt["counts"]["capture_frames_written"], 480)
             self.assertEqual(receipt["capture_sequence_oracle"]["indexed_sequence_frames"], 480)
+            self.assertGreater(receipt["transport"]["audio_stream_interval_seconds_monotonic"], 0)
+            self.assertIn("not a device clock measurement",
+                          receipt["transport"]["host_observed_capture_rate_meaning"])
             self.assertTrue((root / "capture.wav").is_file())
             self.assertIsNone(sd.last_stream_kwargs)
 
@@ -359,7 +464,7 @@ class SequenceCodecTests(unittest.TestCase):
             args.diagnostic_serial = "UTL01-0123456789AB"
             candidate = {
                 "serial": args.diagnostic_serial,
-                "product": "UTL-01 Indexed Sequence " + args.diagnostic_serial,
+                "product": "UTL-01 diagnostics " + args.diagnostic_serial,
                 "usage_page": 0xFF00,
                 "usage": 1,
                 "path": b"\\\\?\\hid#selected-interface",
@@ -529,19 +634,19 @@ class HidStatusTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     parse_hid_playback_status(report)
 
-    def test_hid_enumeration_requires_matching_serial_product_and_vendor_usage(self):
+    def test_hid_enumeration_requires_matching_serial_interface_and_vendor_usage(self):
         serial = "UTL01-0123456789AB"
         class FakeHid:
             @staticmethod
             def enumerate(_vid, _pid):
                 return [
-                    {"serial_number": serial, "product_string": "UTL-01 Indexed Sequence " + serial,
+                    {"serial_number": serial, "product_string": "UTL-01 diagnostics " + serial,
                      "usage_page": 0xFF00, "usage": 1, "path": b"good"},
-                    {"serial_number": serial, "product_string": "Other device",
-                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-product"},
-                    {"serial_number": "OTHER", "product_string": "UTL-01 Indexed Sequence OTHER",
-                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-serial"},
                     {"serial_number": serial, "product_string": "UTL-01 Indexed Sequence " + serial,
+                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-product"},
+                    {"serial_number": "OTHER", "product_string": "UTL-01 diagnostics OTHER",
+                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-serial"},
+                    {"serial_number": serial, "product_string": "UTL-01 diagnostics " + serial,
                      "usage_page": 1, "usage": 1, "path": b"wrong-page"},
                 ]
 
@@ -553,7 +658,7 @@ class HidStatusTests(unittest.TestCase):
     def test_receipt_metadata_redacts_mac_derived_usb_serial(self):
         serial = "UTL01-0123456789AB"
         hid = _safe_hid_device_info({
-            "serial": serial, "product": "UTL-01 Indexed Sequence " + serial,
+            "serial": serial, "product": "UTL-01 diagnostics " + serial,
             "usage_page": 0xFF00, "usage": 1, "path": "private-path",
         })
         audio = _safe_audio_device_info({"name": "Speakers (UTL-01 Indexed Sequence " + serial})
@@ -655,6 +760,7 @@ def record_args(output: Path):
         block_frames=48,
         minimum_frames=480,
         start_sequence=0,
+        expected_capture_first_sequence=0,
         latency="low",
         progress=False,
         diagnostic_serial=None,

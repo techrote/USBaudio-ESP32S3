@@ -1,9 +1,19 @@
 #include "sequence.hpp"
 #include "hid_status.hpp"
+#include "firmware/main/utl01_mic_pending.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdio>
+#include <vector>
+
+#ifdef UTL01_TEST_TINYUSB_FIFO
+extern "C" {
+#include "osal/osal.h"
+#include "tusb_fifo.h"
+}
+#endif
 
 static int failures = 0;
 
@@ -18,7 +28,143 @@ static utl01::Frame swap_channels(utl01::Frame f) {
     return {f.right, f.left};
 }
 
+static void test_mic_pending_handoff() {
+    utl01_mic_pending_t pending{};
+    constexpr size_t frame_bytes = 4; // stereo PCM16
+
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+    CHECK(utl01_mic_pending_publish(&pending, 1920, 4096, frame_bytes));
+    CHECK(!utl01_mic_pending_can_produce(&pending, true));
+    CHECK(utl01_mic_pending_remaining(&pending) == 1920);
+
+    // Simulate FIFO backpressure longer than one producer period: no commit is
+    // attempted while there is insufficient free space, and the same block is
+    // still pending instead of being replaced by a second callback result.
+    constexpr size_t fifo_free_under_pressure = 1919;
+    if (fifo_free_under_pressure >= utl01_mic_pending_remaining(&pending)) {
+        (void)utl01_mic_pending_commit(&pending, 1920, frame_bytes);
+    }
+    CHECK(utl01_mic_pending_remaining(&pending) == 1920);
+    CHECK(!utl01_mic_pending_can_produce(&pending, true));
+
+    // An aligned short write retains only its suffix; the accepted prefix is
+    // never resent. The next complete block can be produced only after commit.
+    CHECK(utl01_mic_pending_commit(&pending, 1000, frame_bytes) == UTL01_MIC_WRITE_PENDING);
+    CHECK(utl01_mic_pending_remaining(&pending) == 920);
+    CHECK(utl01_mic_pending_commit(&pending, 920, frame_bytes) == UTL01_MIC_WRITE_COMPLETE);
+    CHECK(utl01_mic_pending_remaining(&pending) == 0);
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+
+    CHECK(utl01_mic_pending_publish(&pending, 1920, 4096, frame_bytes));
+    // A stop/restart cancels the prior generation's pending bytes.
+    utl01_mic_pending_clear(&pending);
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+    CHECK(utl01_mic_pending_remaining(&pending) == 0);
+
+    CHECK(!utl01_mic_pending_publish(&pending, 1919, 4096, frame_bytes));
+    CHECK(pending.faulted);
+    CHECK(!utl01_mic_pending_can_produce(&pending, true));
+    CHECK(utl01_mic_pending_commit(&pending, 4, frame_bytes) == UTL01_MIC_WRITE_FAULT);
+    utl01_mic_pending_clear(&pending);
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+
+    CHECK(!utl01_mic_pending_publish(&pending, 1924, 1920, frame_bytes));
+    CHECK(pending.faulted); // callback may not publish past the length it was given
+    utl01_mic_pending_clear(&pending);
+}
+
+#ifdef UTL01_TEST_TINYUSB_FIFO
+static void test_mic_pending_with_pinned_tinyusb_fifo() {
+    // This is TinyUSB's UAC FIFO shape: byte items and overwritable=true.
+    // The production overlay's remaining-space guard must therefore prevent
+    // tu_fifo_write_n() from overwriting unread bytes when the FIFO is short.
+    constexpr uint16_t fifo_depth = 4312;
+    constexpr uint16_t block_bytes = 1920;
+    constexpr size_t frame_bytes = 4;
+    std::array<uint8_t, fifo_depth> storage{};
+    tu_fifo_t fifo{};
+    CHECK(tu_fifo_config(&fifo, storage.data(), fifo_depth, 1, true));
+
+    std::vector<uint8_t> prefix(fifo_depth - (block_bytes - 1));
+    for (size_t i = 0; i < prefix.size(); ++i)
+        prefix[i] = static_cast<uint8_t>((i * 29u + 0x53u) & 0xffu);
+    CHECK(tu_fifo_write_n(&fifo, prefix.data(), static_cast<uint16_t>(prefix.size())) == prefix.size());
+    CHECK(tu_fifo_remaining(&fifo) == block_bytes - 1);
+
+    std::array<uint8_t, block_bytes> first{};
+    std::array<uint8_t, block_bytes> second{};
+    for (size_t i = 0; i < block_bytes; ++i) {
+        first[i] = static_cast<uint8_t>((i * 17u + 0x11u) & 0xffu);
+        second[i] = static_cast<uint8_t>((i * 31u + 0xa7u) & 0xffu);
+    }
+
+    utl01_mic_pending_t pending{};
+    CHECK(utl01_mic_pending_publish(&pending, first.size(), block_bytes, frame_bytes));
+    CHECK(!utl01_mic_pending_can_produce(&pending, true));
+
+    // Three producer periods with 1,919 free bytes must neither write into the
+    // overwritable FIFO nor admit another input callback block.
+    for (unsigned period = 0; period < 3; ++period) {
+        const size_t remaining = utl01_mic_pending_remaining(&pending);
+        if (tu_fifo_remaining(&fifo) >= remaining) {
+            const uint16_t accepted = tu_fifo_write_n(
+                &fifo, first.data() + pending.offset_bytes, static_cast<uint16_t>(remaining));
+            (void)utl01_mic_pending_commit(&pending, accepted, frame_bytes);
+        }
+        CHECK(utl01_mic_pending_remaining(&pending) == block_bytes);
+        CHECK(tu_fifo_remaining(&fifo) == block_bytes - 1);
+        CHECK(!utl01_mic_pending_can_produce(&pending, true));
+    }
+
+    // Drain and verify the old FIFO prefix survived backpressure unchanged.
+    std::vector<uint8_t> drained_prefix(prefix.size());
+    CHECK(tu_fifo_read_n(&fifo, drained_prefix.data(), static_cast<uint16_t>(drained_prefix.size())) == prefix.size());
+    CHECK(drained_prefix == prefix);
+
+    // Once space recovers, commit A then B through the real pinned FIFO API.
+    // The helper releases the producer lease only after the entire block was
+    // accepted, so the byte stream must be A followed by B exactly once.
+    size_t remaining = utl01_mic_pending_remaining(&pending);
+    CHECK(tu_fifo_remaining(&fifo) >= remaining);
+    uint16_t accepted = tu_fifo_write_n(
+        &fifo, first.data() + pending.offset_bytes, static_cast<uint16_t>(remaining));
+    CHECK(accepted == remaining);
+    CHECK(utl01_mic_pending_commit(&pending, accepted, frame_bytes) == UTL01_MIC_WRITE_COMPLETE);
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+
+    CHECK(utl01_mic_pending_publish(&pending, second.size(), block_bytes, frame_bytes));
+    remaining = utl01_mic_pending_remaining(&pending);
+    CHECK(tu_fifo_remaining(&fifo) >= remaining);
+    accepted = tu_fifo_write_n(&fifo, second.data(), static_cast<uint16_t>(remaining));
+    CHECK(accepted == remaining);
+    CHECK(utl01_mic_pending_commit(&pending, accepted, frame_bytes) == UTL01_MIC_WRITE_COMPLETE);
+
+    std::vector<uint8_t> observed(first.size() + second.size());
+    CHECK(tu_fifo_read_n(&fifo, observed.data(), static_cast<uint16_t>(observed.size())) == observed.size());
+    CHECK(std::equal(first.begin(), first.end(), observed.begin()));
+    CHECK(std::equal(second.begin(), second.end(), observed.begin() + first.size()));
+
+    // A stream stop cancels an unpublished old-generation block. After clear,
+    // only the new-generation payload can enter the FIFO.
+    CHECK(utl01_mic_pending_publish(&pending, first.size(), block_bytes, frame_bytes));
+    utl01_mic_pending_clear(&pending);
+    CHECK(utl01_mic_pending_can_produce(&pending, true));
+    CHECK(tu_fifo_clear(&fifo));
+    CHECK(utl01_mic_pending_publish(&pending, second.size(), block_bytes, frame_bytes));
+    accepted = tu_fifo_write_n(&fifo, second.data(), static_cast<uint16_t>(second.size()));
+    CHECK(accepted == second.size());
+    CHECK(utl01_mic_pending_commit(&pending, accepted, frame_bytes) == UTL01_MIC_WRITE_COMPLETE);
+    std::vector<uint8_t> restarted(second.size());
+    CHECK(tu_fifo_read_n(&fifo, restarted.data(), static_cast<uint16_t>(restarted.size())) == restarted.size());
+    CHECK(std::equal(second.begin(), second.end(), restarted.begin()));
+}
+#endif
+
 int main() {
+    test_mic_pending_handoff();
+#ifdef UTL01_TEST_TINYUSB_FIFO
+    test_mic_pending_with_pinned_tinyusb_fifo();
+#endif
     utl01::HidPlaybackStatus hid_status{};
     hid_status.active = true;
     hid_status.tracker_synchronized = true;

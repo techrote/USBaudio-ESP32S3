@@ -63,6 +63,26 @@
 - First HID-enabled exact-head target attempt: [workflow run 47463369616](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463369616) at source `230b95fcc56befd15149b2bcf5c619e21744a71f`. Compilation reached link and failed on TinyUSB's required `tud_hid_set_report_cb` symbol. The failure and scope are recorded in [`ci/hid-first-target-failure.json`](ci/hid-first-target-failure.json); no image was produced and physical qualification remained NOT-RUN.
 - Corrected in `e368b29edee1a8f3a72d8c76660ce4a395597af4` with a no-op SET_REPORT callback because this status interface accepts only device-to-host diagnostic input. The corrected source is included in exact-head target run 47463908688 and its artifact 15908158930.
 
-## Physical evidence boundary
+## Physical evidence boundary — historical snapshot
 
-No board was identified, flashed, streamed, or measured for this UTL-01 candidate during this run. No physical WAV or USB trace exists. Windows endpoint enumeration, format admission, playback, capture, duplex identity, lifecycle/reconnect, suspend/resume, latency, clock drift and sustained transport are all **NOT-RUN**. The host tool does not expose WASAPI device-position gaps or native discontinuity flags. Keep the specimen Draft/HOLD; a target build is not physical qualification.
+At the earlier exact-head build snapshot above, no board had been identified, flashed, streamed, or measured for that candidate. This statement records that snapshot and is superseded only for the specific physical capture tests recorded below. Playback, duplex identity, lifecycle/reconnect, suspend/resume, latency, clock drift and sustained transport remain unqualified. No USB bus trace was captured. Keep the specimen Draft/HOLD; a target build is not physical qualification.
+
+## Native WASAPI sequence baseline — 2026-12-05
+
+Three five-minute capture-only trials were made on the pink-marked Sharpie using the pre-fix UTL-01 application image, SHA-256 `efcd2297b6f5c366ab0e11607cb6a40fb2913f33c1d0133bb98c52d32fbe7338` (app at `0x10000`, readback verified). This is a baseline for the pending-microphone-slot correction; it is **not** a result from the new image. Profile: event-driven WASAPI exclusive, stereo PCM16 at 48 kHz, requested 10 ms period / 480-frame buffer, capture-only, 300 seconds, MMCSS Pro Audio registered. The v2 boundary policy remains fixed in [`qualification-policy-v2.md`](physical/qualification-policy-v2.md).
+
+| Trial | Result | Key evidence |
+|---|---|---|
+| A | **FAIL** | One 480-frame WASAPI device-position gap and a matching 480-frame sequence gap; 14,400,960 captured frames; no host service deadline misses. Raw SHA-256 `508773c5a183497f1cc1f8f50c68e498909b83dff79503d807ebc76bb48c5300`. |
+| B | Exploratory clean run; not promoted to formal qualification | Zero device-position gaps and zero sequence errors; 950 post-window frames were within the declared 960-frame drain boundary. Raw SHA-256 `8c72a68eb45dbee726b4482fadf176a6f4e703bd0035338ccc58aed5ae99e0c3`. |
+| C | **PASS for this five-minute capture under policy v2 when the two receipts are read together** | 14,401,440 frames captured; the requested 14,400,000-frame window was contiguous from sequence 0, with 491 leading prefill-silence frames and 949 sequential post-window drain frames. The native WASAPI receipt reports zero position gaps/overlaps, discontinuity/timestamp flags, buffer errors, silent packets, event timeouts, and host service deadline misses. Sequence JSON reports zero missing, duplicate, reordered, invalid or mismatched frames. Raw SHA-256 `01d5ecb6ee2b382bbdfbbf0369c164da488f9c55af36bf678e5e7e80bba158da`. |
+
+The receipts are `sharpie-native-wasapi-exclusive-10ms-5min-{A,B,C}.receipt.json`; sequence results are in the matching `*.sequence-v2*.json` files under [`physical/`](physical/). The native recorder deliberately reports `strictOutcome: INCONCLUSIVE` because its receipt does not embed the independent sequence oracle; Trial C's scoped PASS is the conjunction of its WASAPI receipt and separate v2 sequence assessment. Packet QPC interarrival excursions are timing observations, not by themselves a missed-sample verdict; the device-position and sequence checks found no gap in C.
+
+Trial C establishes one clean five-minute host-capture result for the old image. It does not erase Trial A's failure, meet the repeated-trial or endurance targets, localize a loss to a particular USB transaction, or qualify the pending-slot fix. The next comparable capture must use the rebuilt image and the same declared host profile. Playback, duplex, lifecycle/recovery and suspend/resume remain NOT-RUN in this evidence set.
+
+## Windows endpoint and format-support probe — 2026-12-05
+
+After the owner reset Sharpie, the pre-fix image enumerated in normal mode as USB VID:PID `303A:80FD`; Windows reported both Speakers and Microphone endpoints present and active. The selected UTL capture endpoint's mix format was IEEE float32, stereo, 48 kHz. Its WASAPI default and minimum device periods were 10 ms and 3 ms. The capture endpoint's PCM16 stereo/48 kHz `IsFormatSupported` checks passed in both shared and exclusive modes. For the endpoint's IEEE-float mix format, the shared-mode check passed and the exclusive-mode check did not.
+
+This was a format-support/PnP probe only: it started no audio stream and does not establish playback-format support or playback operation. Evidence: [`physical/sharpie-windows-endpoint-probe-20261205.json`](physical/sharpie-windows-endpoint-probe-20261205.json). Unique endpoint identifiers and machine-specific identifiers remain redacted there.

@@ -41,7 +41,10 @@ REORDER_WINDOW_FRAMES = 256
 USB_VID = 0x303A
 USB_PID = 0x80FD
 HID_USAGE_PAGE = 0xFF00
-HID_PRODUCT_PREFIX = "UTL-01 Indexed Sequence "
+# hidapi reports the HID collection's interface string in product_string on
+# Windows. The firmware's HID iInterface string is "UTL-01 diagnostics <serial>";
+# the composite device's iProduct string is different.
+HID_INTERFACE_STRING_PREFIX = "UTL-01 diagnostics "
 HID_SERIAL_PATTERN = re.compile(r"UTL01-[0-9A-F]{12}")
 HID_STATUS_REPORT_ID = 2
 HID_STATUS_WIRE_BYTES = 64
@@ -279,7 +282,7 @@ def _safe_hid_device_info(info: dict[str, object] | None) -> dict[str, object] |
     if info is None:
         return None
     return {
-        "product_family": HID_PRODUCT_PREFIX.rstrip(),
+        "product_family": HID_INTERFACE_STRING_PREFIX.rstrip(),
         "usage_page": info.get("usage_page"),
         "usage": info.get("usage"),
         "device_selected": bool(info.get("serial")),
@@ -294,7 +297,7 @@ def enumerate_diagnostic_devices(hid_module=None) -> list[dict[str, object]]:
         serial = str(item.get("serial_number") or "")
         product = str(item.get("product_string") or "")
         if (item.get("usage_page") != HID_USAGE_PAGE
-                or product != HID_PRODUCT_PREFIX + serial
+                or product != HID_INTERFACE_STRING_PREFIX + serial
                 or not HID_SERIAL_PATTERN.fullmatch(serial)):
             continue
         devices.append({
@@ -516,16 +519,100 @@ class SequenceAnalyzer:
                 else:
                     self.reordered_frames += 1
 
-    def result(self, minimum_frames: int = 1) -> dict[str, object]:
+    def result(
+        self,
+        minimum_frames: int = 1,
+        *,
+        expected_first_sequence: int | None = None,
+        expected_sequence_frames: int | None = None,
+        maximum_startup_silence_frames: int | None = None,
+        stop_boundary_tolerance_frames: int = 0,
+        post_window_tolerance_frames: int = 0,
+    ) -> dict[str, object]:
+        if expected_first_sequence is not None and not 0 <= expected_first_sequence <= SEQ_MASK:
+            raise ValueError("expected first sequence must fit the 28-bit sequence field")
+        if expected_sequence_frames is not None and expected_sequence_frames <= 0:
+            raise ValueError("expected sequence frame count must be positive")
+        if maximum_startup_silence_frames is not None and maximum_startup_silence_frames < 0:
+            raise ValueError("maximum startup silence must not be negative")
+        if stop_boundary_tolerance_frames < 0:
+            raise ValueError("stop boundary tolerance must not be negative")
+        if post_window_tolerance_frames < 0:
+            raise ValueError("post-window tolerance must not be negative")
+
+        boundary_errors: list[str] = []
+        missing_prefix_frames = 0
+        unexpected_prefix_frames = 0
+        missing_suffix_frames = 0
+        unexpected_suffix_frames = 0
+        tolerated_stop_shortfall_frames = 0
+        tolerated_post_window_frames = 0
+        boundary_first = expected_first_sequence
+        if boundary_first is None and expected_sequence_frames is not None:
+            boundary_first = self.first_sequence
+        expected_last = None
+        if expected_sequence_frames is not None and boundary_first is not None:
+            expected_last = (boundary_first + expected_sequence_frames - 1) & SEQ_MASK
+
+        if expected_first_sequence is not None:
+            if self.first_sequence is None:
+                boundary_errors.append("no indexed frame was observed at the expected sequence start")
+            elif self.first_sequence != expected_first_sequence:
+                after_expected = (self.first_sequence - expected_first_sequence) & SEQ_MASK
+                if after_expected < SEQ_HALF:
+                    missing_prefix_frames = after_expected
+                    boundary_errors.append(
+                        f"capture starts {after_expected} frame(s) after expected sequence "
+                        f"{expected_first_sequence}"
+                    )
+                else:
+                    unexpected_prefix_frames = (expected_first_sequence - self.first_sequence) & SEQ_MASK
+                    boundary_errors.append(
+                        f"capture starts before expected sequence {expected_first_sequence}"
+                    )
+
+        if expected_last is not None:
+            if self.last_sequence is None:
+                boundary_errors.append("no indexed frame was observed at the expected sequence end")
+            elif self.last_sequence != expected_last:
+                after_expected = (self.last_sequence - expected_last) & SEQ_MASK
+                if after_expected < SEQ_HALF:
+                    unexpected_suffix_frames = after_expected
+                    if after_expected <= post_window_tolerance_frames:
+                        tolerated_post_window_frames = after_expected
+                    else:
+                        boundary_errors.append(
+                            f"capture ends {after_expected} frame(s) after expected sequence "
+                            f"{expected_last}"
+                        )
+                else:
+                    missing_suffix_frames = (expected_last - self.last_sequence) & SEQ_MASK
+                    if missing_suffix_frames <= stop_boundary_tolerance_frames:
+                        tolerated_stop_shortfall_frames = missing_suffix_frames
+                    else:
+                        boundary_errors.append(
+                            f"capture ends before expected sequence {expected_last}"
+                        )
+
+        if (maximum_startup_silence_frames is not None
+                and self.startup_silence_frames > maximum_startup_silence_frames):
+            boundary_errors.append(
+                f"startup silence {self.startup_silence_frames} exceeds declared limit "
+                f"{maximum_startup_silence_frames} frames"
+            )
+
         rms = math.sqrt(self.sum_squares / (self.frames * CHANNELS)) if self.frames else 0.0
         errors = (
             self.sequence_mismatch_frames + self.missing_frames
             + self.duplicated_frames + self.reordered_frames
             + self.invalid_codeword_frames + self.startup_prefill_exceeded_frames
         )
-        if errors:
+        if errors or boundary_errors:
             verdict = "FAIL"
-            reason = "sequence or PCM integrity errors were observed"
+            reasons = list(boundary_errors)
+            if errors:
+                reasons.append("sequence or PCM integrity errors were observed")
+            reason = "; ".join(reasons)
         elif self.indexed_frames == 0 and self.frames:
             verdict = "FAIL"
             reason = "capture contains no indexed sequence frames"
@@ -538,6 +625,16 @@ class SequenceAnalyzer:
         else:
             verdict = "PASS"
             reason = "all captured frames form a valid contiguous indexed sequence"
+            if tolerated_stop_shortfall_frames:
+                reason += (
+                    f"; {tolerated_stop_shortfall_frames} final frame(s) are within the "
+                    f"declared {stop_boundary_tolerance_frames}-frame stop boundary"
+                )
+            if tolerated_post_window_frames:
+                reason += (
+                    f"; {tolerated_post_window_frames} post-window frame(s) are within the "
+                    f"declared {post_window_tolerance_frames}-frame recorder-drain boundary"
+                )
         return {
             "verdict": verdict,
             "reason": reason,
@@ -555,6 +652,26 @@ class SequenceAnalyzer:
             "sequence_wraps": self.wraps,
             "first_sequence": self.first_sequence,
             "last_sequence": self.last_sequence,
+            "sequence_boundary_check": {
+                "expected_first_sequence": expected_first_sequence,
+                "expected_sequence_frames": expected_sequence_frames,
+                "expected_last_sequence": expected_last,
+                "observed_first_sequence": self.first_sequence,
+                "observed_last_sequence": self.last_sequence,
+                "maximum_startup_silence_frames": maximum_startup_silence_frames,
+                "stop_boundary_tolerance_frames": stop_boundary_tolerance_frames,
+                "post_window_tolerance_frames": post_window_tolerance_frames,
+                "missing_prefix_frames": missing_prefix_frames,
+                "unexpected_prefix_frames": unexpected_prefix_frames,
+                "missing_suffix_frames": missing_suffix_frames,
+                "unexpected_suffix_frames": unexpected_suffix_frames,
+                "tolerated_stop_shortfall_frames": tolerated_stop_shortfall_frames,
+                "tolerated_post_window_frames": tolerated_post_window_frames,
+                "exact_match": not boundary_errors and tolerated_stop_shortfall_frames == 0
+                and tolerated_post_window_frames == 0,
+                "matches": not boundary_errors,
+                "errors": boundary_errors,
+            } if expected_first_sequence is not None or expected_sequence_frames is not None else None,
             "peak_pcm16": self.peak,
             "rms_pcm16": round(rms, 6),
         }
@@ -704,7 +821,16 @@ def _riff_data_layout(
         return None, None, None, None, [f"cannot read WAV: {error}"]
 
 
-def analyze_wave(path: Path, minimum_frames: int) -> dict[str, object]:
+def analyze_wave(
+    path: Path,
+    minimum_frames: int,
+    *,
+    expected_first_sequence: int | None = None,
+    expected_sequence_frames: int | None = None,
+    maximum_startup_silence_frames: int | None = None,
+    stop_boundary_tolerance_frames: int = 0,
+    post_window_tolerance_frames: int = 0,
+) -> dict[str, object]:
     tracker = SequenceAnalyzer()
     structural_errors: list[str] = []
     declared_frames = 0
@@ -739,7 +865,14 @@ def analyze_wave(path: Path, minimum_frames: int) -> dict[str, object]:
     actual_frames = actual_bytes // FRAME_BYTES
     if actual_frames != declared_frames:
         structural_errors.append(f"WAV declares {declared_frames} frames but contains {actual_frames}")
-    result = tracker.result(minimum_frames)
+    result = tracker.result(
+        minimum_frames,
+        expected_first_sequence=expected_first_sequence,
+        expected_sequence_frames=expected_sequence_frames,
+        maximum_startup_silence_frames=maximum_startup_silence_frames,
+        stop_boundary_tolerance_frames=stop_boundary_tolerance_frames,
+        post_window_tolerance_frames=post_window_tolerance_frames,
+    )
     result.update(
         {
             "path": path.name,
@@ -857,6 +990,16 @@ def record(args: argparse.Namespace) -> int:
         raise ValueError("playback device must be selected from the WASAPI host API")
     if args.minimum_frames < 0:
         raise ValueError("minimum-frames must not be negative")
+
+    expected_capture_first_sequence = int(getattr(args, "expected_capture_first_sequence", 0))
+    maximum_startup_silence_frames = int(getattr(args, "maximum_startup_silence_frames", 528))
+    stop_boundary_tolerance_frames = int(getattr(args, "stop_boundary_tolerance_frames", 48))
+    post_window_tolerance_frames = int(getattr(args, "post_window_tolerance_frames", 960))
+    if not 0 <= expected_capture_first_sequence <= SEQ_MASK:
+        raise ValueError("expected capture first sequence must fit the 28-bit sequence field")
+    if (maximum_startup_silence_frames < 0 or stop_boundary_tolerance_frames < 0
+            or post_window_tolerance_frames < 0):
+        raise ValueError("startup and stop-boundary tolerances must not be negative")
 
     extra = sd.WasapiSettings(
         exclusive=args.mode == "exclusive",
@@ -1088,6 +1231,12 @@ def record(args: argparse.Namespace) -> int:
     ended_ns = time.perf_counter_ns()
     ended_utc = _utc_now()
     elapsed_seconds = (ended_ns - started_ns) / 1_000_000_000
+    stream_interval_seconds = (
+        (audio_stream_end_ns - audio_stream_start_ns) / 1_000_000_000
+        if audio_stream_start_ns is not None and audio_stream_end_ns is not None
+        and audio_stream_end_ns >= audio_stream_start_ns
+        else None
+    )
     sorted_loop_service = sorted(loop_service_us)
 
     def percentile(values: list[int], fraction: float) -> int | None:
@@ -1096,7 +1245,14 @@ def record(args: argparse.Namespace) -> int:
         index = min(len(values) - 1, int((len(values) - 1) * fraction))
         return values[index]
 
-    sample_result = capture_tracker.result(args.minimum_frames)
+    sample_result = capture_tracker.result(
+        args.minimum_frames,
+        expected_first_sequence=expected_capture_first_sequence,
+        expected_sequence_frames=total_frames,
+        maximum_startup_silence_frames=maximum_startup_silence_frames,
+        stop_boundary_tolerance_frames=stop_boundary_tolerance_frames,
+        post_window_tolerance_frames=post_window_tolerance_frames,
+    )
     exact_frames = captured_frames == total_frames
     exact_saved_capture = capture_written_frames == captured_frames
     exact_saved_source = source_path is None or source_written_frames == total_frames
@@ -1142,7 +1298,7 @@ def record(args: argparse.Namespace) -> int:
         reason = str(sample_result["reason"])
 
     receipt = {
-        "schema": "utl01-windows-receipt-1",
+        "schema": "utl01-windows-receipt-2",
         "verdict": verdict,
         "reason": reason,
         "created_start_utc": started_utc,
@@ -1158,9 +1314,14 @@ def record(args: argparse.Namespace) -> int:
             "requested_latency": args.latency,
             "PortAudio_stream_latency_seconds": audio_latency,
             "elapsed_seconds_host_monotonic": round(elapsed_seconds, 6),
-            "host_observed_capture_rate_hz": round(captured_frames / elapsed_seconds, 3)
-            if elapsed_seconds > 0
-            else None,
+            "audio_stream_interval_seconds_monotonic": round(stream_interval_seconds, 6)
+            if stream_interval_seconds is not None else None,
+            "host_observed_capture_rate_hz": round(captured_frames / stream_interval_seconds, 3)
+            if stream_interval_seconds is not None and stream_interval_seconds > 0 else None,
+            "host_observed_capture_rate_meaning": (
+                "frames returned by the host capture API per application stream-active interval; "
+                "includes endpoint startup/drain behavior and is not a device clock measurement"
+            ),
             "requested_roundtrip_latency_ms": None,
             "roundtrip_latency_claim": "not measured by this recorder",
             "wasapi_device_position_gaps": None,
@@ -1232,7 +1393,12 @@ def command_generate(args: argparse.Namespace) -> int:
     if args.chunk_frames <= 0:
         raise ValueError("chunk-frames must be positive")
     digest = write_sequence_wave(Path(args.output), args.frames, args.start_sequence, args.chunk_frames)
-    result = analyze_wave(Path(args.output), args.frames)
+    result = analyze_wave(
+        Path(args.output),
+        args.frames,
+        expected_first_sequence=args.start_sequence & SEQ_MASK,
+        expected_sequence_frames=args.frames,
+    )
     result["sha256_pcm"] = digest
     result["wav_path"] = Path(args.output).name
     print(json.dumps(result, indent=2))
@@ -1246,7 +1412,15 @@ def command_analyze(args: argparse.Namespace) -> int:
     json_path = Path(args.json) if args.json else None
     if json_path is not None and _paths_alias(input_path, json_path):
         raise ValueError("JSON report path must not alias the input WAV")
-    result = analyze_wave(input_path, args.minimum_frames)
+    result = analyze_wave(
+        input_path,
+        args.minimum_frames,
+        expected_first_sequence=args.expected_first_sequence,
+        expected_sequence_frames=args.expected_sequence_frames,
+        maximum_startup_silence_frames=args.maximum_startup_silence_frames,
+        stop_boundary_tolerance_frames=args.stop_boundary_tolerance_frames,
+        post_window_tolerance_frames=args.post_window_tolerance_frames,
+    )
     text = json.dumps(result, indent=2) + "\n"
     if json_path:
         json_path.write_text(text, encoding="utf-8")
@@ -1278,6 +1452,11 @@ def parser() -> argparse.ArgumentParser:
     analyze.add_argument("--input", required=True)
     analyze.add_argument("--json")
     analyze.add_argument("--minimum-frames", type=int, default=RATE)
+    analyze.add_argument("--expected-first-sequence", type=lambda value: int(value, 0))
+    analyze.add_argument("--expected-sequence-frames", type=int)
+    analyze.add_argument("--maximum-startup-silence-frames", type=int)
+    analyze.add_argument("--stop-boundary-tolerance-frames", type=int, default=0)
+    analyze.add_argument("--post-window-tolerance-frames", type=int, default=0)
     analyze.set_defaults(func=command_analyze)
 
     live = commands.add_parser("record", help="run explicitly selected Windows WASAPI capture/duplex trial")
@@ -1293,6 +1472,22 @@ def parser() -> argparse.ArgumentParser:
     live.add_argument("--block-frames", type=int, default=480)
     live.add_argument("--minimum-frames", type=int, default=RATE)
     live.add_argument("--start-sequence", type=lambda value: int(value, 0), default=0)
+    live.add_argument(
+        "--expected-capture-first-sequence", type=lambda value: int(value, 0), default=0,
+        help="expected UTL-01 capture index at stream activation (default: 0)",
+    )
+    live.add_argument(
+        "--maximum-startup-silence-frames", type=int, default=528,
+        help="maximum leading zero frames: 480-frame UAC block plus one 48-frame USB interval",
+    )
+    live.add_argument(
+        "--stop-boundary-tolerance-frames", type=int, default=48,
+        help="declared final sequence shortfall allowed at the recording stop boundary",
+    )
+    live.add_argument(
+        "--post-window-tolerance-frames", type=int, default=960,
+        help="maximum contiguous sequence tail retained while the native recorder drains two 10 ms blocks",
+    )
     live.add_argument("--latency", choices=("low", "high"), default="low",
                       help="PortAudio latency request; this is not a measured roundtrip latency")
     live.add_argument("--progress", action="store_true")

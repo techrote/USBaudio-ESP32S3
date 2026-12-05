@@ -8,7 +8,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from apply_uac_lifecycle_patch import PATCHED_HEADER_SHA256, PATCHED_SOURCE_SHA256
+from apply_uac_lifecycle_patch import (
+    PATCHED_HEADER_SHA256,
+    PATCHED_SOURCE_SHA256,
+    PENDING_HELPER_SHA256,
+)
 
 EXPECTED_IDF = "880a203ae603d08a94d06aa01e0d6761958e5e9e"
 
@@ -51,21 +55,30 @@ def main() -> int:
     uac_component = args.project_dir / "managed_components" / "espressif__usb_device_uac"
     uac_source = uac_component / "usb_device_uac.c"
     uac_header = uac_component / "include" / "usb_device_uac.h"
+    uac_pending_helper = uac_component / "utl01_mic_pending.h"
+    pending_helper_source = args.project_dir / "main" / "utl01_mic_pending.h"
     overlay_script = repository_root / "tools" / "utl01" / "apply_uac_lifecycle_patch.py"
-    if not all(path.is_file() for path in (uac_source, uac_header, overlay_script)):
-        raise SystemExit("the patched UAC source/header and overlay script must be present for provenance")
+    if not all(path.is_file() for path in (uac_source, uac_header, uac_pending_helper,
+                                           pending_helper_source, overlay_script)):
+        raise SystemExit("the patched UAC source/header/helper and overlay script must be present for provenance")
     source_overlay = uac_source.read_bytes().replace(b"\r\n", b"\n")
     header_overlay = uac_header.read_bytes().replace(b"\r\n", b"\n")
+    pending_helper = uac_pending_helper.read_bytes().replace(b"\r\n", b"\n")
+    pending_helper_source_bytes = pending_helper_source.read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(source_overlay).hexdigest() != PATCHED_SOURCE_SHA256:
         raise SystemExit("the patched UAC source does not match the verified lifecycle overlay postimage")
     if hashlib.sha256(header_overlay).hexdigest() != PATCHED_HEADER_SHA256:
         raise SystemExit("the patched UAC header does not match the verified lifecycle overlay postimage")
+    if hashlib.sha256(pending_helper).hexdigest() != PENDING_HELPER_SHA256:
+        raise SystemExit("the generated microphone helper does not match its verified postimage")
+    if hashlib.sha256(pending_helper_source_bytes).hexdigest() != PENDING_HELPER_SHA256:
+        raise SystemExit("the checked-in microphone helper does not match its verified source hash")
     artifact_records = {
         key: {"file": path.name, "bytes": path.stat().st_size, "sha256": sha256(path)}
         for key, path in artifacts.items()
     }
     receipt = {
-        "schema": "utl01-target-build-receipt-1",
+        "schema": "utl01-target-build-receipt-2",
         "verdict": "BUILD-PASS",
         "source_revision": args.source_revision,
         "idf_revision": args.idf_revision,
@@ -76,12 +89,13 @@ def main() -> int:
             "espressif/tinyusb": "0.19.0~3",
         },
         "component_overlays": {
-            "usb_device_uac_stream_lifecycle_hook": {
+            "usb_device_uac_mic_pending_handoff": {
                 "pinned_upstream_commit": "58c2f852125cb1606c2137fc9b697efc3ce1c3d0",
                 "patcher_sha256": sha256(overlay_script),
                 "patched_source_sha256": hashlib.sha256(source_overlay).hexdigest(),
                 "patched_public_header_sha256": hashlib.sha256(header_overlay).hexdigest(),
-                "scope": "each stream generation advances once per SET_INTERFACE change before activation; the microphone lease generation reaches the application, which rejects a stale callback before consuming a new reset; the component also discards stale output before FIFO publication",
+                "pending_helper_sha256": hashlib.sha256(pending_helper).hexdigest(),
+                "scope": "preserves one pending capture block during TinyUSB FIFO backpressure, tracks aligned partial FIFO writes, uses ISR-safe capture and playback task notifications, resumes the producer only after exact block commit, wakes it across SET_INTERFACE changes, and rejects stale stream generations",
             }
         },
         "artifacts": artifact_records,

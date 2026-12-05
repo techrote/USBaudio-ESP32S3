@@ -1,0 +1,83 @@
+{
+  "schema": "utl01-windows-endpoint-probe-1",
+  "verdict": "PASS",
+  "evidenceClass": "Windows PnP and WASAPI format-support APIs; no stream started",
+  "observedUtc": "2026-12-05T05:33:55.2118235Z",
+  "boardLabel": "Sharpie, owner-marked; user reset before observation",
+  "usbDevice": {
+    "mode": "normal UTL-01 USB composite",
+    "present": true,
+    "vid": "303A",
+    "pid": "80FD"
+  },
+  "endpoints": [
+    {
+      "friendlyName": "Speakers (Audio control UTL01-<redacted>)",
+      "status": "OK",
+      "present": true
+    },
+    {
+      "friendlyName": "Microphone (Audio control UTL01-<redacted>)",
+      "status": "OK",
+      "present": true
+    }
+  ],
+  "captureEndpoints": [
+    {
+      "friendlyName": "Microphone (Audio control UTL01-<redacted>)",
+      "mixFormat": "48000 Hz 2 ch Extensible 32 bit",
+      "selected": true
+    },
+    {
+      "friendlyName": "Microphone (5- Audio control)",
+      "mixFormat": "48000 Hz 2 ch Extensible 32 bit",
+      "selected": false
+    }
+  ],
+  "exactSelectedCaptureProbe": {
+    "endpointName": "Microphone (Audio control UTL01-<redacted>)",
+    "mixFormat": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+    "defaultDevicePeriodMs": 10,
+    "minimumDevicePeriodMs": 3,
+    "formatSupport": [
+      {
+        "format": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+        "mode": "Shared",
+        "supported": true
+      },
+      {
+        "format": "WAVE_FORMAT_EXTENSIBLE IEEE_FLOAT 48000Hz 2 channels 32 bit",
+        "mode": "Exclusive",
+        "supported": false
+      },
+      {
+        "format": "16 bit PCM: 48000Hz 2 channels",
+        "mode": "Shared",
+        "supported": true
+      },
+      {
+        "format": "16 bit PCM: 48000Hz 2 channels",
+        "mode": "Exclusive",
+        "supported": true
+      },
+      {
+        "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+        "mode": "Shared",
+        "supported": true
+      },
+      {
+        "format": "WAVE_FORMAT_EXTENSIBLE PCM 48000Hz 2 channels 16 bit",
+        "mode": "Exclusive",
+        "supported": true
+      }
+    ]
+  },
+  "tool": {
+    "repository": "USBaudio-ESP32S3 PR #28 worktree",
+    "sourceCommit": "f41c01f99d222a64e9f796e941a689893aad07e1",
+    "sourceFileSha256": "ee95609d98540f9faba77f1f6b4fcfd973b448e7e865bc0a7ff9fd6eed95ca03",
+    "builtDllSha256": "a04987a058ace85bd4ae900e3317dce30c72d6a4eaf76c9a231d3269ca3f1d62",
+    "configuration": "Release net8.0-windows",
+    "build": "PASS, 0 warnings, 0 errors"
+  }
+}

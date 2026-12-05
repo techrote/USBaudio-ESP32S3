@@ -13,9 +13,13 @@ PRISTINE_SHA256 = {
     "usb_device_uac.c": "a74ec3ce51c92e668d4f24a22cce7d8e11446cc83554a79078c0f0b05c00ac52",
     "include/usb_device_uac.h": "823e7004083bbeda2605dd35d82f5093fdd59181f3b317b9c1e2c86b967171c4",
 }
-PATCHED_SOURCE_SHA256 = "50e0b4e251278916667ffb071b718ea7e020a6b7f51da3ca197106b833fd94f3"
-PATCHED_HEADER_SHA256 = "2a0d6322a3da8f9ea36dfef8a53a4972b9b652f28f858d3f180e77e6c49e90eb"
-MARKER = b"UTL01_LIFECYCLE_HOOK_V4"
+V4_SOURCE_SHA256 = "50e0b4e251278916667ffb071b718ea7e020a6b7f51da3ca197106b833fd94f3"
+V4_HEADER_SHA256 = "2a0d6322a3da8f9ea36dfef8a53a4972b9b652f28f858d3f180e77e6c49e90eb"
+PATCHED_SOURCE_SHA256 = "6babfbef957acce67c930502d43accda20c3f2df3e87c2851aa29275da622ab6"
+PATCHED_HEADER_SHA256 = V4_HEADER_SHA256
+PENDING_HELPER_SHA256 = "cc72ac5aca4670fc8292107ad118fd7a9e929b8e58aeaa64f576eb20e1c6ec89"
+MARKER_V4 = b"UTL01_LIFECYCLE_HOOK_V4"
+MARKER_V5 = b"UTL01_MIC_PENDING_HANDOFF_V5"
 
 
 def normalized(data: bytes) -> bytes:
@@ -216,6 +220,184 @@ def transform_pristine(source: bytes, header: bytes) -> tuple[bytes, bytes]:
     return source, header
 
 
+def transform_pending_handoff(source: bytes) -> bytes:
+    """Add lossless backpressure to V4's single pending microphone block."""
+    source = replace_once(
+        source,
+        b'#include "uac_descriptors.h"\n',
+        b'#include "uac_descriptors.h"\n#include "utl01_mic_pending.h"\n',
+        "pending handoff helper include",
+    )
+    source = replace_once(
+        source,
+        b"    int mic_data_size;\n",
+        b"    utl01_mic_pending_t mic_pending;\n",
+        "single pending microphone state",
+    )
+    source = replace_once(
+        source,
+        b"    uint32_t mic_generation;\n",
+        b"    uint32_t mic_generation;\n    // UTL01_MIC_PENDING_HANDOFF_V5\n",
+        "pending handoff marker",
+    )
+    clears = b"s_uac_device->mic_data_size = 0;"
+    if source.count(clears) != 4:
+        raise ValueError(f"expected four microphone lifecycle clears, found {source.count(clears)}")
+    source = source.replace(clears, b"utl01_mic_pending_clear(&s_uac_device->mic_pending);")
+
+    source = replace_once(
+        source,
+        b'''        ++s_uac_device->mic_generation;
+        utl01_mic_pending_clear(&s_uac_device->mic_pending);
+        s_uac_device->mic_active = false;
+        UAC_EXIT_CRITICAL();
+    }
+#endif''',
+        b'''        ++s_uac_device->mic_generation;
+        utl01_mic_pending_clear(&s_uac_device->mic_pending);
+        s_uac_device->mic_active = false;
+        UAC_EXIT_CRITICAL();
+        // Wake a producer waiting on the old lease so it observes cancellation.
+        xTaskNotifyGive(s_uac_device->mic_task_handle);
+    }
+#endif''',
+        "microphone cancellation notification",
+    )
+
+    source = replace_once(
+        source,
+        b'''    s_uac_device->spk_data_size = tud_audio_n_read(func_id, s_uac_device->spk_buf, bytes_require);
+    xTaskNotifyGive(s_uac_device->spk_task_handle);
+    return true;''',
+        b'''    s_uac_device->spk_data_size = tud_audio_n_read(func_id, s_uac_device->spk_buf, bytes_require);
+    BaseType_t higher_priority_task_woken = pdFALSE;
+    vTaskNotifyGiveFromISR(s_uac_device->spk_task_handle, &higher_priority_task_woken);
+    portYIELD_FROM_ISR(higher_priority_task_woken);
+    return true;''',
+        "speaker ISR notification",
+    )
+    tx_pattern = re.compile(rb"(?ms)^bool tud_audio_tx_done_isr\(.*?^}\n\n#if SPEAK_CHANNEL_NUM")
+    tx_replacement = b'''bool tud_audio_tx_done_isr(uint8_t rhport, uint16_t n_bytes_sent, uint8_t func_id, uint8_t ep_in, uint8_t cur_alt_setting)
+{
+    (void)rhport;
+    (void)n_bytes_sent;
+    (void)ep_in;
+    (void)cur_alt_setting;
+
+    tu_fifo_t *sw_in_fifo = tud_audio_n_get_ep_in_ff(func_id);
+    if (sw_in_fifo == NULL) {
+        return true;
+    }
+    uint16_t fifo_remained = tu_fifo_remaining(sw_in_fifo);
+    const size_t frame_bytes = CFG_TUD_AUDIO_FUNC_1_FORMAT_1_FRAME_SZ_TX;
+    bool notify_mic_task = false;
+    BaseType_t higher_priority_task_woken = pdFALSE;
+
+    portENTER_CRITICAL_ISR(&s_mux);
+    if (s_uac_device->mic_active && !s_uac_device->mic_pending.faulted) {
+        size_t bytes_pending = utl01_mic_pending_remaining(&s_uac_device->mic_pending);
+        if (bytes_pending > 0 && bytes_pending <= UINT16_MAX && fifo_remained >= bytes_pending) {
+            uint8_t *pending_data = s_uac_device->mic_buf_read + s_uac_device->mic_pending.offset_bytes;
+            uint16_t bytes_written = tud_audio_n_write(func_id, pending_data, (uint16_t)bytes_pending);
+            utl01_mic_write_result_t result = utl01_mic_pending_commit(
+                &s_uac_device->mic_pending, bytes_written, frame_bytes);
+            notify_mic_task = result == UTL01_MIC_WRITE_COMPLETE || result == UTL01_MIC_WRITE_FAULT;
+        }
+    }
+    portEXIT_CRITICAL_ISR(&s_mux);
+
+    if (notify_mic_task) {
+        vTaskNotifyGiveFromISR(s_uac_device->mic_task_handle, &higher_priority_task_woken);
+        portYIELD_FROM_ISR(higher_priority_task_woken);
+    }
+    return true;
+}
+
+#if SPEAK_CHANNEL_NUM'''
+    source, count = tx_pattern.subn(tx_replacement, source)
+    if count != 1:
+        raise ValueError(f"expected one microphone FIFO callback to replace, found {count}")
+
+    task_pattern = re.compile(rb"(?ms)^static void usb_mic_task\(void \*pvParam\)\n\{.*?^\}\n#endif")
+    task_replacement = b'''static void usb_mic_task(void *pvParam)
+{
+    (void)pvParam;
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    uint32_t reported_fault_generation = UINT32_MAX;
+    while (1) {
+        uint32_t generation;
+        bool can_produce;
+        bool pending_fault;
+        size_t bytes_require;
+        uint8_t *write_buf;
+        UAC_ENTER_CRITICAL();
+        generation = s_uac_device->mic_generation;
+        pending_fault = s_uac_device->mic_pending.faulted;
+        can_produce = utl01_mic_pending_can_produce(
+            &s_uac_device->mic_pending, s_uac_device->mic_active);
+        bytes_require = MIC_INTERVAL_MS * s_uac_device->mic_bytes_per_ms;
+        write_buf = s_uac_device->mic_buf_write;
+        UAC_EXIT_CRITICAL();
+
+        if (!can_produce) {
+            if (pending_fault && reported_fault_generation != generation) {
+                ESP_LOGE(TAG, "Microphone block handoff fault; stream held until interface restart");
+                reported_fault_generation = generation;
+            }
+            // The FIFO consumer or SET_INTERFACE transition wakes this bounded producer.
+            ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+            xLastWakeTime = xTaskGetTickCount();
+            continue;
+        }
+
+        if (s_uac_device->user_cfg.input_cb) {
+            size_t bytes_read = 0;
+            esp_err_t ret = s_uac_device->user_cfg.input_cb(
+                write_buf, bytes_require, &bytes_read, generation, s_uac_device->user_cfg.cb_ctx);
+            if (ret != ESP_OK) {
+                ESP_LOGE(TAG, "Failed to read data from mic");
+                xLastWakeTime = xTaskGetTickCount();
+                vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(MIC_INTERVAL_MS));
+                continue;
+            }
+
+            bool current_generation;
+            bool publish_fault = false;
+            UAC_ENTER_CRITICAL();
+            current_generation = s_uac_device->mic_active &&
+                                 s_uac_device->mic_generation == generation &&
+                                 !s_uac_device->mic_pending.faulted;
+            if (current_generation && bytes_read > 0) {
+                publish_fault = !utl01_mic_pending_publish(
+                    &s_uac_device->mic_pending, bytes_read,
+                    bytes_require, CFG_TUD_AUDIO_FUNC_1_FORMAT_1_FRAME_SZ_TX);
+                if (!publish_fault) {
+                    uint8_t *tmp_buf = s_uac_device->mic_buf_write;
+                    s_uac_device->mic_buf_write = s_uac_device->mic_buf_read;
+                    s_uac_device->mic_buf_read = tmp_buf;
+                }
+            }
+            UAC_EXIT_CRITICAL();
+            if (publish_fault) {
+                xLastWakeTime = xTaskGetTickCount();
+                continue;
+            }
+            if (!current_generation) {
+                // A stop/restart happened while input_cb ran; never publish that stale block.
+                xLastWakeTime = xTaskGetTickCount();
+                continue;
+            }
+        }
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(MIC_INTERVAL_MS));
+    }
+}
+#endif'''
+    source, count = task_pattern.subn(task_replacement, source)
+    if count != 1:
+        raise ValueError(f"expected one microphone producer task to replace, found {count}")
+    return source
+
+
 def apply(component: Path) -> dict[str, object]:
     manifest = (component / "idf_component.yml").read_text(encoding="utf-8")
     if not re.search(r"(?m)^version:\s*1\.3\.2\s*$", manifest):
@@ -226,32 +408,48 @@ def apply(component: Path) -> dict[str, object]:
     header_path = component / "include" / "usb_device_uac.h"
     source = normalized(source_path.read_bytes())
     header = normalized(header_path.read_bytes())
-    already = digest(source) == PATCHED_SOURCE_SHA256 and digest(header) == PATCHED_HEADER_SHA256
+    source_hash = digest(source)
+    header_hash = digest(header)
+    already = source_hash == PATCHED_SOURCE_SHA256 and header_hash == PATCHED_HEADER_SHA256
     if already:
-        source_path.write_bytes(source)
-        header_path.write_bytes(header)
-    else:
-        if MARKER in source or MARKER in header or b"UTL01_LIFECYCLE_HOOK_V1" in source or b"UTL01_LIFECYCLE_HOOK_V1" in header:
-            raise ValueError("partial or unexpected lifecycle overlay detected; restore pinned component before rebuilding")
-        for relative, data in (("usb_device_uac.c", source), ("include/usb_device_uac.h", header)):
-            if digest(data) != PRISTINE_SHA256[relative]:
-                raise ValueError(f"pinned component source differs from expected pristine {relative} hash")
+        pass
+    elif source_hash == V4_SOURCE_SHA256 and header_hash == V4_HEADER_SHA256:
+        source = transform_pending_handoff(source)
+    elif source_hash == PRISTINE_SHA256["usb_device_uac.c"] and header_hash == PRISTINE_SHA256["include/usb_device_uac.h"]:
         source, header = transform_pristine(source, header)
-        if PATCHED_SOURCE_SHA256 and digest(source) != PATCHED_SOURCE_SHA256:
-            raise ValueError(f"transformed UAC source hash changed: {digest(source)}")
-        if PATCHED_HEADER_SHA256 and digest(header) != PATCHED_HEADER_SHA256:
-            raise ValueError(f"transformed UAC header hash changed: {digest(header)}")
+        source = transform_pending_handoff(source)
+    else:
+        if (MARKER_V4 in source or MARKER_V4 in header or MARKER_V5 in source or MARKER_V5 in header
+                or b"UTL01_LIFECYCLE_HOOK_V1" in source or b"UTL01_LIFECYCLE_HOOK_V1" in header):
+            raise ValueError("partial or unexpected lifecycle overlay detected; restore pinned component before rebuilding")
+        raise ValueError("pinned component source/header hashes do not match pristine V1 or verified V4 overlay")
+
+    if PATCHED_SOURCE_SHA256 and digest(source) != PATCHED_SOURCE_SHA256:
+        raise ValueError(f"transformed UAC source hash changed: {digest(source)}")
+    if PATCHED_HEADER_SHA256 and digest(header) != PATCHED_HEADER_SHA256:
+        raise ValueError(f"transformed UAC header hash changed: {digest(header)}")
+
+    helper_source = (Path(__file__).resolve().parents[2] /
+                     "specimens/utilities/UTL-01-sequence-signal/firmware/main/utl01_mic_pending.h").read_bytes()
+    if PENDING_HELPER_SHA256 and digest(helper_source) != PENDING_HELPER_SHA256:
+        raise ValueError(f"microphone pending helper hash changed: {digest(helper_source)}")
+    helper_path = component / "utl01_mic_pending.h"
+    helper_path.write_bytes(helper_source)
+    if PENDING_HELPER_SHA256 and digest(helper_path.read_bytes()) != PENDING_HELPER_SHA256:
+        raise ValueError("generated microphone pending helper does not match the checked-in source")
+    if not already:
         source_path.write_bytes(source)
         header_path.write_bytes(header)
     return {
-        "schema": "utl01-uac-lifecycle-overlay-4",
+        "schema": "utl01-uac-mic-pending-overlay-5",
         "verdict": "PASS",
         "component_version": EXPECTED_COMPONENT_VERSION,
         "component_repository_commit": EXPECTED_COMPONENT_COMMIT,
         "already_applied": already,
         "source_sha256": digest(source),
         "header_sha256": digest(header),
-        "overlay": "each stream generation advances exactly once per SET_INTERFACE change before activation; microphone lease generation reaches the app so stale callbacks cannot consume a new stream reset; stale output is discarded before FIFO publication",
+        "pending_helper_sha256": digest(helper_source),
+        "overlay": "single pending microphone block is never overwritten under FIFO backpressure; aligned partial FIFO writes resume at the unwritten suffix; capture and playback callbacks use ISR-safe notification; producer resumes only after exact block commit or interface lifecycle notification; stale stream generations remain rejected",
     }
 
 
