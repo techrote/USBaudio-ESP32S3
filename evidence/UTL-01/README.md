@@ -1,5 +1,21 @@
 # UTL-01 evidence index
 
+## PnP ContainerId host implementation source — `76c8bbc9`
+
+- Implementation source commit: `76c8bbc9d5210032a807a1a58c2953fc5dcfe5d3`; the PR was based on main `c1460f645814a6bdd661bf61ae7bbdcd62abe27a` for this build receipt. Later changes on the PR branch merge documentation only; the firmware sources are unchanged.
+- Exact-head hosted checks passed **9/9**: UTL [run 47469407476](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407476) passed target/descriptor, Windows host, documentation, GCC, Clang and sanitizer jobs (6/6); WLD [47469407537](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407537) passed 1/1; RAG [47469407434](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407434) passed 2/2.
+- Local Windows offline suite: **68/68 PASS**. The pinned `sounddevice` 0.5.6 smoke finds `PaWasapi_GetIMMDevice` and checks 64-bit SDK layouts: `PROPVARIANT` 24 bytes, `PROPERTYKEY` 20 bytes, and both SetupAPI data structures 32 bytes. It opened no audio stream and enumerated/opened no HID interface.
+- Independent Luna6 Max review caught and corrected an initial undersized 64-bit `PROPVARIANT` in commit `76c8bbc9`; local Windows SDK 10.0.26100.0 inspection and the CI ABI guard now agree. The audio/HID PnP lookup itself remains mocked in offline tests and unexecuted on a connected device.
+- Current target bundle [15911655164](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407476/artifacts/15911655164): 1,991,252 bytes; GitHub artifact metadata SHA-256 `e0d69698a9b53e5505c72b9d55622bce257b673402193967f9f25aeb67ec7576`. All six `SHA256SUMS` entries were independently rehashed and matched. App: 226,560 bytes, SHA-256 `d9bbb76ff66515662938c929ff707c659fb343dbe4ccbc15adf908249d0d04b9`. This is a source-stamped image from `76c8bbc9` and differs from prior source artifacts.
+- Physical Windows qualification remains **NOT-RUN**. The actual capture/playback/HID PnP join, endpoint enumeration, audio transport, lifecycle, recovery and latency have not been exercised against a physical device; #75 remains Draft/HOLD.
+
+## Previous exact-head hosted build — PR #75 at `6720b201`
+
+- Prior PR head: `6720b2015f98ce45200ea955716c2e1fcacc1351`; target main: `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`.
+- Its hosted UTL [run 47465892865](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465892865), WLD [run 47465892738](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465892738), and RAG [run 47465893019](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465893019) passed **9/9**.
+- Target bundle [15909111462](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465892865/artifacts/15909111462) is 1,991,290 bytes, ZIP SHA-256 `488839c2ab1982c8be34a5b7ce02ff9d77ffd493027cd9c6517f1fd16325f728`; all six `SHA256SUMS` entries were independently rehashed. Its 226,560-byte app SHA-256 is `a6f60e20eaa648554168c715b74adab7f4894da6de4702d42144b27bcb1c836a`.
+- This previous host version still used friendly-name serial substring association. The durable package below is from source `66a2967`, has a distinct source-stamped binary, and remains a separate reproducibility artifact.
+
 ## Exact target build
 
 - Firmware source commit: `fc4b39439a6a5413d11671a8521dcc16ab0a1d31`.
