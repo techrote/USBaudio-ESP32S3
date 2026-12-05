@@ -1,0 +1,38 @@
+# UTL-01 V5 hosted target artifact
+
+This directory preserves the target bundle produced by the exact-head hosted CI run for PR #75. Use the hosted application image in this directory for physical qualification.
+
+## Identity
+
+- Source: `d5c2c7639aab42f5cd8e17209bbe412d7cf712cd`
+- ESP-IDF: `880a203ae603d08a94d06aa01e0d6761958e5e9e` (5.5.6)
+- Profile: ESP32-S3, UAC2, 48 kHz, stereo PCM16
+- Hosted run: [47485480421](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47485480421)
+- Hosted artifact: [15918546827](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47485480421/artifacts/15918546827), `utl01-target-d5c2c7639aab42f5cd8e17209bbe412d7cf712cd`
+- Artifact archive digest: `sha256:2ed669b86176036cb9a5a13425c0e977be6167484a6ddec26832e2109b84d25c`
+- Artifact retention expiry: 2027-03-05 05:45:55 UTC
+- Application: `utl01_sequence.bin`, 226,976 bytes, SHA-256 `15fa9b8d09dbb18837af58873e3f9880553cca364a8eb59960114940810368af`
+
+`PACKAGE-SHA256SUMS` verifies the preserved package files. `SHA256SUMS` is the original CI manifest for the application, bootloader, partition table, sdkconfig, dependency lock and descriptor audit. The CI receipt identifies exact SDK, component and artifact hashes. The native handoff receipt records the passing test against pinned TinyUSB `tusb_fifo.c` SHA-256 `9a0c6aca4d3f8590d9aa63506b5f3b727345057cb5045bb6151af2daa8bcba2e`.
+
+## Local build comparison
+
+The Windows local V5 application built from `fdf595cdd0a0376443fe61f66555527d29f7f926` is also 226,976 bytes, but its SHA-256 is `707a5f88b12e97cd2309ce16c06b8e5b44a4423efe4248616088fbf3eb186157`. A byte comparison found 74 differing bytes. Normalized sdkconfig, normalized `dependencies.lock`, parsed compiled descriptor audit and lifecycle overlay result match. The binary difference's cause has not been established. Do not describe these two application images as byte-reproducible; physical qualification should use the hosted image identified above.
+
+## App-only physical installation
+
+The board is expected to already have an ESP-IDF bootloader and partition table. The qualified operation writes only `utl01_sequence.bin` at application offset `0x10000`; it does not erase flash, rewrite the bootloader or partition table, or touch eFuses. Reidentify the owner-marked Sharpie board in ROM download mode before writing. Do not infer identity from a COM number alone, and leave unrelated ports untouched.
+
+With the ESP-IDF Python environment active, the app-only command for the available esptool 4.x syntax is:
+
+```powershell
+python -m esptool --chip esp32s3 --port COMxx --baud 460800 write_flash 0x10000 .\utl01_sequence.bin
+python -m esptool --chip esp32s3 --port COMxx read_flash 0x10000 226976 .\readback.bin
+Get-FileHash .\readback.bin -Algorithm SHA256
+```
+
+The readback must be 226,976 bytes and hash to `15fa9b8d09dbb18837af58873e3f9880553cca364a8eb59960114940810368af` before resetting into the app. Keep the sole write address at `0x10000`; do not erase flash or write other offsets. The installed image hash must be recorded before any physical result is attributed to V5.
+
+## Qualification boundary
+
+The hosted run establishes compilation, static descriptor validation and software tests only. It does not establish enumeration, capture continuity, playback, full-duplex operation, or physical lifecycle recovery. At the time this package was recorded, Windows showed the UTL composite audio/HID interfaces after Sharpie's reset, but its installed app hash had not been read. The sanitized [PnP reset observation](../physical/sharpie-pnp-reset-observation-20261205.json) records that limited finding. V5 physical installation and test results remain NOT-RUN until the image is written, read back and identified on the board.
