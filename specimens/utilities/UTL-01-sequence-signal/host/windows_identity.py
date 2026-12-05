@@ -123,8 +123,19 @@ class _PROPERTYKEY(ctypes.Structure):
     _fields_ = [("fmtid", _GUID), ("pid", ctypes.c_uint32)]
 
 
+class _BLOB(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32), ("pBlobData", ctypes.c_void_p)]
+
+
 class _PROPVARIANT_UNION(ctypes.Union):
-    _fields_ = [("pointer", ctypes.c_void_p), ("wide_integer", ctypes.c_int64), ("raw", ctypes.c_ubyte * 8)]
+    _fields_ = [
+        ("pointer", ctypes.c_void_p),
+        ("wide_integer", ctypes.c_int64),
+        ("raw", ctypes.c_ubyte * 8),
+        # The SDK's BLOB arm is DWORD + pointer. Its natural 64-bit alignment
+        # expands the inner value union and therefore PROPVARIANT to 24 bytes.
+        ("blob", _BLOB),
+    ]
 
 
 class _PROPVARIANT(ctypes.Structure):
@@ -266,7 +277,8 @@ def _validate_windows_abi() -> dict[str, int]:
     expected_device_data_size = 32 if pointer_size == 8 else 28
     if pointer_size not in (4, 8):
         raise IdentityApiUnavailable("unsupported Windows pointer size")
-    if ctypes.sizeof(_PROPVARIANT) != 16 or _PROPVARIANT.value.offset != 8:
+    expected_propvariant_size = 24 if pointer_size == 8 else 16
+    if ctypes.sizeof(_PROPVARIANT) != expected_propvariant_size or _PROPVARIANT.value.offset != 8:
         raise IdentityApiUnavailable("PROPVARIANT ctypes layout differs from the Windows SDK")
     if ctypes.sizeof(_PROPERTYKEY) != 20:
         raise IdentityApiUnavailable("PROPERTYKEY ctypes layout differs from the Windows SDK")

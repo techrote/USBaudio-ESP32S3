@@ -107,8 +107,9 @@ class WindowsIdentityJoinTests(unittest.TestCase):
     def test_ctypes_layout_matches_32_or_64_bit_windows_sdk(self):
         pointer_size = struct.calcsize("P")
         expected_device_data_size = 32 if pointer_size == 8 else 28
+        expected_propvariant_size = 24 if pointer_size == 8 else 16
         self.assertIn(pointer_size, (4, 8))
-        self.assertEqual(ctypes.sizeof(windows_identity._PROPVARIANT), 16)
+        self.assertEqual(ctypes.sizeof(windows_identity._PROPVARIANT), expected_propvariant_size)
         self.assertEqual(windows_identity._PROPVARIANT.value.offset, 8)
         self.assertEqual(ctypes.sizeof(windows_identity._PROPERTYKEY), 20)
         self.assertEqual(ctypes.sizeof(windows_identity._SP_DEVICE_INTERFACE_DATA), expected_device_data_size)
