@@ -1,0 +1,192 @@
+{
+  "schema": "utl01-publication-checkpoint-1",
+  "date": "2026-12-05",
+  "source_revision_before_closeout_commit": "7565a1937a9eb8feb6ec14bf901bb338424de24d",
+  "principal_pr": 75,
+  "issue": 7,
+  "disposition": "Draft/HOLD; physical testing stopped for owner reboot",
+  "implementation_checkpoint_commit": "d8e6d082c08436b391c435d2fea02b431c36018d",
+  "portable_ci_corrections": [
+    "8f305f8d36b3de27eea74158a1e33fda73e981fe",
+    "7565a1937a9eb8feb6ec14bf901bb338424de24d"
+  ],
+  "verification": {
+    "local_full_suite": {
+      "python_tests": 138,
+      "native_cpp": "PASS",
+      "receipt": "offline/offline-tests.json"
+    },
+    "clean_committed_checkout_without_managed_components": {
+      "python_tests": 138,
+      "verdict": "PASS",
+      "receipt": "committed-checkout/offline-tests.json"
+    },
+    "latest_focused_wrapper_tests": {
+      "tests": 32,
+      "verdict": "PASS"
+    },
+    "native_selftest": {
+      "assertions": 43,
+      "verdict": "PASS",
+      "audio_stream_opened": false,
+      "device_enumerated": false
+    },
+    "archive_retrieval": {
+      "uploaded": true,
+      "downloaded_again": true,
+      "archive_digest_matches_github": true,
+      "all_wav_entry_hashes_verified": 41,
+      "verdict": "PASS"
+    },
+    "local_docs": "PASS; 224 relative links checked",
+    "artifacts": [
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/utl01_sequence.bin",
+        "sha256": "8166743c460e00d921c472231e00de54bf3e6439d8dace0bf2a2dfa702533003",
+        "bytes": 226976,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/bootloader.bin",
+        "sha256": "456aa9e76b41008453e830e61c983fac115497794d37e54bcf9993af22b63477",
+        "bytes": 20464,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/partition-table.bin",
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+        "bytes": 3072,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/sdkconfig",
+        "sha256": "a20b66397718a8a784614950155d993ad8ec714cca54591bd26654b5ae5eb7fc",
+        "bytes": 77702,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/dependencies.lock",
+        "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+        "bytes": 1630,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-core1/compiled-descriptors.json",
+        "sha256": "6d4b51dbaf45fbab8d3c65bb4aab41d96063ce5a26b26c4051a9f245d927d397",
+        "bytes": 5607,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/utl01_sequence.bin",
+        "sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da",
+        "bytes": 227936,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/bootloader.bin",
+        "sha256": "c29b4eac0012fdb0a0a670f8db035d772ecc0770c28a00519ced748ff6c28f3d",
+        "bytes": 20464,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/partition-table.bin",
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+        "bytes": 3072,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/sdkconfig",
+        "sha256": "a20b66397718a8a784614950155d993ad8ec714cca54591bd26654b5ae5eb7fc",
+        "bytes": 77702,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/dependencies.lock",
+        "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+        "bytes": 1630,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue/compiled-descriptors.json",
+        "sha256": "6d4b51dbaf45fbab8d3c65bb4aab41d96063ce5a26b26c4051a9f245d927d397",
+        "bytes": 5607,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/utl01_sequence.bin",
+        "sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+        "bytes": 229824,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/bootloader.bin",
+        "sha256": "bab223470e69b26c6314f4e05221e4701e6f387f320fe5ad4707923abe981ffa",
+        "bytes": 20464,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/partition-table.bin",
+        "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+        "bytes": 3072,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/sdkconfig",
+        "sha256": "b1b4d2d822c35cc14ee7c9da688ed74d7618c85f558e7f1162020ea99ac9ca93",
+        "bytes": 77811,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/dependencies.lock",
+        "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f",
+        "bytes": 1630,
+        "verdict": "PASS"
+      },
+      {
+        "path": "evidence/UTL-01/target-speaker-playback-queue-diag/compiled-descriptors.json",
+        "sha256": "d0e8cbfa4c6fb60c21d191ef55592ccecbcea6dd7a76426d4a29b13a538c5bad",
+        "bytes": 5704,
+        "verdict": "PASS"
+      }
+    ]
+  },
+  "historical_hosted_failures": [
+    {
+      "run_id": 47527230465,
+      "source": "d8e6d082c08436b391c435d2fea02b431c36018d",
+      "result": "FAIL",
+      "causes": [
+        "Windows checkout converted the hash-pinned microphone pending helper to CRLF",
+        "Linux self-test lacked compatible .NET runtime selection",
+        "C# self-test assumed Windows Stopwatch tick frequency",
+        "IDF container has no dotnet; native CLI test required an explicit missing-runtime skip"
+      ],
+      "positive_evidence": "Both isolated queue target builds and compiled descriptor audits passed; RAG and WLD also passed."
+    },
+    {
+      "run_id": 47527571453,
+      "source": "8f305f8d36b3de27eea74158a1e33fda73e981fe",
+      "result": "FAIL",
+      "remaining_causes": [
+        "Linux Stopwatch.Frequency differs from Windows",
+        "IDF container has no dotnet"
+      ],
+      "positive_evidence": "Windows hosted host utility passed after LF rules; portable self-test corrections followed."
+    }
+  ],
+  "hosted_final_results": {
+    "status_at_commit": "PENDING; observe exact current source run on GitHub",
+    "current_source_run": 47527926999,
+    "final_results_asset_name": "utl01-publication-hosted-results-20261205.json",
+    "release_tag": "utl01-host-path-evidence-2026-12-05",
+    "note": "The final hosted snapshot is uploaded as a separate draft-release JSON asset after the publication head finishes, and linked from the PR. Do not infer hosted PASS from this local receipt."
+  },
+  "wav_archive": {
+    "file": "utl01-physical-wav-evidence-20261205.zip",
+    "bytes": 245419673,
+    "sha256": "386e62bb1c73dcced8ac736ad47f847fa11a178643a056542ecded0a40013d63"
+  },
+  "wav_archive_asset_id": 836850369,
+  "hardware": "No hardware was accessed during publication. Last pre-reboot status is in physical campaign receipts. Blankie and COM16/COM27 were not accessed.",
+  "next_experiment": "Isolated bounded first-64 ingress/FIFO-clear and callback trace with invalid/silence positions, per-generation chunk identity and observer overhead measurement."
+}

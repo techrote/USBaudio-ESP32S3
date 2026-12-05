@@ -1,0 +1,313 @@
+{
+  "schema": "utl01-id3-drain-sweep-summary-1",
+  "created_utc": "2026-12-05T12:31:07Z",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916"
+  },
+  "source": {
+    "frames": 487200,
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "target_prefix_frames": 482400,
+    "extended_tail_frames": 4800
+  },
+  "trial_count": 6,
+  "host_renderers_passed_exact_submission": 6,
+  "full_source_pass_count": 0,
+  "target_prefix_pass_count_in_previous_assessment": 5,
+  "current_reassessed_target_prefix_pass_count": 3,
+  "current_reassessed_target_prefix_fail_count": 1,
+  "current_reassessed_target_prefix_inconclusive_count": 2,
+  "overall_disposition": "FAIL: no strict full-source trial passed",
+  "interpretation": [
+    "All six host render runs submitted the exact 487200-frame WAV and completed their requested 2, 3, or 12 post-source event wakes.",
+    "The three 2-wake runs consistently passed the 482400-frame target prefix but ended 353 indexed frames short of the full source.",
+    "The 12-wake run reached the source end, then accumulated 4431 sequence errors (1020 duplicate and 3411 reordered); the earlier ID 3-only prefix PASS is reassessed INCONCLUSIVE because no ordered control Report 2 / ID 3 / control Report 2 bracket was recorded.",
+    "The first 3-wake run had an early error at expected sequence 960 / received 0 and 960 invalid codewords, so its target prefix failed. A repeat after a clean 2-wake run had no pre-target errors and 135 post-source reorders; its earlier prefix PASS is reassessed INCONCLUSIVE because the required direct control-read bracket is absent.",
+    "Current target-prefix outcomes are three PASS, one FAIL, and two INCONCLUSIVE. The three two-wake prefixes remain PASS from their error-free contiguous Report 2 source spans; the first three-wake run is FAIL inside the prefix.",
+    "ID 3 queue depth was zero after every run; cumulative queue-full, stale, invalid-packet and sampled FIFO-overflow counts were zero. These are application diagnostics, not USB wire proof.",
+    "The first 3-wake failure differs from its repeat and the two surrounding 2-wake trials, so start/stop variation remains a material reproducibility issue. No strict profile is qualified from this drain sweep."
+  ],
+  "limitations": [
+    "No USB protocol-analyzer capture.",
+    "No capture endpoint, analog monitor, or host loopback was used.",
+    "HID counters report firmware callback acceptance and cannot prove on-wire sample delivery.",
+    "QPC event intervals are host event-wake measurements, not sample-presentation or USB-wire timing."
+  ],
+  "trials": [
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension.public.receipt.json",
+      "created_utc": "2026-12-05T12:04:59.446Z",
+      "drain_events": 2,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware callback saw fewer indexed frames than the declared minimum",
+      "target_prefix_verdict_in_saved_receipt": "PASS",
+      "indexed_frames": 486847,
+      "first_sequence": 0,
+      "last_sequence": 486846,
+      "callback_errors": null,
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 16,
+        "expected_sequence": 0,
+        "received_sequence": 0,
+        "callback": 0,
+        "frame_offset": 0
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 39644,
+        "dequeued_packets": 39644,
+        "enqueued_bytes": 7738684,
+        "dequeued_bytes": 7738684
+      }
+    },
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension-trial-02.public.receipt.json",
+      "created_utc": "2026-12-05T12:05:48.589Z",
+      "drain_events": 2,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware callback saw fewer indexed frames than the declared minimum",
+      "target_prefix_verdict_in_saved_receipt": "PASS",
+      "indexed_frames": 486847,
+      "first_sequence": 0,
+      "last_sequence": 486846,
+      "callback_errors": null,
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 20,
+        "expected_sequence": 0,
+        "received_sequence": 0,
+        "callback": 0,
+        "frame_offset": 0
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 49628,
+        "dequeued_packets": 49628,
+        "enqueued_bytes": 9687608,
+        "dequeued_bytes": 9687608
+      }
+    },
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension-drain12.public.receipt.json",
+      "created_utc": "2026-12-05T12:16:53.324Z",
+      "drain_events": 12,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "target_prefix_verdict_in_saved_receipt": "FAIL",
+      "indexed_frames": 491631,
+      "first_sequence": 0,
+      "last_sequence": 487199,
+      "callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 4431,
+        "missing_frames": 0,
+        "duplicated_frames": 1020,
+        "reordered_frames": 3411,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 24,
+        "expected_sequence": 487200,
+        "received_sequence": 486240,
+        "callback": 9993,
+        "frame_offset": 11
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 59711,
+        "dequeued_packets": 59711,
+        "enqueued_bytes": 11655860,
+        "dequeued_bytes": 11655860
+      },
+      "target_prefix_verdict_after_separate_adjudication": "PASS",
+      "target_prefix_reassessment_verdict": "INCONCLUSIVE",
+      "target_prefix_reassessment_reason": "no ordered control Report 2 / ID 3 / control Report 2 generation bracket",
+      "target_prefix_adjudication_file": "drain12-target-prefix-adjudication.json"
+    },
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-drain-sweep-20261205/sharpie-native-wasapi-drain3.public.receipt.json",
+      "created_utc": "2026-12-05T12:24:30.355Z",
+      "drain_events": 3,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "target_prefix_verdict_in_saved_receipt": "FAIL",
+      "indexed_frames": 487839,
+      "first_sequence": 0,
+      "last_sequence": 487199,
+      "callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 960,
+        "sequence_mismatch_frames": 2559,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 1599,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 28,
+        "expected_sequence": 960,
+        "received_sequence": 0,
+        "callback": 29,
+        "frame_offset": 0
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 69735,
+        "dequeued_packets": 69735,
+        "enqueued_bytes": 13612592,
+        "dequeued_bytes": 13612592
+      }
+    },
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-drain-sweep-20261205/sharpie-native-wasapi-drain2-after-sweep.public.receipt.json",
+      "created_utc": "2026-12-05T12:26:20.339Z",
+      "drain_events": 2,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware callback saw fewer indexed frames than the declared minimum",
+      "target_prefix_verdict_in_saved_receipt": "PASS",
+      "indexed_frames": 486847,
+      "first_sequence": 0,
+      "last_sequence": 486846,
+      "callback_errors": null,
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 32,
+        "expected_sequence": 0,
+        "received_sequence": 0,
+        "callback": 0,
+        "frame_offset": 0
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 79719,
+        "dequeued_packets": 79719,
+        "enqueued_bytes": 15561516,
+        "dequeued_bytes": 15561516
+      }
+    },
+    {
+      "receipt": "evidence/UTL-01/physical/queue-diag-id3-drain-sweep-20261205/sharpie-native-wasapi-drain3-repeat.public.receipt.json",
+      "created_utc": "2026-12-05T12:27:28.425Z",
+      "drain_events": 3,
+      "source_frames_submitted": 487200,
+      "renderer_verdict": "PASS",
+      "full_source_verdict": "FAIL",
+      "full_source_reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "target_prefix_verdict_in_saved_receipt": "PASS",
+      "indexed_frames": 487335,
+      "first_sequence": 0,
+      "last_sequence": 487199,
+      "callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 135,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 135,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "id3_first_discontinuity": {
+        "status": "ASSOCIATED",
+        "snapshot_generation": 36,
+        "expected_sequence": 487200,
+        "received_sequence": 486240,
+        "callback": 9992,
+        "frame_offset": 12
+      },
+      "queue_depth_after_stop": 0,
+      "queue_fifo_counters_since_boot": {
+        "full_events": 0,
+        "stale_packets": 0,
+        "invalid_packets": 0,
+        "fifo_overflow_observations": 0,
+        "fifo_high_water_bytes": 960,
+        "fifo_capacity_bytes": 2156,
+        "enqueued_packets": 89713,
+        "dequeued_packets": 89713,
+        "enqueued_bytes": 17512392,
+        "dequeued_bytes": 17512392
+      },
+      "target_prefix_reassessment_verdict": "INCONCLUSIVE",
+      "target_prefix_reassessment_reason": "no ordered control Report 2 / ID 3 / control Report 2 generation bracket"
+    }
+  ],
+  "evidence_protocols": [
+    "protocol.json",
+    "repeat-default-two-wakes-protocol.json",
+    "repeat-three-wakes-protocol.json",
+    "prefix-reassessment-after-control-bracket-review.json"
+  ],
+  "diagnostic_field_semantics": {
+    "first_discontinuity": "First valid decoded sequence mismatch after synchronization, not the earliest stream error.",
+    "first_three_wake_failure": {
+      "expected": 960,
+      "received": 0,
+      "callback": 29,
+      "frame_offset": 0,
+      "invalid_codeword_frames": 960,
+      "sequence_mismatch_frames": 2559,
+      "reordered_frames": 1599
+    },
+    "first_seven_ms_failure": {
+      "expected": 960,
+      "received": 0,
+      "callback": 29,
+      "frame_offset": 0,
+      "invalid_codeword_frames": 960,
+      "sequence_mismatch_frames": 2998,
+      "reordered_frames": 2038
+    },
+    "invalid_frame_positions_retained": false,
+    "queue_prefill_high_water_units": "960 bytes = 240 stereo PCM16 frames; distinct from 960 invalid-codeword frames",
+    "cause": "UNRESOLVED",
+    "source_review": "../queue-diag-id3-postreset-tailwait7-20261205/startup-anomaly-source-review.json"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "utl01-generated-source-receipt-1",
+  "generator": "specimens/utilities/UTL-01-sequence-signal/host/utl01.py",
+  "arguments": {
+    "command": "generate",
+    "frames": 482400,
+    "start_sequence": 0
+  },
+  "source_file": "sharpie-id3-guard-source.wav",
+  "file_bytes": 1929644,
+  "wave_sha256": "cb1a507cad7ccdb848c887e7a39e1893b7cfde3dd9476ea41b2e9bd57949b4b0",
+  "pcm_sha256": "ac997016a1ae27c6b216cf5e46e213e8a0c636706a5296f086a0e1b5fcef8d22",
+  "format": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16"
+  },
+  "source_oracle": "PASS; sequence 0..482399; 482400 frames; zero continuity errors",
+  "historical_comparison": "The prior stop-guard protocol retains the same format, start sequence, target/guard counts, peak and RMS, but did not retain a source PCM or WAV hash. This file is regenerated from the deterministic source generator; exact byte identity with the non-retained historical WAV is not independently proven."
+}

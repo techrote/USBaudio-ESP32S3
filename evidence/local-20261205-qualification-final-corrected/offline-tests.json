@@ -1,0 +1,39 @@
+{
+  "schema": "utl01-offline-test-receipt-1",
+  "source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a+callback-probe+speaker-core1-provenance",
+  "verdict": "PASS",
+  "validation_scope": "python-and-native",
+  "python": {
+    "verdict": "PASS",
+    "tests_run": 87,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  },
+  "native": {
+    "verdict": "PASS",
+    "compiler": "C:\\Program Files\\LLVM\\bin\\clang++.exe",
+    "c_compiler": "C:\\Program Files\\LLVM\\bin\\clang.exe",
+    "compiler_version": [
+      "clang version 23.1.4 (https://github.com/llvm/llvm-project 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)",
+      "Target: x86_64-pc-windows-msvc"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror"
+    ],
+    "compile_exit_code": 0,
+    "tinyusb_fifo": {
+      "verdict": "PASS",
+      "source_sha256": "9a0c6aca4d3f8590d9aa63506b5f3b727345057cb5045bb6151af2daa8bcba2e",
+      "source_compile_exit_code": 0,
+      "source_compile_stdout": "",
+      "source_compile_stderr": ""
+    },
+    "run_exit_code": 0
+  }
+}

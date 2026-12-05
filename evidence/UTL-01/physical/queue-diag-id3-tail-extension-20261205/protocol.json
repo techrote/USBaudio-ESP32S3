@@ -1,0 +1,44 @@
+{
+  "schema": "utl01-id3-tail-extension-protocol-1",
+  "test": "valid-sequence extension to discriminate stop-boundary shortfall",
+  "declared_before_execution": true,
+  "question": "Does the callback shortfall remain inside the first 482400 frames, or move into the added tail when the WASAPI stream is kept active for another 100 ms?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "installed_app_readback_matches": true
+  },
+  "format": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16"
+  },
+  "source": {
+    "file": "sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "first_sequence": 0,
+    "last_sequence": 487199,
+    "target_prefix_frames": 482400,
+    "extension_guard_frames": 4800,
+    "extension_duration_ms": 100,
+    "preflight_oracle": "PASS"
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "requested_period_hns": 100000,
+    "endpoint_selection": "explicit UTL playback endpoint and HID interface bound by PnP ContainerId",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "overall": "strict full-source verdict; exact host submission and all 487200 sequence frames are required for PASS",
+    "prefix": "first 482400 frames must independently have zero sequence errors to PASS the prefix",
+    "boundary_shift_support": "If the 482400-frame prefix passes while the full 487200-frame stream fails only on a trailing shortfall, that supports a stop-boundary-dependent loss rather than a fixed earlier cutoff.",
+    "fixed_cutoff_support": "If the callback again stops near sequence 482015 despite the extra 4800 valid frames, investigate a fixed-duration or lifecycle boundary.",
+    "limitation": "The report describes firmware callback/queue observations, not USB bus capture or proof of on-wire delivery."
+  },
+  "diagnostics": "Read Report 2 after playback, then read Feature report ID 3 once. Keep cumulative since-boot queue/FIFO fields separate from per-generation callback fields.",
+  "physical_status": "2-OF-2-OVERALL-FAIL; 2-OF-2-PREFIX-PASS; 353-FRAME-TAIL-SHORTFALL; REPORT3-AVAILABLE"
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "utl01-offline-test-receipt-1",
+  "source_revision": "6e4e6d718666c7a2430633c2c1823550bb9e521b",
+  "verdict": "PASS",
+  "validation_scope": "python-only",
+  "python": {
+    "verdict": "PASS",
+    "tests_run": 74,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  },
+  "native": {
+    "verdict": "NOT-RUN",
+    "reason": "native C++ suite was omitted for the Python-only host job"
+  }
+}

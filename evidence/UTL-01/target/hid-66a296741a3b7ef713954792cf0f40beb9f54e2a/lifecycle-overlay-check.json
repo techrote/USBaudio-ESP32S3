@@ -1,0 +1,16 @@
+{
+  "schema": "utl01-lifecycle-overlay-check-2",
+  "verdict": "PASS",
+  "idempotent_postimage": true,
+  "generation_invariants": {
+    "one_speaker_generation_increment": true,
+    "one_microphone_generation_increment": true,
+    "one_app_playback_generation_increment": true,
+    "one_app_capture_generation_increment": true,
+    "lease_generation_passed_to_app": true,
+    "public_input_callback_carries_generation": true,
+    "component_mic_increment_precedes_app_callback": true
+  },
+  "marker_only_tamper_rejected": true,
+  "rejection": "partial or unexpected lifecycle overlay detected; restore pinned component before rebuilding"
+}

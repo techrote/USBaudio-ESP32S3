@@ -1,0 +1,24 @@
+{
+  "schema": "utl01-windows-pnp-reset-observation-1",
+  "verdict": "DEVICE_PRESENT_ONLY",
+  "observed_at_utc": "2026-12-05T05:58:19Z",
+  "method": "read-only Get-PnpDevice -PresentOnly inventory",
+  "owner_selected_board": "Sharpie",
+  "observed_functions": {
+    "usb_vid_pid": "303A:80FD",
+    "composite_device_present": true,
+    "playback_endpoint_count": 1,
+    "capture_endpoint_count": 1,
+    "vendor_hid_present": true,
+    "playback_friendly_name": "Speakers (Audio control UTL01)",
+    "capture_friendly_name": "Microphone (Audio control UTL01)"
+  },
+  "limitations": [
+    "PnP presence does not identify the installed application image.",
+    "No ROM download port was correlated to this composite device in this observation.",
+    "No audio stream or endpoint format was tested."
+  ],
+  "installed_application_sha256": null,
+  "physical_audio_qualification": "NOT-RUN",
+  "firmware_write_this_turn": false
+}

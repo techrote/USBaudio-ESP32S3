@@ -1,0 +1,37 @@
+{
+  "schema": "utl01-id3-three-wake-repeat-protocol-1",
+  "test": "three-wake drain repeat after a clean default-drain target prefix",
+  "declared_before_execution": true,
+  "question": "Does the early first-discontinuity observed in the first three-wake run recur after a clean two-wake target-prefix trial?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "installed_app_readback_matches": true
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "first_sequence": 0,
+    "target_prefix_frames": 482400
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "requested_period_hns": 100000,
+    "drain_events": 3,
+    "endpoint_selection": "explicit playback endpoint and diagnostic HID interface joined by Windows PnP ContainerId",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "full_source": "Strict PASS requires exact host frame/hash submission, all requested drain wakes, and error-free firmware callback accounting for the complete source.",
+    "target_prefix": "Separate prefix adjudication uses the predeclared generation-matched ID 3 localization rules in protocol.json; any non-localizable error remains a failure.",
+    "comparison": "Compare the first-discontinuity sequence offsets, callback error counters and queue/FIFO observations against the preceding 3-wake trial and clean 2-wake repeat.",
+    "limits": "Firmware callback evidence does not prove USB wire delivery or sample presentation timing."
+  },
+  "physical_status": "EXECUTED; target-prefix PASS and strict full-source FAIL in 1 trial; see campaign-summary.json"
+}

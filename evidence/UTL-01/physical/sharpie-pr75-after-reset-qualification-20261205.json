@@ -1,0 +1,506 @@
+{
+  "schema": "utl01-pr75-after-reset-capture-qualification-1",
+  "classification": "PHYSICAL-REPORTED; capture-only continuity, scoped to two selected Windows WASAPI runs",
+  "observed_at_utc": "2026-12-05",
+  "board_alias": "Sharpie",
+  "endpoint": {
+    "selection": "owner-marked Sharpie UTL-01 stereo capture endpoint, selected by exact Windows friendly name",
+    "vid_pid": "303A:80FD",
+    "audio_hid_container_join": "NOT-RECORDED_FOR_THESE_RUNS",
+    "private_device_and_container_ids": "omitted"
+  },
+  "firmware": {
+    "profile": "PR #75 UTL-01 V5 candidate",
+    "source_revision": "d5c2c7639aab42f5cd8e17209bbe412d7cf712cd",
+    "target_application_bytes": 226976,
+    "target_application_sha256": "15fa9b8d09dbb18837af58873e3f9880553cca364a8eb59960114940810368af",
+    "app_only_write_and_readback_before_reset": "PASS, as reported by the preceding flash action",
+    "readback_file_and_digest_receipt_in_this_evidence_set": false,
+    "current_flash_hash_reread_after_capture": false
+  },
+  "host_recorder": {
+    "name": "UsbAudioCapture",
+    "version": "1.4.0-strict-verdict-gates",
+    "source_revision": "f41c01f99d222a64e9f796e941a689893aad07e1",
+    "executable_bytes": 151552,
+    "executable_sha256": "54a2b2e406a031480177c4cb08d71db03dccddbbd7bd52efc060663fd2b40f6d",
+    "api_path": "NAudio AudioClient / IAudioClient event-driven exclusive capture",
+    "mmcss": "Pro Audio registered"
+  },
+  "profile": {
+    "mode": "capture-only",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "format": "signed PCM16 little-endian",
+    "requested_period_ms": 10,
+    "period_frames": 480,
+    "host_playback": false,
+    "monitoring": false
+  },
+  "predeclared_sequence_boundary": {
+    "expected_first_sequence": 0,
+    "maximum_startup_silence_frames": 528,
+    "stop_boundary_tolerance_frames": 48,
+    "post_window_tolerance_frames": 960
+  },
+  "trials": [
+    {
+      "duration_seconds": 10,
+      "started_utc": "2026-12-05T07:12:34.0928904+00:00",
+      "recorder_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-10s.public.receipt.json",
+        "sha256": "ceca5ede060b6cc8bded27ed97bf70cf65546f791429551b824b5ba467fcba5d"
+      },
+      "sequence_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-10s.sequence-boundary.json",
+        "sha256": "9206c85bf0826b81e251a5e21f40599b1b0bc564fd0298709949f75c11c2d9f7"
+      },
+      "captured_frames": 480480,
+      "requested_frames": 480000,
+      "sequence": {
+        "verdict": "PASS",
+        "indexed_frames": 479989,
+        "startup_silence_frames": 491,
+        "stop_shortfall_frames": 11,
+        "invalid_codeword_frames": 0,
+        "mismatch_frames": 0,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 0
+      },
+      "wasapi": {
+        "position_gap_frames": 0,
+        "position_overlap_frames": 0,
+        "discontinuity_packets": 0,
+        "timestamp_error_packets": 0,
+        "silent_packets": 0,
+        "buffer_errors": 0,
+        "event_timeouts": 0,
+        "packet_service_deadline_misses": 0,
+        "maximum_packet_service_us": 791
+      },
+      "timing_observation": {
+        "successive_packet_first_frame_qpc_deltas_over_10ms": 374,
+        "qpc_delta_samples": 1000,
+        "maximum_qpc_delta_us": 11006,
+        "qpc_p95_and_p99": "percentile ranks fall in the >10000 us histogram overflow bucket; exact values unavailable"
+      },
+      "wav": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-10s.wav",
+        "bytes": 1921966,
+        "sha256": "3433174787639b4093300f99735c7e2ad6a6942c138f6b1981dff7f505fdfa7e"
+      },
+      "raw_pcm": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-10s.raw",
+        "bytes": 1921920,
+        "sha256": "b1338c4879a406315645e94ad152254f09b5933dd1b82604c21f344c77f6cea0"
+      },
+      "scoped_continuity_verdict": "PASS_FOR_THIS_CAPTURE"
+    },
+    {
+      "duration_seconds": 300,
+      "started_utc": "2026-12-05T07:13:32.0233221+00:00",
+      "recorder_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-5min.public.receipt.json",
+        "sha256": "a904bda6c0f582b110174c8e171faee17a5dd97e575559dd8cf56e7e7a9dbc2d"
+      },
+      "sequence_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-5min.sequence-boundary.json",
+        "sha256": "c069fbfbf19560bffb869781af1c8a32a9decee5416193308c1da1a6ce285b70"
+      },
+      "captured_frames": 14401440,
+      "requested_frames": 14400000,
+      "sequence": {
+        "verdict": "PASS",
+        "indexed_frames": 14400949,
+        "startup_silence_frames": 491,
+        "post_window_drain_frames": 949,
+        "invalid_codeword_frames": 0,
+        "mismatch_frames": 0,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 0
+      },
+      "wasapi": {
+        "position_gap_frames": 0,
+        "position_overlap_frames": 0,
+        "discontinuity_packets": 0,
+        "timestamp_error_packets": 0,
+        "silent_packets": 0,
+        "buffer_errors": 0,
+        "event_timeouts": 0,
+        "packet_service_deadline_misses": 0,
+        "maximum_packet_service_us": 657
+      },
+      "timing_observation": {
+        "successive_packet_first_frame_qpc_deltas_over_10ms": 11431,
+        "qpc_delta_samples": 30002,
+        "maximum_qpc_delta_us": 11089,
+        "qpc_p95_and_p99": "percentile ranks fall in the >10000 us histogram overflow bucket; exact values unavailable"
+      },
+      "wav": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-5min.wav",
+        "bytes": 57605806,
+        "sha256": "4962e406857a4c6bca7496bc7ec0c0d480e8a8cd4be32568703f1fd032450c7e"
+      },
+      "raw_pcm": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-5min.raw",
+        "bytes": 57605760,
+        "sha256": "01d5ecb6ee2b382bbdfbbf0369c164da488f9c55af36bf678e5e7e80bba158da"
+      },
+      "scoped_continuity_verdict": "PASS_FOR_THIS_CAPTURE"
+    },
+    {
+      "duration_seconds": 1800,
+      "started_utc": "2026-12-05T07:26:27.6507693+00:00",
+      "recorder_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-30min.public.receipt.json",
+        "sha256": "7f0736635cb4a5371cce40868ac45871413f70ecec3f7c9ab2ce962a3c319ff5"
+      },
+      "fixed_window_sequence_boundary_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-30min.sequence-boundary.json",
+        "sha256": "afa6860719309daa52e97b69b845992cff3b29d186589b45de9f386533e0e47d"
+      },
+      "capture_internal_sequence_receipt": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-30min.sequence-continuity.json",
+        "sha256": "2616ae33a5cbb682dd0fdf31de295883c631b685ffe3e8c9a2b6a0a74e714686"
+      },
+      "captured_frames": 86406720,
+      "requested_frames": 86400000,
+      "indexed_sequence_frames": 86406229,
+      "expected_sequence_frames": 86400000,
+      "startup_silence_frames": 491,
+      "post_target_sequence_frames": 6229,
+      "sequence_internal_errors": {
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 0,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 0
+      },
+      "sequence_continuity_verdict": "PASS_FOR_THIS_CAPTURE",
+      "predeclared_nominal_window_verdict": "FAIL",
+      "predeclared_nominal_window_reason": "capture ends 6229 frame(s) after expected sequence 86399999",
+      "wasapi": {
+        "device_position_gap_frames": 0,
+        "device_position_overlap_frames": 0,
+        "discontinuity_packets": 0,
+        "timestamp_error_packets": 0,
+        "silent_packets": 0,
+        "buffer_errors": 0,
+        "event_timeouts": 0,
+        "host_service_deadline_misses": 0,
+        "maximum_packet_service_us": 674
+      },
+      "timing_observation": {
+        "qpc_metric": "difference between GetBuffer QPC timestamps associated with first frames of first and last packets; 100 ns units",
+        "packet_count": 180014,
+        "packet_frame_intervals": 86406240,
+        "qpc_interval_seconds": 1799.9958494,
+        "estimated_relative_frame_rate_hz": 48003.577357582326,
+        "estimated_relative_rate_error_ppm": 74.52828296505842,
+        "qualification": "preliminary relative host timestamp estimate; not calibrated and not sufficient to assign oscillator or firmware cause"
+      },
+      "wav": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-30min.wav",
+        "bytes": 345626926,
+        "sha256": "3d76c4587c0d3d54d7a19ff19110530078742776818307d0d9dfebdf57b24df7"
+      },
+      "raw_pcm": {
+        "file": "sharpie-pr75-after-reset-native-wasapi-30min.raw",
+        "bytes": 345626880,
+        "sha256": "a97dc9035f0e36bb6e641e31503c7fe6e93cf54c174d66462b2f6f49230ec330"
+      },
+      "native_recorder_strict_outcome": "INCONCLUSIVE",
+      "scoped_interpretation": "The observed capture contains a continuous indexed sequence with zero internal sequence errors, but the fixed 1800-second boundary FAILS because the indexed source extends 6229 frames past the declared endpoint. The recorder itself did not run the sequence oracle."
+    }
+  ],
+  "interpretation": [
+    "Both runs passed the predeclared sequence continuity boundaries and had zero reported WASAPI position, buffer, discontinuity, timestamp, silence, event-timeout or service-duration errors.",
+    "The native recorder's own strict result remains INCONCLUSIVE because it did not run the UTL sequence oracle. The PASS_FOR_THIS_CAPTURE results are the conjunction of the native WASAPI receipt and the separately executed UTL oracle.",
+    "At a 10 ms requested period the recorder waits up to 30 ms per event wait; zero event timeouts only means that timeout did not fire. The receipt does not record event-wait return timestamps or wake-to-GetBuffer delay.",
+    "The reported QPC metric is the difference between successive GetBuffer QPC timestamps associated with packet first-frame device positions. It is not the event-wake interval. Its p95/p99 ranks fall in the >10000 us histogram overflow bucket. These deltas alone establish neither missing samples nor late host service.",
+    "The host packet-service duration measures work from before GetBuffer through ReleaseBuffer and excludes time blocked in the event wait. The measured maximum was 791 us for the 10 s run and 657 us for the 5 min run.",
+    "The new RAW and WAVE SHA-256 values are byte-identical to the previously archived capture-only artifacts. This is consistent with the deterministic sequence source and does not independently identify the currently running firmware image.",
+    "The 30-minute file is structurally valid and its internal indexed sequence is continuous across 86,406,229 frames, with 491 startup-silence frames and zero invalid, mismatched, missing, duplicated or reordered indexed frames. The separately declared 1800-second boundary fails because the final sequence is 6229 frames past the expected last index; the threshold was not widened after observation.",
+    "The 5-minute and 30-minute first/last GetBuffer QPC calculations indicate preliminary relative frame-rate estimates of approximately +92.9 ppm and +74.5 ppm against nominal 48 kHz. These estimates are uncalibrated and do not distinguish device clock error from host timestamp or service behavior.",
+    "Two 10-second PortAudio blocking duplex runs failed the sequence oracle at both low and high latency requests. The loop serializes blocking output writes and input reads and exceeded the 10 ms block interval at the median; PortAudio reported no underflow/overflow flags but does not expose native WASAPI device positions.",
+    "A separate-client exploratory run captured 15 seconds with native event-driven WASAPI while a standalone PortAudio output stream sent 10 seconds of the indexed source. The entire capture sequence passed internally with zero WASAPI position or service errors; overlap timing was not recorded on a shared clock, no PnP ContainerId join was recorded for this separate run, and the post-run HID snapshot contains playback callback errors. This is not a duplex PASS.",
+    "The blocking duplex failures and the separate-client result keep full-duplex acceptance NOT-QUALIFIED. A callback-serviced duplex evaluator and a fresh per-run HID baseline/timeline are required before attributing discontinuities to firmware or clearing the playback callback path.",
+    "A 10-second blocking PortAudio capture-only run on the reported V5 installation also failed: 11,788 missing, 202 duplicated and 1,846 reordered frames, 587 startup-silence frames against a fixed 528-frame limit, and 9,461 sequence frames past the expected endpoint. The host reported no input overflow and its median service duration was 15.232 ms for 480-frame/10 ms blocks. This supports the blocking capture path as a major contributor; the physical application image was not reread and the recorder receipt does not bind the in-flight working-tree source hash."
+  ],
+  "qualification": {
+    "capture_only_sequence_continuity_10s": "PASS_FOR_THIS_CAPTURE",
+    "capture_only_sequence_continuity_5min": "PASS_FOR_THIS_CAPTURE",
+    "native_recorder_strict_outcome": "INCONCLUSIVE because the UTL oracle was run separately",
+    "V5_image_installation": "APP_ONLY_WRITE_AND_READBACK_REPORTED_PASS_BEFORE_RESET; no post-capture flash readback was performed",
+    "duplex_playback_lifecycle_suspend_reconnect_latency_and_clock_drift": "Playback-only acceptance, lifecycle, suspend/reconnect and latency remain NOT-RUN; relative clock-rate has a preliminary uncalibrated estimate recorded separately.",
+    "audio_hid_container_join": "NOT-RUN",
+    "event_wake_timing": "NOT-MEASURED",
+    "capture_only_sequence_continuity_30min": "PASS_FOR_THIS_CAPTURE (internal indexed sequence continuity only)",
+    "capture_only_30min_nominal_duration_boundary": "FAIL: indexed sequence extends 6229 frames beyond the predeclared 1800-second target window",
+    "full_duplex_blocking_portaudio_low_latency": "FAIL_FOR_THIS_TRIAL; host and firmware attribution unresolved",
+    "full_duplex_blocking_portaudio_high_latency": "FAIL_FOR_THIS_TRIAL; same failure class, higher latency did not resolve it",
+    "separate_client_capture_with_playback_overlap": "capture sequence PASS_FOR_THIS_CAPTURE; approximate overlap timing and per-run PnP/HID binding not captured",
+    "relative_sample_clock_drift": "PRELIMINARY_UNCALIBRATED_ESTIMATE +74.5 ppm (30 min), +92.9 ppm (5 min); not a qualified oscillator measurement",
+    "callback_serviced_full_duplex": "NOT-RUN",
+    "full_duplex_usb_audio_acceptance": "NOT-QUALIFIED",
+    "full_duplex_audio_hid_container_join": "PASS_FOR_BLOCKING_PORTAUDIO_TRIALS; exact PnP ContainerId join verified, while sequence continuity failed.",
+    "same_image_portaudio_blocking_capture_only_10s": "FAIL_FOR_THIS_TRIAL; no PortAudio input overflow was reported, but the indexed sequence had missing/duplicate/reordered samples and startup silence exceeded the declared bound."
+  },
+  "retention": {
+    "raw_and_wav_payloads": "Hashes match the earlier files in the draft current-image evidence bundle; new receipts and boundary assessments are committed separately to avoid duplicate large blobs.",
+    "draft_release": "https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-821270ba1d4935ba91ae/utl01-current-image-host-path-20261205-v2.zip",
+    "release_asset_sha256": "985283a4160869dedc6d3045ffac83e02fec6bf936573f5d48170385091ae94c"
+  },
+  "duplex_portaudio_blocking_trials": [
+    {
+      "receipt": {
+        "file": "sharpie-v5-duplex-10s.json",
+        "sha256": "5ac8508c5f2cfc4d14f2bddc29b4082258c70c2c7d4c3c1c5e2234c0114af0b8"
+      },
+      "requested_latency": "low",
+      "verdict": "FAIL",
+      "reason": "capture starts 86 frame(s) after expected sequence 0; capture ends 13110 frame(s) after expected sequence 479999; sequence or PCM integrity errors were observed",
+      "capture_sequence": {
+        "first_sequence": 86,
+        "last_sequence": 493109,
+        "indexed_sequence_frames": 479904,
+        "startup_silence_frames": 96,
+        "sequence_mismatch_frames": 2069,
+        "forward_gap_frames": 15072,
+        "missing_frames": 14808,
+        "duplicated_frames": 246,
+        "reordered_frames": 1706
+      },
+      "playback_callback_receipt": {
+        "schema": "utl01-playback-callback-receipt-2",
+        "verdict": "INCONCLUSIVE",
+        "reason": "playback generation did not begin exactly once after the baseline",
+        "device_selected": true,
+        "device_identity": "redacted",
+        "audio_hid_container_binding_verified": true,
+        "reports_received": 105,
+        "malformed_reports": 0,
+        "report_buffer_overflow": false,
+        "reader_error": null,
+        "evidence_scope": "fresh application playback-callback status; not on-wire USB transfer proof"
+      },
+      "host_service_us": {
+        "observations": 1000,
+        "sample_count": 1000,
+        "p50": 14990,
+        "p95": 17171,
+        "p99": 23248,
+        "maximum": 33060,
+        "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+        "maximum_is_exact": true,
+        "meaning": "host signal generation, blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+      },
+      "audio_stream_interval_seconds": 10.294403,
+      "saved_frames": 480000,
+      "input_overflow_blocks": 0,
+      "output_underflow_blocks": 0,
+      "evidence_queue_overflows": 0,
+      "audio_hid_container_binding_verified": true,
+      "wasapi_device_positions_available": false,
+      "artifacts": [
+        {
+          "file": "sharpie-v5-duplex-10s-rx.wav",
+          "sha256": "fb6d2f97593bafe1e99b3fcaaaba9da9e115dd38bd6755d619dc1327de1efa49"
+        },
+        {
+          "file": "sharpie-v5-duplex-10s-tx.wav",
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "file": "sharpie-v5-duplex-10s-high.json",
+        "sha256": "9f3a3e2f29cbbded48d726ce41f3d9fba47b1b0fa8ba5e2a82fd949e76c68a1a"
+      },
+      "requested_latency": "high",
+      "verdict": "FAIL",
+      "reason": "capture starts 279 frame(s) after expected sequence 0; capture ends 12524 frame(s) after expected sequence 479999; sequence or PCM integrity errors were observed",
+      "capture_sequence": {
+        "first_sequence": 279,
+        "last_sequence": 492523,
+        "indexed_sequence_frames": 479904,
+        "startup_silence_frames": 96,
+        "sequence_mismatch_frames": 2163,
+        "forward_gap_frames": 14389,
+        "missing_frames": 14028,
+        "duplicated_frames": 149,
+        "reordered_frames": 1899
+      },
+      "playback_callback_receipt": {
+        "schema": "utl01-playback-callback-receipt-2",
+        "verdict": "INCONCLUSIVE",
+        "reason": "playback generation did not begin exactly once after the baseline",
+        "device_selected": true,
+        "device_identity": "redacted",
+        "audio_hid_container_binding_verified": true,
+        "reports_received": 105,
+        "malformed_reports": 0,
+        "report_buffer_overflow": false,
+        "reader_error": null,
+        "evidence_scope": "fresh application playback-callback status; not on-wire USB transfer proof"
+      },
+      "host_service_us": {
+        "observations": 1000,
+        "sample_count": 1000,
+        "p50": 14319,
+        "p95": 18566,
+        "p99": 28559,
+        "maximum": 31239,
+        "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+        "maximum_is_exact": true,
+        "meaning": "host signal generation, blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+      },
+      "audio_stream_interval_seconds": 10.282864,
+      "saved_frames": 480000,
+      "input_overflow_blocks": 0,
+      "output_underflow_blocks": 0,
+      "evidence_queue_overflows": 0,
+      "audio_hid_container_binding_verified": true,
+      "wasapi_device_positions_available": false,
+      "artifacts": [
+        {
+          "file": "sharpie-v5-duplex-10s-high-rx.wav",
+          "sha256": "db21365fd4be04ca373dab84df002046e140f9b25c6b181ee72863bca5b8f96b"
+        },
+        {
+          "file": "sharpie-v5-duplex-10s-high-tx.wav",
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+        }
+      ]
+    }
+  ],
+  "separate_client_overlap_experiment": {
+    "schema": "utl01-separated-output-overlap-1",
+    "scope": "exploratory split-path host coexistence; not strict duplex qualification",
+    "playback": {
+      "api": "PortAudio RawOutputStream via WASAPI exclusive",
+      "endpoint_selection": "Windows WASAPI index 17; UTL-01 Speakers endpoint name matched the owner-marked board serial",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "format": "PCM16",
+      "block_frames": 480,
+      "source_frames": 480000,
+      "write_blocks": 1000,
+      "reported_output_underflow_blocks": 0,
+      "elapsed_seconds": 10.163883,
+      "source_file": "sharpie-v5-duplex-10s-tx.wav",
+      "source_sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206"
+    },
+    "capture": {
+      "file": "sharpie-parallel-output-test-15s.wav",
+      "recorder_receipt": {
+        "file": "sharpie-parallel-output-test-15s.public.receipt.json",
+        "sha256": "39271b6651207f1f8e1eb5e3720976a53b80693fa8d4b4090d9560a5e3ccc502"
+      },
+      "sequence_assessment": {
+        "file": "sharpie-parallel-output-test-15s.sequence-continuity.json",
+        "sha256": "d13809fddf12afde71cf9867e8c7ba757c3c8c5e16e94f836cf0d600e2b54b44"
+      },
+      "recorder_strict_outcome": "INCONCLUSIVE; sequence oracle ran separately",
+      "sequence_oracle_verdict": "PASS",
+      "captured_frames": 720480,
+      "indexed_frames": 719989,
+      "startup_silence_frames": 491,
+      "sequence_mismatch_frames": 0,
+      "missing_frames": 0,
+      "duplicated_frames": 0,
+      "reordered_frames": 0,
+      "wasapi_position_gaps": 0,
+      "position_overlaps": 0,
+      "discontinuity_packets": 0,
+      "timestamp_error_packets": 0,
+      "silent_packets": 0,
+      "buffer_errors": 0,
+      "event_timeouts": 0,
+      "service_deadline_misses": 0,
+      "maximum_packet_service_us": 942,
+      "wav_sha256": "564c1e9797d6c034a249982c093edd77852b5454c0fefdca3e8f480e2babd3de"
+    },
+    "timing": {
+      "recorder_started_utc": "2026-12-05T08:06:35.9181953+00:00",
+      "shared_playback_capture_start_stop_timestamp": "NOT-RECORDED",
+      "overlap": "Playback was launched after the capture command returned its long-running session handle; nominal overlap was approximately five seconds based on the 15.082-second capture duration and command sequence, but no shared-clock start/stop receipt exists."
+    },
+    "limitations": [
+      "The endpoint names indicated the same UTL-01 device, but no PnP ContainerId join was recorded for this split-path experiment.",
+      "The capture sequence passed internally across the entire recording; the test did not independently prove exact playback timing or on-wire delivery.",
+      "A post-run HID snapshot is recorded separately and contains playback callback errors; no pre/post HID baseline was collected for this output-only run."
+    ],
+    "output_hid_snapshot": {
+      "file": "sharpie-v5-post-output-hid-snapshot.json",
+      "sha256": "e28266072b3006720dd88d50336eb371af1d96f39e82addbf92c418edf1c079c"
+    }
+  },
+  "preliminary_relative_clock_estimates": {
+    "basis": "packet-frame position intervals divided by the elapsed difference between first/last GetBuffer QPC values; values are uncalibrated and should not be called a proven hardware oscillator error",
+    "five_minute_capture": {
+      "frame_rate_hz": 48004.45968502659,
+      "relative_rate_error_ppm": 92.91010472067818
+    },
+    "thirty_minute_capture": {
+      "frame_rate_hz": 48003.577357582326,
+      "relative_rate_error_ppm": 74.52828296505842
+    },
+    "interpretation": "Both long capture trials suggest a device-to-host relative frame cadence roughly 75\u201393 ppm above nominal; the fixed-window overrun is consistent with this, but endpoint scheduling, QPC mapping, and device clock cause are not yet isolated."
+  },
+  "same_image_portaudio_capture_only_trial": {
+    "receipt": {
+      "file": "sharpie-v5-portaudio-capture-only-10s.json",
+      "sha256": "83e7cf1113055cdabe0114cdeb9aa005672cba5ed2474452a70c63beac8f5efb"
+    },
+    "verdict": "FAIL",
+    "reason": "capture ends 9461 frame(s) after expected sequence 479999; startup silence 587 exceeds declared limit 528 frames; sequence or PCM integrity errors were observed",
+    "format": {
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "sample_format": "signed PCM16",
+      "period_frames": 480,
+      "mode": "exclusive"
+    },
+    "capture": {
+      "requested_frames": 480000,
+      "captured_frames": 480000,
+      "indexed_frames": 479413,
+      "startup_silence_frames": 587,
+      "first_sequence": 0,
+      "last_sequence": 489460,
+      "sequence_mismatch_frames": 2179,
+      "missing_frames": 11788,
+      "duplicated_frames": 202,
+      "reordered_frames": 1846,
+      "unexpected_suffix_frames": 9461
+    },
+    "wasapi_device_positions": "UNAVAILABLE_IN_PORTAUDIO_PATH",
+    "portaudio_status": {
+      "input_overflow_blocks": 0,
+      "evidence_queue_overflows": 0
+    },
+    "host_service_us": {
+      "observations": 1000,
+      "sample_count": 1000,
+      "p50": 15232,
+      "p95": 16480,
+      "p99": 20069,
+      "maximum": 28106,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "blocking capture read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "audio_stream_interval_seconds": 10.224305,
+    "wav": {
+      "file": "sharpie-v5-portaudio-capture-only-10s.wav",
+      "bytes": 1920044,
+      "sha256": "0b0dc124414870840f47987eb877920c3b0a8e20b118e628dd637e0b5276b3e5"
+    },
+    "host_tool_source_provenance": "Not bound to a source hash in this run receipt; the working-tree CLI was concurrently updated, so preserve this limitation rather than assigning a source revision.",
+    "scope": "one physical PortAudio blocking capture-only trial after reported V5 installation; current app image was not reread"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "utl01-generated-source-receipt-1",
+  "generator": "specimens/utilities/UTL-01-sequence-signal/host/utl01.py",
+  "arguments": {
+    "command": "generate",
+    "frames": 487200,
+    "start_sequence": 0
+  },
+  "source_file": "sharpie-id3-extended-guard-source.wav",
+  "file_bytes": 1948844,
+  "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+  "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+  "format": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16"
+  },
+  "source_oracle": "PASS; 487200 indexed frames; sequence 0 through 487199; zero continuity errors"
+}

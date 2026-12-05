@@ -1,0 +1,37 @@
+{
+  "schema": "utl01-id3-default-drain-repeat-protocol-1",
+  "test": "two-wake default repeat after altered-drain sessions",
+  "declared_before_execution": true,
+  "question": "Does the 482400-frame target prefix remain error-free in a fresh default two-wake WASAPI playback trial after the 12-wake and three-wake experiments?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "installed_app_readback_matches": true
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "first_sequence": 0,
+    "target_prefix_frames": 482400
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "requested_period_hns": 100000,
+    "drain_events": 2,
+    "endpoint_selection": "explicit playback endpoint and diagnostic HID interface joined by Windows PnP ContainerId",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "full_source": "Strict PASS requires exact host frame/hash submission, all requested drain wakes, and error-free firmware callback accounting for the complete 487200-frame source.",
+    "target_prefix": "A separate PASS requires an exact 482400-frame error-free prefix; if any later sequence errors occur, fresh generation-matched ID 3 must place the first mismatch and received index outside the prefix, with all non-localizable integrity and deadline counters zero.",
+    "overall": "Target-prefix PASS never promotes a full-source FAIL to PASS.",
+    "limits": "Firmware callback evidence does not prove USB wire delivery or sample presentation timing."
+  },
+  "physical_status": "EXECUTED; target-prefix PASS and strict full-source FAIL in 1 trial; see campaign-summary.json"
+}

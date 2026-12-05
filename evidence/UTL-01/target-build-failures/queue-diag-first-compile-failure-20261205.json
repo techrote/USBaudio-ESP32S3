@@ -1,0 +1,28 @@
+{
+  "schema": "utl01-target-build-failure-1",
+  "verdict": "BUILD-FAIL",
+  "source_revision": "0c6543373789f7bc2f6f23069c380c3689a85d4a",
+  "working_tree_dirty": true,
+  "target": "esp32s3",
+  "profile": "speaker-playback-queue-diag",
+  "idf_revision": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "app_artifact_produced": false,
+  "failure": {
+    "phase": "application compile",
+    "source": "firmware/main/main.cpp:304",
+    "diagnostic": "invalid initialization of uint8_t (&)[63] from uint8_t* passed to encode_hid_queue_diagnostics",
+    "correction": "make_hid_queue_diagnostics now accepts the exact fixed-size array reference; will rebuild"
+  },
+  "cmake_path_warning": "The first isolated temp path caused CMake object-path length warnings; builder now uses a shortened temp directory. The fatal diagnostic was the array-reference compile error, not a path error.",
+  "scope": "Failed isolated target-build attempt; no app image was produced and no device write occurred.",
+  "failed_build_source_sha256": {
+    "hid_queue_diagnostics.hpp": "5b417a1fd0fe5d04ae3ae62790474f147949e1a060ccf0752efd98c988cde5a3",
+    "firmware/main/utl01_spk_queue_diag.h": "5ebb6eccb89f73fa448807f079f1c155b5b1a866f6373e0878dacc411aef4968",
+    "firmware/main/main.cpp": "be7b64f5cb1c15a7414a5bd76561dcaec2c8bd35137315ab0a72591c93fba36e"
+  },
+  "corrected_source_sha256": {
+    "specimens/utilities/UTL-01-sequence-signal/firmware/main/utl01_spk_queue_diag.h": "c5b7faf8d14c205ed0599dc80c025b6b6eaee3559a873689b9fad7e08327e286",
+    "specimens/utilities/UTL-01-sequence-signal/hid_queue_diagnostics.hpp": "70b8120a6bfc18314b10dc85439488073c47dacf23c0624b87bb3608b413157b",
+    "specimens/utilities/UTL-01-sequence-signal/firmware/main/main.cpp": "1944f95487320ef24505913bfdd7b387e3cc84f7af2cced1ffe3aac0eacd1713"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "utl01-id3-drain-sweep-protocol-1",
+  "test": "minimal post-source WASAPI event drain for deterministic UAC playback",
+  "declared_before_execution": true,
+  "question": "Does one additional post-source event wake (3 total instead of 2) deliver the full indexed source without creating post-source repeated or reordered callbacks?",
+  "firmware": {
+    "profile": "speaker-playback-queue-diag",
+    "application_sha256": "900d1805e38ea842f01a93d76e0cdd760ca576ff32a0cdea94d43dcf382b2916",
+    "installed_app_readback_matches": true
+  },
+  "source": {
+    "reference": "../queue-diag-id3-tail-extension-20261205/sharpie-id3-extended-guard-source.wav",
+    "wave_sha256": "d3c4ef0f36752613596761c78d2b0fd856280126accaab40d0a04e905adb9c31",
+    "pcm_sha256": "b7976898118b0ce2218e5030dd5c153cfbd5cbf7f1d1dee0071a141b58888d4a",
+    "source_frames": 487200,
+    "first_sequence": 0,
+    "last_sequence": 487199,
+    "target_prefix_frames": 482400,
+    "extension_guard_frames": 4800
+  },
+  "host": {
+    "mode": "WASAPI exclusive event-driven playback",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "requested_period_hns": 100000,
+    "drain_events": 3,
+    "endpoint_selection": "explicit playback endpoint and diagnostic HID interface joined by Windows PnP ContainerId",
+    "capture": false,
+    "host_monitoring": false
+  },
+  "verdict_rules": {
+    "full_source": "PASS only if the host renderer submits the exact source frame count and hash, every requested drain wake completes, and firmware callback sequence/alignment/deadline counters show the exact source without repeated, missing, reordered, or extra frames.",
+    "target_prefix": "A separate prefix PASS requires the requested first sequence, at least 482400 indexed frames, and zero errors before that boundary. If full-stream sequence errors occur, generation-matched unsaturated ID 3 must localize the first mismatch with both expected and received offsets at or after frame 482400; startup, invalid-codeword, invalid-byte, and callback-deadline errors must remain zero.",
+    "overall": "A target-prefix PASS never promotes a full-stream FAIL to PASS.",
+    "limits": "All firmware observations are application callback evidence; they do not prove USB wire delivery or sample presentation timing."
+  },
+  "physical_status": "EXECUTED; strict full-source FAIL in 1 trial; see campaign-summary.json"
+}

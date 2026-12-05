@@ -1,0 +1,15 @@
+{
+  "schema": "utl01-ci-failure-1",
+  "source_revision": "230b95fcc56befd15149b2bcf5c619e21744a71f",
+  "workflow_run_id": 47463369616,
+  "workflow_run_url": "https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463369616",
+  "job": "Pinned ESP-IDF target and compiled descriptors",
+  "verdict": "FAIL",
+  "stage": "target link",
+  "error": "undefined reference to tud_hid_set_report_cb from the pinned TinyUSB HID class",
+  "artifact_produced": false,
+  "physical_qualification": "NOT-RUN",
+  "correction_source_revision": "e368b29edee1a8f3a72d8c76660ce4a395597af4",
+  "correction": "Added a no-op SET_REPORT callback; UTL-01 accepts no host-to-device HID reports.",
+  "retest": "Pending exact-head target build and compiled descriptor audit."
+}

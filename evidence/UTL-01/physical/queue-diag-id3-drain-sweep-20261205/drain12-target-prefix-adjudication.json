@@ -1,0 +1,41 @@
+{
+  "schema": "utl01-target-prefix-adjudication-1",
+  "created_utc": "2026-12-05T12:31:07Z",
+  "original_receipt": "sharpie-native-wasapi-id3-tail-extension-drain12.public.receipt.json",
+  "original_receipt_sha256": "542baf8a7dead753f150f9137715ad3fe4bdf3a0e16741f915d60a7d9bfd0e60",
+  "original_receipt_preserved": true,
+  "previous_embedded_target_verdict": "FAIL",
+  "adjudicator": {
+    "source_file": "specimens/utilities/UTL-01-sequence-signal/host/native_wasapi_playback.py",
+    "source_sha256": "0f6ff5d057f35fb7c9e3219334d404ac0de3f1e60d96c233a0d9592fe08410f5",
+    "rule": "generation-matched unsaturated ID 3 first discontinuity and non-localizable error counters; see drain-sweep protocol.json"
+  },
+  "full_source_verdict": "FAIL",
+  "target_prefix_verdict": "PASS",
+  "target_prefix_result": {
+    "verdict": "PASS",
+    "reason": "generation-matched ID 3 places the first sequence discontinuity after an error-free target prefix",
+    "target_frames": 482400,
+    "indexed_frames": 491631,
+    "sequence_span_frames": 487200,
+    "guard_tail_frames": 4800,
+    "full_source_verdict": "FAIL",
+    "full_source_reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+    "post_target_sequence_errors": {
+      "sequence_mismatch_frames": 4431,
+      "missing_frames": 0,
+      "duplicated_frames": 1020,
+      "reordered_frames": 3411
+    },
+    "first_discontinuity": {
+      "expected_sequence": 487200,
+      "received_sequence": 486240,
+      "expected_offset_from_source_start": 487200,
+      "received_offset_from_source_start": 486240,
+      "snapshot_generation": 24
+    },
+    "evidence_scope": "application playback-callback evidence; ID 3 localizes errors after the prefix but does not prove USB OUT wire delivery"
+  },
+  "overall_trial_verdict": "FAIL",
+  "reason": "The original receipt is unmodified. The revised evaluator separates an error-free target prefix from sequence errors first observed after the prefix. Full-source acceptance remains FAIL."
+}

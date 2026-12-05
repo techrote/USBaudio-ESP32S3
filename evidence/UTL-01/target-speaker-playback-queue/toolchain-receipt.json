@@ -1,0 +1,27 @@
+{
+  "schema": "utl01-target-toolchain-receipt-1",
+  "evidence_scope": "Toolchain identity observed for the speaker-playback-queue target build; executable and tools-manifest hashes independently rechecked during this build.",
+  "esp_idf": {
+    "version": "v5.5.6",
+    "revision": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "tools_manifest_sha256": "d7ceebe8fc095c24121fb7f30ee06bfce96674939489a849541e874e945e199c"
+  },
+  "compiler": {
+    "target": "xtensa-esp32s3-elf",
+    "version_line": "xtensa-esp-elf-gcc.exe (crosstool-NG esp-14.2.0_20260121) 14.2.0",
+    "executable_sha256": "ac8d55c45dbcaefe082299357245d7f12786c61a4e3c06a8e21f31d6890fb29e"
+  },
+  "python": {
+    "version": "Python 3.13.16",
+    "executable_sha256": "21bba195c88bcc007c8fd8e99603e9c0d82be1e08cff2f23bd5b2264f3148289"
+  },
+  "cmake": {
+    "version_line": "cmake version 3.30.2",
+    "executable_sha256": "52e92ee42d17fa73998efb7cc9abcbb183f76ab8274dd3f0948c22181e6215e5"
+  },
+  "ninja": {
+    "version": "1.12.1",
+    "executable_sha256": "68865c3276d449d746cea5065fdec2baf755d7813e161ab04205b0907b2629b8"
+  },
+  "application_sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da"
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "utl01-native-wasapi-guard-protocol-1",
+  "test": "exclusive native WASAPI output with valid-sequence stop guard",
+  "declared_before_execution": true,
+  "format": {
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16",
+    "sequence_start": 0
+  },
+  "frame_windows": {
+    "target_prefix_frames": 480000,
+    "valid_sequence_guard_frames": 2400,
+    "total_source_frames": 482400,
+    "guard_duration_ms": 50
+  },
+  "strict_full_stream_acceptance": {
+    "host": "submit and drain exactly 482400 frames; zero event timeouts or empty events; 10 ms event buffer aligned to the source length",
+    "firmware_callback": "receive exactly 482400 indexed frames from sequence 0 through 482399, with zero invalid, mismatched, missing, duplicated, reordered, alignment, or deadline counters"
+  },
+  "target_prefix_acceptance": {
+    "host": "host strict criteria pass for the complete target-plus-guard source",
+    "firmware_callback": "first sequence is 0; at least 480000 indexed frames are present; sequence span reaches at least 480000; final sequence errors are zero",
+    "interpretation": "The first 480000 target frames are complete even if some trailing guard frames are lost at stop. Report TARGET_PREFIX_PASS and FULL_STREAM_FAIL in that case; never label the whole trial PASS."
+  },
+  "limitations": [
+    "HID reports application callback accounting, not USB OUT wire capture.",
+    "This output-only test does not measure roundtrip latency or audible output."
+  ]
+}

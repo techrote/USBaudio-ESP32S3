@@ -1,0 +1,6 @@
+evidence/UTL-01/target-v5-hosted/** -text whitespace=cr-at-eol,-blank-at-eof
+evidence/UTL-01/target-speaker-core1/** -text whitespace=cr-at-eol,-blank-at-eof
+evidence/UTL-01/target-speaker-playback-queue/** -text whitespace=cr-at-eol,-blank-at-eof
+evidence/UTL-01/target-speaker-playback-queue-diag/** -text whitespace=cr-at-eol,-blank-at-eof
+specimens/utilities/UTL-01-sequence-signal/firmware/main/utl01_mic_pending.h text eol=lf
+tools/utl01/*.sh text eol=lf

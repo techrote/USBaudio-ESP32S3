@@ -1,0 +1,12 @@
+menu "UTL-01 diagnostic profiles"
+
+config UTL01_QUEUE_DIAGNOSTICS
+    bool "Enable on-demand playback queue diagnostics"
+    default n
+    help
+        Add a vendor HID Feature report ID 3 for the isolated playback-queue
+        diagnostic profile. Report ID 2 and the periodic interrupt endpoint
+        remain unchanged. The feature report is read on demand using control
+        GET_REPORT and is not sent periodically.
+
+endmenu

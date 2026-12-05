@@ -1,0 +1,101 @@
+{
+  "schema": "usb-audio-capture-direct-v3",
+  "tool": "UsbAudioCapture",
+  "toolVersion": "1.4.0-strict-verdict-gates",
+  "outcome": "NOT-RUN",
+  "strictOutcome": "FAIL",
+  "strictOutcomeReasons": [
+    "device_position_discontinuity",
+    "sequence_oracle_not_enabled"
+  ],
+  "recordingDisposition": "PASS",
+  "recordingMeaning": "PASS means WAVE and raw evidence were written with captured bytes and no recorder exception; it does not mean the requested frame count or strict continuity gate passed.",
+  "strictContinuity": false,
+  "qualificationPolicy": "Strict PASS requires the requested frame count within the declared boundary tolerance, zero WASAPI position/flag/buffer/silent-packet errors, zero host service deadline misses, zero event wait timeouts, no recorder error, and a passing sequence oracle.",
+  "continuityScope": "WASAPI capture device-position metadata only. Strict PASS requires the frame-index/CRC sequence oracle to be enabled.",
+  "sequenceOracle": null,
+  "apiPath": "NAudio AudioClient / IAudioClient on one dedicated MTA thread",
+  "endpointName": "Microphone (Audio control UTL01-[REDACTED])",
+  "mode": "Exclusive",
+  "requestedFormat": "16 bit PCM: 48000Hz 2 channels",
+  "requestedSeconds": 300,
+  "eventSync": true,
+  "bufferMilliseconds": 10,
+  "defaultDevicePeriodTicks": 100000,
+  "minimumDevicePeriodTicks": 30000,
+  "requestedPeriodTicks": 100000,
+  "initializedPeriodTicks": 100000,
+  "bufferFrames": 480,
+  "comApartment": "MTA",
+  "mmcssRequested": "Pro Audio",
+  "mmcssRegistered": true,
+  "hostElapsedSeconds": 300.0620203,
+  "startedUtc": "2026-12-05T04:45:36.5340215+00:00",
+  "waveFormat": {
+    "format": "16 bit PCM: 48000Hz 2 channels",
+    "encoding": "Pcm",
+    "sampleRate": 48000,
+    "channels": 2,
+    "bitsPerSample": 16,
+    "blockAlign": 4
+  },
+  "packetCount": 30002,
+  "bytesWritten": 57603840,
+  "capturedFrames": 14400960,
+  "requestedFrames": 14400000,
+  "frameCountToleranceFrames": 480,
+  "minimumRequiredFrames": 14399520,
+  "enoughFrames": true,
+  "wavDurationSeconds": 300.02,
+  "silentPacketCount": 0,
+  "discontinuityPacketCount": 0,
+  "timestampErrorPacketCount": 0,
+  "devicePositionDiscontinuityCount": 1,
+  "devicePositionGapFrames": 480,
+  "devicePositionOverlapFrames": 0,
+  "devicePositionGapDetails": [
+    {
+      "PacketNumber": 5001,
+      "ExpectedPosition": 2400480,
+      "ActualPosition": 2400960,
+      "DifferenceFrames": 480,
+      "QpcPosition": 9808862928238,
+      "PacketFrames": 480,
+      "Flags": "None"
+    }
+  ],
+  "firstDevicePosition": 480,
+  "lastDevicePositionEnd": 14401920,
+  "zeroFrameDrainEndCount": 30002,
+  "bufferErrorCount": 0,
+  "eventTimeoutCount": 0,
+  "hostServiceDeadlineMissCount": 0,
+  "hostPacketServiceTime": {
+    "maxObservedUs": 1104,
+    "distribution": {
+      "samples": 30002,
+      "p50UpperBoundUs": 50,
+      "p95UpperBoundUs": 50,
+      "p99UpperBoundUs": 100,
+      "over10msSamples": 0
+    }
+  },
+  "packetQpcInterarrival": {
+    "maxObservedUs": 19992,
+    "distribution": {
+      "samples": 30001,
+      "p50UpperBoundUs": 10000,
+      "p95UpperBoundUs": -1,
+      "p99UpperBoundUs": -1,
+      "over10msSamples": 12655
+    }
+  },
+  "firstQpcPosition": 9808362942957,
+  "lastQpcPosition": 9811362854375,
+  "errorType": null,
+  "errorHResult": null,
+  "error": null,
+  "wavPath": "sharpie-native-wasapi-exclusive-10ms-5min-A.wav",
+  "rawPath": "sharpie-native-wasapi-exclusive-10ms-5min-A.raw",
+  "rawSha256": "508773c5a183497f1cc1f8f50c68e498909b83dff79503d807ebc76bb48c5300"
+}

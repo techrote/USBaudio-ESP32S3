@@ -1,0 +1,297 @@
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "FAIL",
+  "reason": "capture starts 86 frame(s) after expected sequence 0; capture ends 6987 frame(s) after expected sequence 479999; sequence or PCM integrity errors were observed",
+  "created_start_utc": "2026-12-05T10:37:11.692Z",
+  "created_end_utc": "2026-12-05T10:37:22.143Z",
+  "firmware_provenance": {
+    "profile": "speaker-playback-queue",
+    "application_sha256": "a542e5cb4817910e7b301cf4df46b4ca4c808874fd629bee9ad8128161c256da"
+  },
+  "host_source_provenance": {
+    "utl01.py": {
+      "sha256": "d1a4f28047cfa1d57e59a2ebc7e06f7cedf25efdc579758f13fa0442b6897837",
+      "bytes": 86194
+    },
+    "windows_identity.py": {
+      "sha256": "3ec0025986adf2978e43c145be14c1a7dd1c59dd9d3ccdd8b5018f8e561ff897",
+      "bytes": 21554
+    },
+    "requirements-windows.txt": {
+      "sha256": "81232601bfb72421d817ac820d33919226e7f439f49878b3351e9cfdfec50860",
+      "bytes": 40
+    }
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.16"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "service_model": "sequential blocking duplex baseline",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 480,
+    "requested_latency": "low",
+    "PortAudio_stream_latency_seconds": [
+      0.021333333333333333,
+      0.03133333333333333
+    ],
+    "elapsed_seconds_host_monotonic": 10.450908,
+    "audio_stream_interval_seconds_monotonic": 10.159595,
+    "host_observed_capture_rate_hz": 47245.978,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 1000,
+      "sample_count": 1000,
+      "p50": 14626,
+      "p95": 16030,
+      "p99": 16743,
+      "maximum": 30917,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "host signal generation, sequential blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    },
+    "callback_service": null
+  },
+  "devices": {
+    "capture": {
+      "index": 20,
+      "name": "Microphone (Audio control UTL01-[REDACTED])",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0
+    },
+    "playback": {
+      "index": 17,
+      "name": "Speakers (Audio control UTL01-[REDACTED])",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "diagnostic_hid": {
+    "device": {
+      "product_family": "UTL-01 diagnostics",
+      "usage_page": 65280,
+      "usage": 1,
+      "device_selected": true,
+      "device_identity": "redacted"
+    },
+    "reports_received": 104,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "identity_binding": {
+      "verified": true,
+      "binding_method": "windows-pnp-container-id",
+      "capture_endpoint_fingerprint": "caa7fac32dff29e5",
+      "playback_endpoint_fingerprint": "68b7eb0cc9c4ccf7",
+      "container_fingerprint": "2e053479a6faeb51"
+    },
+    "audio_endpoint_container_binding_verified": true
+  },
+  "playback_callback_receipt": {
+    "schema": "utl01-playback-callback-receipt-2",
+    "verdict": "FAIL",
+    "reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+    "device_selected": true,
+    "device_identity": "redacted",
+    "audio_hid_container_binding_verified": true,
+    "reports_received": 104,
+    "malformed_reports": 0,
+    "report_buffer_overflow": false,
+    "reader_error": null,
+    "evidence_scope": "fresh application playback-callback status; not on-wire USB transfer proof",
+    "generation_trace": {
+      "baseline": {
+        "report_sequence": 6438,
+        "playback_active": false,
+        "current_generation": 13,
+        "snapshot_generation": 12,
+        "snapshot_matches_current_generation": false,
+        "callback_seen": true,
+        "counter_saturated": false,
+        "indexed_frames": 479625,
+        "wraps": 0,
+        "first_sequence": 0,
+        "last_sequence": 479624,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 240864,
+        "missing_frames": 239616,
+        "duplicated_frames": 63,
+        "reordered_frames": 239553,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0,
+        "uptime_ms": 644175,
+        "last_callback_uptime_ms": 189066,
+        "stream_offset_ms": null
+      },
+      "active_reports_observed": 102,
+      "active_generations": [
+        16
+      ],
+      "first_active": {
+        "report_sequence": 6439,
+        "playback_active": true,
+        "current_generation": 16,
+        "snapshot_generation": 16,
+        "snapshot_matches_current_generation": true,
+        "callback_seen": true,
+        "counter_saturated": false,
+        "indexed_frames": 38,
+        "wraps": 0,
+        "first_sequence": 341,
+        "last_sequence": 378,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 0,
+        "missing_frames": 0,
+        "duplicated_frames": 0,
+        "reordered_frames": 0,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0,
+        "uptime_ms": 644275,
+        "last_callback_uptime_ms": 644275,
+        "stream_offset_ms": 22.751
+      },
+      "last_active": {
+        "report_sequence": 6540,
+        "playback_active": true,
+        "current_generation": 16,
+        "snapshot_generation": 16,
+        "snapshot_matches_current_generation": true,
+        "callback_seen": true,
+        "counter_saturated": false,
+        "indexed_frames": 492288,
+        "wraps": 0,
+        "first_sequence": 341,
+        "last_sequence": 478282,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 608,
+        "sequence_mismatch_frames": 123175,
+        "missing_frames": 107060,
+        "duplicated_frames": 255,
+        "reordered_frames": 121759,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0,
+        "uptime_ms": 654375,
+        "last_callback_uptime_ms": 654374,
+        "stream_offset_ms": 10118.637
+      },
+      "final": {
+        "report_sequence": 6541,
+        "playback_active": false,
+        "current_generation": 17,
+        "snapshot_generation": 16,
+        "snapshot_matches_current_generation": false,
+        "callback_seen": true,
+        "counter_saturated": false,
+        "indexed_frames": 493752,
+        "wraps": 0,
+        "first_sequence": 341,
+        "last_sequence": 479519,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 608,
+        "sequence_mismatch_frames": 123714,
+        "missing_frames": 107370,
+        "duplicated_frames": 255,
+        "reordered_frames": 122296,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0,
+        "uptime_ms": 654475,
+        "last_callback_uptime_ms": 654404,
+        "stream_offset_ms": 10222.362
+      },
+      "generation_change_during_active": false,
+      "generation_delta_from_baseline": 3,
+      "generation_delta_after_stop": 1
+    },
+    "generation": 16,
+    "errors": {
+      "startup_prefill_exceeded_frames": 0,
+      "invalid_codeword_frames": 608,
+      "sequence_mismatch_frames": 123714,
+      "missing_frames": 107370,
+      "duplicated_frames": 255,
+      "reordered_frames": 122296,
+      "callback_budget_overruns": 0,
+      "invalid_bytes": 0
+    }
+  },
+  "counts": {
+    "requested_frames": 480000,
+    "captured_frames": 480000,
+    "capture_frames_written": 480000,
+    "source_frames_written": 480000,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": true,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": 0,
+    "output_underflow_observability": "PortAudio RawStream.write underflowed status counted per output block",
+    "input_overflow_observability": "PortAudio blocking RawStream.read overflow flag counted per read"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "FAIL",
+    "reason": "capture starts 86 frame(s) after expected sequence 0; capture ends 6987 frame(s) after expected sequence 479999; sequence or PCM integrity errors were observed",
+    "frames": 480000,
+    "indexed_sequence_frames": 479904,
+    "startup_silence_frames": 96,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 1102,
+    "forward_gap_frames": 8021,
+    "late_arrival_frames": 180,
+    "missing_frames": 7841,
+    "duplicated_frames": 75,
+    "reordered_frames": 949,
+    "sequence_wraps": 0,
+    "first_sequence": 86,
+    "last_sequence": 486986,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480000,
+      "expected_last_sequence": 479999,
+      "observed_first_sequence": 86,
+      "observed_last_sequence": 486986,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 86,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 6987,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": false,
+      "matches": false,
+      "errors": [
+        "capture starts 86 frame(s) after expected sequence 0",
+        "capture ends 6987 frame(s) after expected sequence 479999"
+      ]
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 6671.854215
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": 0,
+    "next_sequence": 480000,
+    "sha256_pcm": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+    "retained_wav": "sharpie-queue-blocking-source.wav"
+  },
+  "capture_wav": "sharpie-queue-blocking-capture.wav",
+  "stream_errors": []
+}

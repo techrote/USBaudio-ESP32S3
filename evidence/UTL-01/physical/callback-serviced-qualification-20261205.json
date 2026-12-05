@@ -1,0 +1,369 @@
+{
+  "schema": "utl01-streaming-qualification-summary-2",
+  "date": "2026-12-05",
+  "device": "owner-marked Sharpie UTL-01 endpoint; selected playback/capture/HID PnP association verified where present",
+  "firmware_provenance": "Trials 1-5 are V5/exploratory observations; the two reusable V5 probes record an owner-reported prior app readback SHA, not a per-run reread. Trial 6 is the speaker-core1-priority5 application with exact app SHA 8166743c…02533003 installed and explicitly read back immediately before the run. Its binary is hash-verified, but one archived source-manifest patcher entry does not match clean HEAD; source-rebuildability remains INCONCLUSIVE.",
+  "host_source_provenance": "The first three exploratory trials did not record exact per-run host-source hashes. The fourth recorded a historical 86,136-byte utl01.py version. The fifth and sixth trials record exact host hashes matching the current files at their run time.",
+  "trials": [
+    {
+      "receipt": "callback-serviced-10s-20261205/sharpie-callback-duplex-10s.public.receipt.json",
+      "schema": "utl01-windows-receipt-2",
+      "verdict": "FAIL",
+      "reason": "capture starts 183 frame(s) after expected sequence 0; sequence or PCM integrity errors were observed",
+      "block_frames": 480,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": {
+        "verdict": "FAIL",
+        "reason": "capture starts 183 frame(s) after expected sequence 0; sequence or PCM integrity errors were observed",
+        "frames": 480000,
+        "indexed_sequence_frames": 479904,
+        "startup_silence_frames": 96,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 2,
+        "forward_gap_frames": 640,
+        "late_arrival_frames": 0,
+        "missing_frames": 640,
+        "duplicated_frames": 0,
+        "reordered_frames": 0,
+        "sequence_wraps": 0,
+        "first_sequence": 183,
+        "last_sequence": 480726,
+        "sequence_boundary_check": {
+          "expected_first_sequence": 0,
+          "expected_sequence_frames": 480000,
+          "expected_last_sequence": 479999,
+          "observed_first_sequence": 183,
+          "observed_last_sequence": 480726,
+          "maximum_startup_silence_frames": 528,
+          "stop_boundary_tolerance_frames": 48,
+          "post_window_tolerance_frames": 960,
+          "missing_prefix_frames": 183,
+          "unexpected_prefix_frames": 0,
+          "missing_suffix_frames": 0,
+          "unexpected_suffix_frames": 727,
+          "tolerated_stop_shortfall_frames": 0,
+          "tolerated_post_window_frames": 727,
+          "exact_match": false,
+          "matches": false,
+          "errors": [
+            "capture starts 183 frame(s) after expected sequence 0"
+          ]
+        },
+        "peak_pcm16": 8192,
+        "rms_pcm16": 6682.078804
+      },
+      "host_timing": {
+        "observations": 1000,
+        "sample_count": 1000,
+        "p50": 244,
+        "p95": 306,
+        "p99": 404,
+        "maximum": 482,
+        "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+        "maximum_is_exact": true,
+        "meaning": "callback execution wall time for deterministic source generation and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 128,
+        "sequence_mismatch_frames": 122928,
+        "missing_frames": 123174,
+        "duplicated_frames": 0,
+        "reordered_frames": 122278,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "sharpie-callback-duplex-10s-rx.wav",
+          "bytes": 1920044,
+          "sha256": "dc60343efc01a54e74b9bf8f5f397381f636bd3cb7585b9cc5fb43b53e6eaf91",
+          "retention": "local only; not in Git or hosted release"
+        },
+        {
+          "file": "sharpie-callback-duplex-10s-tx.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    },
+    {
+      "receipt": "callback-serviced-10s-high-20261205/sharpie-callback-duplex-10s-high.public.receipt.json",
+      "schema": "utl01-windows-receipt-2",
+      "verdict": "FAIL",
+      "reason": "capture starts 182 frame(s) after expected sequence 0; sequence or PCM integrity errors were observed",
+      "block_frames": 960,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": {
+        "verdict": "FAIL",
+        "reason": "capture starts 182 frame(s) after expected sequence 0; sequence or PCM integrity errors were observed",
+        "frames": 480000,
+        "indexed_sequence_frames": 479904,
+        "startup_silence_frames": 96,
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 2,
+        "forward_gap_frames": 704,
+        "late_arrival_frames": 0,
+        "missing_frames": 704,
+        "duplicated_frames": 0,
+        "reordered_frames": 0,
+        "sequence_wraps": 0,
+        "first_sequence": 182,
+        "last_sequence": 480789,
+        "sequence_boundary_check": {
+          "expected_first_sequence": 0,
+          "expected_sequence_frames": 480000,
+          "expected_last_sequence": 479999,
+          "observed_first_sequence": 182,
+          "observed_last_sequence": 480789,
+          "maximum_startup_silence_frames": 528,
+          "stop_boundary_tolerance_frames": 48,
+          "post_window_tolerance_frames": 960,
+          "missing_prefix_frames": 182,
+          "unexpected_prefix_frames": 0,
+          "missing_suffix_frames": 0,
+          "unexpected_suffix_frames": 790,
+          "tolerated_stop_shortfall_frames": 0,
+          "tolerated_post_window_frames": 790,
+          "exact_match": false,
+          "matches": false,
+          "errors": [
+            "capture starts 182 frame(s) after expected sequence 0"
+          ]
+        },
+        "peak_pcm16": 8192,
+        "rms_pcm16": 6682.067561
+      },
+      "host_timing": {
+        "observations": 500,
+        "sample_count": 500,
+        "p50": 480,
+        "p95": 757,
+        "p99": 795,
+        "maximum": 886,
+        "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+        "maximum_is_exact": true,
+        "meaning": "callback execution wall time for deterministic source generation and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 139,
+        "sequence_mismatch_frames": 108531,
+        "missing_frames": 107745,
+        "duplicated_frames": 0,
+        "reordered_frames": 107830,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "sharpie-callback-duplex-10s-rx.wav",
+          "bytes": 1920044,
+          "sha256": "d4db0e04ff35a513af111a14deb7f90e35a1c6bb0cd8c0cb57b46d160be81113",
+          "retention": "local only; not in Git or hosted release"
+        },
+        {
+          "file": "sharpie-callback-duplex-10s-tx.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    },
+    {
+      "receipt": "playback-only-callback-10s-20261205/utl01-playback-only-10s.public.receipt.json",
+      "schema": "utl01-playback-only-callback-receipt-1",
+      "verdict": "FAIL",
+      "reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "block_frames": 480,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": null,
+      "host_timing": {
+        "api": "WASAPI exclusive via PortAudio RawOutputStream",
+        "requested_latency": "low",
+        "elapsed_s": 9.994262,
+        "callback_count": 1000,
+        "source_frames": 480000,
+        "deadline_misses": 0,
+        "max_callback_us": 494,
+        "callback_us_p50": 226,
+        "callback_us_p95": 362,
+        "callback_us_p99": 404,
+        "output_underflow_callbacks": 0,
+        "source_sha256": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+        "playback_latency_reported_s": null,
+        "timing_scope": "callback work excludes scheduling before entry and does not measure USB delivery/latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 238728,
+        "missing_frames": 238336,
+        "duplicated_frames": 0,
+        "reordered_frames": 238336,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "utl01-playback-only-10s-source.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    },
+    {
+      "receipt": "playback-only-reported-v5-20261205/sharpie-playback.public.receipt.json",
+      "schema": "utl01-playback-only-qualification-1",
+      "verdict": "FAIL",
+      "reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "block_frames": 480,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": null,
+      "host_timing": {
+        "api": "WASAPI exclusive via PortAudio RawOutputStream",
+        "callback_count": 1000,
+        "source_frames": 480000,
+        "deadline_misses": 0,
+        "max_callback_us": 418,
+        "callback_us_p50": 232,
+        "callback_us_p95": 269,
+        "callback_us_p99": 361,
+        "output_underflow_callbacks": 0,
+        "source_sha256": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+        "playback_latency_reported_s": 0.012666666666666666,
+        "timing_scope": "callback work only; does not measure scheduling before callback, USB delivery, capture, or roundtrip latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 238728,
+        "missing_frames": 238336,
+        "duplicated_frames": 0,
+        "reordered_frames": 238336,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "sharpie-playback-tx.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    },
+    {
+      "receipt": "playback-only-v5-repeat-10s-20261205/sharpie-playback.public.receipt.json",
+      "schema": "utl01-playback-only-qualification-1",
+      "verdict": "FAIL",
+      "reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "block_frames": 480,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": null,
+      "host_timing": {
+        "api": "WASAPI exclusive via PortAudio RawOutputStream",
+        "callback_count": 1000,
+        "source_frames": 480000,
+        "deadline_misses": 0,
+        "max_callback_us": 483,
+        "callback_us_p50": 229,
+        "callback_us_p95": 373,
+        "callback_us_p99": 413,
+        "output_underflow_callbacks": 0,
+        "source_sha256": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+        "playback_latency_reported_s": 0.012666666666666666,
+        "timing_scope": "callback work only; does not measure scheduling before callback, USB delivery, capture, or roundtrip latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 238728,
+        "missing_frames": 238336,
+        "duplicated_frames": 0,
+        "reordered_frames": 238336,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "sharpie-playback-tx.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    },
+    {
+      "receipt": "playback-only-core1-10s-20261205/sharpie-playback.public.receipt.json",
+      "schema": "utl01-playback-only-qualification-1",
+      "verdict": "FAIL",
+      "reason": "firmware playback callback reported sequence, alignment, or deadline errors",
+      "firmware_profile": "speaker-core1-priority5",
+      "firmware_sha256": "8166743c460e00d921c472231e00de54bf3e6439d8dace0bf2a2dfa702533003",
+      "firmware_readback_status": "PASS immediately before this run",
+      "firmware_source_rebuildability": "INCONCLUSIVE: one lifecycle-patcher source entry in the archived manifest does not match clean HEAD; exact prior patcher snapshot not found locally",
+      "block_frames": 480,
+      "requested_frames": 480000,
+      "capture_sequence_oracle": null,
+      "host_timing": {
+        "api": "WASAPI exclusive via PortAudio RawOutputStream",
+        "callback_count": 1000,
+        "source_frames": 480000,
+        "deadline_misses": 0,
+        "max_callback_us": 1532,
+        "callback_us_p50": 237,
+        "callback_us_p95": 389,
+        "callback_us_p99": 416,
+        "output_underflow_callbacks": 0,
+        "source_sha256": "ddc90594708d5aa5fe0b79582e2d76575eae0b95a1d970a675b92831300c0ce6",
+        "playback_latency_reported_s": 0.012666666666666666,
+        "timing_scope": "callback work only; does not measure scheduling before callback, USB delivery, capture, or roundtrip latency"
+      },
+      "playback_callback_verdict": "FAIL",
+      "playback_callback_errors": {
+        "startup_prefill_exceeded_frames": 0,
+        "invalid_codeword_frames": 0,
+        "sequence_mismatch_frames": 238728,
+        "missing_frames": 238336,
+        "duplicated_frames": 0,
+        "reordered_frames": 238336,
+        "callback_budget_overruns": 0,
+        "invalid_bytes": 0
+      },
+      "pnp_binding_verified": true,
+      "raw_artifacts": [
+        {
+          "file": "sharpie-playback-tx.wav",
+          "bytes": 1920044,
+          "sha256": "638594322a3e68a7cbe9d815d59bb81e257a2bc8dc14831965c684d5d98a5206",
+          "retention": "local only; not in Git or hosted release"
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "Both callback-serviced duplex host captures failed the frozen UTL sequence oracle.",
+    "The earlier exploratory output-only playback trial also failed its firmware callback sequence oracle with capture closed; it lacked per-run app/source provenance.",
+    "All enabled host callback status counters reported zero underflow/overflow and evidence-queue overflow; callback deadline misses were zero.",
+    "Firmware HID reports are application callback accounting, not USB wire delivery proof. The host capture gap and playback callback errors are separate observations; root cause remains unresolved.",
+    "A fourth, reusable 10-second output-only WASAPI callback trial on owner-reported hosted V5 also failed the firmware playback callback oracle (238,336 missing and 238,336 reordered frames), despite zero host output underflow flags or measured callback deadline misses. PnP audio/HID ContainerId binding passed. The app SHA was not reread in-run. The receipt records per-run host hashes, but the captured utl01.py hash is for an 86,136-byte version and the current 86,194-byte source has since changed. This is callback-level evidence, not USB OUT wire-delivery proof; root cause remains unresolved.",
+    "A fifth, independent 10-second output-only WASAPI callback trial repeated the reported-V5 result using current host sources (including the same utl01.py hash as the current 86,194-byte file). It again sent 480,000 frames with zero host output underflows or callback deadline misses, while fresh firmware callback counters reported 238,336 missing and 238,336 reordered frames. PnP audio/HID ContainerId binding passed. The application SHA remains owner-reported prior readback and was not reread during this trial. This reproducibility strengthens the callback-level failure observation but does not establish USB OUT wire-delivery loss or root cause.",
+    "A sixth 10-second output-only run used the speaker-core1-priority5 application; its exact 226,976-byte app SHA was verified by readback before the run. It again sent 480,000 frames with zero host output underflows or callback deadline misses. The firmware callback counters were identical to the matched reported-V5 runs: 238,336 missing and 238,336 reordered. PnP binding passed. Task affinity alone therefore did not resolve the observed application-callback integrity failure for this image; the result does not prove USB OUT wire loss. Callback service p50/p95/p99/max was 237/389/416/1,532 μs for 480-frame (10 ms) blocks. The archived source manifest has a patcher mismatch, so the physical result is bound to the app hash while clean source rebuildability remains INCONCLUSIVE."
+  ],
+  "disposition": "FAIL for all included observed sequence trials; playback and duplex remain NOT-QUALIFIED."
+}

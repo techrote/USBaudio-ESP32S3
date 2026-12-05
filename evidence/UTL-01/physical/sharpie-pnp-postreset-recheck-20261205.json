@@ -1,0 +1,26 @@
+{
+  "schema": "utl01-windows-pnp-post-reset-observation-1",
+  "classification": "PHYSICAL-REPORTED",
+  "observed_at_utc": "2026-12-05T06:41:40Z",
+  "method": "read-only Get-PnpDevice -PresentOnly inventory",
+  "owner_selected_board_alias": "Sharpie",
+  "observed_functions": {
+    "usb_vid_pid": "303A:80FD",
+    "composite_device_present": true,
+    "audio_endpoint_count": 2,
+    "playback_endpoint_count": 1,
+    "capture_endpoint_count": 1,
+    "vendor_hid_present": true,
+    "playback_friendly_name": "Speakers (Audio control UTL01)",
+    "capture_friendly_name": "Microphone (Audio control UTL01)"
+  },
+  "identity_limits": [
+    "The observation is tied to the owner-applied Sharpie board mark.",
+    "Private serial and PnP instance/container identifiers are omitted.",
+    "No audio/HID ContainerId join was recorded for the streaming runs.",
+    "PnP presence does not identify the installed application image."
+  ],
+  "installed_application_sha256": null,
+  "stream_started": false,
+  "firmware_write_this_turn": false
+}

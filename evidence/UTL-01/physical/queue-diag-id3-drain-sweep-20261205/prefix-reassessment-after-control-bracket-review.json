@@ -1,0 +1,58 @@
+{
+  "schema": "utl01-prefix-reassessment-after-control-bracket-review-1",
+  "created_utc": "2026-12-05",
+  "supersedes_assessment": "target-prefix interpretations that rely on an ID 3 read bracketed only by periodic interrupt Report 2 arrivals",
+  "preserves": [
+    "all six original WASAPI physical receipts",
+    "drain12-target-prefix-adjudication.json as a historical analysis artifact"
+  ],
+  "current_rule": "ID 3-dependent prefix localization is eligible for PASS only when ordered control GET_REPORT(Input, 2), GET_REPORT(Feature, 3), GET_REPORT(Input, 2) reads on one serialized handle bracket the ID 3 read, both Report 2 responses are stopped and generation-stable, the callback snapshot generation matches the failed stream generation, and all non-localizable errors are zero.",
+  "current_counts": {
+    "target_prefix_pass": 3,
+    "target_prefix_fail": 1,
+    "target_prefix_inconclusive": 2,
+    "full_source_pass": 0,
+    "full_source_fail": 6
+  },
+  "receipts": [
+    {
+      "receipt": "../queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension.public.receipt.json",
+      "target_prefix": "PASS",
+      "reason": "Final Report 2 counters contain no sequence errors and show a contiguous source span longer than the target prefix; ID 3 localization is not needed.",
+      "full_source": "FAIL"
+    },
+    {
+      "receipt": "../queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension-trial-02.public.receipt.json",
+      "target_prefix": "PASS",
+      "reason": "Final Report 2 counters contain no sequence errors and show a contiguous source span longer than the target prefix; ID 3 localization is not needed.",
+      "full_source": "FAIL"
+    },
+    {
+      "receipt": "../queue-diag-id3-tail-extension-20261205/sharpie-native-wasapi-id3-tail-extension-drain12.public.receipt.json",
+      "historical_target_prefix": "PASS in the earlier separate adjudication",
+      "target_prefix": "INCONCLUSIVE",
+      "reason": "First mismatch is after the target, but the receipt lacks an ordered direct control Report 2 / ID 3 / control Report 2 generation bracket.",
+      "full_source": "FAIL"
+    },
+    {
+      "receipt": "sharpie-native-wasapi-drain3.public.receipt.json",
+      "target_prefix": "FAIL",
+      "reason": "The first discontinuity is at expected sequence 960 / received 0 inside the target; 960 invalid codewords were counted.",
+      "full_source": "FAIL"
+    },
+    {
+      "receipt": "sharpie-native-wasapi-drain2-after-sweep.public.receipt.json",
+      "target_prefix": "PASS",
+      "reason": "Final Report 2 counters contain no sequence errors and show a contiguous source span longer than the target prefix; ID 3 localization is not needed.",
+      "full_source": "FAIL"
+    },
+    {
+      "receipt": "sharpie-native-wasapi-drain3-repeat.public.receipt.json",
+      "historical_target_prefix": "PASS in the saved receipt",
+      "target_prefix": "INCONCLUSIVE",
+      "reason": "First mismatch is after the target, but the receipt lacks an ordered direct control Report 2 / ID 3 / control Report 2 generation bracket.",
+      "full_source": "FAIL"
+    }
+  ],
+  "interpretation": "This reassessment corrects the confidence of ID 3 dependent prefix claims. It does not alter original physical receipt bytes, change the predeclared full-source criteria, or turn any full-source failure into a pass."
+}

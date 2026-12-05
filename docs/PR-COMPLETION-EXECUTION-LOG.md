@@ -2,7 +2,7 @@
 
 Append-only record of bounded repository completion and mergedown campaigns. This file supplements the dated [completion epic](PR-COMPLETION-MERGEDOWN-002.md); it does not supersede a specimen's historical measurements or change its acceptance criteria.
 
-**Latest refresh:** Campaign 021, observed 2026-12-05 03:01 UTC against main snapshot `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`. UTL-01's Windows identity binding now uses fail-closed PnP ContainerId matching; exact-head hosted checks pass 9/9. The refreshed 18-PR exact-head/base/review inventory and merge-down order are in the [completion epic](PR-COMPLETION-MERGEDOWN-002.md#portfolio-mergedown-audit--2026-12-05-0301-utc). Physical Windows qualification and other specimen gates remain open; prior campaign snapshots remain below.
+**Latest refresh:** UTL-01 publication checkpoint, 2026-12-05. See the [complete checkpoint and reboot handoff](UTL01-CHECKPOINT-20261205.md). Campaign 022 remains the dated full-portfolio inventory; later physical UTL evidence changes PR #75 scope without clearing its HOLD.
 
 ## Campaign 001 — inventory and completion-doc baseline
 
@@ -316,3 +316,15 @@ This is a point-in-time snapshot at the revision and observation time below. Its
 - **PR #42:** exact-input workflow failed before assembly because pinned artifact `15574660659` returned HTTP 404 after its one-day retention. The dependent Windows job was skipped. Independent analysis found that changing the expected input would invalidate the pin; exact bytes must be reacquired or explicitly rebaselined before retrying.
 - **Promotion and hardware:** no implementation PR meets its declared acceptance gates. #28/#35/#36/#44/#49 are structurally DIRTY; #43 lacks exact-head hosted checks. No board was accessed, reset, streamed, or flashed; no issue was closed.
 - **Documentation scope:** this campaign updates the README, specimen catalogue, mergedown epic and roadmap with the current evidence and merge order while leaving Campaign 021 intact as a historical snapshot. The documentation PR is independent of the open physical gates. It should be merged only after exact-head docs/RAG checks and review pass; it does not promote an implementation or close an issue.
+
+## UTL-01 publication checkpoint — 2026-12-05
+
+- Preserved the completed speaker queue, optional HID ID 3 diagnostics, native WASAPI renderer, negative tests, pinned dependencies and local target receipts on the #75 lineage. No merge or issue closure is claimed.
+- Captured all three post-reset receipts: exact source submission 3/3 PASS, target-prefix 3/3 PASS, strict full-source 0/3 PASS. The first is 60 frames short; the next two have 135 post-target reorders each. Source-level attribution remains unresolved.
+- Recorded the ordered control Report2/ID3/Report2 freshness rule and explicit reassessment of older unbracketed prefix claims. Corrected the first-valid-mismatch semantics, per-run totals and byte/frame units without rewriting historical receipts.
+- Uploaded 41 lossless WAV captures/source fixtures as a hash-verified 245,419,673-byte draft-release asset; committed the manifest and safe recovery verifier. Private host receipts, firmware readback copies and generated .NET products stay excluded.
+- Repaired the overlay tests for clean checkout using a licensed, pinned fixture; added independent queue/diagnostic target jobs and the native renderer self-test to CI. Hosted completion remains a separate evidence gate after push.
+- Physical testing is stopped for the owner reboot. Last Sharpie check found UAC playback/capture/HID present, playback inactive and queue empty. Blankie and COM16/COM27 were untouched. Device enumeration must be refreshed after reboot before hardware work.
+- The fresh portfolio audit found 26 open issues and 18 Draft PRs, main 3f659e7. Software-only follow-ups are conflicts on #23, parent-first #30/#35/#36 and #49. No physical/owner gate was waived; #42's explicit freeze remains binding.
+
+Full paths, hashes, actual results and commands: [UTL01-CHECKPOINT-20261205](UTL01-CHECKPOINT-20261205.md).
