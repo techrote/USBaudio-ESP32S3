@@ -2,8 +2,10 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Current status (2026-12-04):** [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
-is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main now contains six
+**Current status (2026-12-05):** main is `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`; [PR #72](https://github.com/techrote/USBaudio-ESP32S3/pull/72) (offline HAC checkpoint) and [PR #76](https://github.com/techrote/USBaudio-ESP32S3/pull/76) (docs refresh) are merged. UTL-01 in [PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75) binds the selected WASAPI capture/playback endpoints and exact HID interface through Windows PnP ContainerIds (implementation commit [`76c8bbc9`](https://github.com/techrote/USBaudio-ESP32S3/commit/76c8bbc9d5210032a807a1a58c2953fc5dcfe5d3)). Its local offline suite passes 68/68; exact-head hosted checks passed 9/9. Target artifact [15911655164](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407476/artifacts/15911655164) is 1,991,252 bytes with GitHub SHA-256 `e0d69698a9b53e5505c72b9d55622bce257b673402193967f9f25aeb67ec7576`; all six manifest entries were independently rehashed. The 226,560-byte application SHA-256 is `d9bbb76ff66515662938c929ff707c659fb343dbe4ccbc15adf908249d0d04b9`. Physical Windows PnP binding, UAC streaming and recovery remain NOT-RUN, so #75 stays Draft/HOLD. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md), [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and [UTL-01 evidence index in PR #75](https://github.com/techrote/USBaudio-ESP32S3/blob/76c8bbc9d5210032a807a1a58c2953fc5dcfe5d3/evidence/UTL-01/README.md) for provenance and merge gates.
+
+[PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main contains six
 independent synthesizers and six effects through the cumulative source integration;
 their native and ESP32-S3 build evidence is retained, while physical USB
 qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR
