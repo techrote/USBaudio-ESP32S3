@@ -1,9 +1,12 @@
 /* Execute the actual producer and MIDI task control flow. Fake external APIs
  * make scheduling deterministic; this does not emulate the ESP32 USB controller. */
+#define _POSIX_C_SOURCE 200809L
 #define SYNTH_ADAPTER_TEST 1
 #include "../main.c"
 #include <stdio.h>
 #include <stdlib.h>
+#include <pthread.h>
+#include <time.h>
 
 static unsigned checks,failures,step,midi_ticks,delay_calls;
 static int64_t fake_clock;
@@ -12,19 +15,93 @@ static unsigned demo_render_count,live_render_count,last_on_preset;
 static unsigned event_log[256],log_count;
 static bool note_active[128],engine_demo;
 static uint32_t note_event_cost=250;
+static bool inspect_panic_midpoint,inspect_same_serial_midpoint,midpoint_demo,midpoint_switch_pending;
+static bool check_deferred_producer;
+static uint32_t midpoint_generation,midpoint_seen,midpoint_seen_after;
+static uint32_t midpoint_panic_count_before;
+static unsigned deferred_render_count,deferred_panic_count;
+static uint32_t deferred_event_head,deferred_event_tail,deferred_panic_sequence;
+static panic_status_t midpoint_status;
+static pending_mode_t midpoint_pending_mode;
+static synth_fade_t midpoint_fade;
 static uint8_t midi_input[256][4];
 static unsigned midi_read,midi_write;
 static int16_t last_usb_packet[AUDIO_PACKET_SAMPLES];
 static unsigned usb_writes;
 static unsigned renders_before_full;
-static bool inject_restart;
+static bool inject_restart,inject_defer_during_event_drain;
+static bool inject_restart_panic;
 static bool inject_panic_during_drain;
 static unsigned panic_test_note_count;
 static unsigned panic_test_panic_count;
+static unsigned reopen_reset_count;
+static unsigned reopen_panic_count;
+static pthread_mutex_t concurrent_panic_mutex=PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t concurrent_panic_cond=PTHREAD_COND_INITIALIZER;
+static bool concurrent_panic_test,concurrent_panic_paused,concurrent_consumer_done;
 
 static void check(int ok,const char *message) {
     ++checks;
     if(!ok){++failures;fprintf(stderr,"FAIL step %u: %s\n",step,message);}
+}
+void synth_adapter_test_panic_publication_midpoint(void) {
+    if(concurrent_panic_test) {
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_panic_paused=true;
+        pthread_cond_broadcast(&concurrent_panic_cond);
+        while(!concurrent_consumer_done)
+            pthread_cond_wait(&concurrent_panic_cond,&concurrent_panic_mutex);
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+        return;
+    }
+    if(inspect_same_serial_midpoint) {
+        inspect_same_serial_midpoint=false;
+        midpoint_seen_after=midpoint_seen;
+        check(atomic_load(&panic_serial)==midpoint_seen,
+              "first panic publication midpoint has not advanced the serial");
+        check(atomic_load(&panic_version)&1u,
+              "first panic publication midpoint exposes an odd seqlock version");
+        midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+            &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+        check(midpoint_status==PANIC_DEFER,
+              "consumer defers when the first same-generation publication is odd and serial is unchanged");
+        check(midpoint_seen_after==midpoint_seen&&midpoint_demo&&
+              panic_count==midpoint_panic_count_before,
+              "unchanged-serial in-progress publication cannot alter barrier or synth state");
+        check(!panic_barrier_quiet(midpoint_seen),
+              "event admission is closed while first panic publication is incomplete");
+        return;
+    }
+    if(!inspect_panic_midpoint) return;
+    inspect_panic_midpoint=false;
+    midpoint_seen_after=midpoint_seen;
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_DEFER,
+          "consumer defers while a second same-generation panic publication is incomplete");
+    check(midpoint_seen_after==midpoint_seen&&midpoint_demo&&
+          panic_count==midpoint_panic_count_before,
+          "incomplete publication cannot consume the prior committed barrier or alter synth state");
+    check(!panic_barrier_quiet(midpoint_seen),
+          "event admission is closed throughout an in-progress panic publication");
+}
+void synth_adapter_test_panic_deferred(void) {
+    if(!check_deferred_producer) return;
+    check_deferred_producer=false;
+    check(demo_render_count+live_render_count==deferred_render_count,
+          "deferred panic skips another synthesis render");
+    check(audio_queue_count(&audio_queue)==0&&
+          atomic_load(&event_tail)==deferred_event_tail&&
+          atomic_load(&event_head)==deferred_event_head,
+          "deferred panic neither enqueues audio nor consumes queued events");
+    check(panic_count==deferred_panic_count,
+          "deferred producer waits without applying a mixed panic snapshot");
+    /* Complete the test publication so the bounded producer can exit on its
+     * next deterministic tick. */
+    check(atomic_load(&panic_serial)==deferred_panic_sequence,
+          "producer defers while the panic serial still equals its seen value");
+    atomic_store_explicit(&panic_serial,deferred_panic_sequence+1u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_version,2u,memory_order_seq_cst);
 }
 static unsigned sounding(void) {
     unsigned count=0;for(unsigned i=0;i<128;++i)count+=note_active[i];return count;
@@ -36,6 +113,26 @@ static void input(uint8_t cin,uint8_t status,uint8_t a,uint8_t b) {
 }
 static void run_midi(unsigned ticks) {midi_ticks=ticks;midi_task(NULL);}
 void synth_adapter_test_before_events(uint32_t generation) {
+    if(inject_defer_during_event_drain) {
+        inject_defer_during_event_drain=false;
+        atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
+        atomic_store_explicit(&panic_generation,generation,memory_order_seq_cst);
+        atomic_store_explicit(&panic_serial,1u,memory_order_seq_cst);
+        deferred_panic_sequence=atomic_load(&panic_serial);
+        deferred_render_count=demo_render_count+live_render_count;
+        deferred_panic_count=panic_count;
+        deferred_event_head=atomic_load(&event_head);
+        deferred_event_tail=atomic_load(&event_tail);
+        check_deferred_producer=true;
+        return;
+    }
+    if(inject_restart_panic) {
+        inject_restart_panic=false;
+        next_stream(false);next_stream(true);
+        input(11,0xb0,120,0);input(9,0x90,82,100);run_midi(1);
+        check(generation!=atomic_load(&epoch),"new-generation panic is injected after stale DSP snapshot");
+        return;
+    }
     if(!inject_restart)return;
     inject_restart=false;
     next_stream(false);next_stream(true);
@@ -217,13 +314,224 @@ bool synth_adapter_test_tick(void) {
               panic_count==panic_test_panic_count+1&&
               event_log[log_count-2]==0x14du&&event_log[log_count-1]==0x14eu,
               "panic during event draining drops older queued note and preserves later note");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);input(11,0xb0,120,0);run_midi(1);
+          (void)tud_audio_set_itf_cb(0,&start); }
+        break;
+    case 58:
+        check(engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count,
+              "pending CC120 from stopped epoch cannot suppress the reopened demo");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);input(11,0xb0,123,0);run_midi(1);
+          (void)tud_audio_set_itf_cb(0,&start); }
+        break;
+    case 59:
+        check(engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count,
+              "pending CC123 from stopped epoch cannot suppress the reopened demo");
+        reopen_panic_count=panic_count;input(11,0xb0,120,0);run_midi(1);break;
+    case 60:
+        check(!engine_demo&&panic_count==reopen_panic_count+1,
+              "current-generation CC120 still applies before the next DSP block");
+        reopen_reset_count=reset_count;reopen_panic_count=panic_count;
+        { tusb_control_request_t stop={.wIndex=1,.wValue=0},start={.wIndex=1,.wValue=1};
+          (void)tud_audio_set_itf_cb(0,&stop);(void)tud_audio_set_itf_cb(0,&start);
+          input(11,0xb0,123,0);run_midi(1); }
+        break;
+    case 61:
+        check(!engine_demo&&reset_count==reopen_reset_count+1&&panic_count==reopen_panic_count+1,
+              "current-generation CC123 before first DSP block applies after restart");
+        panic_test_panic_count=panic_count;panic_test_note_count=note_on_count;
+        inject_restart_panic=true;break;
+    case 62:
+        check(panic_count==panic_test_panic_count,
+              "stale DSP generation does not consume a future-generation panic");break;
+    case 63:
+        check(!engine_demo&&panic_count==panic_test_panic_count+1&&note_active[82]&&
+              note_on_count==panic_test_note_count+1,
+              "future-generation panic and following note survive the stale DSP iteration");
+        return false;
+    case 64:
+        atomic_store_explicit(&panic_version,1u,memory_order_seq_cst);
+        atomic_store_explicit(&panic_generation,atomic_load(&epoch),memory_order_seq_cst);
+        deferred_panic_sequence=atomic_load(&panic_serial);
+        deferred_render_count=demo_render_count+live_render_count;
+        deferred_panic_count=panic_count;
+        deferred_event_head=atomic_load(&event_head);
+        deferred_event_tail=atomic_load(&event_tail);
+        check_deferred_producer=true;
+        break;
+    case 65:
+        break;
+    case 66:
+        check(panic_count==deferred_panic_count+1u&&!engine_demo,
+              "producer resumes after publication and applies the completed panic");
+        return false;
+    case 67:
+        break;
+    case 68:
         return false;
     default:break;
     }
     return true;
 }
+
+static void *concurrent_midi_writer(void *context) {
+    (void)context;
+    midi_task(NULL);
+    return NULL;
+}
+static bool wait_for_concurrent_panic_midpoint(void) {
+    struct timespec deadline;
+    if(timespec_get(&deadline,TIME_UTC)!=TIME_UTC) return false;
+    deadline.tv_sec+=5;
+    pthread_mutex_lock(&concurrent_panic_mutex);
+    int wait_result=0;
+    while(!concurrent_panic_paused&&wait_result==0)
+        wait_result=pthread_cond_timedwait(&concurrent_panic_cond,
+            &concurrent_panic_mutex,&deadline);
+    bool paused=concurrent_panic_paused;
+    pthread_mutex_unlock(&concurrent_panic_mutex);
+    return paused;
+}
+static void test_concurrent_panic_publication(void) {
+    const uint32_t generation=atomic_load(&epoch)+16u;
+    step=69;
+    atomic_store_explicit(&epoch,generation,memory_order_seq_cst);
+    atomic_store_explicit(&active,true,memory_order_seq_cst);
+    atomic_store_explicit(&panic_version,0u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_generation,0u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_serial,0u,memory_order_seq_cst);
+    midi_read=0u;
+    midi_write=0u;
+    midi_ticks=0u;
+    uint32_t seen=0u;
+    bool demo=true,switch_pending=true;
+    pending_mode_t pending_mode=MODE_LIVE;
+    synth_fade_t fade;
+    synth_fade_reset(&fade,0);
+    const unsigned panic_count_before=panic_count;
+
+    /* Pause the real publisher at its production midpoint. The main thread is
+     * the consumer: it observes the writer's incomplete atomic publication
+     * while that separate pthread is blocked in the test-only hook. */
+    concurrent_panic_test=true;
+    for(uint32_t publication=1u;publication<=2u;++publication) {
+        pthread_t writer;
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_panic_paused=false;
+        concurrent_consumer_done=false;
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+
+        input(11,0xb0,120,0);
+        midi_ticks=1u;
+        int create_result=pthread_create(&writer,NULL,concurrent_midi_writer,NULL);
+        check(create_result==0,"production MIDI task thread starts");
+        if(create_result!=0) {
+            concurrent_panic_test=false;
+            return;
+        }
+
+        bool paused=wait_for_concurrent_panic_midpoint();
+        check(paused,"production MIDI task reaches the panic publication midpoint");
+        if(!paused) {
+            pthread_mutex_lock(&concurrent_panic_mutex);
+            concurrent_consumer_done=true;
+            pthread_cond_broadcast(&concurrent_panic_cond);
+            pthread_mutex_unlock(&concurrent_panic_mutex);
+            int join_result=pthread_join(writer,NULL);
+            check(join_result==0,"production MIDI task thread joins after midpoint timeout");
+            concurrent_panic_test=false;
+            return;
+        }
+
+        check(atomic_load_explicit(&panic_version,memory_order_seq_cst)==2u*publication-1u&&
+              atomic_load_explicit(&panic_generation,memory_order_seq_cst)==generation&&
+              atomic_load_explicit(&panic_serial,memory_order_seq_cst)==publication-1u,
+              "concurrent reader sees the real publisher paused between generation and serial stores");
+        const uint32_t seen_before=seen;
+        panic_status_t status=apply_panic_barrier(generation,&seen,&demo,
+            &switch_pending,&pending_mode,&fade);
+        check(status==PANIC_DEFER,
+              "consumer defers while the production publisher is paused mid-publication");
+        check(seen==seen_before&&demo&&switch_pending&&pending_mode==MODE_LIVE&&
+              panic_count==panic_count_before,
+              "concurrent deferral preserves the pending barrier and synth state");
+        check(!panic_barrier_quiet(seen),
+              "concurrent event-admission check rejects the incomplete publication");
+
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_consumer_done=true;
+        pthread_cond_broadcast(&concurrent_panic_cond);
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+        int join_result=pthread_join(writer,NULL);
+        check(join_result==0,"concurrent panic publisher thread joins");
+        check(atomic_load_explicit(&panic_version,memory_order_seq_cst)==2u*publication&&
+              atomic_load_explicit(&panic_serial,memory_order_seq_cst)==publication&&
+              atomic_load_explicit(&panic_generation,memory_order_seq_cst)==generation,
+              "production publisher commits a coherent generation and serial pair");
+    }
+    concurrent_panic_test=false;
+
+    panic_status_t status=apply_panic_barrier(generation,&seen,&demo,
+        &switch_pending,&pending_mode,&fade);
+    check(status==PANIC_READY&&seen==2u,
+          "consumer applies the newest coherent barrier after both publications commit");
+    check(!demo&&!switch_pending&&pending_mode==MODE_UNCHANGED&&
+          panic_count==panic_count_before+1u,
+          "coalesced concurrent publications apply one current-generation panic");
+}
 int main(void) {
     audio_queue_init(&audio_queue);synth_init(1);synth_task(NULL);
+    midpoint_generation=atomic_load(&epoch);
+    midpoint_seen=atomic_load(&panic_serial);
+    midpoint_panic_count_before=panic_count;
+    midpoint_demo=true;midpoint_switch_pending=false;
+    midpoint_pending_mode=MODE_UNCHANGED;
+    synth_fade_reset(&midpoint_fade,0);
+    inspect_same_serial_midpoint=true;
+    publish_panic(midpoint_generation); /* callback runs before the first serial increment */
+    check(atomic_load(&panic_serial)==midpoint_seen+1u,
+          "first panic publication advances the serial only after its midpoint check");
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_READY&&midpoint_seen_after==midpoint_seen+1u&&
+          !midpoint_demo&&panic_count==midpoint_panic_count_before+1u,
+          "consumer applies the first coherent barrier after publication completes");
+    midpoint_generation=atomic_load(&epoch);
+    midpoint_seen=atomic_load(&panic_serial);
+    midpoint_panic_count_before=panic_count;
+    midpoint_demo=true;midpoint_switch_pending=false;
+    midpoint_pending_mode=MODE_UNCHANGED;
+    synth_fade_reset(&midpoint_fade,0);
+    publish_panic(midpoint_generation); /* committed, not yet consumed */
+    inspect_panic_midpoint=true;
+    publish_panic(midpoint_generation); /* callback reads between pair stores */
+    check(atomic_load(&panic_serial)==midpoint_seen+2u,
+          "both panic publications commit distinct ordered serials");
+    midpoint_status=apply_panic_barrier(midpoint_generation,&midpoint_seen_after,
+        &midpoint_demo,&midpoint_switch_pending,&midpoint_pending_mode,&midpoint_fade);
+    check(midpoint_status==PANIC_READY&&midpoint_seen_after==midpoint_seen+2u&&
+          !midpoint_demo&&panic_count==midpoint_panic_count_before+1u,
+          "consumer applies the latest coherent barrier after publication completes");
+    test_concurrent_panic_publication();
+    audio_queue_init(&audio_queue);
+    atomic_store(&event_head,0);atomic_store(&event_tail,0);
+    atomic_store(&panic_version,0);atomic_store(&panic_generation,0);atomic_store(&panic_serial,0);
+    atomic_store(&epoch,1);atomic_store(&active,true);
+    step=64;
+    synth_task(NULL);
+    audio_queue_init(&audio_queue);
+    atomic_store(&event_head,0);atomic_store(&event_tail,0);
+    atomic_store(&panic_version,0);atomic_store(&panic_generation,0);atomic_store(&panic_serial,0);
+    atomic_store(&epoch,2);atomic_store(&active,true);
+    input(9,0x90,84,100);run_midi(1);
+    check(atomic_load(&event_head)-atomic_load(&event_tail)==1u,
+          "event-drain defer case starts with a pending Note On");
+    inject_defer_during_event_drain=true;
+    step=67;
+    synth_task(NULL);
     printf("{\"suite\":\"actual-adapter-control-flow\",\"checks\":%u,\"failures\":%u,\"producer_iterations\":%u,\"external_apis\":\"native deterministic stubs\",\"timing\":\"synthetic scope assertions, not hardware measurements\",\"physical_usb\":\"NOT-RUN\"}\n",checks,failures,step);
     return failures?1:0;
 }
