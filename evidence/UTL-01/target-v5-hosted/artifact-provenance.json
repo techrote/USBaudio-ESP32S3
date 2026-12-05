@@ -18,8 +18,17 @@
   "local_application_sha256": "707a5f88b12e97cd2309ce16c06b8e5b44a4423efe4248616088fbf3eb186157",
   "local_and_hosted_same_length": true,
   "differing_application_bytes": 74,
+  "difference_spans": [
+    {"start": 48, "end": 54, "field": "esp_app_desc.version", "local": "fdf595c", "hosted": "d5c2c76"},
+    {"start": 116, "end": 118, "field": "esp_app_desc.time", "local": "05:43:30", "hosted": "05:48:00"},
+    {"start": 176, "end": 207, "field": "esp_app_desc.app_elf_sha256", "local": "30c1f374cd1cd39b10567a5a164ba5fcc270e18ed326a25049e1a3c5ad63d157", "hosted": "5ebbf7e62b8e06dec859778b12b0da7598621aba2832b1684d32566457553576", "hosted_elf_sha256_verified": true},
+    {"start": 226943, "end": 226975, "field": "image_checksum_and_validation_hash", "derived_from_descriptor_difference": true}
+  ],
+  "remaining_image_bytes_equal": true,
+  "source_delta_contains_firmware_or_build_configuration_changes": false,
+  "esptool_image_info": {"version": "4.14.0", "local_checksum_valid": true, "local_validation_hash_valid": true, "hosted_checksum_valid": true, "hosted_validation_hash_valid": true},
   "normalized_sdkconfig_equal": true,
   "normalized_dependencies_lock_equal": true,
   "compiled_descriptors_equal": true,
-  "cause_of_binary_difference": "unresolved; physical qualification must use the hosted image"
+  "cause_of_binary_difference": "ESP-IDF embedded application revision, compile-time and ELF hash metadata; image integrity trailer changes accordingly"
 }
