@@ -1,0 +1,163 @@
+name: UTL-01 sequence signal
+
+on:
+  pull_request:
+    paths:
+      - 'specimens/utilities/UTL-01-sequence-signal/**'
+      - 'tools/utl01/**'
+      - 'docs/SPECIMEN-CATALOG.md'
+      - 'docs/rag/README.md'
+      - 'docs/rag/UTL-01-SEQUENCE-SIGNAL.md'
+      - '.github/workflows/utl01-sequence-signal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: utl01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: gcc-o2
+            compiler: g++-14
+            flags: '-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror'
+          - profile: clang-o2
+            compiler: clang++-18
+            flags: '-std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror'
+          - profile: sanitizers
+            compiler: clang++-18
+            flags: '-std=c++17 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned native compiler packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v '${{ matrix.compiler }}' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y g++-14 clang-18
+          fi
+      - name: Run Python oracle and native codec suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/utl01/run_host_suite.py \
+            --compiler '${{ matrix.compiler }}' \
+            --flags='${{ matrix.flags }}' \
+            --output 'evidence/${{ matrix.profile }}' \
+            --source-revision "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: utl01-offline-${{ matrix.profile }}
+          path: evidence/${{ matrix.profile }}/
+          retention-days: 90
+
+  windows-host:
+    name: Windows host utility and PortAudio package
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install pinned Windows audio package
+        shell: pwsh
+        run: python -m pip install -r specimens/utilities/UTL-01-sequence-signal/host/requirements-windows.txt
+      - name: Load PortAudio package
+        shell: pwsh
+        run: python -c "import sounddevice as sd; print(sd.get_portaudio_version())"
+      - name: Run offline host evaluator tests
+        shell: pwsh
+        run: python tools/utl01/run_host_suite.py --skip-native --output evidence/windows-host --source-revision (git rev-parse HEAD)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: utl01-windows-host-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence/windows-host/
+          retention-days: 90
+
+  target:
+    name: Pinned ESP-IDF target and compiled descriptors
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5.6
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build exact target and extract compiled descriptors
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p evidence/target
+          source "$IDF_PATH/export.sh"
+          source_revision="$(git rev-parse HEAD)"
+          idf_revision="$(git -C "$IDF_PATH" rev-parse HEAD)"
+          printf '%s\n' "$source_revision" > evidence/target/source-revision.txt
+          printf '%s\n' "$idf_revision" > evidence/target/idf-revision.txt
+          test "$idf_revision" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
+          xtensa-esp32s3-elf-g++ --version > evidence/target/compiler-version.txt
+          SPEC="specimens/utilities/UTL-01-sequence-signal/firmware"
+          bash "$SPEC/build.sh" 2>&1 | tee evidence/target/build.log
+          idf.py -C "$SPEC" size > evidence/target/size.txt
+          python3 tools/utl01/check_lifecycle_overlay.py \
+            --component-dir "$SPEC/managed_components/espressif__usb_device_uac" \
+            | tee evidence/target/lifecycle-overlay-check.json
+          python3 tools/utl01/audit_compiled_descriptors.py \
+            --elf "$SPEC/build/utl01_sequence.elf" \
+            --output evidence/target/compiled-descriptors.json
+          python3 tools/utl01/make_target_receipt.py \
+            --project-dir "$SPEC" \
+            --build-dir "$SPEC/build" \
+            --source-revision "$source_revision" \
+            --idf-revision "$idf_revision" \
+            --descriptor-audit evidence/target/compiled-descriptors.json \
+            --output evidence/target/build-receipt.json
+          cp "$SPEC/build/utl01_sequence.bin" evidence/target/
+          cp "$SPEC/build/utl01_sequence.elf" evidence/target/
+          cp "$SPEC/build/utl01_sequence.map" evidence/target/
+          cp "$SPEC/build/bootloader/bootloader.bin" evidence/target/
+          cp "$SPEC/build/partition_table/partition-table.bin" evidence/target/
+          cp "$SPEC/sdkconfig" "$SPEC/dependencies.lock" evidence/target/
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: utl01-target-${{ github.event.pull_request.head.sha || github.sha }}
+          path: evidence/target/
+          retention-days: 90
+
+  documentation:
+    name: Documentation integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check whitespace and local documentation links
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          python3 tools/utl01/check_docs.py | tee documentation-audit.json

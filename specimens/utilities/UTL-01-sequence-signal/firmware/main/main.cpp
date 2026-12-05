@@ -1,0 +1,272 @@
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+
+#include "esp_err.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "tusb.h"
+#include "usb_device_uac.h"
+#include "sequence.hpp"
+
+static_assert(CONFIG_UAC_SAMPLE_RATE == utl01::kSampleRate, "UTL-01 is fixed at 48 kHz");
+static_assert(CONFIG_UAC_BIT_RESOLUTION == 16, "UTL-01 is fixed at PCM16");
+static_assert(CONFIG_UAC_SPEAKER_CHANNEL_NUM == 2 && CONFIG_UAC_MIC_CHANNEL_NUM == 2,
+              "UTL-01 is fixed at stereo duplex");
+
+extern "C" esp_err_t utl01_identity_init(void);
+extern "C" const uint32_t utl01_usb_budget[7];
+
+static constexpr const char *TAG = "utl01";
+static portMUX_TYPE capture_lock = portMUX_INITIALIZER_UNLOCKED;
+static portMUX_TYPE playback_lock = portMUX_INITIALIZER_UNLOCKED;
+static utl01::Tracker playback_tracker;
+struct TrackerSnapshot {
+    uint32_t generation;
+    bool active;
+    uint64_t frames;
+    uint64_t indexed_frames;
+    uint64_t startup_silence_frames;
+    uint64_t startup_prefill_exceeded_frames;
+    uint64_t invalid_codeword_frames;
+    uint64_t sequence_mismatch_frames;
+    uint64_t missing_frames;
+    uint64_t duplicated_frames;
+    uint64_t reordered_frames;
+    uint64_t wraps;
+    uint64_t forward_gap_frames;
+    uint64_t late_arrival_frames;
+};
+static TrackerSnapshot playback_snapshot{};
+static bool playback_reset_pending = false;
+static bool playback_active = false;
+static uint32_t playback_stream_generation = 0;
+static uint32_t capture_next_sequence = 0;
+static bool capture_reset_pending = false;
+static bool capture_active = false;
+static uint32_t capture_stream_generation = 0;
+static uint32_t capture_callback_generation = 0;
+static uint64_t capture_frames = 0;
+static uint64_t capture_invalid_bytes = 0;
+static uint64_t capture_callback_budget_overruns = 0;
+static uint32_t capture_max_callback_us = 0;
+static uint64_t playback_invalid_bytes = 0;
+static uint64_t playback_callback_budget_overruns = 0;
+static uint32_t playback_max_callback_us = 0;
+
+static int16_t read_i16_le(const uint8_t *p) {
+    return int16_t(uint16_t(p[0]) | (uint16_t(p[1]) << 8));
+}
+
+static void write_i16_le(uint8_t *p, int16_t value) {
+    const uint16_t bits = uint16_t(value);
+    p[0] = uint8_t(bits);
+    p[1] = uint8_t(bits >> 8);
+}
+
+static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
+    const int64_t start_us = esp_timer_get_time();
+    uint32_t generation;
+    bool active;
+    bool reset_tracker;
+    portENTER_CRITICAL(&playback_lock);
+    generation = playback_stream_generation;
+    active = playback_active;
+    reset_tracker = playback_reset_pending;
+    if (reset_tracker) {
+        playback_reset_pending = false;
+        playback_invalid_bytes = 0;
+        playback_callback_budget_overruns = 0;
+        playback_max_callback_us = 0;
+    }
+    portEXIT_CRITICAL(&playback_lock);
+    if (!active) return ESP_OK;
+    if (reset_tracker) playback_tracker = utl01::Tracker{};
+
+    const size_t frame_bytes = 4;
+    const size_t frames = length / frame_bytes;
+    const size_t invalid = length % frame_bytes;
+    for (size_t i = 0; i < frames; ++i) {
+        playback_tracker.accept({
+            read_i16_le(buffer + i * frame_bytes),
+            read_i16_le(buffer + i * frame_bytes + 2),
+        });
+    }
+    const uint32_t elapsed = uint32_t(esp_timer_get_time() - start_us);
+    portENTER_CRITICAL(&playback_lock);
+    if (playback_stream_generation == generation && playback_active) {
+        playback_snapshot.generation = generation;
+        playback_snapshot.active = true;
+        playback_snapshot.frames = playback_tracker.frames;
+        playback_snapshot.indexed_frames = playback_tracker.indexed_frames;
+        playback_snapshot.startup_silence_frames = playback_tracker.startup_silence_frames;
+        playback_snapshot.startup_prefill_exceeded_frames = playback_tracker.startup_prefill_exceeded_frames;
+        playback_snapshot.invalid_codeword_frames = playback_tracker.invalid_codeword_frames;
+        playback_snapshot.sequence_mismatch_frames = playback_tracker.sequence_mismatch_frames;
+        playback_snapshot.missing_frames = playback_tracker.missing_frames;
+        playback_snapshot.duplicated_frames = playback_tracker.duplicated_frames;
+        playback_snapshot.reordered_frames = playback_tracker.reordered_frames;
+        playback_snapshot.wraps = playback_tracker.wraps;
+        playback_snapshot.forward_gap_frames = playback_tracker.forward_gap_frames;
+        playback_snapshot.late_arrival_frames = playback_tracker.late_arrival_frames;
+        playback_invalid_bytes += invalid;
+        playback_max_callback_us = std::max(playback_max_callback_us, elapsed);
+        if (frames && elapsed > (frames * 1000000u) / utl01::kSampleRate)
+            ++playback_callback_budget_overruns;
+    }
+    portEXIT_CRITICAL(&playback_lock);
+    return ESP_OK;
+}
+
+static esp_err_t capture_cb(uint8_t *buffer, size_t length, size_t *read,
+                            uint32_t lease_generation, void *) {
+    const int64_t start_us = esp_timer_get_time();
+    bool reset_sequence;
+    bool active;
+    uint32_t generation;
+    portENTER_CRITICAL(&capture_lock);
+    generation = capture_stream_generation;
+    active = capture_active;
+    reset_sequence = capture_reset_pending;
+    const bool accepted_lease = utl01::begin_capture_callback(
+        lease_generation, generation, active, capture_reset_pending, capture_next_sequence);
+    if (accepted_lease && reset_sequence) {
+        capture_frames = 0;
+        capture_invalid_bytes = 0;
+        capture_callback_budget_overruns = 0;
+        capture_max_callback_us = 0;
+    }
+    portEXIT_CRITICAL(&capture_lock);
+    if (!accepted_lease) {
+        std::memset(buffer, 0, length);
+        *read = 0;
+        return ESP_OK;
+    }
+
+    std::memset(buffer, 0, length);
+    const size_t frames = length / 4;
+    const size_t invalid = length % 4;
+    *read = frames * 4;
+
+    uint32_t sequence = capture_next_sequence;
+    for (size_t i = 0; i < frames; ++i) {
+        const utl01::Frame frame = utl01::encode(sequence++);
+        write_i16_le(buffer + 4 * i, frame.left);
+        write_i16_le(buffer + 4 * i + 2, frame.right);
+    }
+    capture_next_sequence = sequence & utl01::kSequenceMask;
+
+    const uint32_t elapsed = uint32_t(esp_timer_get_time() - start_us);
+    portENTER_CRITICAL(&capture_lock);
+    const bool current_generation = capture_stream_generation == generation &&
+                                    capture_active && lease_generation == generation;
+    if (current_generation) {
+        capture_callback_generation = lease_generation;
+        capture_frames += frames;
+        capture_invalid_bytes += invalid;
+        capture_max_callback_us = std::max(capture_max_callback_us, elapsed);
+        if (frames && elapsed > (frames * 1000000u) / utl01::kSampleRate)
+            ++capture_callback_budget_overruns;
+    }
+    portEXIT_CRITICAL(&capture_lock);
+    if (!current_generation) {
+        std::memset(buffer, 0, length);
+        *read = 0;
+    }
+    return ESP_OK;
+}
+
+static void stream_interface_cb(uint8_t interface_number, uint8_t alternate_setting, void *) {
+    if (interface_number == 1) {
+        portENTER_CRITICAL(&playback_lock);
+        ++playback_stream_generation;
+        playback_active = alternate_setting != 0;
+        playback_reset_pending = true;
+        portEXIT_CRITICAL(&playback_lock);
+        ESP_LOGI(TAG, "playback interface alt=%u generation=%u", unsigned(alternate_setting),
+                 unsigned(playback_stream_generation));
+    } else if (interface_number == 2) {
+        portENTER_CRITICAL(&capture_lock);
+        ++capture_stream_generation;
+        capture_active = alternate_setting != 0;
+        capture_reset_pending = true;
+        portEXIT_CRITICAL(&capture_lock);
+        ESP_LOGI(TAG, "capture interface alt=%u generation=%u", unsigned(alternate_setting),
+                 unsigned(capture_stream_generation));
+    }
+}
+
+static void report_task(void *) {
+    while (true) {
+        TrackerSnapshot playback;
+        uint64_t p_invalid, p_budget_overruns;
+        uint32_t p_max;
+        uint64_t c_frames, c_invalid, c_budget_overruns;
+        uint32_t c_max;
+        uint32_t p_generation, c_generation, c_callback_generation;
+        bool p_active, c_active;
+
+        portENTER_CRITICAL(&playback_lock);
+        playback = playback_snapshot;
+        p_invalid = playback_invalid_bytes;
+        p_budget_overruns = playback_callback_budget_overruns;
+        p_max = playback_max_callback_us;
+        p_generation = playback_stream_generation;
+        p_active = playback_active;
+        portEXIT_CRITICAL(&playback_lock);
+        portENTER_CRITICAL(&capture_lock);
+        c_frames = capture_frames;
+        c_invalid = capture_invalid_bytes;
+        c_budget_overruns = capture_callback_budget_overruns;
+        c_max = capture_max_callback_us;
+        c_generation = capture_stream_generation;
+        c_callback_generation = capture_callback_generation;
+        c_active = capture_active;
+        portEXIT_CRITICAL(&capture_lock);
+
+        ESP_LOGI(TAG,
+                 "rx_interface_generation=%u rx_interface_active=%u rx_callback_generation=%u rx_frames=%llu rx_indexed_frames=%llu rx_startup_silence=%llu rx_prefill_overrun=%llu rx_invalid_codeword=%llu rx_sequence_mismatch=%llu rx_forward_gap=%llu rx_late_arrival=%llu rx_missing=%llu rx_duplicate=%llu rx_reordered=%llu rx_wraps=%llu rx_invalid_bytes=%llu rx_callback_budget_overrun=%llu rx_max_us=%u",
+                 unsigned(p_generation), unsigned(p_active), unsigned(playback.generation),
+                 (unsigned long long)playback.frames,
+                 (unsigned long long)playback.indexed_frames,
+                 (unsigned long long)playback.startup_silence_frames,
+                 (unsigned long long)playback.startup_prefill_exceeded_frames,
+                 (unsigned long long)playback.invalid_codeword_frames,
+                 (unsigned long long)playback.sequence_mismatch_frames,
+                 (unsigned long long)playback.forward_gap_frames,
+                 (unsigned long long)playback.late_arrival_frames,
+                 (unsigned long long)playback.missing_frames,
+                 (unsigned long long)playback.duplicated_frames,
+                 (unsigned long long)playback.reordered_frames,
+                 (unsigned long long)playback.wraps,
+                 (unsigned long long)p_invalid,
+                 (unsigned long long)p_budget_overruns, unsigned(p_max));
+        ESP_LOGI(TAG,
+                 "tx_interface_generation=%u tx_interface_active=%u tx_callback_generation=%u tx_frames=%llu tx_invalid_bytes=%llu tx_callback_budget_overrun=%llu tx_max_us=%u",
+                 unsigned(c_generation), unsigned(c_active), unsigned(c_callback_generation),
+                 (unsigned long long)c_frames,
+                 (unsigned long long)c_invalid,
+                 (unsigned long long)c_budget_overruns, unsigned(c_max));
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+}
+
+extern "C" void app_main(void) {
+    ESP_ERROR_CHECK(utl01_identity_init());
+    ESP_ERROR_CHECK(utl01_usb_budget[0] == 2 ? ESP_OK : ESP_FAIL);
+
+    uac_device_config_t config{};
+    config.output_cb = playback_cb;
+    config.input_cb = capture_cb;
+    config.set_interface_cb = stream_interface_cb;
+    config.spk_itf_num = 1;
+    config.mic_itf_num = 2;
+    ESP_ERROR_CHECK(uac_device_init(&config));
+    ESP_ERROR_CHECK(xTaskCreate(report_task, "utl01_report", 3072, nullptr, 3, nullptr) == pdPASS
+                        ? ESP_OK
+                        : ESP_FAIL);
+    ESP_LOGI(TAG, "UTL-01 UAC2 48 kHz stereo PCM16 sequence generator/sink; "
+                  "stream counters are reset on AS alternate-setting generations");
+}

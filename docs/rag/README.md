@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
-version: 0.2.0
-as_of: 2026-12-03
+version: 0.3.0
+as_of: 2026-12-04
 status: convergence-draft-hold
 ---
 
@@ -19,6 +19,7 @@ status: convergence-draft-hold
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
+| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, continuity oracle, PortAudio WASAPI recorder, exact evidence boundaries | Python/descriptor checks and pinned target build pass locally; native stale-lease regression awaits hosted CI; physical UAC qualification NOT-RUN; duplex remains INCONCLUSIVE without firmware receive acknowledgment |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 
