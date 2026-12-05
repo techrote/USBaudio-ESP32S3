@@ -1,6 +1,6 @@
 # UTL-01 — Indexed USB audio sequence signal
 
-**Status:** implementation and pinned target/compiled-descriptor build pass locally; 33 Python host/offline tests and eight descriptor-mutation tests pass locally. The new native stale-lease regression is pending hosted exact-head execution. Physical qualification is **NOT-RUN**; keep Draft/HOLD until the exact image passes the declared physical tests.
+**Status:** implementation, pinned target build, and compiled-descriptor audit pass locally; 33 Python host/offline tests, eight descriptor-mutation tests, and the native stale-lease regression pass locally. Hosted exact-head CI is pending. Physical qualification is **NOT-RUN**; keep Draft/HOLD until the exact image passes the declared physical tests. See the [exact local build and test receipts](../../../evidence/UTL-01/README.md).
 
 UTL-01 is an issue #7 diagnostic specimen for repeatable Windows capture and USB audio continuity checks. It is deliberately fixed to an ESP32-S3 USB Audio Class 2.0 profile at 48 kHz, stereo, PCM16. The firmware emits a deterministic sequence on the device-to-host recording endpoint and checks frames received on the host-to-device playback endpoint. It has no analog codec, Wi-Fi, HID, DAW plug-in, or proprietary Windows driver.
 

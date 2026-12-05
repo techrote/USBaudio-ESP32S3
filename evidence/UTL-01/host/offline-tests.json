@@ -1,0 +1,31 @@
+{
+  "schema": "utl01-offline-test-receipt-1",
+  "source_revision": "fc4b39439a6a5413d11671a8521dcc16ab0a1d31",
+  "verdict": "PASS",
+  "validation_scope": "python-and-native",
+  "python": {
+    "verdict": "PASS",
+    "tests_run": 33,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  },
+  "native": {
+    "verdict": "PASS",
+    "compiler": "C:\\Program Files\\LLVM\\bin\\clang++.exe",
+    "compiler_version": [
+      "clang version 23.1.4 (https://github.com/llvm/llvm-project 7a941dfb2877a0b8cf30323fefa85ad019e0b0f5)",
+      "Target: x86_64-pc-windows-msvc"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror"
+    ],
+    "compile_exit_code": 0,
+    "run_exit_code": 0
+  }
+}
