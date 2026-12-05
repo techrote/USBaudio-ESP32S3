@@ -19,12 +19,12 @@
 
 ## Host and regression checks
 
-- The checked-in host/native receipts below describe the pre-HID candidate. The current PR working tree adds optional HID parsing/receipt qualification, privacy-redacted receipt metadata, and stricter output-underflow semantics; its 54-test local suite is being recorded against an exact committed source revision before publication. These local software tests are not a Windows endpoint run.
-- `host/python-tests.json`: 33 offline Python tests PASS on Windows 11 / Python 3.13.16.
+- `host/python-tests.json`, `host/native-tests.json`, and `host/offline-tests.json` bind to source commit `c463651b8504ef17279a4b2797785a3453907f76`. The optional HID status path, receipt verdicts, descriptor fixtures and offline WASAPI harness passed 54 Python tests; the native C++ regression also passed with the compiler and flags recorded in its receipt. These local software tests do not open a physical Windows audio endpoint.
+- `host/python-tests.json`: 54 offline Python, descriptor and mock-host tests PASS on Windows 11 / Python 3.13.16.
 - `host/descriptor-tests.json`: 8 descriptor-parser mutation tests PASS.
 - `target/lifecycle-overlay-check.json`: PASS; exact postimage hashes, one generation increment per component/app stream change, lease forwarding and ordering, idempotence, and tamper rejection.
 - `host/native-tests.json`: native C++17 regression PASS locally with Clang 23.1.4 (`-O2 -Wall -Wextra -Wpedantic -Werror`).
-- `host/offline-tests.json` exercises a mocked PortAudio/WASAPI path. It does not open an audio endpoint and is not a physical capture.
+- `host/offline-tests.json` exercises a mocked PortAudio/WASAPI path and synthetic HID reports. It does not open an audio endpoint and is not a physical capture.
 
 ## Physical evidence boundary
 
