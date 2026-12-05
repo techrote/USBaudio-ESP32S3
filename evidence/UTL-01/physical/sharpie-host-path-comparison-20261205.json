@@ -425,8 +425,10 @@
     "native_packet_qpc_timing": "INCONCLUSIVE; many interarrival observations exceed 10 ms and p95/p99 are unavailable, despite zero recorder packet-service deadline misses"
   },
   "retention": {
-    "raw_and_wav_files": "local physical evidence under this directory; large binary captures are excluded from Git and pending a durable evidence bundle; hashes and sizes are recorded above",
-    "firmware_write_during_these_trials": false
+    "raw_and_wav_files": "Full WAV and native RAW captures are retained in the draft evidence release; compact sanitized receipts are committed on PR #75. The local originals are excluded from Git.",
+    "firmware_write_during_these_trials": false,
+    "draft_release_tag": "utl01-host-path-evidence-2026-12-05",
+    "draft_release_url": "https://github.com/techrote/USBaudio-ESP32S3/releases/tag/untagged-094b4be56342a6028609"
   },
   "post_reset_pnp_observation": {
     "file": "sharpie-pnp-postreset-recheck-20261205.json",

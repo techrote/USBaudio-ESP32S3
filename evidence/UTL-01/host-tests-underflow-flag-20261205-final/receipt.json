@@ -1,12 +1,11 @@
 {
   "schema": "utl01-local-host-test-receipt-1",
   "classification": "HOST-REPRODUCED",
-  "observed_at_utc": "2026-12-05T06:50:09Z",
-  "source_base_commit": "d42f3bdf79444f35755038a6c86eb6b4cbcd1efa",
-  "source_state": "uncommitted working tree; source-file hashes identify tested files",
+  "observed_at_utc": "2026-12-05T06:53:54Z",
+  "source_base_commit": "2e96d8efc34dd95092750c45ef9d29fc09365850",
+  "source_state": "working tree; source-file hashes identify the exact tested files",
   "source_file_sha256": {
     "specimens/utilities/UTL-01-sequence-signal/host/utl01.py": "5f9da32bb07aa322980b635f9f7ed02e2b94c30b5586ead2cf9b34fa0ba3f901",
-    "specimens/utilities/UTL-01-sequence-signal/README.md": "ef6031a946b3d7df71da2900e1475fe1cb9bce9a32ac6e2842762bdd4c63a7f3",
     "specimens/utilities/UTL-01-sequence-signal/tests/test_host_oracle.py": "85a4b6f55226bd818894912ba3322e3b6d8b966325395de24214bd5f20578007"
   },
   "python_suite": {
@@ -30,5 +29,12 @@
   },
   "target_firmware_build": "NOT-RUN",
   "physical_hardware_accessed": false,
-  "test_harness_audio_io": "CLI recorder unit tests use FakeSoundDevice; no physical audio endpoint was opened."
+  "test_harness_audio_io": "CLI recorder unit tests use FakeSoundDevice; no physical audio endpoint was opened.",
+  "documentation_check": {
+    "verdict": "PASS",
+    "tool": "tools/utl01/check_docs.py",
+    "relative_links_checked": 58,
+    "observed_at_utc": "2026-12-05T06:56:07Z"
+  },
+  "test_scope_note": "The Python/native suites do not execute README contents; documentation links were checked separately as recorded above."
 }
