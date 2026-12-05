@@ -161,3 +161,22 @@ Software follow-up candidates: PR #23 base conflicts, parent-first #30/#35/#36
 reconciliation and CLU-05 #49 conflicts. Respect the owner freeze on #42: do not
 recreate expired inputs or trigger a new campaign before its qualified handoff.
 Keep every issue and PR acceptance requirement intact.
+
+## Publication closeout
+
+The source and physical record were pushed in d8e6d082. Hosted checks then
+exposed Windows CRLF conversion of the pinned helper, missing .NET in the IDF
+container, incompatible runtime selection, and a self-test that assumed the
+Windows Stopwatch tick frequency. Follow-up commits preserve LF and exact
+artifact bytes, permit an installed newer runtime for offline self-tests, express
+clock tests in Stopwatch.Frequency units and explicitly skip native CLI execution
+when no SDK exists. Portable Python checks still execute; Windows explicitly
+requires the native renderer self-test. No audio streaming behavior or installed
+firmware was changed by these corrections.
+
+The [publication receipt](../evidence/UTL-01/checkpoint-20261205/publication.json)
+records the negative CI evidence, actual local counts, clean-checkout proof,
+18 exact artifact rehashes and the successful authenticated download/verification
+of all 41 WAV entries. A closeout run's final status is recorded in PR #75 and the
+separate draft-release asset named utl01-publication-hosted-results-20261205.json.
+Pending status in a committed receipt is its creation-time state, not a PASS.

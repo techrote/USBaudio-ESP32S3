@@ -1,0 +1,4 @@
+{
+  "verdict": "NOT-RUN",
+  "reason": "native C++ suite was omitted for the Python-only host job"
+}
