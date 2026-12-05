@@ -3,7 +3,7 @@
 **Original inventory snapshot:** 2026-12-04<br>
 **Repository:** `techrote/USBaudio-ESP32S3`<br>
 **Original snapshot main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
-**Latest refresh:** Campaign 018, observed 2026-12-05 01:56 UTC, main snapshot [`c1460f645814a6bdd661bf61ae7bbdcd62abe27a`](https://github.com/techrote/USBaudio-ESP32S3/commit/c1460f645814a6bdd661bf61ae7bbdcd62abe27a); see the Campaign 018 refresh below. Campaigns 001–017 remain dated historical evidence.<br>
+**Latest refresh:** Campaign 019, observed 2026-12-05 02:05 UTC, main snapshot [`c1460f645814a6bdd661bf61ae7bbdcd62abe27a`](https://github.com/techrote/USBaudio-ESP32S3/commit/c1460f645814a6bdd661bf61ae7bbdcd62abe27a); see the Campaign 019 refresh below. Campaigns 001–018 remain dated historical evidence.<br>
 **Disposition:** active portfolio completion; #72 is the offline HAC research checkpoint and #76 is the latest docs-only merge; #75 UTL-01 has 9/9 exact-head software/target checks but remains Draft/HOLD pending physical UAC/HID qualification and formal review; no open implementation PR currently satisfies its promotion contract.
 
 This document extends the historical [PR completion ledger](PR-COMPLETION-MERGEDOWN-001.md). It gives every currently open issue a visible implementation/coverage disposition, records every open PR's exact head and target branch at this snapshot, and defines how future completion campaigns move work to `main` without conflating software evidence, physical qualification, and owner acceptance.
@@ -619,3 +619,17 @@ Local validation at firmware code revision `e368b29edee1a8f3a72d8c76660ce4a39559
 ### Campaign 018 disposition
 
 PR #75 remains Draft/HOLD. The target build, descriptor audit and offline/host CI prove a reproducible build and application-level qualification tool; they do not complete the declared physical gates. No board was accessed or flashed, issue #7 remains open, and no implementation PR is ready to merge. Resume physical UAC/HID qualification after WiDAC releases an identified board; then obtain formal review and re-evaluate promotion. PR #72 and docs-only #76 remain the completed merges in the current mainline snapshot.
+
+## Campaign 019 — exact-head UTL-01 artifact and PR refresh
+
+**Observed:** 2026-12-05 02:05 UTC. **Main:** `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`. PR #75 source revision `66a296741a3b7ef713954792cf0f40beb9f54e2a`; PR remains open, Draft, mergeable, and has no submitted formal review or inline review threads. Issue #7 remains open.
+
+| PR | Current source / target | API state | Exact-head hosted checks | Remaining acceptance |
+|---:|---|---|---|---|
+| [#75 UTL-01](https://github.com/techrote/USBaudio-ESP32S3/pull/75) | firmware source `66a296741a3b7ef713954792cf0f40beb9f54e2a` / main `c1460f645814a6bdd661bf61ae7bbdcd62abe27a` | open, Draft, mergeable; no formal review | UTL [47465008876](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465008876), WLD [47465008976](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465008976), RAG [47465008885](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465008885): **9/9 pass** | Physical Windows UAC/HID enumeration and serial association, playback/capture, callback-level duplex receipt, sequence continuity, lifecycle/reconnect, suspend/resume, endurance, drift, latency, formal review and owner acceptance NOT-RUN |
+
+The exact hosted app in target bundle [15907384774](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47465008876/artifacts/15907384774) is 226,560 bytes, SHA-256 `ea98d46ae16a98212bd72918dda36382b421b2e1605cf46c35241e8a244ff847`. The 1,991,243-byte ZIP digest `92b10d435172e17bf27f49444b0038f2b44d7b1c39b587551de9398149c6b7b8` matches the GitHub artifact metadata; all six entries in the inner SHA256SUMS were independently rehashed. A durable selected build package is committed under `evidence/UTL-01/target/hid-66a296741a3b7ef713954792cf0f40beb9f54e2a/`. The compiled 261-byte UAC2/HID descriptor retains stereo audio endpoints and adds interface 3, endpoint `0x83`, and Report ID 2. This is not physical or on-wire evidence.
+
+### Campaign 019 disposition
+
+PR #75 now has a source-pinned, reproducible HID-enabled target package and green exact-head hosted checks. This closes its current software build/evaluator evidence slice, not the physical acceptance gate. Keep #75 Draft/HOLD and issue #7 open; schedule the identified-board Windows qualification when the WiDAC allocation is released, then obtain formal review and reconsider promotion. No board was accessed, reset, streamed or flashed during Campaign 019.
