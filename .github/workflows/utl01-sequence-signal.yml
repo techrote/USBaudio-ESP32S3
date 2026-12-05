@@ -90,6 +90,9 @@ jobs:
       - name: Load PortAudio package
         shell: pwsh
         run: python -c "import sounddevice as sd; print(sd.get_portaudio_version())"
+      - name: Check pinned WASAPI identity export without opening streams
+        shell: pwsh
+        run: python specimens/utilities/UTL-01-sequence-signal/host/windows_identity.py
       - name: Run offline host evaluator tests
         shell: pwsh
         run: python tools/utl01/run_host_suite.py --skip-native --output evidence/windows-host --source-revision (git rev-parse HEAD)

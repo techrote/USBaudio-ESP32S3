@@ -22,6 +22,11 @@ import wave
 from pathlib import Path
 from typing import Iterable
 
+try:  # Supports both `python host/utl01.py` and package-based offline tests.
+    from . import windows_identity
+except ImportError:  # pragma: no cover - exercised by the direct CLI entry point
+    import windows_identity
+
 RATE = 48_000
 CHANNELS = 2
 SAMPLE_WIDTH = 2
@@ -119,19 +124,19 @@ def qualify_playback_callback_receipt(
     stream_start_ns: int | None,
     stream_end_ns: int | None,
     device_serial: str | None,
-    audio_serial_binding_verified: bool,
+    audio_hid_container_binding_verified: bool,
     report_overflow: bool = False,
     malformed_reports: int = 0,
     reader_error: str | None = None,
 ) -> dict[str, object]:
     """Qualify callback-level receipt; this is not proof of on-wire USB OUT success."""
     result: dict[str, object] = {
-        "schema": "utl01-playback-callback-receipt-1",
+        "schema": "utl01-playback-callback-receipt-2",
         "verdict": "INCONCLUSIVE",
         "reason": "no playback diagnostic status was supplied",
         "device_selected": device_serial is not None,
         "device_identity": "redacted" if device_serial else None,
-        "audio_endpoint_binding_verified": audio_serial_binding_verified,
+        "audio_hid_container_binding_verified": audio_hid_container_binding_verified,
         "reports_received": len(reports),
         "malformed_reports": malformed_reports,
         "report_buffer_overflow": report_overflow,
@@ -151,8 +156,8 @@ def qualify_playback_callback_receipt(
         return finish("INCONCLUSIVE", "audio stream start/end timing boundary is incomplete")
     if reader_error or report_overflow or malformed_reports:
         return finish("INCONCLUSIVE", "HID status reader reported an error, malformed report, or bounded-buffer overflow")
-    if not audio_serial_binding_verified:
-        return finish("INCONCLUSIVE", "selected WASAPI endpoints could not be matched to the explicit HID serial")
+    if not audio_hid_container_binding_verified:
+        return finish("INCONCLUSIVE", "selected WASAPI endpoints and diagnostic HID path lack a verified shared PnP container")
     if bool(baseline["playback_active"]):
         return finish("INCONCLUSIVE", "playback was already active before the measured stream")
 
@@ -916,6 +921,7 @@ def record(args: argparse.Namespace) -> int:
     diagnostic_reader = None
     diagnostic_baseline = None
     diagnostic_open_error: str | None = None
+    diagnostic_binding: dict[str, object] | None = None
     if output_info is not None and args.diagnostic_serial:
         try:
             candidates = enumerate_diagnostic_devices()
@@ -925,6 +931,16 @@ def record(args: argparse.Namespace) -> int:
                     f"expected exactly one matching HID serial; found {len(matches)}"
                 )
             diagnostic_info = matches[0]
+            # The HID serial chooses a path only. Bind that exact interface to
+            # the selected PortAudio input/output endpoints by Windows PnP
+            # ContainerId before opening its status reader. Friendly names are
+            # intentionally not a fallback because they are user-editable.
+            diagnostic_binding = windows_identity.bind_selected_windows_devices(
+                args.input_device,
+                args.output_device,
+                diagnostic_info["path"],
+                sd,
+            )
             diagnostic_reader = HidStatusReader(diagnostic_info)
             diagnostic_reader.start()
             if not diagnostic_reader.wait_for_report(2.0):
@@ -1037,7 +1053,7 @@ def record(args: argparse.Namespace) -> int:
     if output_info is not None:
         if args.diagnostic_serial is None:
             playback_callback_receipt = {
-                "schema": "utl01-playback-callback-receipt-1",
+                "schema": "utl01-playback-callback-receipt-2",
                 "verdict": "INCONCLUSIVE",
                 "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
                 "device_serial": None,
@@ -1053,9 +1069,7 @@ def record(args: argparse.Namespace) -> int:
                     "reader_error": diagnostic_open_error,
                     "report_buffer_overflow": False, "reports_received": 0,
                 }
-            audio_names = (str(input_info["name"]), str(output_info["name"]))
-            serial_folded = str(args.diagnostic_serial).casefold()
-            binding_verified = all(serial_folded in name.casefold() for name in audio_names)
+            binding_verified = bool(diagnostic_binding and diagnostic_binding.get("verified"))
             playback_callback_receipt = qualify_playback_callback_receipt(
                 diagnostic_baseline,
                 diagnostic_status["reports"],
@@ -1065,7 +1079,7 @@ def record(args: argparse.Namespace) -> int:
                 stream_start_ns=audio_stream_start_ns,
                 stream_end_ns=audio_stream_end_ns,
                 device_serial=args.diagnostic_serial,
-                audio_serial_binding_verified=binding_verified,
+                audio_hid_container_binding_verified=binding_verified,
                 report_overflow=bool(diagnostic_status["report_buffer_overflow"]),
                 malformed_reports=int(diagnostic_status["malformed_reports"]),
                 reader_error=diagnostic_status["reader_error"],
@@ -1178,8 +1192,9 @@ def record(args: argparse.Namespace) -> int:
                 if diagnostic_status and diagnostic_status["reader_error"]
                 else _redact_serial_text(diagnostic_open_error) if diagnostic_open_error else None
             ),
-            "audio_endpoint_serial_binding_verified": bool(
-                playback_callback_receipt and playback_callback_receipt.get("audio_endpoint_binding_verified")
+            "identity_binding": diagnostic_binding,
+            "audio_endpoint_container_binding_verified": bool(
+                playback_callback_receipt and playback_callback_receipt.get("audio_hid_container_binding_verified")
             ),
         } if output_info is not None else None),
         "playback_callback_receipt": playback_callback_receipt,

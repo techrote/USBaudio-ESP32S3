@@ -350,6 +350,36 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertIsNone(receipt["counts"]["output_underflow_blocks"])
             self.assertTrue((root / "capture.tx.wav").is_file())
 
+    def test_diagnostic_serial_only_selects_hid_path_and_container_join_is_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sd = FakeSoundDevice()
+            args = record_args(root / "capture.wav")
+            args.output_device = 2
+            args.diagnostic_serial = "UTL01-0123456789AB"
+            candidate = {
+                "serial": args.diagnostic_serial,
+                "product": "UTL-01 Indexed Sequence " + args.diagnostic_serial,
+                "usage_page": 0xFF00,
+                "usage": 1,
+                "path": b"\\\\?\\hid#selected-interface",
+            }
+            with patch.object(utl01, "_load_sounddevice", return_value=sd), \
+                    patch.object(utl01.platform, "system", return_value="Windows"), \
+                    patch.object(utl01, "enumerate_diagnostic_devices", return_value=[candidate]), \
+                    patch.object(
+                        utl01.windows_identity,
+                        "bind_selected_windows_devices",
+                        side_effect=utl01.windows_identity.IdentityMismatch("container mismatch"),
+                    ) as bind:
+                exit_code = utl01.record(args)
+            receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
+            bind.assert_called_once_with(1, 2, candidate["path"], sd)
+            self.assertEqual(exit_code, 3)
+            self.assertEqual(receipt["playback_callback_receipt"]["verdict"], "INCONCLUSIVE")
+            self.assertFalse(receipt["diagnostic_hid"]["audio_endpoint_container_binding_verified"])
+            self.assertEqual(receipt["diagnostic_hid"]["identity_binding"], None)
+
 
 class HidStatusTests(unittest.TestCase):
     @staticmethod
@@ -469,7 +499,7 @@ class HidStatusTests(unittest.TestCase):
             "stream_start_ns": 2000,
             "stream_end_ns": 3000,
             "device_serial": "UTL01-0123456789AB",
-            "audio_serial_binding_verified": True,
+            "audio_hid_container_binding_verified": True,
         }
         args.update(overrides)
         if baseline is None:
@@ -537,6 +567,7 @@ class HidStatusTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "PASS", result)
         self.assertEqual(result["indexed_frames"], 480)
         self.assertTrue(result["device_selected"])
+        self.assertTrue(result["audio_hid_container_binding_verified"])
         self.assertEqual(result["device_identity"], "redacted")
         self.assertNotIn("0123456789AB", str(result))
 
@@ -589,9 +620,10 @@ class HidStatusTests(unittest.TestCase):
         result = self.qualify(reports=[self.status(), wrong_end])
         self.assertEqual(result["verdict"], "FAIL")
 
-    def test_ambiguous_endpoint_binding_or_missing_boundary_is_inconclusive(self):
-        result = self.qualify(audio_serial_binding_verified=False)
+    def test_missing_container_binding_or_missing_boundary_is_inconclusive(self):
+        result = self.qualify(audio_hid_container_binding_verified=False)
         self.assertEqual(result["verdict"], "INCONCLUSIVE")
+        self.assertFalse(result["audio_hid_container_binding_verified"])
         result = self.qualify(reports=[self.status()])
         self.assertEqual(result["verdict"], "INCONCLUSIVE")
 
