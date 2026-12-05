@@ -187,6 +187,17 @@ extern "C" uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id,
     return count;
 }
 
+extern "C" void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id,
+                                      hid_report_type_t report_type,
+                                      uint8_t const *buffer, uint16_t length) {
+    // UTL-01 exposes read-only input status; ignore all host SET_REPORT requests.
+    (void)instance;
+    (void)report_id;
+    (void)report_type;
+    (void)buffer;
+    (void)length;
+}
+
 static void hid_status_task(void *) {
     uint8_t report[utl01::kHidStatusPayloadBytes];
     while (true) {
