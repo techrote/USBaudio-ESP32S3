@@ -18,9 +18,10 @@ static utl01::Frame swap_channels(utl01::Frame f) {
 }
 
 int main() {
-    // Force stop/restart between the UAC task's generation snapshot and its
-    // application callback. The stale lease must leave the fresh reset alone;
-    // the first accepted post-restart block must still begin at sample index 0.
+    // Model alt 1 -> alt 0 -> alt 1: the app and component each advance once
+    // per SET_INTERFACE event, from generation 1 to generation 3. Force an old
+    // generation-1 callback lease to arrive after restart. It must leave the
+    // fresh reset alone; the first accepted block still begins at index zero.
     bool capture_reset_pending = true;
     uint32_t capture_next_sequence = 123456u;
     CHECK(!utl01::begin_capture_callback(1u, 3u, true,

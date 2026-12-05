@@ -13,9 +13,9 @@ PRISTINE_SHA256 = {
     "usb_device_uac.c": "a74ec3ce51c92e668d4f24a22cce7d8e11446cc83554a79078c0f0b05c00ac52",
     "include/usb_device_uac.h": "823e7004083bbeda2605dd35d82f5093fdd59181f3b317b9c1e2c86b967171c4",
 }
-PATCHED_SOURCE_SHA256 = "d664e222b5f4b9496f154fd71565cd67da014c297efd9b3e337cc56e71c69a9e"
-PATCHED_HEADER_SHA256 = "d80547df3d71c08092cb24b05484da97576ab26c314857346b1c1d53ef45c75e"
-MARKER = b"UTL01_LIFECYCLE_HOOK_V3"
+PATCHED_SOURCE_SHA256 = "50e0b4e251278916667ffb071b718ea7e020a6b7f51da3ca197106b833fd94f3"
+PATCHED_HEADER_SHA256 = "2a0d6322a3da8f9ea36dfef8a53a4972b9b652f28f858d3f180e77e6c49e90eb"
+MARKER = b"UTL01_LIFECYCLE_HOOK_V4"
 
 
 def normalized(data: bytes) -> bytes:
@@ -47,7 +47,7 @@ def transform_pristine(source: bytes, header: bytes) -> tuple[bytes, bytes]:
     old_typedef = b"typedef void (*uac_set_volume_cb_t)(uint32_t volume, void *cb_ctx);\n"
     header = replace_once(
         header, old_typedef,
-        old_typedef + b"// UTL01_LIFECYCLE_HOOK_V3: notify before AS activation and pass the mic lease generation.\n"
+        old_typedef + b"// UTL01_LIFECYCLE_HOOK_V4: one generation step per AS alternate-setting change; pass the mic lease.\n"
         + b"typedef void (*uac_set_interface_cb_t)(uint8_t interface_number, uint8_t alternate_setting, void *cb_ctx);\n",
         "public callback typedefs",
     )
@@ -77,13 +77,12 @@ def transform_pristine(source: bytes, header: bytes) -> tuple[bytes, bytes]:
 ''',
         b'''    if (s_uac_device->spk_itf_num == itf && alt == 0) {
         UAC_ENTER_CRITICAL();
-        ++s_uac_device->spk_generation;
         s_uac_device->spk_data_size = 0;
         s_uac_device->spk_active = false;
         UAC_EXIT_CRITICAL();
         TU_LOG2("Speaker interface closed");
     }
-''', "speaker close generation")
+''', "speaker close state")
     source = replace_once(
         source,
         b'''    if (s_uac_device->mic_itf_num == itf && alt == 0) {
@@ -94,19 +93,18 @@ def transform_pristine(source: bytes, header: bytes) -> tuple[bytes, bytes]:
 ''',
         b'''    if (s_uac_device->mic_itf_num == itf && alt == 0) {
         UAC_ENTER_CRITICAL();
-        ++s_uac_device->mic_generation;
         s_uac_device->mic_data_size = 0;
         s_uac_device->mic_active = false;
         UAC_EXIT_CRITICAL();
         TU_LOG2("Microphone interface closed");
     }
-''', "microphone close generation")
+''', "microphone close state")
     source = replace_once(
         source,
         b'    TU_LOG2("Set interface %d alt %d\\r\\n", itf, alt);\n\n#if SPEAK_CHANNEL_NUM',
         b'''    TU_LOG2("Set interface %d alt %d\\r\\n", itf, alt);
 
-    // UTL01_LIFECYCLE_HOOK_V3: invalidate blocks before stream state changes.
+    // UTL01_LIFECYCLE_HOOK_V4: advance each stream generation once before state changes.
 #if SPEAK_CHANNEL_NUM
     if (s_uac_device->spk_itf_num == itf) {
         UAC_ENTER_CRITICAL();
@@ -246,14 +244,14 @@ def apply(component: Path) -> dict[str, object]:
         source_path.write_bytes(source)
         header_path.write_bytes(header)
     return {
-        "schema": "utl01-uac-lifecycle-overlay-3",
+        "schema": "utl01-uac-lifecycle-overlay-4",
         "verdict": "PASS",
         "component_version": EXPECTED_COMPONENT_VERSION,
         "component_repository_commit": EXPECTED_COMPONENT_COMMIT,
         "already_applied": already,
         "source_sha256": digest(source),
         "header_sha256": digest(header),
-        "overlay": "generation invalidation precedes stream activation; microphone lease generation is passed into the app so a stale pre-restart callback cannot consume the new stream reset; stale output is discarded before FIFO publication",
+        "overlay": "each stream generation advances exactly once per SET_INTERFACE change before activation; microphone lease generation reaches the app so stale callbacks cannot consume a new stream reset; stale output is discarded before FIFO publication",
     }
 
 

@@ -58,6 +58,13 @@ jobs:
             --flags='${{ matrix.flags }}' \
             --output 'evidence/${{ matrix.profile }}' \
             --source-revision "$(git rev-parse HEAD)"
+      - name: Run descriptor-parser mutation regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/utl01/run_descriptor_tests.py \
+            --output 'evidence/${{ matrix.profile }}/descriptor-tests.json' \
+            --source-revision "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -81,7 +81,7 @@ def main() -> int:
                 "patcher_sha256": sha256(overlay_script),
                 "patched_source_sha256": hashlib.sha256(source_overlay).hexdigest(),
                 "patched_public_header_sha256": hashlib.sha256(header_overlay).hexdigest(),
-                "scope": "generation invalidation precedes stream activation; the microphone lease generation reaches the application, which rejects a stale pre-restart callback before consuming the new sequence reset; the component also discards stale output before FIFO publication",
+                "scope": "each stream generation advances once per SET_INTERFACE change before activation; the microphone lease generation reaches the application, which rejects a stale callback before consuming a new reset; the component also discards stale output before FIFO publication",
             }
         },
         "artifacts": artifact_records,
