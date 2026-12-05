@@ -1294,7 +1294,8 @@ def _command_self_test() -> int:
         with tempfile.TemporaryDirectory(prefix="utl01-native-wasapi-selftest-") as temporary:
             dll, digest, sdk, byte_count = _build_renderer(Path(temporary) / "output")
             completed = subprocess.run(
-                [os.environ.get("DOTNET_HOST_PATH", "dotnet"), str(dll), "--self-test"],
+                [os.environ.get("DOTNET_HOST_PATH", "dotnet"), "--roll-forward", "Major",
+                 str(dll), "--self-test"],
                 capture_output=True, text=True, timeout=30, check=False,
             )
             native_test = _parse_json_receipt(completed.stdout)
