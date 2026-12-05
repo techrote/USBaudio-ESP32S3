@@ -2,27 +2,15 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Current status (2026-12-05):** main is `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`; [PR #72](https://github.com/techrote/USBaudio-ESP32S3/pull/72) (offline HAC checkpoint) and [PR #76](https://github.com/techrote/USBaudio-ESP32S3/pull/76) (docs refresh) are merged. UTL-01 in [PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75) binds the selected WASAPI capture/playback endpoints and exact HID interface through Windows PnP ContainerIds (implementation commit [`76c8bbc9`](https://github.com/techrote/USBaudio-ESP32S3/commit/76c8bbc9d5210032a807a1a58c2953fc5dcfe5d3)). Its local offline suite passes 68/68; exact-head hosted checks passed 9/9. Target artifact [15911655164](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47469407476/artifacts/15911655164) is 1,991,252 bytes with GitHub SHA-256 `e0d69698a9b53e5505c72b9d55622bce257b673402193967f9f25aeb67ec7576`; all six manifest entries were independently rehashed. The 226,560-byte application SHA-256 is `d9bbb76ff66515662938c929ff707c659fb343dbe4ccbc15adf908249d0d04b9`. Physical Windows PnP binding, UAC streaming and recovery remain NOT-RUN, so #75 stays Draft/HOLD. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md), [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and [UTL-01 evidence index in PR #75](https://github.com/techrote/USBaudio-ESP32S3/blob/76c8bbc9d5210032a807a1a58c2953fc5dcfe5d3/evidence/UTL-01/README.md) for provenance and merge gates.
+**Current status (2026-12-05; Campaign 022 baseline):** at 03:55 UTC, before this Campaign 022 PR was opened, main was [`97c9d036`](https://github.com/techrote/USBaudio-ESP32S3/commit/97c9d036da506c86df4f71d4beca2a2802865cba), the docs-only merge commit for [PR #77](https://github.com/techrote/USBaudio-ESP32S3/pull/77). That snapshot had 26 open issues and 18 open PRs; all 18 were Draft and none had a formal review. No implementation PR met its declared merge gates.
 
-[PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
-is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main contains six
-independent synthesizers and six effects through the cumulative source integration;
-their native and ESP32-S3 build evidence is retained, while physical USB
-qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR
-#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) and [physical DSP in PR
-#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) remain Draft/HOLD. PR #23
-has a reported 180-second exclusive duplex identity trial with 8,616,000 compared
-frames and zero mismatches; strict shared-mode identity still fails and lifecycle,
-reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected
-recorder completed a 30-minute host capture with no reported host position gaps,
-but source-sample continuity remains unqualified. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md),
-[execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) and
-[specimen catalogue](docs/SPECIMEN-CATALOG.md) for candidate-specific gates.
-The post-merge synth adapter review also reproduced a stale CC120/CC123 panic
-barrier crossing stop/reopen. Corrective [PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56)
-contains a generation-scoped fix and native regression cases; its target builds and
-physical MIDI lifecycle qualification remain open.
-The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) remains a dated historical snapshot.
+[UTL-01 in PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75) is at `6e4e6d71`; its exact-head hosted checks pass 9/9. Target bundle [15913446787](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47474805425/artifacts/15913446787) is 1,991,250 bytes (archive SHA-256 `8a6c02ff6c7949d99407d4d25af9eeed6c5f922c506c10713c6d6ac56f1954d7`); all six inner manifest entries passed independent rehash. The 226,560-byte application SHA-256 is `efcd2297b6f5c366ab0e11607cb6a40fb2913f33c1d0133bb98c52d32fbe7338`. Physical Windows PnP binding, UAC streaming, continuity and recovery remain NOT-RUN.
+
+[PR #56](https://github.com/techrote/USBaudio-ESP32S3/pull/56) is at `0488446f`; exact-head checks pass 18/18, including the hosted ThreadSanitizer publisher/consumer fixture. Its source-level panic-generation correction is software-tested; target USB/MIDI stop/reopen, lifecycle recovery and timing remain NOT-RUN. The current mainline issue and all live heads, dependencies, blockers and merge order are tracked in the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md), [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md), and [mergedown roadmap](docs/PR-MERGEDOWN-ROADMAP.md).
+
+[PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) remains merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main contains six independent synthesizers and six effects through that cumulative source integration; their native and ESP32-S3 build evidence is retained while physical USB qualification remains NOT-RUN. Separate transport candidates [TRN-01 in PR #23](https://github.com/techrote/USBaudio-ESP32S3/pull/23) and [physical DSP in PR #28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) remain Draft/HOLD. PR #23 has a reported 180-second exclusive duplex identity trial with 8,616,000 compared frames and zero mismatches; shared-mode exact identity still fails and lifecycle, reconnect, suspend, on-wire descriptor and DAW gates remain open. PR #28's corrected recorder completed a 30-minute host capture with no reported host position gaps, but source-sample continuity remains unqualified.
+
+The [first mergedown ledger](docs/PR-COMPLETION-MERGEDOWN-001.md) and [Campaign 021](docs/PR-COMPLETION-MERGEDOWN-002.md#campaign-021--pnp-identity-implementation-and-portfolio-merge-down-refresh) are dated snapshots, not current status.
 
 ## First instrument collection
 
@@ -80,4 +68,4 @@ The empirical baseline is a versioned synthesis of the owner-led Diviner charact
 - [WiDAC-ESP32S3-SDR](https://github.com/techrote/WiDAC-ESP32S3-SDR): separate experimental RF research.
 - [FM-1-VIBEWARE](https://github.com/techrote/FM-1-VIBEWARE): instrument applications.
 
-Prefer isolated, versioned experiments, pinned toolchains and upstream references, exact source/firmware identities and independent qualification. No automatic flash, dependency adoption, or merge of experimental implementations. Keep reference code read-only unless explicitly authorized. No repository-wide license is asserted by this bootstrap; record provenance and rights before importing code.
+Prefer isolated, versioned experiments, pinned toolchains and upstream references, exact source/firmware identities and independent qualification. Do not automatically flash devices or adopt dependencies. Merge completed candidates only after exact-head checks, applicable qualification, clean integration and independent review; do not automatically merge experimental implementations. Keep reference code read-only unless explicitly authorized. No repository-wide license is asserted by this bootstrap; record provenance and rights before importing code.
