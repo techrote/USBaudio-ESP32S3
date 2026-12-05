@@ -41,7 +41,11 @@ not qualify the merged synth/FX population or any other firmware image.
 - [UTL-01, PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75): Windows
   physically enumerated Sharpie's UTL-01 `303A:80FD` UAC2/HID composite endpoint, and
   stereo PCM16/48 kHz format admission passed in shared and exclusive mode without a
-  stream. On the then-running but unidentified image, native event-driven WASAPI plus
+  stream. A separate earlier three-trial baseline used the readback-verified pre-fix
+  app `efcd2297…`: trial A failed with one matching 480-frame WASAPI/sequence gap,
+  B was exploratory clean, and C was a scoped five-minute pass. Its policy and raw
+  captures are in a [hash-verified baseline bundle](https://github.com/techrote/USBaudio-ESP32S3/releases/download/untagged-821270ba1d4935ba91ae/utl01-pre-fix-native-wasapi-baseline-20261205.zip).
+  On the later then-running but unidentified image, native event-driven WASAPI plus
   the UTL sequence oracle passed capture-only continuity for one 10 s and one 300 s
   trial; all three 10 s PortAudio blocking trials failed sequence continuity despite
   zero reported input overflow. Native packet-QPC telemetry also contains many
