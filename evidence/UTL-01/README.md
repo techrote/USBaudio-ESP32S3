@@ -86,3 +86,22 @@ Trial C establishes one clean five-minute host-capture result for the old image.
 After the owner reset Sharpie, the pre-fix image enumerated in normal mode as USB VID:PID `303A:80FD`; Windows reported both Speakers and Microphone endpoints present and active. The selected UTL capture endpoint's mix format was IEEE float32, stereo, 48 kHz. Its WASAPI default and minimum device periods were 10 ms and 3 ms. The capture endpoint's PCM16 stereo/48 kHz `IsFormatSupported` checks passed in both shared and exclusive modes. For the endpoint's IEEE-float mix format, the shared-mode check passed and the exclusive-mode check did not.
 
 This was a format-support/PnP probe only: it started no audio stream and does not establish playback-format support or playback operation. Evidence: [`physical/sharpie-windows-endpoint-probe-20261205.json`](physical/sharpie-windows-endpoint-probe-20261205.json). Unique endpoint identifiers and machine-specific identifiers remain redacted there.
+
+## V5 pending-slot candidate build — 2026-12-05
+
+The V5 handoff correction now has a clean pinned ESP-IDF build at source
+`fdf595cdd0a0376443fe61f66555527d29f7f926`. The 226,976-byte application
+SHA-256 is
+`707a5f88b12e97cd2309ce16c06b8e5b44a4423efe4248616088fbf3eb186157`.
+The build pins ESP-IDF 5.5.6 at `880a203ae603d08a94d06aa01e0d6761958e5e9e`,
+`usb_device_uac` 1.3.2 at `58c2f852125cb1606c2137fc9b697efc3ce1c3d0`, and
+TinyUSB `0.19.0~3`. The compiled descriptor audit and overlay invariants pass.
+The Windows suite passes 74 Python checks plus native C++ and pinned TinyUSB
+overwritable-FIFO handoff tests; the latter preserves an existing queued prefix
+under 1,919-byte free-space pressure and then verifies A/B byte order after
+space recovers. Receipts and firmware artifacts are in [`target-v5/`](target-v5/).
+
+This is build and offline-test evidence only. At this point the board still
+runs the pre-fix image. V5 physical streaming, capture-only continuity,
+duplex, reconnect and lifecycle behavior remain **NOT-RUN** for this image.
+The new image has not been used to revise the baseline results above.

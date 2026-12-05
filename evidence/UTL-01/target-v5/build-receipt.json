@@ -1,0 +1,61 @@
+{
+  "schema": "utl01-target-build-receipt-2",
+  "verdict": "BUILD-PASS",
+  "source_revision": "fdf595cdd0a0376443fe61f66555527d29f7f926",
+  "idf_revision": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "target": "esp32s3",
+  "profile": {
+    "uac": "2.0",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "PCM16"
+  },
+  "dependencies": {
+    "espressif/usb_device_uac": "1.3.2",
+    "espressif/tinyusb": "0.19.0~3"
+  },
+  "component_overlays": {
+    "usb_device_uac_mic_pending_handoff": {
+      "pinned_upstream_commit": "58c2f852125cb1606c2137fc9b697efc3ce1c3d0",
+      "patcher_sha256": "148627444c5cd94e614d37b5426a43992d71ee317d3cd0e5dd63c0fd667c4f7b",
+      "patched_source_sha256": "6babfbef957acce67c930502d43accda20c3f2df3e87c2851aa29275da622ab6",
+      "patched_public_header_sha256": "2a0d6322a3da8f9ea36dfef8a53a4972b9b652f28f858d3f180e77e6c49e90eb",
+      "pending_helper_sha256": "cc72ac5aca4670fc8292107ad118fd7a9e929b8e58aeaa64f576eb20e1c6ec89",
+      "scope": "preserves one pending capture block during TinyUSB FIFO backpressure, tracks aligned partial FIFO writes, uses ISR-safe capture and playback task notifications, resumes the producer only after exact block commit, wakes it across SET_INTERFACE changes, and rejects stale stream generations"
+    }
+  },
+  "artifacts": {
+    "application": {
+      "file": "utl01_sequence.bin",
+      "bytes": 226976,
+      "sha256": "707a5f88b12e97cd2309ce16c06b8e5b44a4423efe4248616088fbf3eb186157"
+    },
+    "bootloader": {
+      "file": "bootloader.bin",
+      "bytes": 20464,
+      "sha256": "cc93b5ac8f96495f01ab4043cb97e217b384de2f41d9f106b325b00b3d0e3508"
+    },
+    "partition_table": {
+      "file": "partition-table.bin",
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    "sdkconfig": {
+      "file": "sdkconfig",
+      "bytes": 77702,
+      "sha256": "e3f5a1f338705f477fcda709d1975185a560a69a8fc9f2d9b082189337436172"
+    },
+    "dependencies_lock": {
+      "file": "dependencies.lock",
+      "bytes": 1630,
+      "sha256": "5fe3eba74c78ddab086487374e9ce7616dac173970e43324b48dc29aacaa4b4f"
+    },
+    "descriptor_audit": {
+      "file": "compiled-descriptors.json",
+      "bytes": 5607,
+      "sha256": "6d4b51dbaf45fbab8d3c65bb4aab41d96063ce5a26b26c4051a9f245d927d397"
+    }
+  },
+  "physical_qualification": "NOT-RUN",
+  "warning": "A target build and compiled descriptor audit do not establish physical enumeration or transport continuity."
+}
