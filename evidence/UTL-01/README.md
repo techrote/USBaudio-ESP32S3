@@ -6,7 +6,7 @@
 - Exact-head hosted checks passed **8/8**: UTL [run 47473146465](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47473146465) passed 6/6 target/descriptor, Windows host, GCC, Clang, sanitizers and docs jobs; RAG [run 47473146459](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47473146459) passed 2/2. WLD was not triggered for this head.
 - Target bundle [15911669921](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47473146465/artifacts/15911669921): 1,991,254 bytes; GitHub artifact metadata SHA-256 `d990d0f61c7beb1841de2475701f95052a3403b204e1b22d463afe795925b3d2`. All six inner `SHA256SUMS` entries were independently rehashed and matched.
 - Application: 226,560 bytes, SHA-256 `7419a03c5dcffaf1ab7522bf7ba72f0305068c7d6225a57c50786b3734401fe2`. Bootloader SHA-256 `beea3da83ca9f9a0ffe95313391c8225af442ccc1cc036e4ed56783fc2f8f8b8`; partition table SHA-256 `7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820`.
-- Compiled descriptor evidence is from the ELF, not USB wire capture. Windows CI is offline; live PnP ContainerId binding, UAC enumeration, audio streaming and lifecycle/recovery remain NOT-RUN. Keep #75 Draft/HOLD.
+- At this historical exact-head snapshot, compiled descriptor evidence was from the ELF, not a USB wire capture, and the hosted Windows CI did not exercise live PnP binding or audio. The later 2026-12-05 current-image observations are recorded below; they do not qualify the hosted V5 image. Keep #75 Draft/HOLD.
 
 ## Historical exact-head implementation build — `76c8bbc9`
 
@@ -86,6 +86,28 @@ Trial C establishes one clean five-minute host-capture result for the old image.
 After the owner reset Sharpie, the pre-fix image enumerated in normal mode as USB VID:PID `303A:80FD`; Windows reported both Speakers and Microphone endpoints present and active. The selected UTL capture endpoint's mix format was IEEE float32, stereo, 48 kHz. Its WASAPI default and minimum device periods were 10 ms and 3 ms. The capture endpoint's PCM16 stereo/48 kHz `IsFormatSupported` checks passed in both shared and exclusive modes. For the endpoint's IEEE-float mix format, the shared-mode check passed and the exclusive-mode check did not.
 
 This was a format-support/PnP probe only: it started no audio stream and does not establish playback-format support or playback operation. Evidence: [`physical/sharpie-windows-endpoint-probe-20261205.json`](physical/sharpie-windows-endpoint-probe-20261205.json). Unique endpoint identifiers and machine-specific identifiers remain redacted there.
+
+## Current-image host-path comparison — 2026-12-05
+
+The pink-marked Sharpie was running an unidentified UTL-01 application image (`303A:80FD`, stereo capture endpoint). The installed application SHA-256 and source revision were not read, so these results are not attributed to the hosted V5 candidate. All trials were capture-only with monitoring disabled at 48 kHz, stereo PCM16.
+
+| Capture path | Duration/profile | Result | Key observations |
+|---|---|---|---|
+| PortAudio WASAPI blocking capture | 10 s, 480-frame blocks, low requested latency | **FAIL** | 480,000 host frames recorded; sequence oracle reports 11,478 missing, 32 duplicated and 992 reordered frames, 1,126 mismatches, and 587 startup-silence frames (limit 528). PortAudio input-overflow and evidence-queue-overflow counters are zero. |
+| PortAudio WASAPI blocking capture | 10 s, 480-frame blocks, high requested latency | **FAIL** | 480,000 frames recorded; 12,076 missing, 75 duplicated and 949 reordered frames, 1,129 mismatches; same 587 startup-silence frames. Overflow counters remain zero. |
+| PortAudio WASAPI blocking capture | 10 s, 960-frame blocks (20 ms), low requested latency | **FAIL** | 480,000 frames recorded; 14,124 missing, 224 duplicated and 1,824 reordered frames, 2,170 mismatches; same 587 startup-silence frames. Overflow counters remain zero. |
+| Native event-driven WASAPI direct client | 10 s, exclusive PCM16, 10 ms / 480-frame period | **PASS for this capture** | UTL oracle found 479,989 indexed frames, sequence 0–479,988, with no internal missing, duplicate, reorder or mismatch. There were 491 leading silence frames and an 11-frame terminal shortfall within the declared 48-frame stop boundary. WASAPI gap/overlap, packet, buffer, timeout and host-deadline counters were zero. |
+| Native event-driven WASAPI direct client | 300 s, same profile | **PASS for this capture** | 14,400,000-frame scored window was contiguous from sequence 0; 14,401,440 frames captured, comprising 491 leading silence, all 14,400,000 requested frames, and a 949-frame sequential drain tail within the 960-frame bound. Sequence errors and all WASAPI gap/overlap, packet, buffer, timeout and host-deadline counters were zero. |
+
+The native recorder's own strict result is `INCONCLUSIVE` because its built-in oracle expects the separate R3 index/CRC format. The UTL-01 28-bit sequence oracle was run over each saved WAV; the combined capture dispositions above require both that oracle and the native WASAPI position/packet/buffer/timeout/service-deadline counters. The native 300-second raw PCM SHA-256 exactly matches the earlier deterministic Trial C raw stream, while the current run has its own receipt and capture timestamp. This is consistent with the deterministic generator; it does not identify the currently installed firmware image.
+
+Timing telemetry is not yet qualified: packet-QPC interarrival was above 10 ms for 397/1,000 observations in the 10-second capture and 11,983/30,002 observations in the 300-second capture, with maxima of 11.005 ms and 11.030 ms. The receipt's p95/p99 fields are the unavailable sentinel `-1`. The separate host packet-service function ran within 872 μs / 660 μs maximum and counted zero deadline misses. Do not conflate this execution-time counter with event-interarrival timing or infer a stable 10 ms profile from the continuity result.
+
+The PortAudio failures establish sequence errors in that host capture path, but do not locate the fault in firmware, USB, Windows, PortAudio or the recorder. They are counterevidence to treating PortAudio blocking capture as a definitive physical continuity oracle. A matched, hash-identified alternating API comparison is still needed. The experiment does not qualify the V5 image, playback, duplex, lifecycle recovery, clock drift or latency.
+
+The sanitized [`sharpie-host-path-comparison-20261205.json`](physical/sharpie-host-path-comparison-20261205.json) binds the per-run receipts, sequence assessments, WAV/raw sizes and hashes, native recorder executable hash and the explicitly unrecorded per-run audio/HID ContainerId join. The post-reset [PnP recheck](physical/sharpie-pnp-postreset-recheck-20261205.json) confirms the marked board's UAC2/HID endpoints returned but does not identify its app image. Full PCM files remain local under `physical/`; they are not committed in Git. The detailed recorder receipts and sequence results are in that same directory.
+
+The local follow-up regression run passed 75 Python/descriptor tests and the native C++17 sequence tracker test after the duplex output-underflow correction. Its source-file hashes and separate `NOT-RUN` target/FIFO gates are recorded in [`host-tests-underflow-flag-20261205-final/receipt.json`](host-tests-underflow-flag-20261205-final/receipt.json). The test suite's CLI recorder tests use a fake audio stream; this run opened no physical audio endpoint. Hosted CI for the follow-up source has not yet run.
 
 ## V5 pending-slot candidate build — 2026-12-05
 

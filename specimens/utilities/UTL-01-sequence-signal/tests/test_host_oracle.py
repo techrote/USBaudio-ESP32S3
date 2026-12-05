@@ -432,6 +432,8 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertEqual(receipt["counts"]["captured_frames"], 480)
             self.assertEqual(receipt["counts"]["capture_frames_written"], 480)
             self.assertEqual(receipt["capture_sequence_oracle"]["indexed_sequence_frames"], 480)
+            self.assertIsNone(receipt["counts"]["output_underflow_blocks"])
+            self.assertIn("not applicable", receipt["counts"]["output_underflow_observability"])
             self.assertGreater(receipt["transport"]["audio_stream_interval_seconds_monotonic"], 0)
             self.assertIn("not a device clock measurement",
                           receipt["transport"]["host_observed_capture_rate_meaning"])
@@ -452,8 +454,26 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertEqual(receipt["verdict"], "INCONCLUSIVE")
             self.assertEqual(sd.last_stream_kwargs["device"], (1, 2))
             self.assertEqual(receipt["counts"]["source_frames_written"], 480)
-            self.assertIsNone(receipt["counts"]["output_underflow_blocks"])
+            self.assertEqual(receipt["counts"]["output_underflow_blocks"], 0)
+            self.assertIn("underflowed status counted", receipt["counts"]["output_underflow_observability"])
             self.assertTrue((root / "capture.tx.wav").is_file())
+
+    def test_duplex_output_underflow_fails_strict_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sd = FakeSoundDevice()
+            sd.output_underflow = True
+            args = record_args(root / "capture.wav")
+            args.output_device = 2
+            with patch.object(utl01, "_load_sounddevice", return_value=sd), \
+                    patch.object(utl01.platform, "system", return_value="Windows"):
+                exit_code = utl01.record(args)
+            receipt = json.loads((root / "capture.json").read_text(encoding="utf-8"))
+            self.assertEqual(receipt["capture_sequence_oracle"]["verdict"], "PASS")
+            self.assertEqual(receipt["verdict"], "FAIL")
+            self.assertEqual(receipt["counts"]["output_underflow_blocks"], 10)
+            self.assertIn("output underflow", receipt["reason"])
+            self.assertEqual(exit_code, 2)
 
     def test_diagnostic_serial_only_selects_hid_path_and_container_join_is_required(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -768,10 +788,11 @@ def record_args(output: Path):
 
 
 class FakeStream:
-    def __init__(self, kwargs):
+    def __init__(self, kwargs, write_underflow=False):
         self.kwargs = kwargs
         self.latency = (0.01, 0.01) if isinstance(kwargs.get("device"), tuple) else 0.01
         self.next_sequence = 0
+        self.write_underflow = write_underflow
 
     def __enter__(self):
         return self
@@ -780,7 +801,7 @@ class FakeStream:
         return False
 
     def write(self, _data):
-        return False
+        return self.write_underflow
 
     def read(self, frames):
         pcm = pcm_for(range(self.next_sequence, self.next_sequence + frames))
@@ -795,6 +816,7 @@ class FakeSoundDevice:
 
     def __init__(self):
         self.last_stream_kwargs = None
+        self.output_underflow = False
 
     def query_hostapis(self, index=None):
         result = [{"name": "Windows WASAPI"}]
@@ -822,7 +844,7 @@ class FakeSoundDevice:
 
     def RawStream(self, **kwargs):
         self.last_stream_kwargs = kwargs
-        return FakeStream(kwargs)
+        return FakeStream(kwargs, write_underflow=self.output_underflow)
 
 
 if __name__ == "__main__":

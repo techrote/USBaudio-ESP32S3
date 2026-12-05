@@ -1,0 +1,118 @@
+{
+  "schema": "utl01-windows-receipt-2",
+  "verdict": "FAIL",
+  "reason": "capture ends 10645 frame(s) after expected sequence 479999; startup silence 587 exceeds declared limit 528 frames; sequence or PCM integrity errors were observed",
+  "created_start_utc": "2026-12-05T06:19:22.655Z",
+  "created_end_utc": "2026-12-05T06:19:32.952Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "transport": {
+    "api": "WASAPI via PortAudio/python-sounddevice",
+    "mode": "exclusive",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "sample_format": "signed PCM16",
+    "block_frames_requested": 480,
+    "requested_latency": "high",
+    "PortAudio_stream_latency_seconds": 0.021333333333333333,
+    "elapsed_seconds_host_monotonic": 10.297247,
+    "audio_stream_interval_seconds_monotonic": 10.248344,
+    "host_observed_capture_rate_hz": 46836.836,
+    "host_observed_capture_rate_meaning": "frames returned by the host capture API per application stream-active interval; includes endpoint startup/drain behavior and is not a device clock measurement",
+    "requested_roundtrip_latency_ms": null,
+    "roundtrip_latency_claim": "not measured by this recorder",
+    "wasapi_device_position_gaps": null,
+    "wasapi_discontinuity_flags": null,
+    "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
+    "host_loop_service_us": {
+      "observations": 1000,
+      "sample_count": 1000,
+      "p50": 15110,
+      "p95": 17235,
+      "p99": 19707,
+      "maximum": 30788,
+      "percentile_sampling": "uniform reservoir with fixed PRNG seed; bounded to 65,536 values",
+      "maximum_is_exact": true,
+      "meaning": "host signal generation, blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency"
+    }
+  },
+  "devices": {
+    "capture": {
+      "index": 20,
+      "name": "Microphone (Audio control UTL01-[REDACTED])",
+      "host_api": "Windows WASAPI",
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0
+    },
+    "playback": null
+  },
+  "diagnostic_hid": null,
+  "playback_callback_receipt": null,
+  "counts": {
+    "requested_frames": 480000,
+    "captured_frames": 480000,
+    "capture_frames_written": 480000,
+    "source_frames_written": null,
+    "exact_capture_frame_count": true,
+    "exact_saved_capture_frame_count": true,
+    "exact_saved_source_frame_count": null,
+    "evidence_queue_overflow_blocks": 0,
+    "input_overflow_blocks": 0,
+    "output_underflow_blocks": null,
+    "output_underflow_observability": "blocking PortAudio RawStream.write has no underflow status; write exceptions are listed in stream_errors"
+  },
+  "capture_sequence_oracle": {
+    "verdict": "FAIL",
+    "reason": "capture ends 10645 frame(s) after expected sequence 479999; startup silence 587 exceeds declared limit 528 frames; sequence or PCM integrity errors were observed",
+    "frames": 480000,
+    "indexed_sequence_frames": 479413,
+    "startup_silence_frames": 587,
+    "startup_prefill_exceeded_frames": 0,
+    "invalid_codeword_frames": 0,
+    "sequence_mismatch_frames": 1129,
+    "forward_gap_frames": 12256,
+    "late_arrival_frames": 180,
+    "missing_frames": 12076,
+    "duplicated_frames": 75,
+    "reordered_frames": 949,
+    "sequence_wraps": 0,
+    "first_sequence": 0,
+    "last_sequence": 490644,
+    "sequence_boundary_check": {
+      "expected_first_sequence": 0,
+      "expected_sequence_frames": 480000,
+      "expected_last_sequence": 479999,
+      "observed_first_sequence": 0,
+      "observed_last_sequence": 490644,
+      "maximum_startup_silence_frames": 528,
+      "stop_boundary_tolerance_frames": 48,
+      "post_window_tolerance_frames": 960,
+      "missing_prefix_frames": 0,
+      "unexpected_prefix_frames": 0,
+      "missing_suffix_frames": 0,
+      "unexpected_suffix_frames": 10645,
+      "tolerated_stop_shortfall_frames": 0,
+      "tolerated_post_window_frames": 0,
+      "exact_match": false,
+      "matches": false,
+      "errors": [
+        "capture ends 10645 frame(s) after expected sequence 479999",
+        "startup silence 587 exceeds declared limit 528 frames"
+      ]
+    },
+    "peak_pcm16": 8192,
+    "rms_pcm16": 6672.693175
+  },
+  "source": {
+    "codec": "UTL01 28-bit modulo frame index; signed 14-bit lanes with zero reserved for startup silence",
+    "first_sequence": null,
+    "next_sequence": null,
+    "sha256_pcm": null,
+    "retained_wav": null
+  },
+  "capture_wav": "sharpie-after-reset-exclusive-10s-high.wav",
+  "stream_errors": []
+}

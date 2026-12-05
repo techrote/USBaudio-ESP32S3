@@ -1047,6 +1047,7 @@ def record(args: argparse.Namespace) -> int:
     source_written_frames = 0
     evidence_queue_overflows = 0
     input_overflows = 0
+    output_underflows = 0
     source_digest = hashlib.sha256()
     audio_latency = None
     stream_errors: list[str] = []
@@ -1157,9 +1158,12 @@ def record(args: argparse.Namespace) -> int:
                 if output_info is not None:
                     tx = pcm_block(next_sequence, count)
                     source_digest.update(tx)
-                    # Blocking RawStream.write returns None and exposes no underflow flag.
-                    # Any PortAudio write error is retained by the surrounding exception handler.
-                    stream.write(tx)
+                    # sounddevice's blocking RawStream.write returns True when
+                    # output underflow caused data insertion since its previous
+                    # call. Count each affected block for strict duplex
+                    # qualification; exceptions remain stream errors.
+                    output_underflowed = stream.write(tx)
+                    output_underflows += int(bool(output_underflowed))
                     next_sequence = (next_sequence + count) & SEQ_MASK
                 input_data, overflowed = stream.read(count)
                 input_overflows += int(bool(overflowed))
@@ -1256,13 +1260,13 @@ def record(args: argparse.Namespace) -> int:
     exact_frames = captured_frames == total_frames
     exact_saved_capture = capture_written_frames == captured_frames
     exact_saved_source = source_path is None or source_written_frames == total_frames
-    host_flags_clear = input_overflows == 0
+    host_flags_clear = input_overflows == 0 and output_underflows == 0
     if (
         stream_errors or not exact_frames or not exact_saved_capture
         or not exact_saved_source or not host_flags_clear or evidence_queue_overflows
     ):
         verdict = "FAIL"
-        reason = "stream/evidence error, frame-count mismatch, queue overflow, or input overflow"
+        reason = "stream/evidence error, frame-count mismatch, queue overflow, or PortAudio input/output underflow"
     elif sample_result["verdict"] == "PASS":
         if output_info is None:
             verdict = "PASS"
@@ -1369,8 +1373,11 @@ def record(args: argparse.Namespace) -> int:
             "exact_saved_source_frame_count": exact_saved_source if source_path else None,
             "evidence_queue_overflow_blocks": evidence_queue_overflows,
             "input_overflow_blocks": input_overflows,
-            "output_underflow_blocks": None,
-            "output_underflow_observability": "blocking PortAudio RawStream.write has no underflow status; write exceptions are listed in stream_errors",
+            "output_underflow_blocks": output_underflows if output_info is not None else None,
+            "output_underflow_observability": (
+                "PortAudio RawStream.write underflowed status counted per output block"
+                if output_info is not None else "not applicable to capture-only operation"
+            ),
         },
         "capture_sequence_oracle": sample_result,
         "source": {
