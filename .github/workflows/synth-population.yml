@@ -42,6 +42,34 @@ jobs:
           path: out/native/
           if-no-files-found: error
           retention-days: 30
+  panic-tsan:
+    name: Panic publisher/consumer / ThreadSanitizer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run concurrent production adapter interleaving under TSan
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          set -euo pipefail
+          mkdir -p out/adapter-tsan
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off \
+            -O1 -g -fsanitize=thread -fno-omit-frame-pointer -pthread \
+            -Itests/synth/adapter-stubs \
+            support/synth-uac2/tests/test_main.c \
+            support/synth-uac2/audio_queue.c support/synth-uac2/control.c \
+            -lm -o out/adapter-tsan/test_main
+          out/adapter-tsan/test_main | tee out/adapter-tsan/test-output.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synth-panic-thread-sanitizer
+          path: out/adapter-tsan/
+          if-no-files-found: ignore
+          retention-days: 30
   audition:
     name: Offline audition and comparative evidence
     runs-on: ubuntu-24.04

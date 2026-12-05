@@ -1,9 +1,12 @@
 /* Execute the actual producer and MIDI task control flow. Fake external APIs
  * make scheduling deterministic; this does not emulate the ESP32 USB controller. */
+#define _POSIX_C_SOURCE 200809L
 #define SYNTH_ADAPTER_TEST 1
 #include "../main.c"
 #include <stdio.h>
 #include <stdlib.h>
+#include <pthread.h>
+#include <time.h>
 
 static unsigned checks,failures,step,midi_ticks,delay_calls;
 static int64_t fake_clock;
@@ -33,12 +36,24 @@ static unsigned panic_test_note_count;
 static unsigned panic_test_panic_count;
 static unsigned reopen_reset_count;
 static unsigned reopen_panic_count;
+static pthread_mutex_t concurrent_panic_mutex=PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t concurrent_panic_cond=PTHREAD_COND_INITIALIZER;
+static bool concurrent_panic_test,concurrent_panic_paused,concurrent_consumer_done;
 
 static void check(int ok,const char *message) {
     ++checks;
     if(!ok){++failures;fprintf(stderr,"FAIL step %u: %s\n",step,message);}
 }
 void synth_adapter_test_panic_publication_midpoint(void) {
+    if(concurrent_panic_test) {
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_panic_paused=true;
+        pthread_cond_broadcast(&concurrent_panic_cond);
+        while(!concurrent_consumer_done)
+            pthread_cond_wait(&concurrent_panic_cond,&concurrent_panic_mutex);
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+        return;
+    }
     if(inspect_same_serial_midpoint) {
         inspect_same_serial_midpoint=false;
         midpoint_seen_after=midpoint_seen;
@@ -361,6 +376,112 @@ bool synth_adapter_test_tick(void) {
     }
     return true;
 }
+
+static void *concurrent_midi_writer(void *context) {
+    (void)context;
+    midi_task(NULL);
+    return NULL;
+}
+static bool wait_for_concurrent_panic_midpoint(void) {
+    struct timespec deadline;
+    if(timespec_get(&deadline,TIME_UTC)!=TIME_UTC) return false;
+    deadline.tv_sec+=5;
+    pthread_mutex_lock(&concurrent_panic_mutex);
+    int wait_result=0;
+    while(!concurrent_panic_paused&&wait_result==0)
+        wait_result=pthread_cond_timedwait(&concurrent_panic_cond,
+            &concurrent_panic_mutex,&deadline);
+    bool paused=concurrent_panic_paused;
+    pthread_mutex_unlock(&concurrent_panic_mutex);
+    return paused;
+}
+static void test_concurrent_panic_publication(void) {
+    const uint32_t generation=atomic_load(&epoch)+16u;
+    step=69;
+    atomic_store_explicit(&epoch,generation,memory_order_seq_cst);
+    atomic_store_explicit(&active,true,memory_order_seq_cst);
+    atomic_store_explicit(&panic_version,0u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_generation,0u,memory_order_seq_cst);
+    atomic_store_explicit(&panic_serial,0u,memory_order_seq_cst);
+    midi_read=0u;
+    midi_write=0u;
+    midi_ticks=0u;
+    uint32_t seen=0u;
+    bool demo=true,switch_pending=true;
+    pending_mode_t pending_mode=MODE_LIVE;
+    synth_fade_t fade;
+    synth_fade_reset(&fade,0);
+    const unsigned panic_count_before=panic_count;
+
+    /* Pause the real publisher at its production midpoint. The main thread is
+     * the consumer: it observes the writer's incomplete atomic publication
+     * while that separate pthread is blocked in the test-only hook. */
+    concurrent_panic_test=true;
+    for(uint32_t publication=1u;publication<=2u;++publication) {
+        pthread_t writer;
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_panic_paused=false;
+        concurrent_consumer_done=false;
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+
+        input(11,0xb0,120,0);
+        midi_ticks=1u;
+        int create_result=pthread_create(&writer,NULL,concurrent_midi_writer,NULL);
+        check(create_result==0,"production MIDI task thread starts");
+        if(create_result!=0) {
+            concurrent_panic_test=false;
+            return;
+        }
+
+        bool paused=wait_for_concurrent_panic_midpoint();
+        check(paused,"production MIDI task reaches the panic publication midpoint");
+        if(!paused) {
+            pthread_mutex_lock(&concurrent_panic_mutex);
+            concurrent_consumer_done=true;
+            pthread_cond_broadcast(&concurrent_panic_cond);
+            pthread_mutex_unlock(&concurrent_panic_mutex);
+            int join_result=pthread_join(writer,NULL);
+            check(join_result==0,"production MIDI task thread joins after midpoint timeout");
+            concurrent_panic_test=false;
+            return;
+        }
+
+        check(atomic_load_explicit(&panic_version,memory_order_seq_cst)==2u*publication-1u&&
+              atomic_load_explicit(&panic_generation,memory_order_seq_cst)==generation&&
+              atomic_load_explicit(&panic_serial,memory_order_seq_cst)==publication-1u,
+              "concurrent reader sees the real publisher paused between generation and serial stores");
+        const uint32_t seen_before=seen;
+        panic_status_t status=apply_panic_barrier(generation,&seen,&demo,
+            &switch_pending,&pending_mode,&fade);
+        check(status==PANIC_DEFER,
+              "consumer defers while the production publisher is paused mid-publication");
+        check(seen==seen_before&&demo&&switch_pending&&pending_mode==MODE_LIVE&&
+              panic_count==panic_count_before,
+              "concurrent deferral preserves the pending barrier and synth state");
+        check(!panic_barrier_quiet(seen),
+              "concurrent event-admission check rejects the incomplete publication");
+
+        pthread_mutex_lock(&concurrent_panic_mutex);
+        concurrent_consumer_done=true;
+        pthread_cond_broadcast(&concurrent_panic_cond);
+        pthread_mutex_unlock(&concurrent_panic_mutex);
+        int join_result=pthread_join(writer,NULL);
+        check(join_result==0,"concurrent panic publisher thread joins");
+        check(atomic_load_explicit(&panic_version,memory_order_seq_cst)==2u*publication&&
+              atomic_load_explicit(&panic_serial,memory_order_seq_cst)==publication&&
+              atomic_load_explicit(&panic_generation,memory_order_seq_cst)==generation,
+              "production publisher commits a coherent generation and serial pair");
+    }
+    concurrent_panic_test=false;
+
+    panic_status_t status=apply_panic_barrier(generation,&seen,&demo,
+        &switch_pending,&pending_mode,&fade);
+    check(status==PANIC_READY&&seen==2u,
+          "consumer applies the newest coherent barrier after both publications commit");
+    check(!demo&&!switch_pending&&pending_mode==MODE_UNCHANGED&&
+          panic_count==panic_count_before+1u,
+          "coalesced concurrent publications apply one current-generation panic");
+}
 int main(void) {
     audio_queue_init(&audio_queue);synth_init(1);synth_task(NULL);
     midpoint_generation=atomic_load(&epoch);
@@ -394,6 +515,7 @@ int main(void) {
     check(midpoint_status==PANIC_READY&&midpoint_seen_after==midpoint_seen+2u&&
           !midpoint_demo&&panic_count==midpoint_panic_count_before+1u,
           "consumer applies the latest coherent barrier after publication completes");
+    test_concurrent_panic_publication();
     audio_queue_init(&audio_queue);
     atomic_store(&event_head,0);atomic_store(&event_tail,0);
     atomic_store(&panic_version,0);atomic_store(&panic_generation,0);atomic_store(&panic_serial,0);
