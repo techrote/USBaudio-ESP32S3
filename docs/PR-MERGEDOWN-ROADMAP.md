@@ -1,15 +1,23 @@
 # PR completion and mainline mergedown roadmap
 
-**Latest repository status:** 2026-12-04 20:57 UTC
+**Latest repository status:** 2026-12-05 00:53 UTC
 **Repository:** [`techrote/USBaudio-ESP32S3`](https://github.com/techrote/USBaudio-ESP32S3)  
-**Observed `main`:** [`c9bd7ec60801b4e53736dbdb6fd1209324aea7a0`](https://github.com/techrote/USBaudio-ESP32S3/commit/c9bd7ec60801b4e53736dbdb6fd1209324aea7a0)
-**Disposition:** 26 issues and 15 open PRs; all 15 PRs remain Draft/HOLD. The Campaign 016 head/base snapshot and current candidate evidence are in the [mergedown ledger](PR-COMPLETION-MERGEDOWN-002.md#campaign-016--post-pr-70-publication-and-candidate-syncs). No implementation PR is recommended for merge at this snapshot.
+**Observed `main`:** [`6009f0a760acd726994510044abbfee9615907ad`](https://github.com/techrote/USBaudio-ESP32S3/commit/6009f0a760acd726994510044abbfee9615907ad)
+**Disposition:** 26 issues and 18 open PRs; all 18 PRs remain Draft/HOLD. PR #72 is merged as a bounded offline research checkpoint. PR #75 is a new UTL-01 Draft/HOLD candidate. The current exact-head inventory and qualification boundaries are in [Campaign 017](PR-COMPLETION-MERGEDOWN-002.md#campaign-017--hac-001-checkpoint-merged-utl-01-candidate-opened). No open implementation PR is recommended for merge at this snapshot.
 
 This is a point-in-time roadmap. It extends the historical [completion epic](PR-COMPLETION-MERGEDOWN-002.md) and [execution log](PR-COMPLETION-EXECUTION-LOG.md); it does not replace their dated evidence. Continue to follow [AGENTS.md](../AGENTS.md), the [specimen contract](SPECIMEN-CONTRACT.md), the [experimental lanes](EXPERIMENTAL-LANES.md), and the [RAG evidence contract](rag/README.md). Preserve independent specimens and their provenance; mainline promotion does not imply physical qualification or product release.
 
+## Current refresh — Campaign 017
+
+At 2026-12-05 00:53 UTC, GitHub reported 26 open issues and 18 open PRs; every open PR was Draft. Main is `6009f0a760acd726994510044abbfee9615907ad`, containing the #72 merge. The current exact head/base/check table for all 18 PRs is maintained in the [Campaign 017 ledger addendum](PR-COMPLETION-MERGEDOWN-002.md#campaign-017--hac-001-checkpoint-merged-utl-01-candidate-opened).
+
+The most actionable current candidate is [#75 UTL-01](https://github.com/techrote/USBaudio-ESP32S3/pull/75), head `5b68f6651be825a8045e749ca36ca651b69baceb`, based on this main. Its exact-head suite passed 9/9; the hosted target artifact [15904514667](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47456738335/artifacts/15904514667) is receipt- and checksum-verified, with application SHA-256 `1e9fd1c399c585cd9a1318f794741a5ffab4005f1de8fec9545a7402eb88d8fb`. Local target build, compiled descriptor audit, 33 Python tests, 8 descriptor mutation tests and native C++ lifecycle/codec tests also pass. Physical enumeration and all streaming/lifecycle/latency gates remain NOT-RUN, so #75 remains Draft/HOLD. Issue #7 remains open.
+
+PR #72 merged only the bounded offline HAC-001 research checkpoint; see the [merge evidence](PR-COMPLETION-MERGEDOWN-002.md#mainline-and-bounded-merge). The fresh portfolio audit found no other PR ready to merge. PR #42 remains frozen with a failing check; #35, #36 and #44 have DIRTY merge states; #43 has no checks and depends on the frozen/unfinished speech delivery chain. Older exact-head software checks do not erase stale-base or physical acceptance gates.
+
 ## Observed GitHub state
 
-The portfolio table below is the original 2026-12-04 15:25 UTC snapshot at main `c3cc225d`; it is retained as historical evidence and is superseded for live heads/bases by Campaign 016. At the latest 20:57 UTC check, `gh` returned **15 open PRs and 26 open issues**; all open PRs remain Draft. Campaign 016 records the 20:49 UTC head/base inventory and the later 20:57 UTC completion of PR #56's exact-head checks. A clean merge state or successful check rollup is not a review, owner acceptance, or physical pass.
+The portfolio table below is the original 2026-12-04 15:25 UTC snapshot at main `c3cc225d`; it is retained as historical evidence and is superseded for live heads/bases by Campaigns 016 and 017. Campaign 016 records the prior 15-PR head/base inventory; Campaign 017 records the current 18-PR inventory. A clean merge state or successful check rollup is not a review, owner acceptance, or physical pass.
 
 For this 15:25 historical PR table, the head/base IDs, merge-state results, and status-check rollups are the values observed at that snapshot. `SUCCESS × N` means GitHub returned N successful check statuses and no failing, pending, or cancelled status in that rollup. `No checks` means no rollup was returned. The “main drift” values are read-only GitHub compare results from `main` at `c3cc225d` to each PR head at the 15:25 snapshot; they show commits in that mainline absent from the head, not estimated effort to sync. The delivery PRs intentionally target their stack branches rather than `main`.
 
