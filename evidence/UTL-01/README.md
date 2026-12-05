@@ -11,11 +11,17 @@
 - Compiled ELF descriptor audit: PASS; configuration length 236 bytes, playback/capture interfaces and endpoints parsed, AudioControl entity graph validated. USB-wire descriptor capture: NOT-RUN.
 - Size report: DIRAM 62,995 / 341,760 bytes (18.43%); IRAM 16,384 / 16,384 bytes allocated in this configuration; final `.bin` is 207,264 bytes. This is build-time accounting, not runtime headroom.
 
-## Current synced hosted build
+## Current HID-enabled hosted build
 
-- The firmware-source tree at candidate revision `d7468b14bef42b401828bbef0fcb0daf1551f22d` built in [exact-head target run 47458848142](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47458848142). The build, descriptor audit, and all other exact-head hosted checks passed **9/9** across the target, offline/computational, and host-qualification runs.
-- The downloaded [hosted target artifact 15905582517](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47458848142/artifacts/15905582517) passed all `SHA256SUMS` checks. Its application is 207,264 bytes, SHA-256 `66b7e298553c3b158054d3e42b9a945fccc237fff3957d35da4c72395fa7f87e`.
-- This hosted image is distinct from the earlier local image retained in `target/` above. It predates the optional HID callback-report change now being developed on the PR branch and is **not** the HID candidate image. Its build receipt states physical qualification **NOT-RUN**. The HID firmware requires a new exact-head target build before installation.
+- The firmware tree at source revision `f156aa6efc3c2d87ea259809c17e11f687977ffa` built in [exact-head UTL-01 run 47463908688](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908688). Its target build, compiled descriptor audit, host utility, three offline/native jobs, WLD host check and RAG checks passed **9/9** across [UTL-01](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908688), [WLD](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908737) and [RAG](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908687).
+- The downloaded [hosted target artifact 15908158930](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908688/artifacts/15908158930) passed all six entries in `SHA256SUMS`. Its application is 226,560 bytes, SHA-256 `216f6bd4334f3de5024818750b012d9d4561f9823398c2569a614f4095890a1c`. The retained [exact build package](target/hid-f156aa6efc3c2d87ea259809c17e11f687977ffa/) includes the application, bootloader, partition table, sdkconfig, dependency lock, build receipt, lifecycle and compiled-descriptor receipts, and size/compiler reports.
+- The compiled audit reports a 261-byte, four-interface UAC2/HID configuration. It verifies HID Report ID 2, 63-byte payload, 64-byte wire report, interface 3 interrupt IN endpoint `0x83` at 10 ms, and retains the playback/capture AudioControl graph. This is extracted from the built ELF; USB-wire descriptor capture remains NOT-RUN.
+- Physical qualification in the build receipt is **NOT-RUN**. This image must not be described as Windows-enumerated, streamed, or continuity-qualified.
+
+## Previous pre-HID hosted build retained
+
+- The earlier candidate revision `d7468b14bef42b401828bbef0fcb0daf1551f22d` passed [exact-head run 47458848142](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47458848142) 9/9 and artifact `15905582517` was verified. Its 207,264-byte app hash is `66b7e298553c3b158054d3e42b9a945fccc237fff3957d35da4c72395fa7f87e`.
+- That image predates the optional HID callback-report change. The earlier local pre-HID image and its separate receipt remain in `target/`; neither is interchangeable with the current HID artifact.
 
 ## Host and regression checks
 
@@ -29,7 +35,7 @@
 ## Failed build retained
 
 - First HID-enabled exact-head target attempt: [workflow run 47463369616](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463369616) at source `230b95fcc56befd15149b2bcf5c619e21744a71f`. Compilation reached link and failed on TinyUSB's required `tud_hid_set_report_cb` symbol. The failure and scope are recorded in [`ci/hid-first-target-failure.json`](ci/hid-first-target-failure.json); no image was produced and physical qualification remained NOT-RUN.
-- Corrected in `e368b29edee1a8f3a72d8c76660ce4a395597af4` with a no-op SET_REPORT callback because this status interface accepts only device-to-host diagnostic input. A target rebuild and compiled descriptor audit of the corrected HID candidate are pending exact-head CI.
+- Corrected in `e368b29edee1a8f3a72d8c76660ce4a395597af4` with a no-op SET_REPORT callback because this status interface accepts only device-to-host diagnostic input. The corrected source is included in exact-head target run 47463908688 and its artifact 15908158930.
 
 ## Physical evidence boundary
 

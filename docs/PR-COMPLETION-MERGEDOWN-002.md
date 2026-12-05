@@ -3,8 +3,8 @@
 **Original inventory snapshot:** 2026-12-04<br>
 **Repository:** `techrote/USBaudio-ESP32S3`<br>
 **Original snapshot main SHA:** [`3d8483123fcdd0e227abc291cc8c31f7ecae8cbb`](https://github.com/techrote/USBaudio-ESP32S3/commit/3d8483123fcdd0e227abc291cc8c31f7ecae8cbb)<br>
-**Latest refresh:** Campaign 017, observed 2026-12-05 00:53 UTC, main snapshot [`6009f0a760acd726994510044abbfee9615907ad`](https://github.com/techrote/USBaudio-ESP32S3/commit/6009f0a760acd726994510044abbfee9615907ad); see the Campaign 017 portfolio refresh below. Campaigns 001–016 remain dated historical evidence.<br>
-**Disposition:** active portfolio completion; #72 merged as a bounded offline research checkpoint; #75 UTL-01 is Draft/HOLD; no open implementation PR currently satisfies its promotion contract.
+**Latest refresh:** Campaign 018, observed 2026-12-05 01:56 UTC, main snapshot [`c1460f645814a6bdd661bf61ae7bbdcd62abe27a`](https://github.com/techrote/USBaudio-ESP32S3/commit/c1460f645814a6bdd661bf61ae7bbdcd62abe27a); see the Campaign 018 refresh below. Campaigns 001–017 remain dated historical evidence.<br>
+**Disposition:** active portfolio completion; #72 is the offline HAC research checkpoint and #76 is the latest docs-only merge; #75 UTL-01 has 9/9 exact-head software/target checks but remains Draft/HOLD pending physical UAC/HID qualification and formal review; no open implementation PR currently satisfies its promotion contract.
 
 This document extends the historical [PR completion ledger](PR-COMPLETION-MERGEDOWN-001.md). It gives every currently open issue a visible implementation/coverage disposition, records every open PR's exact head and target branch at this snapshot, and defines how future completion campaigns move work to `main` without conflating software evidence, physical qualification, and owner acceptance.
 
@@ -61,7 +61,7 @@ This is an issue-level map, not a claim that each linked PR is accepted. “No P
 | [#4 DAW synth](https://github.com/techrote/USBaudio-ESP32S3/issues/4) | [#26 synth population](https://github.com/techrote/USBaudio-ESP32S3/pull/26), [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28), [#38](https://github.com/techrote/USBaudio-ESP32S3/pull/38) | Several instruments exist. Integrated profile qualification and R3 source-sample continuity remain open; the standalone R3 recording does not close those gates. |
 | [#5 DAW compute](https://github.com/techrote/USBaudio-ESP32S3/issues/5) | [#47 CMP-01](https://github.com/techrote/USBaudio-ESP32S3/pull/47) | Bounded CDC Q15 FIR software slice exists. Establish actual transport, reference-checked useful work, comparison against local compute, and recovery before claiming a useful accelerator. |
 | [#6 DAW plugin](https://github.com/techrote/USBaudio-ESP32S3/issues/6) | None | UNCLAIMED. Requires a real host/DAW workflow, bounded asynchronous communication, routing/latency evidence and disconnect fallback. |
-| [#7 USB utilities](https://github.com/techrote/USBaudio-ESP32S3/issues/7) | Windows tools in [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)/[#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28) | Evaluation tooling exists, but no separate UTL-01 appliance PR is open. Resolve capture continuity uncertainties and choose a finite utility specimen. |
+| [#7 USB utilities](https://github.com/techrote/USBaudio-ESP32S3/issues/7) | Windows tools in [#23](https://github.com/techrote/USBaudio-ESP32S3/pull/23)/[#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28); first independent appliance [UTL-01 / #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75) | UTL-01 has exact-head HID target and host checks; physical UAC/HID binding and streaming remain NOT-RUN. Keep #7 open for its longer-lived UTL-02/03/04 lane. |
 | [#8 DSP alternatives](https://github.com/techrote/USBaudio-ESP32S3/issues/8) | Physical DSP studies in [#28](https://github.com/techrote/USBaudio-ESP32S3/pull/28); related FX/synth candidates | Kernel measurements exist, but streaming-load comparisons are missing. Match algorithm, precision, quality and workload before comparing throughput. |
 | [#9 PC-hosted USB clusters](https://github.com/techrote/USBaudio-ESP32S3/issues/9) | None | UNCLAIMED. Keep this independent of S3-hosted clustering in #14; establish PC topology, aggregate usefulness and independent-clock behavior. |
 | [#10 embedded bridges](https://github.com/techrote/USBaudio-ESP32S3/issues/10) | None | UNCLAIMED optional lane. Choose a measurable bridge use case and local fallback; WiDAC/RF work in another repository is not implementation evidence here. |
@@ -601,3 +601,21 @@ The check counts above are the returned aggregate status rollups, not statements
 ### Campaign 017 disposition
 
 PR #72 is the only implementation/research PR merged in this refresh, and its scope is explicitly offline-only. No open PR is ready for merge. Next, finish and publish PR #75's exact hosted target artifact receipt, then run its declared physical acceptance on an identified board when the current WiDAC experiments no longer own the boards. Do not disturb frozen #42 or merge #73 as target firmware: its selected S3 graph has no USB initialization or UAC descriptors. No issue was closed or board accessed, reset, streamed or flashed during the Campaign 017 repository work.
+
+## Campaign 018 — UTL-01 HID callback receipt and exact target qualification
+
+**Observed:** 2026-12-05 01:56 UTC. **Main:** `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`. GitHub reports 26 open issues and 18 open PRs; all open PRs are Draft. No implementation PR meets its full promotion contract.
+
+| PR | Current source / target | API state | Exact-head hosted checks | Remaining acceptance |
+|---:|---|---|---|---|
+| [#75 UTL-01](https://github.com/techrote/USBaudio-ESP32S3/pull/75) | head `f156aa6efc3c2d87ea259809c17e11f687977ffa` / main `c1460f645814a6bdd661bf61ae7bbdcd62abe27a` | open, Draft, clean; no formal review | UTL-01 run [47463908688](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908688), WLD [47463908737](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908737), RAG [47463908687](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908687): **9/9 pass** | Physical Windows enumeration, HID/audio serial association, playback/capture, callback-level duplex receipt, continuity, lifecycle, reconnect, suspend/resume, endurance, drift, latency and owner acceptance NOT-RUN |
+
+### UTL-01 implementation and artifact
+
+The current HID-enabled app from artifact [15908158930](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47463908688/artifacts/15908158930) is 226,560 bytes, SHA-256 `216f6bd4334f3de5024818750b012d9d4561f9823398c2569a614f4095890a1c`; the six entries in its `SHA256SUMS` were rehashed. The compiled UAC2/HID configuration is 261 bytes with four interfaces, Report ID 2 (63-byte payload), HID interrupt IN endpoint `0x83` (64 bytes at 10 ms), and preserved stereo audio endpoints. Target firmware provenance and the compiled-descriptor receipt are retained in the [UTL-01 evidence index](../evidence/UTL-01/README.md).
+
+Local validation at firmware code revision `e368b29edee1a8f3a72d8c76660ce4a395597af4` passed 54 Python/offline/descriptor tests and the native C++17 regression. A first target attempt failed at link because the pinned TinyUSB HID implementation requires `tud_hid_set_report_cb`; its failure receipt and corrected no-op handler are preserved in the evidence index. The corrected target image passes hosted build and descriptor checks. Callback status reports application-level acceptance only, not successful USB wire transactions.
+
+### Campaign 018 disposition
+
+PR #75 remains Draft/HOLD. The target build, descriptor audit and offline/host CI prove a reproducible build and application-level qualification tool; they do not complete the declared physical gates. No board was accessed or flashed, issue #7 remains open, and no implementation PR is ready to merge. Resume physical UAC/HID qualification after WiDAC releases an identified board; then obtain formal review and re-evaluate promotion. PR #72 and docs-only #76 remain the completed merges in the current mainline snapshot.
