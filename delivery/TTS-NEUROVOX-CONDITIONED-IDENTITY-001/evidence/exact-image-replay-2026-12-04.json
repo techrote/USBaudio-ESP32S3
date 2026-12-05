@@ -1,0 +1,76 @@
+{
+  "schema": "usb-audio-neurovox-exact-image-replay-v1",
+  "observed_date": "2026-12-04",
+  "result": "PASS",
+  "candidate": {
+    "pull_request": 40,
+    "head": "ec2177bbbb5e5388791cf249e27cafb71f38c5b2",
+    "base": "21ec077427e4faac0a88d757763e86d1d671fb52",
+    "overlay_source": "9b129c839a0479fad4ece0774995f7dbe4ea4892",
+    "donor_source": "2000f4209cae74401e2f833df6547ef75ee58357"
+  },
+  "build": {
+    "workflow": "NEUROVOX conditioned USB identity",
+    "run": 47328145954,
+    "job": 145024549743,
+    "esp_idf_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+    "target": "esp32s3",
+    "psram": false,
+    "explicit_target_selection": true,
+    "reproduced_embedded_times": {
+      "bootloader_utc": "2026-12-02T03:50:10Z",
+      "application_utc": "2026-12-02T03:50:05Z"
+    }
+  },
+  "workflow_artifact": {
+    "id": 15838600824,
+    "name": "tts-conditioned-identity-TTS-03-neurovox",
+    "bytes": 160069,
+    "github_sha256": "b7e98b63eb12787495e667addf59613b00e56b5256ba122cd1e71ece1092e3a0",
+    "retention_days": 30
+  },
+  "flash_tuple": [
+    {
+      "offset": "0x0",
+      "bytes": 20464,
+      "sha256": "781bd1ded593ba573aff5bae22325ae504adf1f0b13e67deaa1b8609ad49376d",
+      "byte_identical_to_population_adjudicated_image": true
+    },
+    {
+      "offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+      "byte_identical_to_population_adjudicated_image": true
+    },
+    {
+      "offset": "0x10000",
+      "bytes": 239024,
+      "sha256": "f445ae469acf6af3ec3dcc8494216b98071db05c472c19a7272ae2791066f553",
+      "byte_identical_to_population_adjudicated_image": true
+    }
+  ],
+  "descriptor": {
+    "vid": "303A",
+    "pid": "80C3",
+    "configuration_length": 211,
+    "configuration_sha256": "918b4a7d89575c4a1673396d743c60487177a1209163377ff772e4ab17695ec0"
+  },
+  "verification": {
+    "hosted_image_hash_assertions": "PASS",
+    "downloaded_artifact_flash_receipt": "PASS",
+    "downloaded_bootloader_partition_application_hashes": "PASS",
+    "overlay_identity_and_descriptor_audit": "PASS",
+    "prior_population_adjudication": {
+      "artifact_id": 15569085250,
+      "comment": "https://github.com/techrote/USBaudio-ESP32S3/pull/38#issuecomment-7336136059",
+      "scope": "The bootloader, partition table and application in this new workflow artifact are byte-identical to the three adjudicated firmware images. The new GitHub workflow archive has a distinct archive digest and is not itself claimed to have been separately adjudicated."
+    }
+  },
+  "physical_qualification": {
+    "enumeration": "NOT-RUN",
+    "installation": "NOT-RUN",
+    "capture_and_audio": "NOT-RUN",
+    "owner_audition_and_intelligibility": "NOT-RUN",
+    "disposition": "HOLD"
+  }
+}
