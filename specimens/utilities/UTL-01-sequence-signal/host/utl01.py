@@ -13,6 +13,7 @@ import os
 import platform
 import queue
 import random
+import re
 import struct
 import sys
 import threading
@@ -32,6 +33,19 @@ LANE_MASK = 0x3FFF
 LANE_CENTER = 8192
 MAX_STARTUP_SILENCE_FRAMES = RATE
 REORDER_WINDOW_FRAMES = 256
+USB_VID = 0x303A
+USB_PID = 0x80FD
+HID_USAGE_PAGE = 0xFF00
+HID_PRODUCT_PREFIX = "UTL-01 Indexed Sequence "
+HID_SERIAL_PATTERN = re.compile(r"UTL01-[0-9A-F]{12}")
+HID_STATUS_REPORT_ID = 2
+HID_STATUS_WIRE_BYTES = 64
+HID_STATUS_VERSION = 1
+HID_FLAG_ACTIVE = 1 << 0
+HID_FLAG_SYNCHRONIZED = 1 << 1
+HID_FLAG_SNAPSHOT_CURRENT = 1 << 2
+HID_FLAG_CALLBACK_SEEN = 1 << 3
+HID_FLAG_COUNTER_SATURATED = 1 << 4
 
 
 def encode_frame(sequence: int) -> tuple[int, int]:
@@ -46,6 +60,348 @@ def encode_frame(sequence: int) -> tuple[int, int]:
 
 def encode_pcm(sequence: int) -> bytes:
     return struct.pack("<hh", *encode_frame(sequence))
+
+
+def parse_hid_playback_status(data: bytes | bytearray | memoryview) -> dict[str, int | bool]:
+    raw = bytes(data)
+    if len(raw) != HID_STATUS_WIRE_BYTES or raw[0] != HID_STATUS_REPORT_ID:
+        raise ValueError("HID playback status must be report ID 2 with a 63-byte payload")
+    payload = raw[1:]
+    if payload[0] != HID_STATUS_VERSION:
+        raise ValueError(f"unsupported HID playback status version {payload[0]}")
+    flags = payload[1]
+    if flags & 0xE0:
+        raise ValueError("HID playback status has nonzero reserved flag bits")
+    return {
+        "version": payload[0],
+        "flags": flags,
+        "playback_active": bool(flags & HID_FLAG_ACTIVE),
+        "tracker_synchronized": bool(flags & HID_FLAG_SYNCHRONIZED),
+        "snapshot_matches_current_generation": bool(flags & HID_FLAG_SNAPSHOT_CURRENT),
+        "callback_seen": bool(flags & HID_FLAG_CALLBACK_SEEN),
+        "counter_saturated": bool(flags & HID_FLAG_COUNTER_SATURATED),
+        "report_sequence": struct.unpack_from("<H", payload, 2)[0],
+        "current_generation": struct.unpack_from("<I", payload, 4)[0],
+        "snapshot_generation": struct.unpack_from("<I", payload, 8)[0],
+        "uptime_ms": struct.unpack_from("<I", payload, 12)[0],
+        "last_callback_uptime_ms": struct.unpack_from("<I", payload, 16)[0],
+        "indexed_frames": struct.unpack_from("<I", payload, 20)[0],
+        "wraps": struct.unpack_from("<I", payload, 24)[0],
+        "first_sequence": struct.unpack_from("<I", payload, 28)[0],
+        "last_sequence": struct.unpack_from("<I", payload, 32)[0],
+        "startup_prefill_exceeded_frames": struct.unpack_from("<I", payload, 36)[0],
+        "invalid_codeword_frames": struct.unpack_from("<I", payload, 40)[0],
+        "sequence_mismatch_frames": struct.unpack_from("<I", payload, 44)[0],
+        "missing_frames": struct.unpack_from("<I", payload, 48)[0],
+        "duplicated_frames": struct.unpack_from("<I", payload, 52)[0],
+        "reordered_frames": struct.unpack_from("<I", payload, 56)[0],
+        "callback_budget_overruns": struct.unpack_from("<H", payload, 60)[0],
+        "invalid_bytes": payload[62],
+    }
+
+
+def _u32_delta(new: int, old: int) -> int:
+    return (new - old) & 0xFFFFFFFF
+
+
+def _u16_advanced(new: int, old: int) -> bool:
+    delta = (new - old) & 0xFFFF
+    return 0 < delta < 0x8000
+
+
+def qualify_playback_callback_receipt(
+    baseline: dict[str, int | bool] | None,
+    reports: list[dict[str, int | bool]],
+    *,
+    source_start_sequence: int,
+    source_frames: int,
+    minimum_frames: int,
+    stream_start_ns: int | None,
+    stream_end_ns: int | None,
+    device_serial: str | None,
+    audio_serial_binding_verified: bool,
+    report_overflow: bool = False,
+    malformed_reports: int = 0,
+    reader_error: str | None = None,
+) -> dict[str, object]:
+    """Qualify callback-level receipt; this is not proof of on-wire USB OUT success."""
+    result: dict[str, object] = {
+        "schema": "utl01-playback-callback-receipt-1",
+        "verdict": "INCONCLUSIVE",
+        "reason": "no playback diagnostic status was supplied",
+        "device_selected": device_serial is not None,
+        "device_identity": "redacted" if device_serial else None,
+        "audio_endpoint_binding_verified": audio_serial_binding_verified,
+        "reports_received": len(reports),
+        "malformed_reports": malformed_reports,
+        "report_buffer_overflow": report_overflow,
+        "reader_error": reader_error,
+        "evidence_scope": "fresh application playback-callback status; not on-wire USB transfer proof",
+    }
+
+    def finish(verdict: str, reason: str, **fields: object) -> dict[str, object]:
+        result["verdict"] = verdict
+        result["reason"] = reason
+        result.update(fields)
+        return result
+
+    if baseline is None or not reports:
+        return finish("INCONCLUSIVE", "fresh HID baseline and in-trial reports are unavailable")
+    if stream_start_ns is None or stream_end_ns is None or stream_end_ns < stream_start_ns:
+        return finish("INCONCLUSIVE", "audio stream start/end timing boundary is incomplete")
+    if reader_error or report_overflow or malformed_reports:
+        return finish("INCONCLUSIVE", "HID status reader reported an error, malformed report, or bounded-buffer overflow")
+    if not audio_serial_binding_verified:
+        return finish("INCONCLUSIVE", "selected WASAPI endpoints could not be matched to the explicit HID serial")
+    if bool(baseline["playback_active"]):
+        return finish("INCONCLUSIVE", "playback was already active before the measured stream")
+
+    baseline_rx = int(baseline.get("host_received_monotonic_ns", 0))
+    if not baseline_rx or baseline_rx >= stream_start_ns:
+        return finish("INCONCLUSIVE", "HID baseline did not arrive before playback started")
+    in_window = [
+        report for report in reports
+        if stream_start_ns <= int(report.get("host_received_monotonic_ns", 0)) <= stream_end_ns
+    ]
+    after = [report for report in reports
+             if int(report.get("host_received_monotonic_ns", 0)) >= stream_end_ns]
+    if not in_window or not after:
+        return finish("INCONCLUSIVE", "fresh status reports do not bracket the playback stream")
+
+    latest = after[-1]
+    if not _u16_advanced(int(latest["report_sequence"]), int(baseline["report_sequence"])):
+        return finish("INCONCLUSIVE", "HID report sequence did not advance from the fresh baseline")
+    if _u32_delta(int(latest["uptime_ms"]), int(baseline["uptime_ms"])) == 0:
+        return finish("INCONCLUSIVE", "device uptime did not advance between status samples")
+
+    active_reports = [report for report in in_window if bool(report["playback_active"])]
+    if not active_reports:
+        return finish("INCONCLUSIVE", "device never reported the selected playback interface active")
+    generations = {int(report["current_generation"]) for report in active_reports}
+    if len(generations) != 1:
+        return finish("FAIL", "playback lifecycle generation changed during the measured window")
+    generation = generations.pop()
+    expected_generation = (int(baseline["current_generation"]) + 1) & 0xFFFFFFFF
+    if generation != expected_generation:
+        return finish("INCONCLUSIVE", "playback generation did not begin exactly once after the baseline")
+    matching = [report for report in active_reports
+                if bool(report["snapshot_matches_current_generation"])
+                and int(report["snapshot_generation"]) == generation
+                and bool(report["callback_seen"])]
+    if not matching:
+        return finish("INCONCLUSIVE", "no playback callback snapshot matched the active stream generation")
+    if int(latest["snapshot_generation"]) != generation:
+        return finish("INCONCLUSIVE", "final status contains a stale playback snapshot")
+    if bool(latest["playback_active"]):
+        if int(latest["current_generation"]) != generation or not bool(latest["snapshot_matches_current_generation"]):
+            return finish("FAIL", "active final status does not match the current playback generation")
+    elif int(latest["current_generation"]) != ((generation + 1) & 0xFFFFFFFF):
+        return finish("INCONCLUSIVE", "stopped playback status has an unexpected lifecycle generation")
+
+    active_latest = matching[-1]
+    callback_age_ms = _u32_delta(
+        int(active_latest["uptime_ms"]), int(active_latest["last_callback_uptime_ms"])
+    )
+    if callback_age_ms > 250:
+        return finish("FAIL", "playback callback status became stale while the interface was active",
+                      callback_age_ms=callback_age_ms, generation=generation)
+
+    if bool(latest["counter_saturated"]):
+        return finish("INCONCLUSIVE", "firmware status counters saturated and cannot prove exact counts",
+                      generation=generation)
+    errors = {key: int(latest[key]) for key in (
+        "startup_prefill_exceeded_frames", "invalid_codeword_frames",
+        "sequence_mismatch_frames", "missing_frames", "duplicated_frames",
+        "reordered_frames", "callback_budget_overruns", "invalid_bytes",
+    )}
+    if any(errors.values()):
+        return finish("FAIL", "firmware playback callback reported sequence, alignment, or deadline errors",
+                      generation=generation, errors=errors)
+
+    if source_frames <= 0 or source_frames > SEQ_MODULUS:
+        return finish("INCONCLUSIVE", "source frame count is outside the supported sequence window",
+                      generation=generation)
+    minimum = min(source_frames, max(1, minimum_frames))
+    indexed = int(latest["indexed_frames"])
+    expected_first = source_start_sequence & SEQ_MASK
+    expected_last = (expected_first + source_frames - 1) & SEQ_MASK
+    first = int(latest["first_sequence"])
+    last = int(latest["last_sequence"])
+    wraps = int(latest["wraps"])
+    span = wraps * SEQ_MODULUS + last - first + 1
+    if indexed < minimum:
+        return finish("FAIL", "firmware callback saw fewer indexed frames than the declared minimum",
+                      generation=generation, indexed_frames=indexed, minimum_frames=minimum)
+    if (first != expected_first or last != expected_last or indexed != source_frames
+            or span != indexed):
+        return finish("FAIL", "firmware callback sequence bounds/count differ from the transmitted WAV",
+                      generation=generation, indexed_frames=indexed,
+                      expected_source_frames=source_frames, first_sequence=first,
+                      expected_first_sequence=expected_first, last_sequence=last,
+                      expected_last_sequence=expected_last, wraps=wraps,
+                      sequence_span_frames=span)
+    return finish("PASS", "fresh callback-level status confirms every indexed source frame was accepted",
+                  generation=generation, indexed_frames=indexed, first_sequence=first,
+                  last_sequence=last, wraps=wraps, callback_age_ms=callback_age_ms,
+                  firmware_errors=errors)
+
+
+def _load_hid():
+    try:
+        import hid
+    except ImportError as error:
+        raise RuntimeError(
+            "HID playback status needs the pinned dependency: "
+            "python -m pip install -r host/requirements-windows.txt"
+        ) from error
+    return hid
+
+
+def _redact_serial_text(value: object) -> str:
+    return re.sub(r"UTL01-[0-9A-F]{12}", "UTL01-[REDACTED]", str(value), flags=re.IGNORECASE)
+
+
+def _safe_audio_device_info(info: dict[str, object] | None) -> dict[str, object] | None:
+    if info is None:
+        return None
+    safe = dict(info)
+    if "name" in safe:
+        safe["name"] = _redact_serial_text(safe["name"])
+    return safe
+
+
+def _safe_hid_device_info(info: dict[str, object] | None) -> dict[str, object] | None:
+    if info is None:
+        return None
+    return {
+        "product_family": HID_PRODUCT_PREFIX.rstrip(),
+        "usage_page": info.get("usage_page"),
+        "usage": info.get("usage"),
+        "device_selected": bool(info.get("serial")),
+        "device_identity": "redacted" if info.get("serial") else None,
+    }
+
+
+def enumerate_diagnostic_devices(hid_module=None) -> list[dict[str, object]]:
+    hid_module = hid_module or _load_hid()
+    devices = []
+    for item in hid_module.enumerate(USB_VID, USB_PID):
+        serial = str(item.get("serial_number") or "")
+        product = str(item.get("product_string") or "")
+        if (item.get("usage_page") != HID_USAGE_PAGE
+                or product != HID_PRODUCT_PREFIX + serial
+                or not HID_SERIAL_PATTERN.fullmatch(serial)):
+            continue
+        devices.append({
+            "serial": serial,
+            "product": item.get("product_string"),
+            "usage_page": item.get("usage_page"),
+            "usage": item.get("usage"),
+            "path": item.get("path"),
+        })
+    return devices
+
+
+class HidStatusReader:
+    """Bounded, background-only reader for the optional diagnostic HID endpoint."""
+
+    def __init__(self, device_info: dict[str, object], hid_module=None):
+        hid_module = hid_module or _load_hid()
+        self.device = hid_module.device()
+        self.device.open_path(device_info["path"])
+        self.device_info = device_info
+        self.stop_event = threading.Event()
+        self.first_report_event = threading.Event()
+        self.lock = threading.Lock()
+        self.reports: list[dict[str, int | bool]] = []
+        self.malformed_reports = 0
+        self.reader_error: str | None = None
+        self.report_buffer_overflow = False
+        self.thread = threading.Thread(target=self._run, name="utl01-hid-status", daemon=True)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def _run(self) -> None:
+        while not self.stop_event.is_set():
+            try:
+                data = self.device.read(HID_STATUS_WIRE_BYTES, timeout_ms=100)
+            except Exception as error:
+                with self.lock:
+                    if not self.stop_event.is_set():
+                        self.reader_error = f"{type(error).__name__}: {error}"
+                return
+            if not data:
+                continue
+            try:
+                status = parse_hid_playback_status(data)
+            except (TypeError, ValueError, struct.error):
+                with self.lock:
+                    self.malformed_reports += 1
+                continue
+            status["host_received_monotonic_ns"] = time.perf_counter_ns()
+            with self.lock:
+                if len(self.reports) < 65536:
+                    self.reports.append(status)
+                else:
+                    self.report_buffer_overflow = True
+                self.first_report_event.set()
+
+    def wait_for_report(self, timeout_seconds: float) -> bool:
+        return self.first_report_event.wait(timeout_seconds)
+
+    def wait_for_after(self, monotonic_ns: int, timeout_seconds: float) -> bool:
+        deadline = time.monotonic() + timeout_seconds
+        while time.monotonic() < deadline:
+            with self.lock:
+                if self.reports and int(self.reports[-1]["host_received_monotonic_ns"]) >= monotonic_ns:
+                    return True
+                if self.reader_error:
+                    return False
+            time.sleep(0.02)
+        return False
+
+    def snapshot(self) -> dict[str, object]:
+        with self.lock:
+            reports = [dict(report) for report in self.reports]
+            return {
+                "reports": reports,
+                "malformed_reports": self.malformed_reports,
+                "reader_error": self.reader_error,
+                "report_buffer_overflow": self.report_buffer_overflow,
+                "reports_received": len(reports),
+            }
+
+    def close(self) -> None:
+        self.stop_event.set()
+        self.thread.join(timeout=1.0)
+        self.device.close()
+
+
+def command_diagnostics(args: argparse.Namespace) -> int:
+    devices = enumerate_diagnostic_devices()
+    if args.serial is None:
+        print(json.dumps([
+            {key: value for key, value in item.items() if key != "path"}
+            for item in devices
+        ], indent=2))
+        return 0
+    matches = [item for item in devices if item["serial"] == args.serial]
+    if len(matches) != 1:
+        raise ValueError(f"expected exactly one UTL-01 HID device with serial {args.serial!r}; found {len(matches)}")
+    reader = HidStatusReader(matches[0])
+    try:
+        reader.start()
+        if not reader.wait_for_report(2.0):
+            raise RuntimeError("no valid HID status report arrived within 2 seconds")
+        status = reader.snapshot()
+        reports = status.pop("reports")
+        status["latest_report"] = reports[-1]
+        status["device"] = {key: value for key, value in matches[0].items() if key != "path"}
+        print(json.dumps(status, indent=2))
+        return 0
+    finally:
+        reader.close()
 
 
 def decode_frame(left: int, right: int) -> int | None:
@@ -486,12 +842,16 @@ def record(args: argparse.Namespace) -> int:
         raise RuntimeError("the live recorder is Windows-only; use generate/analyze/selftest elsewhere")
     input_info = _device_info(sd, args.input_device, "input")
     output_info = _device_info(sd, args.output_device, "output") if args.output_device is not None else None
+    if args.diagnostic_serial and output_info is None:
+        raise ValueError("diagnostic-serial requires an explicitly selected playback output-device")
     if output_info is None and args.source_output:
         raise ValueError("source-output requires an explicitly selected playback output-device")
     if "WASAPI" not in input_info["host_api"].upper():
         raise ValueError("capture device must be selected from the WASAPI host API")
     if output_info is not None and "WASAPI" not in str(output_info["host_api"]).upper():
         raise ValueError("playback device must be selected from the WASAPI host API")
+    if args.minimum_frames < 0:
+        raise ValueError("minimum-frames must not be negative")
 
     extra = sd.WasapiSettings(
         exclusive=args.mode == "exclusive",
@@ -539,7 +899,6 @@ def record(args: argparse.Namespace) -> int:
     source_written_frames = 0
     evidence_queue_overflows = 0
     input_overflows = 0
-    output_underflows = 0
     source_digest = hashlib.sha256()
     audio_latency = None
     stream_errors: list[str] = []
@@ -549,8 +908,33 @@ def record(args: argparse.Namespace) -> int:
     loop_service_rng = random.Random(0x55544C31)
     started_utc = _utc_now()
     started_ns = time.perf_counter_ns()
+    audio_stream_start_ns: int | None = None
+    audio_stream_end_ns: int | None = None
     next_sequence = args.start_sequence & SEQ_MASK
     evidence_queue: queue.Queue[tuple[bytes | None, bytes] | None] = queue.Queue(maxsize=16)
+    diagnostic_info = None
+    diagnostic_reader = None
+    diagnostic_baseline = None
+    diagnostic_open_error: str | None = None
+    if output_info is not None and args.diagnostic_serial:
+        try:
+            candidates = enumerate_diagnostic_devices()
+            matches = [item for item in candidates if item["serial"] == args.diagnostic_serial]
+            if len(matches) != 1:
+                raise ValueError(
+                    f"expected exactly one matching HID serial; found {len(matches)}"
+                )
+            diagnostic_info = matches[0]
+            diagnostic_reader = HidStatusReader(diagnostic_info)
+            diagnostic_reader.start()
+            if not diagnostic_reader.wait_for_report(2.0):
+                raise RuntimeError("no valid HID baseline arrived within 2 seconds")
+            diagnostic_baseline = diagnostic_reader.snapshot()["reports"][0]
+        except Exception as error:
+            diagnostic_open_error = f"{type(error).__name__}: {error}"
+            if diagnostic_reader is not None:
+                diagnostic_reader.close()
+                diagnostic_reader = None
 
     def evidence_writer() -> None:
         nonlocal capture_written_frames, source_written_frames
@@ -604,6 +988,7 @@ def record(args: argparse.Namespace) -> int:
             sd, args.input_device, args.output_device, extra,
             args.block_frames, args.latency,
         ) as stream:
+            audio_stream_start_ns = time.perf_counter_ns()
             audio_latency = stream.latency
             remaining = total_frames
             while remaining:
@@ -613,7 +998,9 @@ def record(args: argparse.Namespace) -> int:
                 if output_info is not None:
                     tx = pcm_block(next_sequence, count)
                     source_digest.update(tx)
-                    output_underflows += int(bool(stream.write(tx)))
+                    # Blocking RawStream.write returns None and exposes no underflow flag.
+                    # Any PortAudio write error is retained by the surrounding exception handler.
+                    stream.write(tx)
                     next_sequence = (next_sequence + count) & SEQ_MASK
                 input_data, overflowed = stream.read(count)
                 input_overflows += int(bool(overflowed))
@@ -639,8 +1026,50 @@ def record(args: argparse.Namespace) -> int:
     except Exception as error:
         stream_errors.append(f"{type(error).__name__}: {error}")
     finally:
+        audio_stream_end_ns = time.perf_counter_ns()
+        if diagnostic_reader is not None:
+            diagnostic_reader.wait_for_after(audio_stream_end_ns, 1.0)
         evidence_queue.put(None)
         writer_thread.join()
+
+    diagnostic_status = None
+    playback_callback_receipt = None
+    if output_info is not None:
+        if args.diagnostic_serial is None:
+            playback_callback_receipt = {
+                "schema": "utl01-playback-callback-receipt-1",
+                "verdict": "INCONCLUSIVE",
+                "reason": "no exact HID serial was selected; playback callback receipt is unavailable",
+                "device_serial": None,
+                "evidence_scope": "callback-level acceptance is not inferred from a WASAPI duplex stream",
+            }
+        else:
+            if diagnostic_reader is not None:
+                diagnostic_status = diagnostic_reader.snapshot()
+                diagnostic_reader.close()
+            else:
+                diagnostic_status = {
+                    "reports": [], "malformed_reports": 0,
+                    "reader_error": diagnostic_open_error,
+                    "report_buffer_overflow": False, "reports_received": 0,
+                }
+            audio_names = (str(input_info["name"]), str(output_info["name"]))
+            serial_folded = str(args.diagnostic_serial).casefold()
+            binding_verified = all(serial_folded in name.casefold() for name in audio_names)
+            playback_callback_receipt = qualify_playback_callback_receipt(
+                diagnostic_baseline,
+                diagnostic_status["reports"],
+                source_start_sequence=args.start_sequence & SEQ_MASK,
+                source_frames=total_frames,
+                minimum_frames=args.minimum_frames,
+                stream_start_ns=audio_stream_start_ns,
+                stream_end_ns=audio_stream_end_ns,
+                device_serial=args.diagnostic_serial,
+                audio_serial_binding_verified=binding_verified,
+                report_overflow=bool(diagnostic_status["report_buffer_overflow"]),
+                malformed_reports=int(diagnostic_status["malformed_reports"]),
+                reader_error=diagnostic_status["reader_error"],
+            )
 
     ended_ns = time.perf_counter_ns()
     ended_utc = _utc_now()
@@ -657,23 +1086,31 @@ def record(args: argparse.Namespace) -> int:
     exact_frames = captured_frames == total_frames
     exact_saved_capture = capture_written_frames == captured_frames
     exact_saved_source = source_path is None or source_written_frames == total_frames
-    host_flags_clear = input_overflows == 0 and output_underflows == 0
+    host_flags_clear = input_overflows == 0
     if (
         stream_errors or not exact_frames or not exact_saved_capture
         or not exact_saved_source or not host_flags_clear or evidence_queue_overflows
     ):
         verdict = "FAIL"
-        reason = "stream/evidence error, frame-count mismatch, queue overflow, input overflow, or output underflow"
+        reason = "stream/evidence error, frame-count mismatch, queue overflow, or input overflow"
     elif sample_result["verdict"] == "PASS":
         if output_info is None:
             verdict = "PASS"
             reason = "capture-only indexed sequence was contiguous with no host input overflow"
+        elif playback_callback_receipt and playback_callback_receipt["verdict"] == "PASS":
+            verdict = "PASS"
+            reason = (
+                "capture sequence passed and firmware callback-level status confirmed every "
+                "indexed source frame; this does not prove on-wire USB OUT delivery"
+            )
+        elif playback_callback_receipt and playback_callback_receipt["verdict"] == "FAIL":
+            verdict = "FAIL"
+            reason = "capture sequence passed but the firmware callback-level playback receipt failed"
         else:
             verdict = "INCONCLUSIVE"
-            reason = (
-                "capture sequence and PortAudio flags passed; firmware playback-sink counters "
-                "are not exposed to this host tool"
-            )
+            reason = str((playback_callback_receipt or {}).get(
+                "reason", "firmware playback callback receipt is unavailable"
+            ))
     elif (
         args.mode == "shared"
         and sample_result["indexed_sequence_frames"] > 0
@@ -714,7 +1151,7 @@ def record(args: argparse.Namespace) -> int:
             "roundtrip_latency_claim": "not measured by this recorder",
             "wasapi_device_position_gaps": None,
             "wasapi_discontinuity_flags": None,
-            "host_continuity_source": "PortAudio stream status flags only",
+            "host_continuity_source": "PortAudio blocking-read capture-input status only; WASAPI device positions and native discontinuities unavailable",
             "host_loop_service_us": {
                 "observations": loop_service_observations,
                 "sample_count": len(sorted_loop_service),
@@ -727,7 +1164,25 @@ def record(args: argparse.Namespace) -> int:
                 "meaning": "host signal generation, blocking write/read and bounded evidence-queue handoff; excludes async disk writes and is not USB or roundtrip latency",
             },
         },
-        "devices": {"capture": input_info, "playback": output_info},
+        "devices": {
+            "capture": _safe_audio_device_info(input_info),
+            "playback": _safe_audio_device_info(output_info),
+        },
+        "diagnostic_hid": ({
+            "device": _safe_hid_device_info(diagnostic_info),
+            "reports_received": diagnostic_status["reports_received"] if diagnostic_status else 0,
+            "malformed_reports": diagnostic_status["malformed_reports"] if diagnostic_status else 0,
+            "report_buffer_overflow": diagnostic_status["report_buffer_overflow"] if diagnostic_status else False,
+            "reader_error": (
+                _redact_serial_text(diagnostic_status["reader_error"])
+                if diagnostic_status and diagnostic_status["reader_error"]
+                else _redact_serial_text(diagnostic_open_error) if diagnostic_open_error else None
+            ),
+            "audio_endpoint_serial_binding_verified": bool(
+                playback_callback_receipt and playback_callback_receipt.get("audio_endpoint_binding_verified")
+            ),
+        } if output_info is not None else None),
+        "playback_callback_receipt": playback_callback_receipt,
         "counts": {
             "requested_frames": total_frames,
             "captured_frames": captured_frames,
@@ -738,7 +1193,8 @@ def record(args: argparse.Namespace) -> int:
             "exact_saved_source_frame_count": exact_saved_source if source_path else None,
             "evidence_queue_overflow_blocks": evidence_queue_overflows,
             "input_overflow_blocks": input_overflows,
-            "output_underflow_blocks": output_underflows,
+            "output_underflow_blocks": None,
+            "output_underflow_observability": "blocking PortAudio RawStream.write has no underflow status; write exceptions are listed in stream_errors",
         },
         "capture_sequence_oracle": sample_result,
         "source": {
@@ -790,6 +1246,12 @@ def parser() -> argparse.ArgumentParser:
     devices = commands.add_parser("devices", help="list audio endpoints for explicit selection")
     devices.set_defaults(func=lambda _args: list_devices())
 
+    diagnostics = commands.add_parser(
+        "diagnostics", help="list or read explicitly selected UTL-01 HID status devices"
+    )
+    diagnostics.add_argument("--serial", help="exact UTL01- followed by 12 hexadecimal characters")
+    diagnostics.set_defaults(func=command_diagnostics)
+
     generate = commands.add_parser("generate", help="write a deterministic indexed stereo PCM16 WAV")
     generate.add_argument("--output", required=True)
     generate.add_argument("--frames", required=True, type=int)
@@ -806,6 +1268,7 @@ def parser() -> argparse.ArgumentParser:
     live = commands.add_parser("record", help="run explicitly selected Windows WASAPI capture/duplex trial")
     live.add_argument("--input-device", type=int, required=True, help="exact numeric index from the devices command")
     live.add_argument("--output-device", type=int, help="exact numeric index; omit for capture-only")
+    live.add_argument("--diagnostic-serial", help="exact UTL-01 HID serial for callback-level playback receipt")
     live.add_argument("--output", required=True, help="captured sequence WAV")
     live.add_argument("--receipt", help="JSON receipt path; defaults beside captured WAV")
     live.add_argument("--source-output", help="retain exact generated playback WAV")

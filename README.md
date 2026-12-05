@@ -2,8 +2,10 @@
 
 Research and experimental engineering for ESP32-S3 as a native USB audio device, DSP/effects processor, synthesizer, and bridge to other ESP32 devices.
 
-**Current status (2026-12-04):** [PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
-is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main now contains six
+**Current status (2026-12-05):** main is `c1460f645814a6bdd661bf61ae7bbdcd62abe27a`; [PR #72](https://github.com/techrote/USBaudio-ESP32S3/pull/72) (offline HAC checkpoint) and [PR #76](https://github.com/techrote/USBaudio-ESP32S3/pull/76) (docs refresh) are merged. GitHub reports 26 open issues and 18 open PRs; all open PRs remain Draft, and no implementation PR meets its full promotion gates. [PR #75](https://github.com/techrote/USBaudio-ESP32S3/pull/75) is the closest finite completion target. Its last published head `d7468b1` is synced to main and passed 9/9 hosted checks, while physical UAC qualification remains NOT-RUN. The current candidate adds optional HID playback-callback receipts; its changed target build and physical acceptance are pending. See the [PR completion epic](docs/PR-COMPLETION-MERGEDOWN-002.md) and [execution log](docs/PR-COMPLETION-EXECUTION-LOG.md) for the time-stamped inventory and gates.
+
+[PR #38](https://github.com/techrote/USBaudio-ESP32S3/pull/38)
+is merged at `4a255b390e7eda34517271bbedbd873eb94d2800`. Main contains six
 independent synthesizers and six effects through the cumulative source integration;
 their native and ESP32-S3 build evidence is retained, while physical USB
 qualification remains NOT-RUN. The separate transport candidates [TRN-01 in PR

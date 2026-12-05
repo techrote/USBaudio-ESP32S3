@@ -35,7 +35,8 @@ extern "C" {
 #include "uac_descriptors.h"
 #include "tusb_config_uac.h"
 
-#define CFG_TUD_HID               0
+#define CFG_TUD_HID               1
+#define CFG_TUD_HID_EP_BUFSIZE    64
 
 //--------------------------------------------------------------------+
 // Board Specific Configuration

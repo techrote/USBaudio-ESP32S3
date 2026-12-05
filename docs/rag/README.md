@@ -19,7 +19,7 @@ status: convergence-draft-hold
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
-| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, continuity oracle, PortAudio WASAPI recorder, exact evidence boundaries | Local Python/native/descriptor checks and pinned target build pass; hosted exact-head CI pending; physical UAC qualification NOT-RUN; duplex remains INCONCLUSIVE without firmware receive acknowledgment |
+| [UTL-01 indexed USB audio sequence](UTL-01-SEQUENCE-SIGNAL.md) | 28-bit sample-index signal, bounded startup silence, lease-aware lifecycle, optional HID playback-callback receipt, continuity oracle, PortAudio WASAPI recorder, exact evidence boundaries | Local host/descriptor tests pass for the HID change; its exact-head target build is pending; physical UAC and serial-name association remain NOT-RUN; callback receipt is not on-wire proof |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
 

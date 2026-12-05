@@ -15,6 +15,11 @@ from host.utl01 import (
     encode_frame,
     encode_pcm,
     _open_wasapi_stream,
+    parse_hid_playback_status,
+    qualify_playback_callback_receipt,
+    enumerate_diagnostic_devices,
+    _safe_audio_device_info,
+    _safe_hid_device_info,
     write_sequence_wave,
 )
 
@@ -342,7 +347,267 @@ class SequenceCodecTests(unittest.TestCase):
             self.assertEqual(receipt["verdict"], "INCONCLUSIVE")
             self.assertEqual(sd.last_stream_kwargs["device"], (1, 2))
             self.assertEqual(receipt["counts"]["source_frames_written"], 480)
+            self.assertIsNone(receipt["counts"]["output_underflow_blocks"])
             self.assertTrue((root / "capture.tx.wav").is_file())
+
+
+class HidStatusTests(unittest.TestCase):
+    @staticmethod
+    def wire_report(**overrides):
+        payload = bytearray(63)
+        payload[0] = 1
+        payload[1] = 0x0F
+        struct.pack_into("<H", payload, 2, 101)
+        struct.pack_into("<I", payload, 4, 10)
+        struct.pack_into("<I", payload, 8, 10)
+        struct.pack_into("<I", payload, 12, 1050)
+        struct.pack_into("<I", payload, 16, 1040)
+        struct.pack_into("<I", payload, 20, 480)
+        struct.pack_into("<I", payload, 24, 0)
+        struct.pack_into("<I", payload, 28, 0)
+        struct.pack_into("<I", payload, 32, 479)
+        for offset in (36, 40, 44, 48, 52, 56):
+            struct.pack_into("<I", payload, offset, 0)
+        struct.pack_into("<H", payload, 60, 0)
+        payload[62] = 0
+        for name, value in overrides.items():
+            if name == "report_id":
+                report_id = value
+            elif name == "version":
+                payload[0] = value
+            elif name == "flags":
+                payload[1] = value
+            elif name == "report_sequence":
+                struct.pack_into("<H", payload, 2, value)
+            elif name in ("current_generation", "snapshot_generation", "uptime_ms",
+                          "last_callback_uptime_ms", "indexed_frames", "wraps",
+                          "first_sequence", "last_sequence", "startup_prefill_exceeded_frames",
+                          "invalid_codeword_frames", "sequence_mismatch_frames", "missing_frames",
+                          "duplicated_frames", "reordered_frames"):
+                offset = {
+                    "current_generation": 4, "snapshot_generation": 8, "uptime_ms": 12,
+                    "last_callback_uptime_ms": 16, "indexed_frames": 20, "wraps": 24,
+                    "first_sequence": 28, "last_sequence": 32,
+                    "startup_prefill_exceeded_frames": 36, "invalid_codeword_frames": 40,
+                    "sequence_mismatch_frames": 44, "missing_frames": 48,
+                    "duplicated_frames": 52, "reordered_frames": 56,
+                }[name]
+                struct.pack_into("<I", payload, offset, value)
+            elif name == "callback_budget_overruns":
+                struct.pack_into("<H", payload, 60, value)
+            elif name == "invalid_bytes":
+                payload[62] = value
+            else:
+                raise AssertionError(f"unknown status override {name}")
+        return bytes([overrides.get("report_id", 2)]) + bytes(payload)
+
+    @staticmethod
+    def status(**overrides):
+        defaults = {
+            "version": 1, "flags": 0x0F, "report_sequence": 101,
+            "current_generation": 10, "snapshot_generation": 10,
+            "uptime_ms": 1050, "last_callback_uptime_ms": 1040,
+            "indexed_frames": 480, "wraps": 0, "first_sequence": 0,
+            "last_sequence": 479, "startup_prefill_exceeded_frames": 0,
+            "invalid_codeword_frames": 0, "sequence_mismatch_frames": 0,
+            "missing_frames": 0, "duplicated_frames": 0, "reordered_frames": 0,
+            "callback_budget_overruns": 0, "invalid_bytes": 0,
+            "playback_active": True, "tracker_synchronized": True,
+            "snapshot_matches_current_generation": True, "callback_seen": True,
+            "counter_saturated": False, "host_received_monotonic_ns": 2500,
+        }
+        defaults.update(overrides)
+        if "flags" not in overrides:
+            defaults["flags"] = (
+                (1 if defaults["playback_active"] else 0)
+                | (2 if defaults["tracker_synchronized"] else 0)
+                | (4 if defaults["snapshot_matches_current_generation"] else 0)
+                | (8 if defaults["callback_seen"] else 0)
+                | (16 if defaults["counter_saturated"] else 0)
+            )
+        else:
+            flags = int(defaults["flags"])
+            defaults["playback_active"] = bool(flags & 1)
+            defaults["tracker_synchronized"] = bool(flags & 2)
+            defaults["snapshot_matches_current_generation"] = bool(flags & 4)
+            defaults["callback_seen"] = bool(flags & 8)
+            defaults["counter_saturated"] = bool(flags & 16)
+        return defaults
+
+    @staticmethod
+    def baseline(**overrides):
+        value = HidStatusTests.status(
+            flags=0, report_sequence=100, current_generation=9,
+            snapshot_generation=8, uptime_ms=1000, last_callback_uptime_ms=900,
+            indexed_frames=0, wraps=0, first_sequence=0, last_sequence=0,
+            playback_active=False, tracker_synchronized=False,
+            snapshot_matches_current_generation=False, callback_seen=False,
+            host_received_monotonic_ns=1500,
+        )
+        value.update(overrides)
+        return value
+
+    @staticmethod
+    def final(**overrides):
+        values = {
+            "report_sequence": 102, "current_generation": 11,
+            "snapshot_generation": 10, "uptime_ms": 1100,
+            "last_callback_uptime_ms": 1090, "playback_active": False,
+            "snapshot_matches_current_generation": False,
+            "tracker_synchronized": True, "callback_seen": True,
+            "counter_saturated": False,
+            "host_received_monotonic_ns": 3500,
+        }
+        values.update(overrides)
+        return HidStatusTests.status(**values)
+
+    def qualify(self, baseline=None, reports=None, **overrides):
+        args = {
+            "source_start_sequence": 0,
+            "source_frames": 480,
+            "minimum_frames": 480,
+            "stream_start_ns": 2000,
+            "stream_end_ns": 3000,
+            "device_serial": "UTL01-0123456789AB",
+            "audio_serial_binding_verified": True,
+        }
+        args.update(overrides)
+        if baseline is None:
+            baseline = self.baseline()
+        if reports is None:
+            reports = [self.status(), self.final()]
+        return qualify_playback_callback_receipt(baseline, reports, **args)
+
+    def test_hid_status_parser_checks_report_identity_and_little_endian_fields(self):
+        status = parse_hid_playback_status(self.wire_report())
+        self.assertEqual(status["report_sequence"], 101)
+        self.assertEqual(status["current_generation"], 10)
+        self.assertEqual(status["indexed_frames"], 480)
+        self.assertEqual(status["first_sequence"], 0)
+        self.assertEqual(status["last_sequence"], 479)
+        self.assertTrue(status["snapshot_matches_current_generation"])
+
+    def test_hid_status_parser_rejects_wrong_id_version_length_and_reserved_flags(self):
+        bad_reports = (
+            self.wire_report(report_id=1),
+            self.wire_report(version=2),
+            self.wire_report(flags=0x80),
+            self.wire_report()[:-1],
+        )
+        for report in bad_reports:
+            with self.subTest(length=len(report), report_id=report[0]):
+                with self.assertRaises(ValueError):
+                    parse_hid_playback_status(report)
+
+    def test_hid_enumeration_requires_matching_serial_product_and_vendor_usage(self):
+        serial = "UTL01-0123456789AB"
+        class FakeHid:
+            @staticmethod
+            def enumerate(_vid, _pid):
+                return [
+                    {"serial_number": serial, "product_string": "UTL-01 Indexed Sequence " + serial,
+                     "usage_page": 0xFF00, "usage": 1, "path": b"good"},
+                    {"serial_number": serial, "product_string": "Other device",
+                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-product"},
+                    {"serial_number": "OTHER", "product_string": "UTL-01 Indexed Sequence OTHER",
+                     "usage_page": 0xFF00, "usage": 1, "path": b"wrong-serial"},
+                    {"serial_number": serial, "product_string": "UTL-01 Indexed Sequence " + serial,
+                     "usage_page": 1, "usage": 1, "path": b"wrong-page"},
+                ]
+
+        devices = enumerate_diagnostic_devices(FakeHid)
+        self.assertEqual(len(devices), 1)
+        self.assertEqual(devices[0]["serial"], serial)
+        self.assertEqual(devices[0]["path"], b"good")
+
+    def test_receipt_metadata_redacts_mac_derived_usb_serial(self):
+        serial = "UTL01-0123456789AB"
+        hid = _safe_hid_device_info({
+            "serial": serial, "product": "UTL-01 Indexed Sequence " + serial,
+            "usage_page": 0xFF00, "usage": 1, "path": "private-path",
+        })
+        audio = _safe_audio_device_info({"name": "Speakers (UTL-01 Indexed Sequence " + serial})
+        self.assertNotIn(serial, str(hid))
+        self.assertNotIn(serial, str(audio))
+        self.assertTrue(hid["device_selected"])
+        self.assertEqual(hid["device_identity"], "redacted")
+
+    def test_fresh_matching_generation_and_exact_source_range_pass(self):
+        result = self.qualify()
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertEqual(result["indexed_frames"], 480)
+        self.assertTrue(result["device_selected"])
+        self.assertEqual(result["device_identity"], "redacted")
+        self.assertNotIn("0123456789AB", str(result))
+
+    def test_parsed_wire_reports_drive_callback_receipt_verdict(self):
+        baseline = parse_hid_playback_status(self.wire_report(
+            flags=0, report_sequence=100, current_generation=9, snapshot_generation=8,
+            uptime_ms=1000, last_callback_uptime_ms=900, indexed_frames=0,
+            first_sequence=0, last_sequence=0,
+        ))
+        baseline["host_received_monotonic_ns"] = 1500
+        active = parse_hid_playback_status(self.wire_report())
+        active["host_received_monotonic_ns"] = 2500
+        final = parse_hid_playback_status(self.wire_report(
+            flags=0x0A, report_sequence=102, current_generation=11,
+            snapshot_generation=10, uptime_ms=1100, last_callback_uptime_ms=1090,
+        ))
+        final["host_received_monotonic_ns"] = 3500
+        result = self.qualify(baseline=baseline, reports=[active, final])
+        self.assertEqual(result["verdict"], "PASS", result)
+        self.assertEqual(result["indexed_frames"], 480)
+
+    def test_stale_report_sequence_is_inconclusive(self):
+        final = self.final(report_sequence=100)
+        result = self.qualify(reports=[self.status(), final])
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+
+    def test_generation_change_during_active_window_fails(self):
+        second = self.status(current_generation=12, snapshot_generation=12)
+        result = self.qualify(reports=[self.status(), second, self.final()])
+        self.assertEqual(result["verdict"], "FAIL")
+
+    def test_stale_callback_during_active_stream_fails(self):
+        stale = self.status(uptime_ms=1500, last_callback_uptime_ms=1000)
+        result = self.qualify(reports=[stale, self.final()])
+        self.assertEqual(result["verdict"], "FAIL")
+
+    def test_malformed_hid_reports_cannot_qualify_a_callback_receipt(self):
+        result = self.qualify(malformed_reports=1)
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+
+    def test_unavailable_hid_control_cannot_qualify_duplex(self):
+        result = self.qualify(reader_error="PermissionError: HID access denied")
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+
+    def test_firmware_sequence_errors_and_source_mismatch_fail(self):
+        with_error = self.final(sequence_mismatch_frames=1)
+        result = self.qualify(reports=[self.status(), with_error])
+        self.assertEqual(result["verdict"], "FAIL")
+        wrong_end = self.final(last_sequence=478, indexed_frames=479)
+        result = self.qualify(reports=[self.status(), wrong_end])
+        self.assertEqual(result["verdict"], "FAIL")
+
+    def test_ambiguous_endpoint_binding_or_missing_boundary_is_inconclusive(self):
+        result = self.qualify(audio_serial_binding_verified=False)
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+        result = self.qualify(reports=[self.status()])
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+
+    def test_saturated_status_is_inconclusive_and_insufficient_frames_fail(self):
+        saturated = self.final(counter_saturated=True)
+        result = self.qualify(reports=[self.status(), saturated])
+        self.assertEqual(result["verdict"], "INCONCLUSIVE")
+        short = self.final(indexed_frames=100, last_sequence=99)
+        result = self.qualify(reports=[self.status(), short])
+        self.assertEqual(result["verdict"], "FAIL")
+
+    def test_baseline_must_precede_stream_and_be_inactive(self):
+        late = self.baseline(host_received_monotonic_ns=2500)
+        self.assertEqual(self.qualify(baseline=late)["verdict"], "INCONCLUSIVE")
+        active = self.baseline(playback_active=True)
+        self.assertEqual(self.qualify(baseline=active)["verdict"], "INCONCLUSIVE")
 
 
 def record_args(output: Path):
@@ -360,6 +625,7 @@ def record_args(output: Path):
         start_sequence=0,
         latency="low",
         progress=False,
+        diagnostic_serial=None,
     )
 
 

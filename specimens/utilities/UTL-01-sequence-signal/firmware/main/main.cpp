@@ -10,14 +10,16 @@
 #include "tusb.h"
 #include "usb_device_uac.h"
 #include "sequence.hpp"
+#include "hid_status.hpp"
 
 static_assert(CONFIG_UAC_SAMPLE_RATE == utl01::kSampleRate, "UTL-01 is fixed at 48 kHz");
 static_assert(CONFIG_UAC_BIT_RESOLUTION == 16, "UTL-01 is fixed at PCM16");
 static_assert(CONFIG_UAC_SPEAKER_CHANNEL_NUM == 2 && CONFIG_UAC_MIC_CHANNEL_NUM == 2,
               "UTL-01 is fixed at stereo duplex");
+static_assert(utl01::kHidStatusPayloadBytes == 63, "UTL-01 HID status descriptor size must match");
 
 extern "C" esp_err_t utl01_identity_init(void);
-extern "C" const uint32_t utl01_usb_budget[7];
+extern "C" const uint32_t utl01_usb_budget[8];
 
 static constexpr const char *TAG = "utl01";
 static portMUX_TYPE capture_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -25,7 +27,8 @@ static portMUX_TYPE playback_lock = portMUX_INITIALIZER_UNLOCKED;
 static utl01::Tracker playback_tracker;
 struct TrackerSnapshot {
     uint32_t generation;
-    bool active;
+    bool valid;
+    uint32_t last_callback_uptime_ms;
     uint64_t frames;
     uint64_t indexed_frames;
     uint64_t startup_silence_frames;
@@ -38,8 +41,14 @@ struct TrackerSnapshot {
     uint64_t wraps;
     uint64_t forward_gap_frames;
     uint64_t late_arrival_frames;
+    uint64_t invalid_bytes;
+    uint64_t callback_budget_overruns;
+    uint32_t max_callback_us;
+    uint32_t first_sequence;
+    uint32_t last_sequence;
 };
 static TrackerSnapshot playback_snapshot{};
+static uint16_t hid_report_sequence = 0;
 static bool playback_reset_pending = false;
 static bool playback_active = false;
 static uint32_t playback_stream_generation = 0;
@@ -98,7 +107,9 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
     portENTER_CRITICAL(&playback_lock);
     if (playback_stream_generation == generation && playback_active) {
         playback_snapshot.generation = generation;
-        playback_snapshot.active = true;
+        playback_snapshot.valid = true;
+        playback_snapshot.last_callback_uptime_ms =
+            static_cast<uint32_t>(esp_timer_get_time() / 1000);
         playback_snapshot.frames = playback_tracker.frames;
         playback_snapshot.indexed_frames = playback_tracker.indexed_frames;
         playback_snapshot.startup_silence_frames = playback_tracker.startup_silence_frames;
@@ -115,9 +126,76 @@ static esp_err_t playback_cb(uint8_t *buffer, size_t length, void *) {
         playback_max_callback_us = std::max(playback_max_callback_us, elapsed);
         if (frames && elapsed > (frames * 1000000u) / utl01::kSampleRate)
             ++playback_callback_budget_overruns;
+        playback_snapshot.invalid_bytes = playback_invalid_bytes;
+        playback_snapshot.callback_budget_overruns = playback_callback_budget_overruns;
+        playback_snapshot.max_callback_us = playback_max_callback_us;
+        playback_snapshot.first_sequence = playback_tracker.first_sequence;
+        playback_snapshot.last_sequence = playback_tracker.last_sequence;
     }
     portEXIT_CRITICAL(&playback_lock);
     return ESP_OK;
+}
+
+static void make_hid_status(uint8_t *buffer) {
+    TrackerSnapshot snapshot{};
+    bool active;
+    uint32_t current_generation;
+    uint16_t report_sequence;
+    portENTER_CRITICAL(&playback_lock);
+    snapshot = playback_snapshot;
+    active = playback_active;
+    current_generation = playback_stream_generation;
+    report_sequence = hid_report_sequence++;
+    portEXIT_CRITICAL(&playback_lock);
+
+    utl01::HidPlaybackStatus status{};
+    status.active = active;
+    status.tracker_synchronized = snapshot.indexed_frames != 0;
+    status.snapshot_matches_current_generation = snapshot.valid &&
+                                                  snapshot.generation == current_generation;
+    status.callback_seen = snapshot.valid;
+    status.report_sequence = report_sequence;
+    status.current_generation = current_generation;
+    status.snapshot_generation = snapshot.generation;
+    status.uptime_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000);
+    status.last_callback_uptime_ms = snapshot.last_callback_uptime_ms;
+    status.indexed_frames = snapshot.indexed_frames;
+    status.wraps = snapshot.wraps;
+    status.first_sequence = snapshot.first_sequence;
+    status.last_sequence = snapshot.last_sequence;
+    status.startup_prefill_exceeded_frames = snapshot.startup_prefill_exceeded_frames;
+    status.invalid_codeword_frames = snapshot.invalid_codeword_frames;
+    status.sequence_mismatch_frames = snapshot.sequence_mismatch_frames;
+    status.missing_frames = snapshot.missing_frames;
+    status.duplicated_frames = snapshot.duplicated_frames;
+    status.reordered_frames = snapshot.reordered_frames;
+    status.callback_budget_overruns = snapshot.callback_budget_overruns;
+    status.invalid_bytes = snapshot.invalid_bytes;
+    utl01::encode_hid_playback_status(status, buffer);
+}
+
+extern "C" uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id,
+                                            hid_report_type_t report_type,
+                                            uint8_t *buffer, uint16_t requested_length) {
+    if (instance != 0 || report_id != utl01::kHidStatusReportId ||
+        report_type != HID_REPORT_TYPE_INPUT || !buffer) return 0;
+    uint8_t report[utl01::kHidStatusPayloadBytes];
+    make_hid_status(report);
+    const uint16_t count = static_cast<uint16_t>(
+        std::min<size_t>(requested_length, sizeof(report)));
+    std::memcpy(buffer, report, count);
+    return count;
+}
+
+static void hid_status_task(void *) {
+    uint8_t report[utl01::kHidStatusPayloadBytes];
+    while (true) {
+        if (tud_hid_ready()) {
+            make_hid_status(report);
+            (void)tud_hid_report(utl01::kHidStatusReportId, report, sizeof(report));
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
 }
 
 static esp_err_t capture_cb(uint8_t *buffer, size_t length, size_t *read,
@@ -256,6 +334,7 @@ static void report_task(void *) {
 extern "C" void app_main(void) {
     ESP_ERROR_CHECK(utl01_identity_init());
     ESP_ERROR_CHECK(utl01_usb_budget[0] == 2 ? ESP_OK : ESP_FAIL);
+    ESP_ERROR_CHECK(utl01_usb_budget[5] == utl01::kHidStatusWireBytes ? ESP_OK : ESP_FAIL);
 
     uac_device_config_t config{};
     config.output_cb = playback_cb;
@@ -267,6 +346,10 @@ extern "C" void app_main(void) {
     ESP_ERROR_CHECK(xTaskCreate(report_task, "utl01_report", 3072, nullptr, 3, nullptr) == pdPASS
                         ? ESP_OK
                         : ESP_FAIL);
+    ESP_ERROR_CHECK(xTaskCreate(hid_status_task, "utl01_hid_status", 3072, nullptr, 3, nullptr) == pdPASS
+                        ? ESP_OK
+                        : ESP_FAIL);
     ESP_LOGI(TAG, "UTL-01 UAC2 48 kHz stereo PCM16 sequence generator/sink; "
+                  "playback callback status is available over optional read-only HID report 2; "
                   "stream counters are reset on AS alternate-setting generations");
 }

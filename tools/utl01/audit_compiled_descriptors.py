@@ -8,6 +8,15 @@ import json
 import struct
 from pathlib import Path
 
+HID_REPORT_DESCRIPTOR = bytes.fromhex(
+    "0600ff0901a10185020911150026ff007508953f8102c0"
+)
+
+
+def validate_hid_report(raw: bytes) -> None:
+    if raw != HID_REPORT_DESCRIPTOR:
+        raise ValueError("compiled HID report must be vendor input report ID 2 with 63 payload bytes")
+
 
 def elf32_symbols(path: Path) -> dict[str, tuple[int, int, int]]:
     data = path.read_bytes()
@@ -77,8 +86,8 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
     total_length = struct.unpack_from("<H", raw, 2)[0]
     if total_length != len(raw):
         raise ValueError(f"configuration wTotalLength={total_length}, symbol size={len(raw)}")
-    if raw[4] != 3:
-        raise ValueError(f"expected 3 UAC interfaces; compiled descriptor advertises {raw[4]}")
+    if raw[4] not in (3, 4):
+        raise ValueError(f"expected 3 audio interfaces with optional HID; compiled descriptor advertises {raw[4]}")
 
     interfaces = []
     endpoints = []
@@ -86,6 +95,7 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
     audio_control_entities = {}
     as_general = {}
     format_type_i = {}
+    hid_descriptors = []
     iad_count = 0
     current_interface = None
     offset = 0
@@ -197,21 +207,44 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
                 "interval": descriptor[6],
             }
             endpoints.append(endpoint)
+        elif descriptor_type == 0x21:
+            if current_interface is None or current_interface["class"] != 3 or length != 9:
+                raise ValueError("HID descriptor must be a 9-byte child of a HID interface")
+            hid_descriptors.append({
+                "interface": current_interface["number"],
+                "hid_version": struct.unpack_from("<H", descriptor, 2)[0],
+                "country_code": descriptor[4],
+                "report_descriptor_type": descriptor[6],
+                "report_descriptor_length": struct.unpack_from("<H", descriptor, 7)[0],
+            })
         offset += length
 
     expected_settings = {(0, 0), (1, 0), (1, 1), (2, 0), (2, 1)}
+    if raw[4] == 4:
+        expected_settings.add((3, 0))
     interface_settings = [item["key"] for item in interfaces]
     if iad_count != 1 or len(interface_settings) != len(set(interface_settings)):
         raise ValueError("compiled descriptor has a duplicate/missing IAD or interface alternate setting")
     if set(interface_settings) != expected_settings:
         raise ValueError(f"unexpected alternate interface settings: {sorted(interface_settings)}")
-    if any(
-        item["class"] != 1
-        or item["subclass"] != (1 if item["number"] == 0 else 2)
-        or item["protocol"] != 0x20
-        for item in interfaces
-    ):
+    audio_interfaces = [item for item in interfaces if item["number"] < 3]
+    if any(item["class"] != 1
+           or item["subclass"] != (1 if item["number"] == 0 else 2)
+           or item["protocol"] != 0x20 for item in audio_interfaces):
         raise ValueError("every interface must use AudioControl/AudioStreaming class and UAC2 protocol 0x20")
+    hid_interface = next((item for item in interfaces if item["number"] == 3), None)
+    if raw[4] == 4:
+        if (hid_interface is None or hid_interface["alternate_setting"] != 0
+                or hid_interface["class"] != 3 or hid_interface["subclass"] != 0
+                or hid_interface["protocol"] != 0 or hid_interface["declared_endpoints"] != 1):
+            raise ValueError("interface 3 must be a one-endpoint HID interface with no subclass/protocol")
+        if len(hid_descriptors) != 1 or hid_descriptors[0]["interface"] != 3:
+            raise ValueError("HID interface must have exactly one HID descriptor")
+        if (hid_descriptors[0]["hid_version"], hid_descriptors[0]["country_code"],
+                hid_descriptors[0]["report_descriptor_type"]) != (0x0111, 0, 0x22):
+            raise ValueError("HID interface must advertise HID 1.11 and one report descriptor")
+    elif hid_descriptors or hid_interface is not None:
+        raise ValueError("HID descriptors/interfaces are present but configuration interface count is 3")
 
     by_key = {item["key"]: item for item in interfaces}
     endpoint_counts = {}
@@ -225,6 +258,8 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
         raise ValueError("AudioControl and alternate setting zero must reserve no streaming endpoint")
     if by_key[(1, 1)]["declared_endpoints"] != 2 or by_key[(2, 1)]["declared_endpoints"] != 1:
         raise ValueError("playback active alt must declare data+feedback endpoints; capture active alt one endpoint")
+    if raw[4] == 4 and by_key[(3, 0)]["declared_endpoints"] != 1:
+        raise ValueError("UTL-01 HID interface must declare one interrupt IN endpoint")
 
     expected_streams = {
         (1, 1): {"terminal_link": 1, "formats": 1},
@@ -249,6 +284,10 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
         (1, 1, 0x81): {"attributes": 0x11, "max_packet_bytes": 4, "interval": 1},
         (2, 1, 0x82): {"attributes": 0x05, "max_packet_bytes": 196, "interval": 1},
     }
+    if raw[4] == 4:
+        expected_endpoints[(3, 0, 0x83)] = {
+            "attributes": 0x03, "max_packet_bytes": 64, "interval": 10,
+        }
     endpoint_keys = [(e["interface"], e["alternate_setting"], e["address"]) for e in endpoints]
     if len(endpoint_keys) != len(set(endpoint_keys)) or set(endpoint_keys) != set(expected_endpoints):
         raise ValueError("endpoint addresses are duplicated or linked to the wrong active interface")
@@ -257,8 +296,11 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
         key = (endpoint["interface"], endpoint["alternate_setting"], endpoint["address"])
         expected = expected_endpoints[key]
         if any(endpoint[field] != expected[field] for field in expected):
-            raise ValueError(f"endpoint {key} has wrong isochronous role, packet size, or interval")
+            raise ValueError(f"endpoint {key} has wrong role, packet size, or interval")
         endpoint_summary.append(endpoint)
+
+    if raw[4] == 4 and hid_descriptors[0]["report_descriptor_length"] != len(HID_REPORT_DESCRIPTOR):
+        raise ValueError("HID descriptor report length does not match the UTL-01 report descriptor")
 
     if len(clock_sources) != 1:
         raise ValueError("expected exactly one UAC2 clock source")
@@ -286,6 +328,9 @@ def inspect_configuration(raw: bytes) -> dict[str, object]:
             for key in expected_streams
         },
         "clock_sources": clock_sources,
+        "hid": ({"interface": 3, "report_id": 2, "payload_bytes": 63,
+                 "wire_bytes_with_report_id": 64, "descriptor": hid_descriptors[0]}
+                if raw[4] == 4 else None),
         "configuration_hex": raw.hex(),
     }
 
@@ -303,6 +348,12 @@ def main() -> int:
     if (vid, pid) != (0x303A, 0x80FD):
         raise ValueError(f"unexpected compiled VID/PID {vid:04X}:{pid:04X}")
     configuration = inspect_configuration(extract_symbol(args.elf, "desc_configuration", symbols))
+    hid_report = None
+    if configuration["hid"] is not None:
+        hid_report = extract_symbol(args.elf, "hid_report_desc", symbols)
+        validate_hid_report(hid_report)
+        if configuration["hid"]["descriptor"]["report_descriptor_length"] != len(hid_report):
+            raise ValueError("compiled HID descriptor length differs from report descriptor symbol")
     receipt = {
         "schema": "utl01-compiled-descriptor-audit-1",
         "verdict": "PASS",
@@ -311,6 +362,7 @@ def main() -> int:
         "pid": f"{pid:04X}",
         "device_descriptor_hex": device.hex(),
         "configuration": configuration,
+        "hid_report_descriptor_hex": hid_report.hex() if hid_report is not None else None,
         "usb_wire_descriptor_capture": "NOT-RUN",
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

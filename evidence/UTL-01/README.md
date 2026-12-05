@@ -11,8 +11,15 @@
 - Compiled ELF descriptor audit: PASS; configuration length 236 bytes, playback/capture interfaces and endpoints parsed, AudioControl entity graph validated. USB-wire descriptor capture: NOT-RUN.
 - Size report: DIRAM 62,995 / 341,760 bytes (18.43%); IRAM 16,384 / 16,384 bytes allocated in this configuration; final `.bin` is 207,264 bytes. This is build-time accounting, not runtime headroom.
 
+## Current synced hosted build
+
+- The firmware-source tree at candidate revision `d7468b14bef42b401828bbef0fcb0daf1551f22d` built in [exact-head target run 47458848142](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47458848142). The build, descriptor audit, and all other exact-head hosted checks passed **9/9** across the target, offline/computational, and host-qualification runs.
+- The downloaded [hosted target artifact 15905582517](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47458848142/artifacts/15905582517) passed all `SHA256SUMS` checks. Its application is 207,264 bytes, SHA-256 `66b7e298553c3b158054d3e42b9a945fccc237fff3957d35da4c72395fa7f87e`.
+- This hosted image is distinct from the earlier local image retained in `target/` above. It predates the optional HID callback-report change now being developed on the PR branch and is **not** the HID candidate image. Its build receipt states physical qualification **NOT-RUN**. The HID firmware requires a new exact-head target build before installation.
+
 ## Host and regression checks
 
+- The checked-in host/native receipts below describe the pre-HID candidate. The current PR working tree adds optional HID parsing/receipt qualification, privacy-redacted receipt metadata, and stricter output-underflow semantics; its 54-test local suite is being recorded against an exact committed source revision before publication. These local software tests are not a Windows endpoint run.
 - `host/python-tests.json`: 33 offline Python tests PASS on Windows 11 / Python 3.13.16.
 - `host/descriptor-tests.json`: 8 descriptor-parser mutation tests PASS.
 - `target/lifecycle-overlay-check.json`: PASS; exact postimage hashes, one generation increment per component/app stream change, lease forwarding and ordering, idempotence, and tamper rejection.
@@ -21,4 +28,4 @@
 
 ## Physical evidence boundary
 
-No board was identified, flashed, streamed, or measured for this UTL-01 candidate during this run. No physical WAV or USB trace exists. Windows endpoint enumeration, format admission, playback, capture, duplex identity, lifecycle/reconnect, suspend/resume, latency, clock drift and sustained transport are all **NOT-RUN**. The host tool does not expose WASAPI device-position gaps or native discontinuity flags. Keep the specimen Draft/HOLD; a target build is not physical qualification. Hosted exact-head CI remains pending until the PR is published.
+No board was identified, flashed, streamed, or measured for this UTL-01 candidate during this run. No physical WAV or USB trace exists. Windows endpoint enumeration, format admission, playback, capture, duplex identity, lifecycle/reconnect, suspend/resume, latency, clock drift and sustained transport are all **NOT-RUN**. The host tool does not expose WASAPI device-position gaps or native discontinuity flags. Keep the specimen Draft/HOLD; a target build is not physical qualification.

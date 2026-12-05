@@ -1,4 +1,5 @@
 #include "sequence.hpp"
+#include "hid_status.hpp"
 
 #include <array>
 #include <cstdint>
@@ -18,6 +19,46 @@ static utl01::Frame swap_channels(utl01::Frame f) {
 }
 
 int main() {
+    utl01::HidPlaybackStatus hid_status{};
+    hid_status.active = true;
+    hid_status.tracker_synchronized = true;
+    hid_status.snapshot_matches_current_generation = true;
+    hid_status.callback_seen = true;
+    hid_status.report_sequence = 0x1234u;
+    hid_status.current_generation = 0x01020304u;
+    hid_status.snapshot_generation = 0x11121314u;
+    hid_status.uptime_ms = 0x21222324u;
+    hid_status.last_callback_uptime_ms = 0x31323334u;
+    hid_status.indexed_frames = 0x41424344u;
+    hid_status.wraps = 0x51525354u;
+    hid_status.first_sequence = 0x61626364u;
+    hid_status.last_sequence = 0x71727374u;
+    hid_status.startup_prefill_exceeded_frames = UINT64_MAX;
+    hid_status.invalid_codeword_frames = 0x81828384u;
+    hid_status.sequence_mismatch_frames = 0x91929394u;
+    hid_status.missing_frames = 0xA1A2A3A4u;
+    hid_status.duplicated_frames = 0xB1B2B3B4u;
+    hid_status.reordered_frames = 0xC1C2C3C4u;
+    hid_status.callback_budget_overruns = 0xD1D2u;
+    hid_status.invalid_bytes = UINT64_MAX;
+    std::array<uint8_t, utl01::kHidStatusPayloadBytes> hid_bytes{};
+    utl01::encode_hid_playback_status(hid_status, hid_bytes.data());
+    CHECK(hid_bytes[0] == utl01::kHidStatusVersion);
+    CHECK(hid_bytes[1] == 0x1Fu); // active, synchronized, current, callback seen, saturated
+    CHECK(hid_bytes[2] == 0x34u && hid_bytes[3] == 0x12u);
+    CHECK(hid_bytes[4] == 0x04u && hid_bytes[7] == 0x01u);
+    CHECK(hid_bytes[8] == 0x14u && hid_bytes[11] == 0x11u);
+    CHECK(hid_bytes[12] == 0x24u && hid_bytes[15] == 0x21u);
+    CHECK(hid_bytes[16] == 0x34u && hid_bytes[19] == 0x31u);
+    CHECK(hid_bytes[20] == 0x44u && hid_bytes[23] == 0x41u);
+    CHECK(hid_bytes[24] == 0x54u && hid_bytes[27] == 0x51u);
+    CHECK(hid_bytes[28] == 0x64u && hid_bytes[31] == 0x61u);
+    CHECK(hid_bytes[32] == 0x74u && hid_bytes[35] == 0x71u);
+    CHECK(hid_bytes[36] == 0xFFu && hid_bytes[39] == 0xFFu);
+    CHECK(hid_bytes[40] == 0x84u && hid_bytes[43] == 0x81u);
+    CHECK(hid_bytes[60] == 0xD2u && hid_bytes[61] == 0xD1u);
+    CHECK(hid_bytes[62] == 0xFFu);
+
     // Model alt 1 -> alt 0 -> alt 1: the app and component each advance once
     // per SET_INTERFACE event, from generation 1 to generation 3. Force an old
     // generation-1 callback lease to arrive after restart. It must leave the

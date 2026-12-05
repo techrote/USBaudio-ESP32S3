@@ -1,6 +1,6 @@
 {
   "schema": "utl01-offline-test-receipt-1",
-  "source_revision": "fc4b39439a6a5413d11671a8521dcc16ab0a1d31",
+  "source_revision": "d7468b1",
   "verdict": "PASS",
   "validation_scope": "python-and-native",
   "python": {
