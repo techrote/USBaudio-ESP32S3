@@ -71,7 +71,7 @@ def qualify(a, out):
     receipt['transport']=json.loads(execute([out/'test_transport'],out/'transport-tests.json'))
     execute(flags+[ROOT/'support/synth-uac2/tests/test_transition.c','-lm','-o',out/'test_transition'],out/'transition-compile.txt')
     receipt['pcm_transition']=json.loads(execute([out/'test_transition'],out/'transition-tests.json'))
-    execute(flags+['-I'+str(ROOT/'tests/synth/adapter-stubs'),ROOT/'support/synth-uac2/tests/test_main.c',
+    execute(flags+['-pthread','-I'+str(ROOT/'tests/synth/adapter-stubs'),ROOT/'support/synth-uac2/tests/test_main.c',
         ROOT/'support/synth-uac2/audio_queue.c',ROOT/'support/synth-uac2/control.c','-lm','-o',out/'test_main'],out/'adapter-compile.txt')
     receipt['production_adapter_fixture']=json.loads(execute([out/'test_main'],out/'adapter-tests.json'))
     receipt['shared_source_files']=[{'path':str(path.relative_to(ROOT)),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
