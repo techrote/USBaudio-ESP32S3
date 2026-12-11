@@ -130,12 +130,10 @@ def main():
 
     flash = []
     flash_out = out / "flash"
-    flash_out.mkdir(parents=True, exist_ok=True)
     app_identity = None
     for offset, path, data in plan:
         clean_offset = f"{int(offset, 0):08x}"
         destination = flash_out / f"{clean_offset}-{path.name}"
-        destination.write_bytes(data)
         flash.append({
             "offset": offset,
             "path": str(path.relative_to(fw)),
@@ -166,7 +164,16 @@ def main():
         receipt["project_name"] = description.get("project_name")
         receipt["idf_ver"] = description.get("idf_ver")
         receipt["target"] = description.get("target")
-    (out / f"{a.specimen}-target-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    # A successful preflight must precede any published firmware or receipt bytes.
+    # CI places build logs in out before this helper runs; retain those files.
+    receipt_path = out / f"{a.specimen}-target-receipt.json"
+    if flash_out.exists() or flash_out.is_symlink() or any(out.glob("*-target-receipt.json")):
+        raise SystemExit("existing target output: use a fresh receipt directory")
+    receipt_text = json.dumps(receipt, indent=2) + "\n"
+    flash_out.mkdir(parents=True, exist_ok=False)
+    for row, (_, _, data) in zip(flash, plan):
+        (out / row["artifact_path"]).write_bytes(data)
+    receipt_path.write_text(receipt_text)
 
 
 if __name__ == "__main__":
