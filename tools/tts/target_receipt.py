@@ -4,7 +4,6 @@ import hashlib
 import json
 import pathlib
 import re
-import shutil
 
 EXPECTED_PIDS = {
     "TTS-01-microvox": 0x80C1,
@@ -103,8 +102,6 @@ def main():
         raise SystemExit("PSRAM enabled: no-PSRAM target qualification required")
 
     out = pathlib.Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-
     flasher = build / "flasher_args.json"
     if not flasher.exists():
         raise SystemExit("missing ESP-IDF build/flasher_args.json")
@@ -113,18 +110,32 @@ def main():
     if not isinstance(flash_files, dict) or not flash_files:
         raise SystemExit("flasher_args.json has no flash_files mapping")
 
-    flash = []
-    flash_out = out / "flash"
-    flash_out.mkdir(parents=True, exist_ok=True)
-    app_identity = None
+    # Validate the complete numeric flash map before publishing any files.
+    plan = []
+    previous_start = previous_end = None
     for offset, relative in sorted(flash_files.items(), key=lambda kv: int(kv[0], 0)):
+        start = int(offset, 0)
+        if start < 0:
+            raise SystemExit(f"negative flash offset {offset}")
+        if start == previous_start:
+            raise SystemExit(f"duplicate flash offset {offset}")
         path = build / pathlib.PurePosixPath(relative)
         if not path.is_file():
             raise SystemExit(f"missing flash file {relative!r} at offset {offset}")
         data = path.read_bytes()
+        if previous_end is not None and start < previous_end:
+            raise SystemExit(f"overlapping flash ranges at offset {offset}")
+        previous_start, previous_end = start, start + len(data)
+        plan.append((offset, path, data))
+
+    flash = []
+    flash_out = out / "flash"
+    flash_out.mkdir(parents=True, exist_ok=True)
+    app_identity = None
+    for offset, path, data in plan:
         clean_offset = f"{int(offset, 0):08x}"
         destination = flash_out / f"{clean_offset}-{path.name}"
-        shutil.copy2(path, destination)
+        destination.write_bytes(data)
         flash.append({
             "offset": offset,
             "path": str(path.relative_to(fw)),

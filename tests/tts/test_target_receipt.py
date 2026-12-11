@@ -138,6 +138,44 @@ class TargetReceiptTests(unittest.TestCase):
                 self.run_receipt_fixture(root, flash_files, sdkconfig="CONFIG_SPIRAM=y\n")
             self.assertFalse((root / "receipt-output").exists())
 
+    def test_duplicate_numeric_flash_offset_fails_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin", "65536": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "duplicate flash offset"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_overlapping_flash_ranges_fail_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x8001": "partition_table/partition-table.bin", "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "overlapping flash ranges"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_negative_flash_offset_fails_before_publication(self):
+        flash_files = {"-1": "bootloader/bootloader.bin", "0x0": "bootloader/bootloader.bin",
+                       "0x8000": "partition_table/partition-table.bin", "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "negative flash offset"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_adjacent_flash_ranges_are_accepted(self):
+        boundary = hex(len(b"fixture bootloader image\n"))
+        flash_files = {"0x0": "bootloader/bootloader.bin", boundary: "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            receipt, out, contents = self.run_receipt_fixture(pathlib.Path(temp), flash_files)
+            self.assertEqual([item["offset"] for item in receipt["flash_tuple"]], ["0x0", boundary, "0x10000"])
+            for item in receipt["flash_tuple"]:
+                self.assertEqual((out / item["artifact_path"]).read_bytes(),
+                                 contents[item["path"].replace("\\", "/").removeprefix("build/")])
+
     def test_flasher_mapping_is_the_only_flash_tuple_source(self):
         flash_files = {
             "0x10000": "microvox.bin",
