@@ -95,7 +95,7 @@ class TargetReceiptTests(unittest.TestCase):
     def test_other_disabled_spiram_value_is_treated_as_disabled(self):
         self.assertTrue(no_psram_enabled("CONFIG_SPIRAM=n\n"))
 
-    def run_receipt_fixture(self, root, flash_files):
+    def run_receipt_fixture(self, root, flash_files, sdkconfig="# CONFIG_SPIRAM is not set\n"):
         specimen = "TTS-01-microvox"
         fw = root / "specimens" / "tts" / specimen / "firmware"
         build = fw / "build"
@@ -118,7 +118,7 @@ class TargetReceiptTests(unittest.TestCase):
             }),
             encoding="utf-8",
         )
-        (fw / "sdkconfig").write_text("# CONFIG_SPIRAM is not set\n", encoding="utf-8")
+        (fw / "sdkconfig").write_text(sdkconfig, encoding="utf-8")
         out = root / "receipt-output"
         script_path = root / "tools" / "tts" / "target_receipt.py"
         with (
@@ -137,6 +137,15 @@ class TargetReceiptTests(unittest.TestCase):
             target_receipt.main()
         receipt_path = out / f"{specimen}-target-receipt.json"
         return json.loads(receipt_path.read_text(encoding="utf-8")), out, contents
+
+    def test_psram_enabled_receipt_fails_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "PSRAM enabled"):
+                self.run_receipt_fixture(root, flash_files, sdkconfig="CONFIG_SPIRAM=y\n")
+            self.assertFalse((root / "receipt-output").exists())
 
     def test_flasher_mapping_is_the_only_flash_tuple_source(self):
         flash_files = {
@@ -168,6 +177,7 @@ class TargetReceiptTests(unittest.TestCase):
                 artifact = out / pathlib.Path(item["artifact_path"])
                 self.assertEqual(artifact.read_bytes(), data)
             self.assertEqual(receipt["usb_identity"]["pid"], "80C1")
+            self.assertIs(receipt["no_psram"], True)
 
     def test_missing_mapped_flash_files_fail(self):
         flash_files = {
