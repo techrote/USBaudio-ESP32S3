@@ -1,0 +1,5 @@
+set(TTS_PRODUCT "TTS-02 LPC-SPEAK")
+set(TTS_PID 0x80c2)
+set(TTS_ENGINE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../../lpc_speak.c")
+set(TTS_ENGINE_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../../../support/tts-uac-cdc/component.cmake")

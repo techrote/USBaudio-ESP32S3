@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+import hashlib
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "tts"))
+from target_receipt import (
+    CONFIG_SIGNATURE,
+    DEVICE_PREFIX,
+    DEVICE_SUFFIX,
+    EXPECTED_PIDS,
+    find_configuration_descriptor,
+    find_device_descriptor,
+    inspect_usb_descriptors,
+    no_psram_enabled,
+)
+import target_receipt
+
+
+def device_descriptor(pid):
+    return DEVICE_PREFIX + pid.to_bytes(2, "little") + DEVICE_SUFFIX
+
+
+def configuration_descriptor():
+    return CONFIG_SIGNATURE + bytes(211 - len(CONFIG_SIGNATURE))
+
+
+class TargetReceiptTests(unittest.TestCase):
+    def test_all_four_expected_pids_are_distinct(self):
+        self.assertEqual(set(EXPECTED_PIDS.values()), {0x80C1, 0x80C2, 0x80C3, 0x80C4})
+
+    def test_exact_identity_and_configuration_are_reported(self):
+        specimen = "TTS-01-microvox"
+        config = configuration_descriptor()
+        image = b"prefix" + device_descriptor(EXPECTED_PIDS[specimen]) + b"middle" + config + b"tail"
+        result = inspect_usb_descriptors(image, specimen, hashlib.sha256(config).hexdigest())
+        self.assertEqual(result["vid"], "303A")
+        self.assertEqual(result["pid"], "80C1")
+        self.assertEqual(result["device_descriptor_offset"], len(b"prefix"))
+        self.assertEqual(result["configuration_offset"], len(b"prefix") + 18 + len(b"middle"))
+        self.assertEqual(result["configuration_bytes"], 211)
+
+    def test_wrong_pid_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unexpected PID"):
+            find_device_descriptor(device_descriptor(0x80B1), "TTS-01-microvox")
+
+    def test_duplicate_device_descriptors_are_rejected(self):
+        descriptor = device_descriptor(0x80C2)
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            find_device_descriptor(descriptor + descriptor, "TTS-02-lpc-speak")
+
+    def test_truncated_device_descriptor_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            find_device_descriptor(device_descriptor(0x80C3)[:-1], "TTS-03-neurovox")
+
+    def test_unknown_specimen_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unknown TTS specimen"):
+            find_device_descriptor(device_descriptor(0x80C1), "TTS-99-unknown")
+
+    def test_wrong_configuration_hash_is_rejected(self):
+        config = configuration_descriptor()
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            find_configuration_descriptor(config, "0" * 64)
+
+    def test_truncated_configuration_is_rejected(self):
+        config = configuration_descriptor()[:-1]
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            find_configuration_descriptor(config, hashlib.sha256(config).hexdigest())
+
+    def test_duplicate_configurations_are_rejected(self):
+        config = configuration_descriptor()
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            find_configuration_descriptor(config + config, hashlib.sha256(config).hexdigest())
+
+    def test_psram_enabled_config_is_not_mislabeled(self):
+        self.assertFalse(no_psram_enabled("CONFIG_SPIRAM=y\n"))
+
+    def test_disabled_psram_comment_is_treated_as_disabled(self):
+        self.assertTrue(no_psram_enabled("# CONFIG_SPIRAM=y is not set\n"))
+
+    def test_other_disabled_spiram_value_is_treated_as_disabled(self):
+        self.assertTrue(no_psram_enabled("CONFIG_SPIRAM=n\n"))
+
+    def run_receipt_fixture(self, root, flash_files):
+        specimen = "TTS-01-microvox"
+        fw = root / "specimens" / "tts" / specimen / "firmware"
+        build = fw / "build"
+        build.mkdir(parents=True)
+        contents = {
+            "bootloader/bootloader.bin": b"fixture bootloader image\n",
+            "partition_table/partition-table.bin": b"fixture partition table\n",
+            "microvox.bin": b"fixture application image\n",
+        }
+        for name, data in contents.items():
+            path = build / pathlib.PurePosixPath(name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        (build / "compiler-abi-probe.bin").write_bytes(b"not a flash image\n")
+        (build / "flasher_args.json").write_text(
+            json.dumps({
+                "flash_files": flash_files,
+                "write_flash_args": ["--flash-mode", "dio"],
+                "flash_settings": {"flash_mode": "dio"},
+            }),
+            encoding="utf-8",
+        )
+        (fw / "sdkconfig").write_text("# CONFIG_SPIRAM is not set\n", encoding="utf-8")
+        out = root / "receipt-output"
+        script_path = root / "tools" / "tts" / "target_receipt.py"
+        with (
+            mock.patch.object(target_receipt, "__file__", str(script_path)),
+            mock.patch.object(
+                target_receipt,
+                "inspect_usb_descriptors",
+                return_value={"vid": "303A", "pid": "80C1", "device_descriptor_offset": 12},
+            ),
+            mock.patch.object(
+                sys,
+                "argv",
+                ["target_receipt.py", "--specimen", specimen, "--source", "deadbeef", "--out", str(out)],
+            ),
+        ):
+            target_receipt.main()
+        receipt_path = out / f"{specimen}-target-receipt.json"
+        return json.loads(receipt_path.read_text(encoding="utf-8")), out, contents
+
+    def test_flasher_mapping_is_the_only_flash_tuple_source(self):
+        flash_files = {
+            "0x10000": "microvox.bin",
+            "0x8000": "partition_table/partition-table.bin",
+            "0x0": "bootloader/bootloader.bin",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            receipt, out, contents = self.run_receipt_fixture(root, flash_files)
+
+            flash_tuple = receipt["flash_tuple"]
+            self.assertEqual([item["offset"] for item in flash_tuple], ["0x0", "0x8000", "0x10000"])
+            names = [pathlib.PurePosixPath(item["path"].replace("\\", "/")).name for item in flash_tuple]
+            self.assertEqual(names, ["bootloader.bin", "partition-table.bin", "microvox.bin"])
+            self.assertFalse(any("abi-probe" in item["path"] for item in flash_tuple))
+            self.assertFalse(any("abi-probe" in item["artifact_path"] for item in flash_tuple))
+            copied_names = sorted(path.name for path in (out / "flash").glob("*.bin"))
+            self.assertEqual(copied_names, [
+                "00000000-bootloader.bin",
+                "00008000-partition-table.bin",
+                "00010000-microvox.bin",
+            ])
+            for item in flash_tuple:
+                source_relative = item["path"].replace("\\", "/").removeprefix("build/")
+                data = contents[source_relative]
+                self.assertEqual(item["bytes"], len(data))
+                self.assertEqual(item["sha256"], hashlib.sha256(data).hexdigest())
+                artifact = out / pathlib.Path(item["artifact_path"])
+                self.assertEqual(artifact.read_bytes(), data)
+            self.assertEqual(receipt["usb_identity"]["pid"], "80C1")
+
+    def test_missing_mapped_flash_files_fail(self):
+        flash_files = {
+            "0x0": "bootloader/bootloader.bin",
+            "0x8000": "partition_table/partition-table.bin",
+            "0x10000": "microvox.bin",
+        }
+        for missing in ("bootloader/bootloader.bin", "partition_table/partition-table.bin", "microvox.bin"):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as temp:
+                root = pathlib.Path(temp)
+                specimen = "TTS-01-microvox"
+                fw = root / "specimens" / "tts" / specimen / "firmware"
+                build = fw / "build"
+                build.mkdir(parents=True)
+                for name, data in {
+                    "bootloader/bootloader.bin": b"bootloader",
+                    "partition_table/partition-table.bin": b"partition table",
+                    "microvox.bin": b"application",
+                }.items():
+                    if name != missing:
+                        path = build / pathlib.PurePosixPath(name)
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(data)
+                (build / "flasher_args.json").write_text(json.dumps({"flash_files": flash_files}), encoding="utf-8")
+                (fw / "sdkconfig").write_text("# CONFIG_SPIRAM is not set\n", encoding="utf-8")
+                script_path = root / "tools" / "tts" / "target_receipt.py"
+                with (
+                    mock.patch.object(target_receipt, "__file__", str(script_path)),
+                    mock.patch.object(target_receipt, "inspect_usb_descriptors", return_value={"pid": "80C1"}),
+                    mock.patch.object(
+                        sys,
+                        "argv",
+                        ["target_receipt.py", "--specimen", specimen, "--source", "deadbeef", "--out", str(root / "out")],
+                    ),
+                ):
+                    with self.assertRaisesRegex(SystemExit, "missing flash file"):
+                        target_receipt.main()
+
+    def test_missing_application_mapping_fails(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "missing ESP32-S3 application image"):
+                self.run_receipt_fixture(root, flash_files)
+
+
+if __name__ == "__main__":
+    unittest.main()

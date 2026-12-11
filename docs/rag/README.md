@@ -1,7 +1,7 @@
 ---
 id: RAG-CORPUS-CONTRACT
 version: 0.2.0
-as_of: 2026-12-03
+as_of: 2026-12-04
 status: convergence-draft-hold
 ---
 
@@ -18,6 +18,7 @@ status: convergence-draft-hold
 | [Embedded USB clustering](CONVERGENCE-USB-CLUSTER.md) | Autonomous host topology and channel screens | Documented/derived; physical NOT-RUN |
 | [Convergence protocol](CONVERGENCE-QUALIFICATION.md) | Independent verification, archived evidence, physical matrix | Draft/HOLD; see exact CI receipts |
 | [First synthesis population](SYNTH-POPULATION-001.md) | Six independent instruments, original presets, deterministic auditions, numerical alternatives, capture-only UAC2 and optional MIDI | Native execution and exact target builds; physical USB, target deadlines and subjective listening NOT-RUN |
+| [TTS-FOUNDRY-002 qualification](../tts/QUALIFICATION.md) | MICROVOX and LPC-SPEAK deterministic speech renderers, CDC control, UAC2 capture, host corpus and pinned no-PSRAM builds | Corrected candidate [`fa5b480`](https://github.com/techrote/USBaudio-ESP32S3/commit/fa5b4801d87c66283bc707193cb4f1a1eb24753f): 13/13 exact-head jobs PASS across [native/target 47288120103](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47288120103), [descriptor 47288119979](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47288119979), [host 47288119997](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47288119997) and [RAG/archive 47288119974](https://github.com/techrote/USBaudio-ESP32S3/actions/runs/47288119974); compiled 80C1/80C2 descriptors; physical UAC/CDC, continuity, timing, reconnect and audition NOT-RUN |
 | [WLD-01 nonlinear feedback instrument](WLD-01-NONLINEAR-FEEDBACK.md) | Host PCM renderer, integer feedback DSP, deterministic A/B and tail evidence | HOST-REPRODUCED; firmware and physical NOT-RUN |
 
 ## RAG-COMPUTE-001 amendment (Draft/HOLD)
