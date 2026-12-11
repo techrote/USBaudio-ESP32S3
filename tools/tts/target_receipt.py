@@ -95,6 +95,13 @@ def main():
     root = pathlib.Path(__file__).resolve().parents[2]
     fw = root / "specimens" / "tts" / a.specimen / "firmware"
     build = fw / "build"
+    sdkconfig_path = fw / "sdkconfig"
+    if not sdkconfig_path.is_file():
+        raise SystemExit("missing generated sdkconfig")
+    sdkconfig_text = sdkconfig_path.read_text(errors="replace")
+    if not no_psram_enabled(sdkconfig_text):
+        raise SystemExit("PSRAM enabled: no-PSRAM target qualification required")
+
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -131,10 +138,6 @@ def main():
     if app_identity is None:
         raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
 
-    sdkconfig_path = fw / "sdkconfig"
-    if not sdkconfig_path.is_file():
-        raise SystemExit("missing generated sdkconfig")
-    sdkconfig_text = sdkconfig_path.read_text(errors="replace")
     receipt = {
         "schema": 2,
         "specimen": a.specimen,
