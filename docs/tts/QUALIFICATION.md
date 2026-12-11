@@ -21,6 +21,8 @@ Before another physical campaign:
 
 The target-receipt validator has native negative tests for unexpected, missing, duplicate and truncated descriptors/configurations, unknown specimen names, and enabled versus disabled PSRAM settings. Fixture tests verify mapped flash-image offsets, sizes, hashes and copies, exclude an ABI-probe binary outside the mapping, and reject missing mapped images. The tool copies only entries named by `flasher_args.json`; the physical evaluation step must verify that the mapped tuple includes the images required for the identified board and operation. These software checks qualify receipt parsing only; they do not prove on-wire enumeration or external VID/PID allocation.
 
+PR #36 POLYGLOT uses the shared validator's expected VID/PID `303A:80C4`; `80C4` is a repository-local provisional identity. Its workflow runs the descriptor and configuration negative tests and audits the exact compiled application image. TTS-04 physical qualification remains **NOT-RUN**.
+
 ## Lifecycle invariants
 
 - Engine state has one owner: the synth/control task.
