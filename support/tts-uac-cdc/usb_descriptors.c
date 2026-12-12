@@ -10,7 +10,7 @@
 #define TTS_PRODUCT "ESP32-S3 TTS"
 #endif
 #ifndef TTS_USB_PID
-#define TTS_USB_PID 0x80B1
+#error "TTS_USB_PID must be supplied by the specimen"
 #endif
 static const tusb_desc_device_t desc_device={
  .bLength=18,.bDescriptorType=TUSB_DESC_DEVICE,.bcdUSB=0x0200,.bDeviceClass=TUSB_CLASS_MISC,

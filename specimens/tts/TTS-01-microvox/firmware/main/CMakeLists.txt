@@ -1,5 +1,5 @@
 set(TTS_PRODUCT "TTS-01 MICROVOX")
-set(TTS_PID 0x80b1)
+set(TTS_PID 0x80c1)
 set(TTS_ENGINE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../../microvox.c")
 set(TTS_ENGINE_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 include("${CMAKE_CURRENT_LIST_DIR}/../../../../../support/tts-uac-cdc/component.cmake")
