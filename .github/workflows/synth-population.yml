@@ -8,13 +8,20 @@ on:
       - 'tests/synth/**'
       - '.github/workflows/synth-population.yml'
   workflow_dispatch:
+    inputs:
+      integrated_target_only:
+        description: 'Build only the twelve target/descriptor cells at corrected #56 candidate SHA 3d062bfc7b6d'
+        type: boolean
+        required: false
+        default: false
 concurrency:
-  group: synth-population-${{ github.ref }}
+  group: synth-population-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) && '-integrated-target-only' || '' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   native:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
     name: Native / ${{ matrix.name }}
     runs-on: ubuntu-24.04
     strategy:
@@ -43,6 +50,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   panic-tsan:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
     name: Panic publisher/consumer / ThreadSanitizer
     runs-on: ubuntu-24.04
     steps:
@@ -71,6 +79,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
   audition:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
     name: Offline audition and comparative evidence
     runs-on: ubuntu-24.04
     steps:
@@ -116,18 +125,56 @@ jobs:
         specimen: [SYN-01A-subtractive, SYN-01B-wavetable, SYN-02A-phase-garden, SYN-03A-modal-glass, SYN-03B-string-field, SYN-04A-seed-choir]
         profile: [uac, midi]
     steps:
+      - name: Verify live integration inputs (before build)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          if os.environ['GITHUB_REPOSITORY'] != 'techrote/USBaudio-ESP32S3':
+              raise SystemExit('unexpected repository')
+          if os.environ['GITHUB_API_URL'] != 'https://api.github.com':
+              raise SystemExit('unexpected GitHub API origin')
+          expected = {
+              'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
+              'heads/codex/synth-panic-lifecycle-001': '0488446fa963a6fe1bf121922995bd93302f65b9',
+          }
+          for ref, sha in expected.items():
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              obj = result['object']
+              if result['ref'] != 'refs/' + ref or obj['type'] != 'commit' or obj['sha'] != sha:
+                  raise SystemExit('integration input moved or invalid: ' + ref + '; reconcile before qualification')
+              print('Verified ' + ref + ' = ' + sha)
+          PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) && '3d062bfc7b6dfc2b6f029aae53c416e647d43d4c' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Build pinned independent target and validate actual descriptors
         shell: bash
         env:
           SPECIMEN: ${{ matrix.specimen }}
           PROFILE: ${{ matrix.profile }}
+          INTEGRATED_TARGET_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [[ "$INTEGRATED_TARGET_ONLY" == true ]]; then
+            test "$(git rev-parse HEAD)" = 3d062bfc7b6dfc2b6f029aae53c416e647d43d4c
+            test "$(git rev-parse 'HEAD^{tree}')" = 61f78e756d84b120f32576a7b291faa1afac576d
+            parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
+            test "$parents" = '235bfe9a28ff01e1d80947021f9d17e886af5343'
+            dirty=$(git status --porcelain --untracked-files=no)
+            test -z "$dirty"
+          fi
           source "$IDF_PATH/export.sh"
           mkdir -p out/firmware
           git rev-parse HEAD > out/firmware/source.txt
@@ -135,7 +182,45 @@ jobs:
           test "$(cat out/firmware/idf-commit.txt)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
           xtensa-esp32s3-elf-gcc --version > out/firmware/compiler.txt
           bash "specimens/synth/$SPECIMEN/firmware/build.sh" "$PROFILE" 2>&1 | tee out/firmware/build.log
+          if [[ "$INTEGRATED_TARGET_ONLY" == true ]]; then
+            dirty=$(git status --porcelain --untracked-files=no)
+            test -z "$dirty"
+            git rev-parse 'HEAD^{tree}' > out/firmware/source-tree.txt
+            printf '%s\n' "$parents" > out/firmware/source-parents.txt
+          fi
           python3 tools/synth/target_receipt.py --specimen "$SPECIMEN" --profile "$PROFILE" --out out/firmware
+          if [[ "$INTEGRATED_TARGET_ONLY" == true ]]; then
+            (cd out/firmware && sha256sum -c SHA256SUMS)
+          fi
+      - name: Verify live integration inputs (after build)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          if os.environ['GITHUB_REPOSITORY'] != 'techrote/USBaudio-ESP32S3':
+              raise SystemExit('unexpected repository')
+          if os.environ['GITHUB_API_URL'] != 'https://api.github.com':
+              raise SystemExit('unexpected GitHub API origin')
+          expected = {
+              'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
+              'heads/codex/synth-panic-lifecycle-001': '0488446fa963a6fe1bf121922995bd93302f65b9',
+          }
+          for ref, sha in expected.items():
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              obj = result['object']
+              if result['ref'] != 'refs/' + ref or obj['type'] != 'commit' or obj['sha'] != sha:
+                  raise SystemExit('integration input moved or invalid: ' + ref + '; reconcile before qualification')
+              print('Verified ' + ref + ' = ' + sha)
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
