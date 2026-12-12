@@ -6,12 +6,73 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import time
 from pathlib import Path
 import yaml
 from descriptor_check import symbols, validate, require, require_target_elf
 from image_binding import bind_image
+
+
+def flash_snapshot(build, app, image, config):
+    """Bind the pinned single-app flash tuple to the bytes being published."""
+    def unique_pairs(pairs):
+        result={}
+        for key,value in pairs:
+            require(key not in result, f'duplicate flash JSON key: {key}')
+            result[key]=value
+        return result
+
+    names=('bootloader/bootloader.bin','partition_table/partition-table.bin',app+'.bin')
+    snapshots={name:(build/name).read_bytes() for name in names}
+    snapshots['flasher_args.json']=(build/'flasher_args.json').read_bytes()
+    require(snapshots[names[2]]==image, 'application changed before flash binding')
+    meta=json.loads(snapshots['flasher_args.json'],object_pairs_hook=unique_pairs)
+    require(meta['extra_esptool_args']['chip']=='esp32s3', 'wrong flash chip')
+    require('CONFIG_BOOTLOADER_OFFSET_IN_FLASH=0x0' in config.splitlines(), 'unsupported bootloader offset')
+    require('CONFIG_PARTITION_TABLE_OFFSET=0x8000' in config.splitlines(), 'unsupported partition table offset')
+    require('CONFIG_PARTITION_TABLE_SINGLE_APP=y' in config.splitlines(), 'unsupported partition layout')
+    require('CONFIG_ESPTOOLPY_FLASHSIZE="4MB"' in config.splitlines(), 'unsupported flash size')
+    require(meta['flash_settings']['flash_size']=='4MB', 'flash size metadata mismatch')
+    for key,cfg in (('flash_mode','FLASHMODE'),('flash_freq','FLASHFREQ')):
+        require(f'CONFIG_ESPTOOLPY_{cfg}="{meta["flash_settings"][key]}"' in config.splitlines(), f'{key} metadata mismatch')
+    expected_args=[]
+    for key in ('flash_mode','flash_size','flash_freq'):
+        expected_args.extend(['--'+key,meta['flash_settings'][key]])
+    require(meta['write_flash_args']==expected_args, 'contradictory flash settings')
+    table=snapshots[names[1]]
+    require(len(table)==0xc00, 'invalid partition table size')
+    factory=[]
+    end=None
+    for pos in range(0,len(table),32):
+        entry=table[pos:pos+32]
+        if entry[:16]==b'\xeb\xeb'+b'\xff'*14:
+            require(hashlib.md5(table[:pos]).digest()==entry[16:], 'partition table MD5 mismatch')
+            end=pos+32
+            break
+        magic,kind,subtype,offset,size,label,flags=struct.unpack('<HBBII16sI',entry)
+        require(magic==0x50aa, 'invalid partition table entry')
+        require(size>0 and offset+size<=0x400000, 'partition outside flash')
+        if kind==0 and subtype==0:factory.append((offset,size))
+    require(end is not None and table[end:]==b'\xff'*(len(table)-end), 'invalid partition table terminator')
+    require(len(factory)==1, 'expected exactly one factory app partition')
+    offset,size=factory[0]
+    require(offset==0x10000 and len(image)<=size, 'application does not fit pinned factory partition')
+    expected=dict(zip((0,0x8000,offset),names))
+    actual={}
+    for raw,name in meta['flash_files'].items():
+        address=int(raw,16)
+        require(address not in actual, 'duplicate numeric flash offset')
+        actual[address]=name
+    require(actual==expected, 'flash files do not match pinned layout')
+    for key,address,name in zip(('bootloader','partition-table','app'),expected,names):
+        part=meta[key]
+        require(int(part['offset'],16)==address and part['file']==name and part['encrypted']=='false',
+                f'contradictory flash metadata: {key}')
+    for (address,name),limit in zip(sorted(expected.items()),(0x8000,0x10000,offset+size)):
+        require(0<len(snapshots[name])<=limit-address, f'empty or overlapping flash member: {name}')
+    return snapshots
 
 
 def qualify(a, out):
@@ -55,6 +116,7 @@ def qualify(a, out):
     (out/'descriptor-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
     subprocess.run(['python3',str(root/'tests/synth/test_descriptors.py'),f'--{a.profile}-elf',str(elf),
                     '--out',str(out/'descriptor-negative-tests.json')],check=True,cwd=root)
+    flash=flash_snapshot(build,app,image,config)
     files=[(build/(app+ext),app+ext) for ext in ['.bin','.elf','.map']]
     files += [(build/'bootloader/bootloader.bin','bootloader/bootloader.bin'),
               (build/'partition_table/partition-table.bin','partition_table/partition-table.bin'),
@@ -62,7 +124,9 @@ def qualify(a, out):
               (firmware/'dependencies.lock','dependencies.lock'),
               (firmware/'main/idf_component.yml','idf_component.yml')]
     for old,new in files:
-        dest=out/new;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(old,dest)
+        dest=out/new;dest.parent.mkdir(parents=True,exist_ok=True)
+        if new in flash:dest.write_bytes(flash[new])
+        else:shutil.copy2(old,dest)
     require((out/(app+'.bin')).read_bytes()==image, 'application image changed during receipt assembly')
     require((out/(app+'.elf')).read_bytes()==elf_bytes, 'ELF changed during receipt assembly')
     # Include source packages' licenses, never assume a runtime bundle confers rights.
@@ -78,6 +142,8 @@ def qualify(a, out):
     (out/'size.txt').write_text(result_size.stdout)
     dis=subprocess.check_output(['xtensa-esp32s3-elf-objdump','-d',str(elf)],text=True)
     (out/'disassembly.txt').write_text(dis)
+    for name,data in flash.items():
+        require((out/name).read_bytes()==data, f'flash member changed during receipt assembly: {name}')
     receipt={'schema':'usb-synth-target-build-v1','status':'PASS','specimen':spec['id'],'source_commit':source,'source_tree':source_tree,
              'tracked_dirty':tracked_dirty,'profile':a.profile,
              'build':'PASS','descriptor_validation':'PASS','physical_usb':'NOT-RUN','physical_cpu_timing':'NOT-RUN',
