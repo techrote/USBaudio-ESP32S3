@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 import yaml
 from descriptor_check import symbols, validate, require, require_target_elf
+from image_binding import bind_image
 
 
 def qualify(a, out):
@@ -37,13 +38,20 @@ def qualify(a, out):
     require('CONFIG_FREERTOS_HZ=1000' in config, '1 kHz FreeRTOS tick required')
     app=spec['id'].lower().replace('-','_')
     elf=build/(app+'.elf')
+    elf_bytes=elf.read_bytes()
     require_target_elf(elf)
     raw=symbols(elf,['desc_device','desc_configuration'])
     result=validate(raw['desc_device'],raw['desc_configuration'],a.profile=='midi')
     pid=int(spec['product_id_'+a.profile],16)
     require(int.from_bytes(raw['desc_device'][10:12],'little')==pid, 'specimen product ID mismatch')
+    image=(build/(app+'.bin')).read_bytes()
+    for name in ('desc_device', 'desc_configuration'):
+        require(image.count(raw[name])==1, f'application image must contain exactly one ELF {name}')
+    result.update(bind_image(elf_bytes,image))
+    require(elf.read_bytes()==elf_bytes, 'ELF changed during descriptor validation')
     result.update(source_commit=source,specimen=spec['id'],profile=a.profile,
-                  evidence_class='BUILD-REPRODUCED-TARGET-ELF',elf_sha256=hashlib.sha256(elf.read_bytes()).hexdigest())
+                  evidence_class='BUILD-REPRODUCED-TARGET-ELF',elf_sha256=hashlib.sha256(elf_bytes).hexdigest(),
+                  app_sha256=hashlib.sha256(image).hexdigest(),app_descriptor_binding='PASS')
     (out/'descriptor-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
     subprocess.run(['python3',str(root/'tests/synth/test_descriptors.py'),f'--{a.profile}-elf',str(elf),
                     '--out',str(out/'descriptor-negative-tests.json')],check=True,cwd=root)
@@ -55,6 +63,8 @@ def qualify(a, out):
               (firmware/'main/idf_component.yml','idf_component.yml')]
     for old,new in files:
         dest=out/new;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(old,dest)
+    require((out/(app+'.bin')).read_bytes()==image, 'application image changed during receipt assembly')
+    require((out/(app+'.elf')).read_bytes()==elf_bytes, 'ELF changed during receipt assembly')
     # Include source packages' licenses, never assume a runtime bundle confers rights.
     shutil.copy2(idf/'LICENSE',out/'ESP-IDF-LICENSE')
     component=firmware/'managed_components/espressif__tinyusb'
