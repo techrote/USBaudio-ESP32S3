@@ -4,7 +4,6 @@ import hashlib
 import json
 import pathlib
 import re
-import shutil
 
 EXPECTED_PIDS = {
     "TTS-01-microvox": 0x80C1,
@@ -117,14 +116,21 @@ def main():
     flash_out = out / "flash"
     flash_out.mkdir(parents=True, exist_ok=True)
     app_identity = None
+    previous_end = 0
     for offset, relative in sorted(flash_files.items(), key=lambda kv: int(kv[0], 0)):
         path = build / pathlib.PurePosixPath(relative)
         if not path.is_file():
             raise SystemExit(f"missing flash file {relative!r} at offset {offset}")
         data = path.read_bytes()
-        clean_offset = f"{int(offset, 0):08x}"
+        numeric_offset = int(offset, 0)
+        require(numeric_offset >= previous_end and len(data) > 0,
+                f"empty or overlapping flash image at {offset}")
+        previous_end = numeric_offset + len(data)
+        clean_offset = f"{numeric_offset:08x}"
         destination = flash_out / f"{clean_offset}-{path.name}"
-        shutil.copy2(path, destination)
+        # Emit the exact snapshot whose descriptor and digest are checked.
+        # Reopening the input to copy can package different bytes.
+        destination.write_bytes(data)
         flash.append({
             "offset": offset,
             "path": str(path.relative_to(fw)),
@@ -137,6 +143,12 @@ def main():
 
     if app_identity is None:
         raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
+
+    for member in flash:
+        packaged = (out / member["artifact_path"]).read_bytes()
+        require(len(packaged) == member["bytes"] and
+                sha_bytes(packaged) == member["sha256"],
+                f"packaged flash image changed: {member['artifact_path']}")
 
     receipt = {
         "schema": 2,
