@@ -114,7 +114,14 @@ def main():
 
     flash = []
     flash_out = out / "flash"
-    flash_out.mkdir(parents=True, exist_ok=True)
+    receipt_path = out / f"{a.specimen}-target-receipt.json"
+    # Never mix a new build with a previous receipt or flash inventory.
+    # CI may already have written compiler/size logs into out.
+    require(not receipt_path.exists() and not receipt_path.is_symlink(),
+            "receipt output already exists: use a fresh output directory")
+    require(not flash_out.exists() and not flash_out.is_symlink(),
+            "flash output already exists: use a fresh output directory")
+    flash_out.mkdir(parents=True, exist_ok=False)
     app_identity = None
     previous_end = 0
     for offset, relative in sorted(flash_files.items(), key=lambda kv: int(kv[0], 0)):
@@ -167,7 +174,11 @@ def main():
         receipt["project_name"] = description.get("project_name")
         receipt["idf_ver"] = description.get("idf_ver")
         receipt["target"] = description.get("target")
-    (out / f"{a.specimen}-target-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    # Publish the final receipt only after the complete flash tuple verifies.
+    temporary = receipt_path.with_suffix(".json.partial")
+    with temporary.open("x", encoding="utf-8") as handle:
+        handle.write(json.dumps(receipt, indent=2) + "\n")
+    temporary.replace(receipt_path)
 
 
 if __name__ == "__main__":
