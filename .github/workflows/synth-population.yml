@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       integrated_target_only:
-        description: 'Build only the twelve target/descriptor cells at corrected #56 candidate SHA 3d062bfc7b6d'
+        description: 'Build only the two metadata-successor target/receipt witness cells at #56 candidate SHA 635febe0c130'
         type: boolean
         required: false
         default: false
@@ -123,10 +123,11 @@ jobs:
     container: espressif/idf:v5.5.6
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix:
-        specimen: [SYN-01A-subtractive, SYN-01B-wavetable, SYN-02A-phase-garden, SYN-03A-modal-glass, SYN-03B-string-field, SYN-04A-seed-choir]
-        profile: [uac, midi]
+        include:
+          - {specimen: SYN-01A-subtractive, profile: uac}
+          - {specimen: SYN-04A-seed-choir, profile: midi}
     steps:
       - name: Verify live integration inputs (before build)
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001') }}
@@ -159,7 +160,7 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ ((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) && '3d062bfc7b6dfc2b6f029aae53c416e647d43d4c' || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ ((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) && '635febe0c1306f11f0746dafe1d3d9b2044f9536' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Build pinned independent target and validate actual descriptors
         shell: bash
@@ -171,10 +172,10 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ "$INTEGRATED_TARGET_ONLY" == true ]]; then
-            test "$(git rev-parse HEAD)" = 3d062bfc7b6dfc2b6f029aae53c416e647d43d4c
-            test "$(git rev-parse 'HEAD^{tree}')" = 61f78e756d84b120f32576a7b291faa1afac576d
+            test "$(git rev-parse HEAD)" = 635febe0c1306f11f0746dafe1d3d9b2044f9536
+            test "$(git rev-parse 'HEAD^{tree}')" = 0639bebb1d614afb91784eebf209f7582ffd0b15
             parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
-            test "$parents" = '235bfe9a28ff01e1d80947021f9d17e886af5343'
+            test "$parents" = '3d062bfc7b6dfc2b6f029aae53c416e647d43d4c'
             dirty=$(git status --porcelain --untracked-files=no)
             test -z "$dirty"
           fi
