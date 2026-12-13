@@ -82,7 +82,6 @@ def no_psram_enabled(sdkconfig_text):
                    for line in sdkconfig_text.splitlines())
 
 
-
 # These role checks apply to the fixed ESP-IDF 5.5.6 ESP32-S3 speech
 # profiles, not to arbitrary partition layouts or other SDKs.
 FLASH_ROLES = {0x0: "bootloader", 0x8000: "partition-table", 0x10000: "app"}
@@ -156,7 +155,6 @@ def main():
         raise SystemExit("PSRAM enabled: no-PSRAM target qualification required")
 
     out = pathlib.Path(a.out)
-
     flasher = build / "flasher_args.json"
     if not flasher.exists():
         raise SystemExit("missing ESP-IDF build/flasher_args.json")
@@ -165,53 +163,47 @@ def main():
     if not isinstance(flash_files, dict) or not flash_files:
         raise SystemExit("flasher_args.json has no flash_files mapping")
 
-    # The four current no-PSRAM speech profiles all use the same fixed
-    # bootloader, partition-table and factory-app offsets. A partial map
-    # can contain valid USB descriptors but is not a complete recovery set.
-    offsets = [int(offset, 0) for offset in flash_files]
-    if 0x10000 not in offsets:
-        raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
-    require(sorted(offsets) == [0x0, 0x8000, 0x10000],
-            "incomplete or unexpected speech flash map: require 0x0, 0x8000, 0x10000")
-
-    verify_flash_roles(fj, flash_files)
-
-    flash = []
-    flash_out = out / "flash"
-    receipt_path = out / f"{a.specimen}-target-receipt.json"
-    # Never mix a new build with a previous receipt or flash inventory.
-    # CI may already have written compiler/size logs into out.
-    require(not receipt_path.exists() and not receipt_path.is_symlink() and
-            not any(out.glob("*-target-receipt.json")),
-            "receipt output already exists: use a fresh output directory")
-    temporary = receipt_path.with_suffix(".json.partial")
-    require(not temporary.exists() and not temporary.is_symlink(),
-            "partial receipt output already exists: use a fresh output directory")
-    require(not flash_out.exists() and not flash_out.is_symlink(),
-            "flash output already exists: use a fresh output directory")
-    snapshots = []
-    app_identity = None
-    previous_end = 0
-    factory_size = None
+    # Validate the complete numeric flash map before publishing any files.
+    plan = []
+    previous_start = previous_end = None
     for offset, relative in sorted(flash_files.items(), key=lambda kv: int(kv[0], 0)):
+        start = int(offset, 0)
+        if start < 0:
+            raise SystemExit(f"negative flash offset {offset}")
+        if start == previous_start:
+            raise SystemExit(f"duplicate flash offset {offset}")
         path = build / pathlib.PurePosixPath(relative)
         if not path.is_file():
             raise SystemExit(f"missing flash file {relative!r} at offset {offset}")
         data = path.read_bytes()
-        numeric_offset = int(offset, 0)
-        require(numeric_offset >= previous_end and len(data) > 0,
-                f"empty or overlapping flash image at {offset}")
-        previous_end = numeric_offset + len(data)
-        role = FLASH_ROLES[numeric_offset]
+        require(len(data) > 0, f"empty flash image at {offset}")
+        if previous_end is not None and start < previous_end:
+            raise SystemExit(f"overlapping flash ranges at offset {offset}")
+        previous_start, previous_end = start, start + len(data)
+        plan.append((offset, path, data))
+
+    offsets = [int(offset, 0) for offset, _, _ in plan]
+    if 0x10000 not in offsets:
+        raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
+    require(offsets == [0x0, 0x8000, 0x10000],
+            "incomplete or unexpected speech flash map: require 0x0, 0x8000, 0x10000")
+    verify_flash_roles(fj, flash_files)
+    factory_size = None
+    for offset, _, data in plan:
+        role = FLASH_ROLES[int(offset, 0)]
         size = verify_flash_image(role, data)
         if role == "partition-table":
             factory_size = size
         elif role == "app":
             require(factory_size is not None and len(data) <= factory_size,
                     "application exceeds factory partition")
-        clean_offset = f"{numeric_offset:08x}"
+
+    flash = []
+    flash_out = out / "flash"
+    app_identity = None
+    for offset, path, data in plan:
+        clean_offset = f"{int(offset, 0):08x}"
         destination = flash_out / f"{clean_offset}-{path.name}"
-        snapshots.append((destination, data))
         flash.append({
             "offset": offset,
             "path": str(path.relative_to(fw)),
@@ -242,18 +234,24 @@ def main():
         receipt["project_name"] = description.get("project_name")
         receipt["idf_ver"] = description.get("idf_ver")
         receipt["target"] = description.get("target")
-    # Complete input validation and serialization before publishing any files.
+    # A successful preflight must precede any published firmware or receipt bytes.
+    # CI places build logs in out before this helper runs; retain those files.
+    receipt_path = out / f"{a.specimen}-target-receipt.json"
+    temporary = receipt_path.with_suffix(".json.partial")
+    if (flash_out.exists() or flash_out.is_symlink() or
+            receipt_path.exists() or receipt_path.is_symlink() or
+            any(out.glob("*-target-receipt.json")) or
+            temporary.exists() or temporary.is_symlink()):
+        raise SystemExit("existing target output: use a fresh receipt directory")
     receipt_text = json.dumps(receipt, indent=2) + "\n"
     flash_out.mkdir(parents=True, exist_ok=False)
-    for destination, data in snapshots:
-        destination.write_bytes(data)
-    for member in flash:
-        packaged = (out / member["artifact_path"]).read_bytes()
-        require(len(packaged) == member["bytes"] and
-                sha_bytes(packaged) == member["sha256"],
-                f"packaged flash image changed: {member['artifact_path']}")
-
-    # Publish the final receipt only after the complete flash tuple verifies.
+    for row, (_, _, data) in zip(flash, plan):
+        (out / row["artifact_path"]).write_bytes(data)
+    for row in flash:
+        packaged = (out / row["artifact_path"]).read_bytes()
+        require(len(packaged) == row["bytes"] and sha_bytes(packaged) == row["sha256"],
+                f"packaged flash image changed: {row['artifact_path']}")
+    # Publish only after the complete emitted flash tuple verifies.
     with temporary.open("x", encoding="utf-8") as handle:
         handle.write(receipt_text)
     temporary.replace(receipt_path)
