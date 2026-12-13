@@ -30,6 +30,43 @@ def configuration_descriptor():
     return CONFIG_SIGNATURE + bytes(211 - len(CONFIG_SIGNATURE))
 
 
+def fixture_flash_contents():
+    # Minimal synthetic format witnesses, not bootable firmware. Keep the
+    # role and partition checks real; only USB inspection is mocked below.
+    boot = bytearray(64)
+    boot[0] = 0xe9
+    boot[12:14] = (9).to_bytes(2, "little")
+    boot[32] = 0x50
+    app = bytearray(64)
+    app[0] = 0xe9
+    app[12:14] = (9).to_bytes(2, "little")
+    app[32:36] = bytes.fromhex("3254cdab")
+    entry = bytearray(32)
+    entry[:2] = b"\xaa\x50"
+    entry[4:8] = (0x10000).to_bytes(4, "little")
+    entry[8:12] = (0x100000).to_bytes(4, "little")
+    entry[12:19] = b"factory"
+    checksum = b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(entry, usedforsecurity=False).digest()
+    table = (bytes(entry) + checksum).ljust(0xc00, b"\xff")
+    return {
+        "bootloader/bootloader.bin": bytes(boot),
+        "partition_table/partition-table.bin": table,
+        "microvox.bin": bytes(app),
+    }
+
+
+def fixture_flasher_args(flash_files):
+    roles = {0x0: "bootloader", 0x8000: "partition-table", 0x10000: "app"}
+    return {
+        "flash_files": flash_files,
+        "write_flash_args": ["--flash-mode", "dio"],
+        "flash_settings": {"flash_mode": "dio"},
+        "extra_esptool_args": {"chip": "esp32s3"},
+        **{roles[int(offset, 0)]: {"offset": offset, "file": name}
+           for offset, name in flash_files.items()},
+    }
+
+
 class TargetReceiptTests(unittest.TestCase):
     def test_all_four_expected_pids_are_distinct(self):
         self.assertEqual(set(EXPECTED_PIDS.values()), {0x80C1, 0x80C2, 0x80C3, 0x80C4})
@@ -100,22 +137,14 @@ class TargetReceiptTests(unittest.TestCase):
         fw = root / "specimens" / "tts" / specimen / "firmware"
         build = fw / "build"
         build.mkdir(parents=True)
-        contents = {
-            "bootloader/bootloader.bin": b"fixture bootloader image\n",
-            "partition_table/partition-table.bin": b"fixture partition table\n",
-            "microvox.bin": b"fixture application image\n",
-        }
+        contents = fixture_flash_contents()
         for name, data in contents.items():
             path = build / pathlib.PurePosixPath(name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         (build / "compiler-abi-probe.bin").write_bytes(b"not a flash image\n")
         (build / "flasher_args.json").write_text(
-            json.dumps({
-                "flash_files": flash_files,
-                "write_flash_args": ["--flash-mode", "dio"],
-                "flash_settings": {"flash_mode": "dio"},
-            }),
+            json.dumps(fixture_flasher_args(flash_files)),
             encoding="utf-8",
         )
         (fw / "sdkconfig").write_text(sdkconfig, encoding="utf-8")
@@ -192,16 +221,12 @@ class TargetReceiptTests(unittest.TestCase):
                 fw = root / "specimens" / "tts" / specimen / "firmware"
                 build = fw / "build"
                 build.mkdir(parents=True)
-                for name, data in {
-                    "bootloader/bootloader.bin": b"bootloader",
-                    "partition_table/partition-table.bin": b"partition table",
-                    "microvox.bin": b"application",
-                }.items():
+                for name, data in fixture_flash_contents().items():
                     if name != missing:
                         path = build / pathlib.PurePosixPath(name)
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(data)
-                (build / "flasher_args.json").write_text(json.dumps({"flash_files": flash_files}), encoding="utf-8")
+                (build / "flasher_args.json").write_text(json.dumps(fixture_flasher_args(flash_files)), encoding="utf-8")
                 (fw / "sdkconfig").write_text("# CONFIG_SPIRAM is not set\n", encoding="utf-8")
                 script_path = root / "tools" / "tts" / "target_receipt.py"
                 with (
