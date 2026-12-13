@@ -82,6 +82,59 @@ def no_psram_enabled(sdkconfig_text):
                    for line in sdkconfig_text.splitlines())
 
 
+# These role checks apply to the fixed ESP-IDF 5.5.6 ESP32-S3 speech
+# profiles, not to arbitrary partition layouts or other SDKs.
+FLASH_ROLES = {0x0: "bootloader", 0x8000: "partition-table", 0x10000: "app"}
+
+
+def verify_flash_roles(fj, flash_files):
+    require(fj.get("extra_esptool_args", {}).get("chip") == "esp32s3",
+            "unexpected flash target chip")
+    for offset, relative in flash_files.items():
+        role = FLASH_ROLES[int(offset, 0)]
+        entry = fj.get(role)
+        require(isinstance(entry, dict) and
+                int(entry.get("offset", "-1"), 0) == int(offset, 0) and
+                entry.get("file") == relative,
+                f"flash role metadata disagrees with mapping: {role}")
+
+
+def verify_flash_image(role, data):
+    if role in ("bootloader", "app"):
+        require(len(data) >= 36 and data[0] == 0xe9 and
+                int.from_bytes(data[12:14], "little") == 9,
+                f"not an ESP32-S3 image: {role}")
+        # First segment descriptor identifies the image role in this SDK.
+        if role == "bootloader":
+            require(data[32] == 0x50, "missing bootloader descriptor")
+        else:
+            require(data[32:36] == bytes.fromhex("3254cdab"),
+                    "missing application descriptor")
+        return None
+    require(len(data) == 0xc00, "unexpected speech partition table size")
+    entries = []
+    factory = []
+    for pos in range(0, len(data), 32):
+        row = data[pos:pos + 32]
+        if row[:2] == b"\xeb\xeb":
+            require(row[2:16] == b"\xff" * 14 and
+                    hashlib.md5(data[:pos], usedforsecurity=False).digest() == row[16:32] and
+                    data[pos + 32:] == b"\xff" * (len(data) - pos - 32),
+                    "invalid partition table checksum or trailing bytes")
+            require(len(factory) == 1 and factory[0][0] == 0x10000,
+                    "missing or displaced factory application partition")
+            return factory[0][1]
+        require(row[:2] == b"\xaa\x50", "invalid partition entry magic")
+        start = int.from_bytes(row[4:8], "little")
+        size = int.from_bytes(row[8:12], "little")
+        require(size > 0 and all(start + size <= a or start >= b for a, b in entries),
+                "empty or overlapping partition")
+        entries.append((start, start + size))
+        if row[2:4] == b"\x00\x00":
+            factory.append((start, size))
+    raise ValueError("missing partition table checksum")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--specimen", required=True)
@@ -123,10 +176,27 @@ def main():
         if not path.is_file():
             raise SystemExit(f"missing flash file {relative!r} at offset {offset}")
         data = path.read_bytes()
+        require(len(data) > 0, f"empty flash image at {offset}")
         if previous_end is not None and start < previous_end:
             raise SystemExit(f"overlapping flash ranges at offset {offset}")
         previous_start, previous_end = start, start + len(data)
         plan.append((offset, path, data))
+
+    offsets = [int(offset, 0) for offset, _, _ in plan]
+    if 0x10000 not in offsets:
+        raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
+    require(offsets == [0x0, 0x8000, 0x10000],
+            "incomplete or unexpected speech flash map: require 0x0, 0x8000, 0x10000")
+    verify_flash_roles(fj, flash_files)
+    factory_size = None
+    for offset, _, data in plan:
+        role = FLASH_ROLES[int(offset, 0)]
+        size = verify_flash_image(role, data)
+        if role == "partition-table":
+            factory_size = size
+        elif role == "app":
+            require(factory_size is not None and len(data) <= factory_size,
+                    "application exceeds factory partition")
 
     flash = []
     flash_out = out / "flash"
@@ -167,13 +237,24 @@ def main():
     # A successful preflight must precede any published firmware or receipt bytes.
     # CI places build logs in out before this helper runs; retain those files.
     receipt_path = out / f"{a.specimen}-target-receipt.json"
-    if flash_out.exists() or flash_out.is_symlink() or any(out.glob("*-target-receipt.json")):
+    temporary = receipt_path.with_suffix(".json.partial")
+    if (flash_out.exists() or flash_out.is_symlink() or
+            receipt_path.exists() or receipt_path.is_symlink() or
+            any(out.glob("*-target-receipt.json")) or
+            temporary.exists() or temporary.is_symlink()):
         raise SystemExit("existing target output: use a fresh receipt directory")
     receipt_text = json.dumps(receipt, indent=2) + "\n"
     flash_out.mkdir(parents=True, exist_ok=False)
     for row, (_, _, data) in zip(flash, plan):
         (out / row["artifact_path"]).write_bytes(data)
-    receipt_path.write_text(receipt_text)
+    for row in flash:
+        packaged = (out / row["artifact_path"]).read_bytes()
+        require(len(packaged) == row["bytes"] and sha_bytes(packaged) == row["sha256"],
+                f"packaged flash image changed: {row['artifact_path']}")
+    # Publish only after the complete emitted flash tuple verifies.
+    with temporary.open("x", encoding="utf-8") as handle:
+        handle.write(receipt_text)
+    temporary.replace(receipt_path)
 
 
 if __name__ == "__main__":

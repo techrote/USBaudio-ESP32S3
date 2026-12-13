@@ -30,6 +30,43 @@ def configuration_descriptor():
     return CONFIG_SIGNATURE + bytes(211 - len(CONFIG_SIGNATURE))
 
 
+def fixture_flash_contents():
+    # Minimal synthetic format witnesses, not bootable firmware. Keep the
+    # role and partition checks real; only USB inspection is mocked below.
+    boot = bytearray(64)
+    boot[0] = 0xe9
+    boot[12:14] = (9).to_bytes(2, "little")
+    boot[32] = 0x50
+    app = bytearray(64)
+    app[0] = 0xe9
+    app[12:14] = (9).to_bytes(2, "little")
+    app[32:36] = bytes.fromhex("3254cdab")
+    entry = bytearray(32)
+    entry[:2] = b"\xaa\x50"
+    entry[4:8] = (0x10000).to_bytes(4, "little")
+    entry[8:12] = (0x100000).to_bytes(4, "little")
+    entry[12:19] = b"factory"
+    checksum = b"\xeb\xeb" + b"\xff" * 14 + hashlib.md5(entry, usedforsecurity=False).digest()
+    table = (bytes(entry) + checksum).ljust(0xc00, b"\xff")
+    return {
+        "bootloader/bootloader.bin": bytes(boot),
+        "partition_table/partition-table.bin": table,
+        "microvox.bin": bytes(app),
+    }
+
+
+def fixture_flasher_args(flash_files):
+    roles = {0x0: "bootloader", 0x8000: "partition-table", 0x10000: "app"}
+    return {
+        "flash_files": flash_files,
+        "write_flash_args": ["--flash-mode", "dio"],
+        "flash_settings": {"flash_mode": "dio"},
+        "extra_esptool_args": {"chip": "esp32s3"},
+        **{roles[int(offset, 0)]: {"offset": offset, "file": name}
+           for offset, name in flash_files.items() if int(offset, 0) in roles},
+    }
+
+
 class TargetReceiptTests(unittest.TestCase):
     def test_all_four_expected_pids_are_distinct(self):
         self.assertEqual(set(EXPECTED_PIDS.values()), {0x80C1, 0x80C2, 0x80C3, 0x80C4})
@@ -48,6 +85,21 @@ class TargetReceiptTests(unittest.TestCase):
     def test_wrong_pid_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unexpected PID"):
             find_device_descriptor(device_descriptor(0x80B1), "TTS-01-microvox")
+
+    def test_neurovox_identity_and_wrong_pid_are_checked(self):
+        specimen = "TTS-03-neurovox"
+        self.assertEqual(find_device_descriptor(device_descriptor(0x80C3), specimen)["pid"], "80C3")
+        with self.assertRaisesRegex(ValueError, "expected 0x80C3"):
+            find_device_descriptor(device_descriptor(0x80B3), specimen)
+
+    def test_polyglot_expected_pid_is_repository_local_c4(self):
+        self.assertEqual(EXPECTED_PIDS["TTS-04-polyglot"], 0x80C4)
+        result = find_device_descriptor(device_descriptor(0x80C4), "TTS-04-polyglot")
+        self.assertEqual(result["pid"], "80C4")
+
+    def test_polyglot_old_b4_pid_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unexpected PID"):
+            find_device_descriptor(device_descriptor(0x80B4), "TTS-04-polyglot")
 
     def test_duplicate_device_descriptors_are_rejected(self):
         descriptor = device_descriptor(0x80C2)
@@ -91,22 +143,14 @@ class TargetReceiptTests(unittest.TestCase):
         fw = root / "specimens" / "tts" / specimen / "firmware"
         build = fw / "build"
         build.mkdir(parents=True)
-        contents = {
-            "bootloader/bootloader.bin": b"fixture bootloader image\n",
-            "partition_table/partition-table.bin": b"fixture partition table\n",
-            "microvox.bin": b"fixture application image\n",
-        }
+        contents = fixture_flash_contents()
         for name, data in contents.items():
             path = build / pathlib.PurePosixPath(name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         (build / "compiler-abi-probe.bin").write_bytes(b"not a flash image\n")
         (build / "flasher_args.json").write_text(
-            json.dumps({
-                "flash_files": flash_files,
-                "write_flash_args": ["--flash-mode", "dio"],
-                "flash_settings": {"flash_mode": "dio"},
-            }),
+            json.dumps(fixture_flasher_args(flash_files)),
             encoding="utf-8",
         )
         (fw / "sdkconfig").write_text(sdkconfig, encoding="utf-8")
@@ -165,16 +209,26 @@ class TargetReceiptTests(unittest.TestCase):
                 self.run_receipt_fixture(root, flash_files)
             self.assertFalse((root / "receipt-output").exists())
 
-    def test_adjacent_flash_ranges_are_accepted(self):
-        boundary = hex(len(b"fixture bootloader image\n"))
-        flash_files = {"0x0": "bootloader/bootloader.bin", boundary: "partition_table/partition-table.bin",
+    def test_displaced_adjacent_partition_is_rejected_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x40": "partition_table/partition-table.bin",
                        "0x10000": "microvox.bin"}
         with tempfile.TemporaryDirectory() as temp:
-            receipt, out, contents = self.run_receipt_fixture(pathlib.Path(temp), flash_files)
-            self.assertEqual([item["offset"] for item in receipt["flash_tuple"]], ["0x0", boundary, "0x10000"])
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(ValueError, "unexpected speech flash map"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_adjacent_flash_ranges_are_accepted(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        contents = fixture_flash_contents()
+        contents["bootloader/bootloader.bin"] = contents["bootloader/bootloader.bin"].ljust(0x8000, b"\x00")
+        with tempfile.TemporaryDirectory() as temp, mock.patch(__name__ + ".fixture_flash_contents", return_value=contents):
+            receipt, out, actual = self.run_receipt_fixture(pathlib.Path(temp), flash_files)
+            self.assertEqual([item["offset"] for item in receipt["flash_tuple"]], ["0x0", "0x8000", "0x10000"])
             for item in receipt["flash_tuple"]:
                 self.assertEqual((out / item["artifact_path"]).read_bytes(),
-                                 contents[item["path"].replace("\\", "/").removeprefix("build/")])
+                                 actual[item["path"].replace("\\", "/").removeprefix("build/")])
 
     def test_flasher_mapping_is_the_only_flash_tuple_source(self):
         flash_files = {
@@ -221,16 +275,12 @@ class TargetReceiptTests(unittest.TestCase):
                 fw = root / "specimens" / "tts" / specimen / "firmware"
                 build = fw / "build"
                 build.mkdir(parents=True)
-                for name, data in {
-                    "bootloader/bootloader.bin": b"bootloader",
-                    "partition_table/partition-table.bin": b"partition table",
-                    "microvox.bin": b"application",
-                }.items():
+                for name, data in fixture_flash_contents().items():
                     if name != missing:
                         path = build / pathlib.PurePosixPath(name)
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(data)
-                (build / "flasher_args.json").write_text(json.dumps({"flash_files": flash_files}), encoding="utf-8")
+                (build / "flasher_args.json").write_text(json.dumps(fixture_flasher_args(flash_files)), encoding="utf-8")
                 (fw / "sdkconfig").write_text("# CONFIG_SPIRAM is not set\n", encoding="utf-8")
                 script_path = root / "tools" / "tts" / "target_receipt.py"
                 with (
@@ -258,10 +308,12 @@ class PublicationPreflightTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.root=pathlib.Path(self.tmp.name)
   self.fw=self.root/'specimens/tts/TTS-01-microvox/firmware'; self.build=self.fw/'build'; self.build.mkdir(parents=True)
   (self.fw/'sdkconfig').write_text('# CONFIG_SPIRAM is not set\n')
-  self.data={'0x0':('boot.bin',b'boot'),'0x8000':('part.bin',b'partition'),'0x10000':('app.bin', target_receipt.DEVICE_PREFIX+(0x80c2).to_bytes(2,'little')+target_receipt.DEVICE_SUFFIX)}
+  images=fixture_flash_contents()
+  app=images['microvox.bin']+target_receipt.DEVICE_PREFIX+(0x80c2).to_bytes(2,'little')+target_receipt.DEVICE_SUFFIX
+  self.data={'0x0':('boot.bin',images['bootloader/bootloader.bin']),'0x8000':('part.bin',images['partition_table/partition-table.bin']),'0x10000':('app.bin',app)}
   for name,data in self.data.values(): (self.build/name).write_bytes(data)
   self.mapping={k:v[0] for k,v in self.data.items()}; self.write_map(); self.out=self.root/'out'
- def write_map(self): (self.build/'flasher_args.json').write_text(json.dumps({'flash_files':self.mapping}))
+ def write_map(self): (self.build/'flasher_args.json').write_text(json.dumps(fixture_flasher_args(self.mapping)))
  def invoke(self):
   with mock.patch.object(target_receipt,'__file__',str(self.root/'tools/tts/target_receipt.py')),mock.patch.object(sys,'argv',['target_receipt.py','--specimen','TTS-01-microvox','--source','fixture','--out',str(self.out)]): target_receipt.main()
  def test_wrong_pid_no_publication(self):
@@ -286,6 +338,11 @@ class PublicationPreflightTests(unittest.TestCase):
   with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
    with self.assertRaisesRegex(SystemExit,'existing target output'): self.invoke()
   self.assertEqual(f.read_bytes(),b'old receipt'); self.assertFalse((self.out/'flash').exists())
+ def test_stale_partial_receipt_untouched(self):
+  self.out.mkdir(); f=self.out/'TTS-01-microvox-target-receipt.json.partial'; f.write_bytes(b'old partial')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaisesRegex(SystemExit,'existing target output'): self.invoke()
+  self.assertEqual(f.read_bytes(),b'old partial'); self.assertFalse((self.out/'flash').exists())
  def test_ci_logs_and_valid_fixture(self):
   self.out.mkdir(); log=self.out/'source.txt'; log.write_bytes(b'fixture log')
   with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}): self.invoke()
