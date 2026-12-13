@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   windows-host:
+    if: ${{ !contains(github.event.head_commit.message, '[polyglot-uploader-witness]') }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -40,5 +41,38 @@ jobs:
         with:
           name: exact-004-cdc-windows-host-evidence
           path: cdc-windows-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  polyglot-uploader-host:
+    if: ${{ contains(github.event.head_commit.message, '[polyglot-uploader-witness]') }}
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Exact proposed uploader and actual PySerial socket witness
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = 'delivery/JOINT-COMMISSIONING-PREP-001/polyglot-witness'
+          if ((git rev-parse "HEAD:$p/upload_profile.py") -cne 'ba72466befb4ad9751d78cb4fc2901a72614a03c') { throw 'wrong upload_profile.py' }
+          if ((git rev-parse "HEAD:$p/compile_profile.py") -cne '1f1156fa38edb6ae8170725e99757e1d550219db') { throw 'wrong compile_profile.py' }
+          if ((git rev-parse "HEAD:$p/vesper.json") -cne '5089db35df6294f86435ff0ed7c1924b7143e04a') { throw 'wrong vesper.json' }
+          New-Item -ItemType Directory -Path polyglot-windows-evidence | Out-Null
+          git rev-parse HEAD | Set-Content polyglot-windows-evidence/candidate.txt
+          python -m pip install --disable-pip-version-check pyserial==3.5
+          if ($LASTEXITCODE -ne 0) { throw 'dependency install failed' }
+          python -B "$p/test_socket.py" 2>&1 | Tee-Object polyglot-windows-evidence/pyserial.txt
+          if ($LASTEXITCODE -ne 0) { throw 'POLYGLOT PySerial witness failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-polyglot-uploader-windows-host-evidence
+          path: polyglot-windows-evidence/
           if-no-files-found: warn
           retention-days: 30
