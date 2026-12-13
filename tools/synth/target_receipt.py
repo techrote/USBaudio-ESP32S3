@@ -87,12 +87,14 @@ def qualify(a, out):
     idf=Path(os.environ['IDF_PATH'])
     actual_idf_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=idf,text=True).strip()
     require(actual_idf_commit==pop['idf_commit'], 'actual ESP-IDF checkout differs from pinned commit')
-    lock=yaml.safe_load((firmware/'dependencies.lock').read_text())
+    lock_bytes=(firmware/'dependencies.lock').read_bytes()
+    lock=yaml.safe_load(lock_bytes.decode('utf-8'))
     tiny=lock['dependencies']['espressif/tinyusb']
     require(tiny['version']==pop['tinyusb_version'], 'TinyUSB version mismatch')
     require(tiny['component_hash']==pop['tinyusb_component_hash'], 'TinyUSB registry hash changed')
     require(lock['dependencies']['idf']['version']==pop['idf_version'], 'ESP-IDF version mismatch')
-    config=(build/'sdkconfig').read_text()
+    config_bytes=(build/'sdkconfig').read_bytes()
+    config=config_bytes.decode('utf-8')
     require('CONFIG_IDF_TARGET="esp32s3"' in config, 'ESP32-S3 target required')
     require(('CONFIG_SYNTH_USB_MIDI=y' in config)==(a.profile=='midi'), 'MIDI profile mismatch')
     require('CONFIG_SPIRAM=y' not in config, 'PSRAM not allowed in baseline')
@@ -116,7 +118,11 @@ def qualify(a, out):
     (out/'descriptor-evidence.json').write_text(json.dumps(result,indent=2)+'\n')
     subprocess.run(['python3',str(root/'tests/synth/test_descriptors.py'),f'--{a.profile}-elf',str(elf),
                     '--out',str(out/'descriptor-negative-tests.json')],check=True,cwd=root)
+    require(elf.read_bytes()==elf_bytes, 'ELF changed during descriptor negative tests')
     flash=flash_snapshot(build,app,image,config)
+    # Package the exact metadata validated above, not a later mutable read.
+    bound={**flash, 'sdkconfig':config_bytes,
+           'dependencies.lock':lock_bytes}
     files=[(build/(app+ext),app+ext) for ext in ['.bin','.elf','.map']]
     files += [(build/'bootloader/bootloader.bin','bootloader/bootloader.bin'),
               (build/'partition_table/partition-table.bin','partition_table/partition-table.bin'),
@@ -125,7 +131,7 @@ def qualify(a, out):
               (firmware/'main/idf_component.yml','idf_component.yml')]
     for old,new in files:
         dest=out/new;dest.parent.mkdir(parents=True,exist_ok=True)
-        if new in flash:dest.write_bytes(flash[new])
+        if new in bound:dest.write_bytes(bound[new])
         else:shutil.copy2(old,dest)
     require((out/(app+'.bin')).read_bytes()==image, 'application image changed during receipt assembly')
     require((out/(app+'.elf')).read_bytes()==elf_bytes, 'ELF changed during receipt assembly')
@@ -141,9 +147,10 @@ def qualify(a, out):
     result_size=subprocess.run(['idf.py','-C',str(firmware),'-B',str(build),'size'],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=True)
     (out/'size.txt').write_text(result_size.stdout)
     dis=subprocess.check_output(['xtensa-esp32s3-elf-objdump','-d',str(elf)],text=True)
+    require(elf.read_bytes()==elf_bytes, 'ELF changed during disassembly')
     (out/'disassembly.txt').write_text(dis)
-    for name,data in flash.items():
-        require((out/name).read_bytes()==data, f'flash member changed during receipt assembly: {name}')
+    for name,data in {**bound, app+'.elf':elf_bytes}.items():
+        require((out/name).read_bytes()==data, f'bound member changed during receipt assembly: {name}')
     receipt={'schema':'usb-synth-target-build-v1','status':'PASS','specimen':spec['id'],'source_commit':source,'source_tree':source_tree,
              'tracked_dirty':tracked_dirty,'profile':a.profile,
              'build':'PASS','descriptor_validation':'PASS','physical_usb':'NOT-RUN','physical_cpu_timing':'NOT-RUN',
