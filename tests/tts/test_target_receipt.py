@@ -63,7 +63,7 @@ def fixture_flasher_args(flash_files):
         "flash_settings": {"flash_mode": "dio"},
         "extra_esptool_args": {"chip": "esp32s3"},
         **{roles[int(offset, 0)]: {"offset": offset, "file": name}
-           for offset, name in flash_files.items()},
+           for offset, name in flash_files.items() if int(offset, 0) in roles},
     }
 
 
@@ -85,6 +85,12 @@ class TargetReceiptTests(unittest.TestCase):
     def test_wrong_pid_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unexpected PID"):
             find_device_descriptor(device_descriptor(0x80B1), "TTS-01-microvox")
+
+    def test_neurovox_identity_and_wrong_pid_are_checked(self):
+        specimen = "TTS-03-neurovox"
+        self.assertEqual(find_device_descriptor(device_descriptor(0x80C3), specimen)["pid"], "80C3")
+        with self.assertRaisesRegex(ValueError, "expected 0x80C3"):
+            find_device_descriptor(device_descriptor(0x80B3), specimen)
 
     def test_polyglot_expected_pid_is_repository_local_c4(self):
         self.assertEqual(EXPECTED_PIDS["TTS-04-polyglot"], 0x80C4)
@@ -176,6 +182,54 @@ class TargetReceiptTests(unittest.TestCase):
                 self.run_receipt_fixture(root, flash_files, sdkconfig="CONFIG_SPIRAM=y\n")
             self.assertFalse((root / "receipt-output").exists())
 
+    def test_duplicate_numeric_flash_offset_fails_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin", "65536": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "duplicate flash offset"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_overlapping_flash_ranges_fail_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x8001": "partition_table/partition-table.bin", "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "overlapping flash ranges"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_negative_flash_offset_fails_before_publication(self):
+        flash_files = {"-1": "bootloader/bootloader.bin", "0x0": "bootloader/bootloader.bin",
+                       "0x8000": "partition_table/partition-table.bin", "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(SystemExit, "negative flash offset"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_displaced_adjacent_partition_is_rejected_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x40": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            with self.assertRaisesRegex(ValueError, "unexpected speech flash map"):
+                self.run_receipt_fixture(root, flash_files)
+            self.assertFalse((root / "receipt-output").exists())
+
+    def test_adjacent_flash_ranges_are_accepted(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        contents = fixture_flash_contents()
+        contents["bootloader/bootloader.bin"] = contents["bootloader/bootloader.bin"].ljust(0x8000, b"\x00")
+        with tempfile.TemporaryDirectory() as temp, mock.patch(__name__ + ".fixture_flash_contents", return_value=contents):
+            receipt, out, actual = self.run_receipt_fixture(pathlib.Path(temp), flash_files)
+            self.assertEqual([item["offset"] for item in receipt["flash_tuple"]], ["0x0", "0x8000", "0x10000"])
+            for item in receipt["flash_tuple"]:
+                self.assertEqual((out / item["artifact_path"]).read_bytes(),
+                                 actual[item["path"].replace("\\", "/").removeprefix("build/")])
+
     def test_flasher_mapping_is_the_only_flash_tuple_source(self):
         flash_files = {
             "0x10000": "microvox.bin",
@@ -247,6 +301,56 @@ class TargetReceiptTests(unittest.TestCase):
             root = pathlib.Path(temp)
             with self.assertRaisesRegex(SystemExit, "missing ESP32-S3 application image"):
                 self.run_receipt_fixture(root, flash_files)
+
+
+class PublicationPreflightTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.root=pathlib.Path(self.tmp.name)
+  self.fw=self.root/'specimens/tts/TTS-01-microvox/firmware'; self.build=self.fw/'build'; self.build.mkdir(parents=True)
+  (self.fw/'sdkconfig').write_text('# CONFIG_SPIRAM is not set\n')
+  images=fixture_flash_contents()
+  app=images['microvox.bin']+target_receipt.DEVICE_PREFIX+(0x80c2).to_bytes(2,'little')+target_receipt.DEVICE_SUFFIX
+  self.data={'0x0':('boot.bin',images['bootloader/bootloader.bin']),'0x8000':('part.bin',images['partition_table/partition-table.bin']),'0x10000':('app.bin',app)}
+  for name,data in self.data.values(): (self.build/name).write_bytes(data)
+  self.mapping={k:v[0] for k,v in self.data.items()}; self.write_map(); self.out=self.root/'out'
+ def write_map(self): (self.build/'flasher_args.json').write_text(json.dumps(fixture_flasher_args(self.mapping)))
+ def invoke(self):
+  with mock.patch.object(target_receipt,'__file__',str(self.root/'tools/tts/target_receipt.py')),mock.patch.object(sys,'argv',['target_receipt.py','--specimen','TTS-01-microvox','--source','fixture','--out',str(self.out)]): target_receipt.main()
+ def test_wrong_pid_no_publication(self):
+  with self.assertRaisesRegex(ValueError,'unexpected PID'): self.invoke()
+  self.assertFalse(self.out.exists())
+ def test_missing_app_no_publication(self):
+  del self.mapping['0x10000']; self.write_map()
+  with self.assertRaisesRegex(SystemExit,'missing ESP32-S3 application'): self.invoke()
+  self.assertFalse(self.out.exists())
+ def test_invalid_metadata_no_publication(self):
+  (self.build/'project_description.json').write_text('{')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaises(json.JSONDecodeError): self.invoke()
+  self.assertFalse(self.out.exists())
+ def test_stale_flash_untouched(self):
+  f=self.out/'flash/old.bin'; f.parent.mkdir(parents=True); f.write_bytes(b'old')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaisesRegex(SystemExit,'existing target output'): self.invoke()
+  self.assertEqual(list(f.parent.iterdir()),[f]); self.assertEqual(f.read_bytes(),b'old')
+ def test_stale_receipt_untouched(self):
+  self.out.mkdir(); f=self.out/'TTS-01-microvox-target-receipt.json'; f.write_bytes(b'old receipt')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaisesRegex(SystemExit,'existing target output'): self.invoke()
+  self.assertEqual(f.read_bytes(),b'old receipt'); self.assertFalse((self.out/'flash').exists())
+ def test_stale_partial_receipt_untouched(self):
+  self.out.mkdir(); f=self.out/'TTS-01-microvox-target-receipt.json.partial'; f.write_bytes(b'old partial')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaisesRegex(SystemExit,'existing target output'): self.invoke()
+  self.assertEqual(f.read_bytes(),b'old partial'); self.assertFalse((self.out/'flash').exists())
+ def test_ci_logs_and_valid_fixture(self):
+  self.out.mkdir(); log=self.out/'source.txt'; log.write_bytes(b'fixture log')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}): self.invoke()
+  self.assertEqual(log.read_bytes(),b'fixture log')
+  receipt=json.loads((self.out/'TTS-01-microvox-target-receipt.json').read_text())
+  self.assertEqual(len(receipt['flash_tuple']),3)
+  for row in receipt['flash_tuple']:
+   data=self.data[row['offset']][1]; self.assertEqual((self.out/row['artifact_path']).read_bytes(),data); self.assertEqual(row['sha256'],hashlib.sha256(data).hexdigest())
 
 
 if __name__ == "__main__":
