@@ -64,18 +64,41 @@ class Controller:
             raise
 
     def _new_id(self, ident):
-        return (0 <= ident <= 0xFFFFFFFF
-                and (self.last_id is None or ident > self.last_id))
+        # The firmware allocates 1..UINT32_MAX, skipping zero at rollover.
+        # Accept only the forward half of that nonzero ring; a duplicate or
+        # backward/ambiguous jump is still a lost session.
+        if not 1 <= ident <= 0xFFFFFFFF:
+            return False
+        if self.last_id is None:
+            return True
+        distance = (ident - self.last_id) % 0xFFFFFFFF
+        return 0 < distance <= 0x7FFFFFFF
 
     def _exchange(self, payload):
         original_timeout = self.port.timeout
+        # PySerial exposes a write timeout separate from its read timeout.
+        # Other serial-like adapters must provide their own bounded write.
+        has_write_timeout = hasattr(self.port, "write_timeout")
+        original_write_timeout = (self.port.write_timeout
+                                  if has_write_timeout else None)
+        changed_write_timeout = False
         pending = bytearray()
         admitted = None
         deadline = self.clock() + self.timeout
         try:
+            remaining = deadline - self.clock()
+            if remaining <= 0:
+                raise SessionLost("command deadline expired before write")
+            if has_write_timeout and (original_write_timeout is None
+                                      or original_write_timeout > remaining):
+                changed_write_timeout = True
+                self.port.write_timeout = remaining
+            if self.clock() >= deadline:
+                raise SessionLost("command deadline expired before write")
             if self.port.write(payload) != len(payload):
                 raise SessionLost("partial CDC command write")
-            self.port.flush()
+            # Do not drain the OS output queue with flush(): that operation
+            # has no PySerial timeout. A matched response proves delivery.
             if self.clock() >= deadline:
                 raise SessionLost("command write consumed the completion deadline")
 
@@ -135,7 +158,11 @@ class Controller:
             raise SessionLost(
                 f"completion timeout (admitted_id={admitted}, partial_bytes={len(pending)})")
         finally:
-            self.port.timeout = original_timeout
+            try:
+                if changed_write_timeout:
+                    self.port.write_timeout = original_write_timeout
+            finally:
+                self.port.timeout = original_timeout
 
 
 def expect_ok(controller, command, expected_detail):
