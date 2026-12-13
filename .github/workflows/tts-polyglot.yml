@@ -1,5 +1,8 @@
 name: TTS-04 POLYGLOT research qualification
 on:
+  push:
+    branches: ['delivery/polyglot-36-integrated-target-only-001']
+    paths: ['.github/workflows/tts-polyglot.yml']
   pull_request:
     paths:
       - 'specimens/tts/TTS-04-polyglot/**'
@@ -12,6 +15,7 @@ permissions:
   contents: read
 jobs:
   native:
+    if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') }}
     strategy:
       fail-fast: false
       matrix:
@@ -39,26 +43,104 @@ jobs:
     runs-on: ubuntu-24.04
     container: espressif/idf:v5.5.6
     steps:
+      - name: Verify live integration inputs (before build)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          if os.environ['GITHUB_REPOSITORY'] != 'techrote/USBaudio-ESP32S3':
+              raise SystemExit('unexpected repository')
+          if os.environ['GITHUB_API_URL'] != 'https://api.github.com':
+              raise SystemExit('unexpected GitHub API origin')
+          expected = {
+              'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
+              'heads/tts/tts-foundry-001': '9cd0da547a74dfa92235605954a102ef903cb6e7',
+              'heads/tts/polyglot-foundry-003': '9cf3a27f339a610c6cf8199ad30b7e34394253a8',
+          }
+          for ref, sha in expected.items():
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              obj = result['object']
+              if result['ref'] != 'refs/' + ref or obj['type'] != 'commit' or obj['sha'] != sha:
+                  raise SystemExit('integration input moved or invalid: ' + ref + '; reconcile before qualification')
+              print('Verified ' + ref + ' = ' + sha)
+          PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') && '8d9f977217b714fd3bc627277f8c452257b0a6a7' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Test compiled target receipt validators
         run: python3 tests/tts/test_target_receipt.py
       - name: Build and record exact no-PSRAM flash tuple
         shell: bash
+        env:
+          CONDITIONAL_TARGET: ${{ github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001' }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [[ "$CONDITIONAL_TARGET" == true ]]; then
+            test "$(git rev-parse HEAD)" = 8d9f977217b714fd3bc627277f8c452257b0a6a7
+            test "$(git rev-parse 'HEAD^{tree}')" = e30c5aaa847ddb681b2573b82a06e0910df3fae6
+            parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
+            test "$parents" = 'e55ddced6b7cd94131c09f978cda1e8b2a382f6e'
+            test -z "$(git status --porcelain --untracked-files=no)"
+          fi
           source "$IDF_PATH/export.sh"
           test "$(git -C "$IDF_PATH" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
-          bash specimens/tts/TTS-04-polyglot/firmware/build.sh
           mkdir -p out/firmware
+          bash specimens/tts/TTS-04-polyglot/firmware/build.sh 2>&1 | tee out/firmware/build.log
           idf.py -C specimens/tts/TTS-04-polyglot/firmware size | tee out/firmware/size.txt
           git -C "$IDF_PATH" rev-parse HEAD > out/firmware/idf-commit.txt
           xtensa-esp32s3-elf-gcc --version > out/firmware/compiler.txt
           python3 tools/tts/target_receipt.py --specimen TTS-04-polyglot --source "$(git rev-parse HEAD)" --out out/firmware
           python3 specimens/tts/TTS-04-polyglot/compile_profile.py specimens/tts/TTS-04-polyglot/profiles/base.json --out out/firmware/base.pgp
+          if [[ "$CONDITIONAL_TARGET" == true ]]; then
+            test -z "$(git status --porcelain --untracked-files=no)"
+            git rev-parse HEAD > out/firmware/source.txt
+            git rev-parse 'HEAD^{tree}' > out/firmware/source-tree.txt
+            printf '%s\n' "$parents" > out/firmware/source-parents.txt
+            cp specimens/tts/TTS-04-polyglot/firmware/sdkconfig out/firmware/sdkconfig
+            cp specimens/tts/TTS-04-polyglot/firmware/build/flasher_args.json out/firmware/flasher_args.json
+            (cd out/firmware && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          fi
+      - name: Verify live integration inputs (after build)
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          if os.environ['GITHUB_REPOSITORY'] != 'techrote/USBaudio-ESP32S3':
+              raise SystemExit('unexpected repository')
+          if os.environ['GITHUB_API_URL'] != 'https://api.github.com':
+              raise SystemExit('unexpected GitHub API origin')
+          expected = {
+              'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
+              'heads/tts/tts-foundry-001': '9cd0da547a74dfa92235605954a102ef903cb6e7',
+              'heads/tts/polyglot-foundry-003': '9cf3a27f339a610c6cf8199ad30b7e34394253a8',
+          }
+          for ref, sha in expected.items():
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              obj = result['object']
+              if result['ref'] != 'refs/' + ref or obj['type'] != 'commit' or obj['sha'] != sha:
+                  raise SystemExit('integration input moved or invalid: ' + ref + '; reconcile before qualification')
+              print('Verified ' + ref + ' = ' + sha)
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
