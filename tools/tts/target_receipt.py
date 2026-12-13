@@ -156,7 +156,6 @@ def main():
         raise SystemExit("PSRAM enabled: no-PSRAM target qualification required")
 
     out = pathlib.Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
 
     flasher = build / "flasher_args.json"
     if not flasher.exists():
@@ -182,11 +181,15 @@ def main():
     receipt_path = out / f"{a.specimen}-target-receipt.json"
     # Never mix a new build with a previous receipt or flash inventory.
     # CI may already have written compiler/size logs into out.
-    require(not receipt_path.exists() and not receipt_path.is_symlink(),
+    require(not receipt_path.exists() and not receipt_path.is_symlink() and
+            not any(out.glob("*-target-receipt.json")),
             "receipt output already exists: use a fresh output directory")
+    temporary = receipt_path.with_suffix(".json.partial")
+    require(not temporary.exists() and not temporary.is_symlink(),
+            "partial receipt output already exists: use a fresh output directory")
     require(not flash_out.exists() and not flash_out.is_symlink(),
             "flash output already exists: use a fresh output directory")
-    flash_out.mkdir(parents=True, exist_ok=False)
+    snapshots = []
     app_identity = None
     previous_end = 0
     factory_size = None
@@ -208,9 +211,7 @@ def main():
                     "application exceeds factory partition")
         clean_offset = f"{numeric_offset:08x}"
         destination = flash_out / f"{clean_offset}-{path.name}"
-        # Emit the exact snapshot whose descriptor and digest are checked.
-        # Reopening the input to copy can package different bytes.
-        destination.write_bytes(data)
+        snapshots.append((destination, data))
         flash.append({
             "offset": offset,
             "path": str(path.relative_to(fw)),
@@ -223,12 +224,6 @@ def main():
 
     if app_identity is None:
         raise SystemExit("missing ESP32-S3 application image at offset 0x10000")
-
-    for member in flash:
-        packaged = (out / member["artifact_path"]).read_bytes()
-        require(len(packaged) == member["bytes"] and
-                sha_bytes(packaged) == member["sha256"],
-                f"packaged flash image changed: {member['artifact_path']}")
 
     receipt = {
         "schema": 2,
@@ -247,10 +242,20 @@ def main():
         receipt["project_name"] = description.get("project_name")
         receipt["idf_ver"] = description.get("idf_ver")
         receipt["target"] = description.get("target")
+    # Complete input validation and serialization before publishing any files.
+    receipt_text = json.dumps(receipt, indent=2) + "\n"
+    flash_out.mkdir(parents=True, exist_ok=False)
+    for destination, data in snapshots:
+        destination.write_bytes(data)
+    for member in flash:
+        packaged = (out / member["artifact_path"]).read_bytes()
+        require(len(packaged) == member["bytes"] and
+                sha_bytes(packaged) == member["sha256"],
+                f"packaged flash image changed: {member['artifact_path']}")
+
     # Publish the final receipt only after the complete flash tuple verifies.
-    temporary = receipt_path.with_suffix(".json.partial")
     with temporary.open("x", encoding="utf-8") as handle:
-        handle.write(json.dumps(receipt, indent=2) + "\n")
+        handle.write(receipt_text)
     temporary.replace(receipt_path)
 
 
