@@ -1,5 +1,8 @@
 name: USB synth population qualification
 on:
+  push:
+    branches: ['delivery/synth-56-integrated-target-only-001']
+    paths: ['.github/workflows/synth-population.yml']
   pull_request:
     paths:
       - 'specimens/synth/**'
@@ -15,13 +18,13 @@ on:
         required: false
         default: false
 concurrency:
-  group: synth-population-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) && '-integrated-target-only' || '' }}
+  group: synth-population-${{ github.ref }}${{ ((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) && '-integrated-target-only' || '' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   native:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
+    if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) }}
     name: Native / ${{ matrix.name }}
     runs-on: ubuntu-24.04
     strategy:
@@ -50,7 +53,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   panic-tsan:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
+    if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) }}
     name: Panic publisher/consumer / ThreadSanitizer
     runs-on: ubuntu-24.04
     steps:
@@ -79,7 +82,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
   audition:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) }}
+    if: ${{ !((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) }}
     name: Offline audition and comparative evidence
     runs-on: ubuntu-24.04
     steps:
@@ -126,7 +129,7 @@ jobs:
         profile: [uac, midi]
     steps:
       - name: Verify live integration inputs (before build)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -156,14 +159,14 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) && '3d062bfc7b6dfc2b6f029aae53c416e647d43d4c' || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ ((github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001')) && '3d062bfc7b6dfc2b6f029aae53c416e647d43d4c' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Build pinned independent target and validate actual descriptors
         shell: bash
         env:
           SPECIMEN: ${{ matrix.specimen }}
           PROFILE: ${{ matrix.profile }}
-          INTEGRATED_TARGET_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
+          INTEGRATED_TARGET_ONLY: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001') }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -193,7 +196,7 @@ jobs:
             (cd out/firmware && sha256sum -c SHA256SUMS)
           fi
       - name: Verify live integration inputs (after build)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.integrated_target_only }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.integrated_target_only) || (github.event_name == 'push' && github.ref == 'refs/heads/delivery/synth-56-integrated-target-only-001') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
