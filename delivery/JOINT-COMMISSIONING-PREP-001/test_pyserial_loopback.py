@@ -72,7 +72,7 @@ def run_case(name, events, expect_success):
         try:
             with serial.serial_for_url(
                 f"socket://127.0.0.1:{endpoint}", timeout=0.2,
-                write_timeout=1.0
+                write_timeout=3.0
             ) as port:
                 ctl = Controller(port, 2.0 if expect_success else 1.0,
                                  emit=lambda _: None)
@@ -85,6 +85,7 @@ def run_case(name, events, expect_success):
                     outcome = "SESSION_LOST"
                 elapsed = time.monotonic() - start
                 assert port.timeout == 0.2, "timeout not restored"
+                assert port.write_timeout == 3.0, "write timeout not restored"
                 if expect_success:
                     assert outcome == "PASS" and not ctl.lost, outcome
                     assert elapsed < 1.5, elapsed
@@ -112,7 +113,8 @@ def run_case(name, events, expect_success):
         assert not failures, failures
         assert received == b"STATUS\n", bytes(received)
         return {"case": name, "outcome": outcome, "elapsed_seconds": elapsed,
-                "original_timeout_restored": True, "commands_received": 1}
+                "original_timeout_restored": True, "original_write_timeout_restored": True,
+                "commands_received": 1}
 
 
 def main():

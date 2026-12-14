@@ -42,14 +42,31 @@ class Controller:
 
     def _exchange(self, clean, data):
         self.emit('SEND ' + clean)
-        if self.port.write(data) != len(data):
-            raise SessionLost('partial command write')
         deadline = self.clock() + self.timeout
         original_timeout = self.port.timeout
+        has_write_timeout = hasattr(self.port, 'write_timeout')
+        original_write_timeout = self.port.write_timeout if has_write_timeout else None
+        changed_write_timeout = False
         try:
+            remaining = deadline - self.clock()
+            if remaining <= 0:
+                raise SessionLost('command deadline expired before write')
+            if has_write_timeout and (original_write_timeout is None or original_write_timeout > remaining):
+                changed_write_timeout = True
+                self.port.write_timeout = remaining
+            if self.clock() >= deadline:
+                raise SessionLost('command deadline expired before write')
+            if self.port.write(data) != len(data):
+                raise SessionLost('partial command write')
+            if self.clock() >= deadline:
+                raise SessionLost('command write consumed the completion deadline')
             return self._read_completion(deadline, original_timeout)
         finally:
-            self.port.timeout = original_timeout
+            try:
+                if changed_write_timeout:
+                    self.port.write_timeout = original_write_timeout
+            finally:
+                self.port.timeout = original_timeout
 
     def _read_completion(self, deadline, original_timeout):
         admitted = None
@@ -102,7 +119,13 @@ class Controller:
         raise SessionLost(f'completion timeout (admitted_id={admitted}, partial_bytes={len(pending)})')
 
     def _new_id(self, ident):
-        return 0 <= ident <= 0xffffffff and (self.last_id is None or ident > self.last_id)
+        # Protocol v2 allocates nonzero uint32 IDs and skips zero at wrap.
+        if not 1 <= ident <= 0xffffffff:
+            return False
+        if self.last_id is None:
+            return True
+        distance = (ident - self.last_id) % 0xffffffff
+        return 0 < distance <= 0x7fffffff
 
 
 def main():

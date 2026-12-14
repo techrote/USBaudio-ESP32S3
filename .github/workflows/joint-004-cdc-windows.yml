@@ -25,8 +25,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $p = 'delivery/JOINT-COMMISSIONING-PREP-001/inputs/session'
-          if ((git rev-parse "HEAD:$p/tts_serial.py") -cne '391fe022e7de1e912719af507ee1ad0be26170d5') { throw 'wrong controller' }
-          if ((git rev-parse "HEAD:$p/test_session.py") -cne '517dc97d432edd47205828e2eadec3993ac87cb3') { throw 'wrong regression source' }
+          if ((git rev-parse "HEAD:$p/tts_serial.py") -cne '1291fea2b2787e96c24317fc0d4f2c3399b08bf8') { throw 'wrong controller' }
+          if ((git rev-parse "HEAD:$p/test_session.py") -cne '33923607f81bad5d43a28f361e385148306509a0') { throw 'wrong regression source' }
           if ((git rev-parse "HEAD:$p/README.md") -cne '0a857e7bc25c343d2c1809d418a0db381aff2b76') { throw 'wrong session guide' }
           python -m pip install --disable-pip-version-check pyserial==3.5
           if ($LASTEXITCODE -ne 0) { throw 'dependency install failed' }
@@ -34,6 +34,10 @@ jobs:
           git rev-parse HEAD | Set-Content cdc-windows-evidence/candidate.txt
           python -B -m unittest discover -s $p -p test_session.py -v 2>&1 | Tee-Object cdc-windows-evidence/scripted.txt
           if ($LASTEXITCODE -ne 0) { throw 'scripted suite failed' }
+          if (-not (Select-String -Quiet -Path cdc-windows-evidence/scripted.txt -Pattern 'Ran 26 tests')) { throw 'wrong scripted test count' }
+          python -O -B -m unittest discover -s $p -p test_session.py -v 2>&1 | Tee-Object cdc-windows-evidence/scripted-optimized.txt
+          if ($LASTEXITCODE -ne 0) { throw 'optimized scripted suite failed' }
+          if (-not (Select-String -Quiet -Path cdc-windows-evidence/scripted-optimized.txt -Pattern 'Ran 26 tests')) { throw 'wrong optimized test count' }
           python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_pyserial_loopback.py' | Tee-Object cdc-windows-evidence/pyserial.json
           if ($LASTEXITCODE -ne 0) { throw 'actual pyserial loopback failed' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

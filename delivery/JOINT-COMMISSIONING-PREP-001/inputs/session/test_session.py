@@ -168,5 +168,108 @@ class DeadlineTests(unittest.TestCase):
         self.assert_lost([(0.1, b'ACK id=1 ADMITTED\n'), (0.9, b'OK id=1 STATUS')])
 
 
+class WritePort(TimedPort):
+    def __init__(self, events, write_delay, write_timeout=None, short=False):
+        super().__init__(events, timeout=0.07)
+        self.write_timeout = write_timeout
+        self.write_delay = write_delay
+        self.short = short
+        self.write_budgets = []
+        self.reads = 0
+    def write(self, data):
+        self.writes.append(data)
+        self.write_budgets.append(self.write_timeout)
+        if self.write_timeout is not None and self.write_delay > self.write_timeout:
+            self.now += self.write_timeout
+            raise TimeoutError('scripted write timeout')
+        self.now += self.write_delay
+        return len(data) - int(self.short)
+    def read(self, size):
+        self.reads += 1
+        return super().read(size)
+
+class BoundaryTests(unittest.TestCase):
+    def controller(self, chunks):
+        p = ScriptedPort(chunks)
+        return p, Controller(p, 1, lambda _: None, p.clock)
+    def assert_lost(self, c, p, exception=SessionLost):
+        with self.assertRaises(exception):
+            c.issue('STATUS')
+        count = len(p.writes)
+        with self.assertRaises(SessionLost):
+            c.issue('STATUS')
+        self.assertEqual(len(p.writes), count)
+    def test_rollover(self):
+        p,c = self.controller([b'ACK id=4294967295 ADMITTED\n', b'OK id=4294967295 STATUS yes\n', b'ACK id=1 ADMITTED\n', b'OK id=1 STATUS yes\n'])
+        self.assertTrue(c.issue('STATUS'))
+        self.assertTrue(c.issue('STATUS'))
+        self.assertEqual(c.last_id, 1)
+    def test_rollover_pre_admission_rejection(self):
+        p,c = self.controller([b'ACK id=4294967295 ADMITTED\n', b'OK id=4294967295 STATUS yes\n', b'ERR id=1 BUSY\n', b'ACK id=2 ADMITTED\n', b'OK id=2 STATUS yes\n'])
+        self.assertTrue(c.issue('STATUS'))
+        self.assertFalse(c.issue('STATUS'))
+        self.assertTrue(c.issue('STATUS'))
+    def test_zero_refused(self):
+        for chunks in ([b'ACK id=0 ADMITTED\n', b'OK id=0 STATUS yes\n'], [b'ERR id=0 BUSY\n']):
+            with self.subTest(chunks=chunks):
+                p,c = self.controller(chunks)
+                self.assert_lost(c,p)
+    def test_stale_pre_wrap_refused(self):
+        p,c = self.controller([b'ACK id=1 ADMITTED\n', b'OK id=1 STATUS yes\n', b'ACK id=4294967295 ADMITTED\n', b'OK id=4294967295 STATUS yes\n'])
+        self.assertTrue(c.issue('STATUS'))
+        self.assert_lost(c,p)
+    def test_forward_half_ring_boundary(self):
+        for ident, expected in [(2147483648, True), (2147483649, False)]:
+            p,c = self.controller([b'ACK id=1 ADMITTED\n', b'OK id=1 STATUS yes\n', f'ACK id={ident} ADMITTED\n'.encode(), f'OK id={ident} STATUS yes\n'.encode()])
+            self.assertTrue(c.issue('STATUS'))
+            if expected:
+                self.assertTrue(c.issue('STATUS'))
+            else:
+                self.assert_lost(c,p)
+    def make_write(self, events, delay, write_timeout=None, short=False):
+        p=WritePort(events, delay, write_timeout, short)
+        return p, Controller(p, 1, lambda _: None, p.clock)
+    def test_write_and_read_share_deadline(self):
+        p,c=self.make_write([(0.75,b'ACK id=1 ADMITTED\n'), (1.1,b'OK id=1 STATUS yes\n')], 0.6)
+        self.assert_lost(c,p)
+        self.assertAlmostEqual(p.now,1)
+        self.assertEqual(p.write_budgets,[1])
+        self.assertIsNone(p.write_timeout)
+        self.assertEqual(p.timeout,0.07)
+    def test_exact_write_boundary_no_read(self):
+        p,c=self.make_write([(1,b'OK STATUS yes\n')],1)
+        self.assert_lost(c,p)
+        self.assertEqual(p.reads,0)
+        self.assertAlmostEqual(p.now,1)
+        self.assertIsNone(p.write_timeout)
+    def test_long_write_is_bounded(self):
+        p,c=self.make_write([], 2, 5)
+        self.assert_lost(c,p,TimeoutError)
+        self.assertAlmostEqual(p.now,1)
+        self.assertEqual(p.write_budgets,[1])
+        self.assertEqual(p.write_timeout,5)
+        self.assertEqual(p.timeout,0.07)
+        self.assertEqual(p.reads,0)
+    def test_shorter_write_timeout_retained(self):
+        p,c=self.make_write([],0.5,0.25)
+        self.assert_lost(c,p,TimeoutError)
+        self.assertAlmostEqual(p.now,0.25)
+        self.assertEqual(p.write_timeout,0.25)
+        self.assertEqual(p.write_budgets,[0.25])
+    def test_timely_response_restores_both_timeouts(self):
+        p,c=self.make_write([(0.5,b'ACK id=1 ADMITTED\n'), (0.95,b'OK id=1 STATUS yes\n')], 0.4, 5)
+        self.assertTrue(c.issue('STATUS'))
+        self.assertAlmostEqual(p.now,0.95)
+        self.assertEqual(p.write_budgets,[1])
+        self.assertEqual(p.write_timeout,5)
+        self.assertEqual(p.timeout,0.07)
+    def test_partial_write_restores_both_timeouts(self):
+        p,c=self.make_write([],0.1,None,True)
+        self.assert_lost(c,p)
+        self.assertEqual(p.write_budgets,[1])
+        self.assertIsNone(p.write_timeout)
+        self.assertEqual(p.timeout,0.07)
+        self.assertEqual(p.reads,0)
+
 if __name__ == '__main__':
     unittest.main()
