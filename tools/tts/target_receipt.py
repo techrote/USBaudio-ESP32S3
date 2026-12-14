@@ -232,7 +232,15 @@ def main():
     if project_description.exists():
         description = json.loads(project_description.read_text())
         receipt["project_name"] = description.get("project_name")
-        receipt["idf_ver"] = description.get("idf_ver")
+        # ESP-IDF 5.5.6 exports its version as git_revision. Retain the
+        # legacy field when supplied; leave the version unknown if neither
+        # generated field supplies a nonempty string.
+        version = description.get("idf_ver")
+        if version is None:
+            version = description.get("git_revision")
+        require(version is None or (isinstance(version, str) and bool(version.strip())),
+                "invalid generated ESP-IDF version")
+        receipt["idf_ver"] = version
         receipt["target"] = description.get("target")
     # A successful preflight must precede any published firmware or receipt bytes.
     # CI places build logs in out before this helper runs; retain those files.
