@@ -50,6 +50,35 @@ jobs:
           git rev-parse HEAD | Set-Content cdc-windows-evidence/candidate.txt
           python -m pip install --disable-pip-version-check pyserial==3.5
           if ($LASTEXITCODE -ne 0) { throw 'dependency install failed' }
+          # Windows checkout may apply CRLF conversion. Read exact Git blobs
+          # without shell text redirection or weakening the admission pins.
+          @'
+          import hashlib, pathlib, subprocess
+          prefix = 'delivery/JOINT-COMMISSIONING-PREP-001/'
+          pins = {
+              'inputs/session/tts_serial.py': '1291fea2b2787e96c24317fc0d4f2c3399b08bf8',
+              'inputs/session/test_session.py': '33923607f81bad5d43a28f361e385148306509a0',
+              'test_pyserial_loopback.py': '12bc843a35b7b2c5b39eb080db982381cf431d4f',
+              'admit004.py': '351f880ccad99b3a46516287f5442cb59d663661',
+              'test_cold_cdc_seam.py': 'abd568395ae65bf00ec211e13d35b8c449838fe5',
+              'assemble004.py': '76789d5fbf5c250231af2802d1481946399679d0',
+              'commissioning_overlay.py': '3eb4dc458af139d3a9803ca98c1e3a0bd2b9dcbd',
+          }
+          def blob(data):
+              return hashlib.sha1(f'blob {len(data)}\0'.encode('ascii') + data).hexdigest()
+          for relative, expected in pins.items():
+              name = prefix + relative
+              data = subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + name])
+              if blob(data) != expected:
+                  raise RuntimeError('wrong exact HEAD blob: ' + name)
+              path = pathlib.Path(name)
+              before = blob(path.read_bytes())
+              path.write_bytes(data)
+              if blob(path.read_bytes()) != expected:
+                  raise RuntimeError('materialization failed: ' + name)
+              print(relative, 'checkout', before, 'exact', expected)
+          '@ | python - | Tee-Object cdc-windows-evidence/source-materialization.txt
+          if ($LASTEXITCODE -ne 0) { throw 'exact source materialization failed' }
           python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_cold_cdc_seam.py' --native-evidence 'cdc-windows-evidence/native' 2>&1 | Tee-Object cdc-windows-evidence/seam.log
           if ($LASTEXITCODE -ne 0) { throw 'cold-extracted CDC seam failed' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

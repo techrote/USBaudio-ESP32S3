@@ -1,8 +1,12 @@
 # Exact Windows 004 admission — pending real donor
 
-After the independently reviewed corrected POLYGLOT handoff and real 004 assembly, run on native Windows with existing Python 3.13.5 and the recorder's required .NET runtime. From this directory:
+After the independently reviewed corrected POLYGLOT handoff and real 004 assembly, run on native Windows with existing Python 3.13.5 and the recorder's required .NET runtime. From this directory, materialize the exact witness from Git without Windows checkout newline conversion (choose a new external filename):
 
-    py -3.13 -B admit004.py <004-HOLD.zip> <archive-SHA256> <manifest-SHA256> <file-count> "C:/joint 004 clean" "C:/joint 004 evidence" --pyserial-witness test_pyserial_loopback.py
+    py -3.13 -c "import subprocess; open('test_pyserial_loopback.exact.py','xb').write(subprocess.check_output(['git','cat-file','blob','12bc843a35b7b2c5b39eb080db982381cf431d4f']))"
+
+Then run:
+
+    py -3.13 -B admit004.py <004-HOLD.zip> <archive-SHA256> <manifest-SHA256> <file-count> "C:/joint 004 clean" "C:/joint 004 evidence" --pyserial-witness test_pyserial_loopback.exact.py
 
 Use the exact reviewed assembly receipt for the three pins; both destination directories must be absent, with existing parents. Never derive admission pins from an unknown ZIP. This is the narrow successor to the successful 003 Windows gate, not a replacement for independent review.
 
