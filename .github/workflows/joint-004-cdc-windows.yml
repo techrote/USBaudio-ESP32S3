@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: '3.13.5'
       - name: Exact staged controller and regression identities
+        if: "!contains(github.event.head_commit.message, '[cold-cdc-admission-seam]')"
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -40,6 +41,17 @@ jobs:
           if (-not (Select-String -Quiet -Path cdc-windows-evidence/scripted-optimized.txt -Pattern 'Ran 26 tests')) { throw 'wrong optimized test count' }
           python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_pyserial_loopback.py' | Tee-Object cdc-windows-evidence/pyserial.json
           if ($LASTEXITCODE -ne 0) { throw 'actual pyserial loopback failed' }
+      - name: Exact cold-extracted CDC admission seam
+        if: contains(github.event.head_commit.message, '[cold-cdc-admission-seam]')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path cdc-windows-evidence | Out-Null
+          git rev-parse HEAD | Set-Content cdc-windows-evidence/candidate.txt
+          python -m pip install --disable-pip-version-check pyserial==3.5
+          if ($LASTEXITCODE -ne 0) { throw 'dependency install failed' }
+          python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_cold_cdc_seam.py' --native-evidence 'cdc-windows-evidence/native' 2>&1 | Tee-Object cdc-windows-evidence/seam.log
+          if ($LASTEXITCODE -ne 0) { throw 'cold-extracted CDC seam failed' }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
