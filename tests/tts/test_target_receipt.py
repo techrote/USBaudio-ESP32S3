@@ -328,6 +328,23 @@ class PublicationPreflightTests(unittest.TestCase):
   with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
    with self.assertRaises(json.JSONDecodeError): self.invoke()
   self.assertFalse(self.out.exists())
+ def test_generated_idf_revision(self):
+  (self.build/'project_description.json').write_text(json.dumps({'git_revision':'v5.5.6','target':'esp32s3'}))
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}): self.invoke()
+  self.assertEqual(json.loads((self.out/'TTS-01-microvox-target-receipt.json').read_text())['idf_ver'],'v5.5.6')
+ def test_legacy_idf_version_preserved(self):
+  (self.build/'project_description.json').write_text(json.dumps({'idf_ver':'legacy-version','git_revision':'v5.5.6'}))
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}): self.invoke()
+  self.assertEqual(json.loads((self.out/'TTS-01-microvox-target-receipt.json').read_text())['idf_ver'],'legacy-version')
+ def test_missing_idf_version_stays_unknown(self):
+  (self.build/'project_description.json').write_text('{}')
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}): self.invoke()
+  self.assertIsNone(json.loads((self.out/'TTS-01-microvox-target-receipt.json').read_text())['idf_ver'])
+ def test_invalid_idf_revision_no_publication(self):
+  (self.build/'project_description.json').write_text(json.dumps({'git_revision':123}))
+  with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
+   with self.assertRaisesRegex(ValueError,'invalid generated ESP-IDF version'): self.invoke()
+  self.assertFalse(self.out.exists())
  def test_stale_flash_untouched(self):
   f=self.out/'flash/old.bin'; f.parent.mkdir(parents=True); f.write_bytes(b'old')
   with mock.patch.object(target_receipt,'inspect_usb_descriptors',return_value={'pid':'80C1'}):
