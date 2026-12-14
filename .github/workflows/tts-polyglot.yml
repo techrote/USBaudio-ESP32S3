@@ -75,10 +75,13 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') && '8d9f977217b714fd3bc627277f8c452257b0a6a7' || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') && 'c34461e026ef717f08ff6ff77577527984d3f29b' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Test compiled target receipt validators
         run: python3 tests/tts/test_target_receipt.py
+      - name: Test receipt validators under optimized Python
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001' }}
+        run: python3 -O tests/tts/test_target_receipt.py
       - name: Build and record exact no-PSRAM flash tuple
         shell: bash
         env:
@@ -87,10 +90,10 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ "$CONDITIONAL_TARGET" == true ]]; then
-            test "$(git rev-parse HEAD)" = 8d9f977217b714fd3bc627277f8c452257b0a6a7
-            test "$(git rev-parse 'HEAD^{tree}')" = e30c5aaa847ddb681b2573b82a06e0910df3fae6
+            test "$(git rev-parse HEAD)" = c34461e026ef717f08ff6ff77577527984d3f29b
+            test "$(git rev-parse 'HEAD^{tree}')" = d7cf47ec3ece61ab5a345c33e3a1410d637a3c9c
             parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
-            test "$parents" = 'e55ddced6b7cd94131c09f978cda1e8b2a382f6e'
+            test "$parents" = 'e9e4cb82210356fd05facc827f522efd720f3fe0'
             test -z "$(git status --porcelain --untracked-files=no)"
           fi
           source "$IDF_PATH/export.sh"
@@ -109,6 +112,7 @@ jobs:
             printf '%s\n' "$parents" > out/firmware/source-parents.txt
             cp specimens/tts/TTS-04-polyglot/firmware/sdkconfig out/firmware/sdkconfig
             cp specimens/tts/TTS-04-polyglot/firmware/build/flasher_args.json out/firmware/flasher_args.json
+            cp specimens/tts/TTS-04-polyglot/firmware/build/project_description.json out/firmware/project_description.json
             (cd out/firmware && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
       - name: Verify live integration inputs (after build)
