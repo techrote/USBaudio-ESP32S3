@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   windows-host:
-    if: ${{ !contains(github.event.head_commit.message, '[polyglot-uploader-witness]') && !contains(github.event.head_commit.message, '[recorder-admission-boundary]') && !contains(github.event.head_commit.message, '[suite-isolation-boundary]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[polyglot-uploader-witness]') && !contains(github.event.head_commit.message, '[recorder-admission-boundary]') && !contains(github.event.head_commit.message, '[suite-isolation-boundary]') && !contains(github.event.head_commit.message, '[owner-launcher-boundary]') }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -216,5 +216,64 @@ jobs:
         with:
           name: exact-004-suite-isolation-windows-evidence
           path: suite-isolation-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  owner-launcher-boundary:
+    if: contains(github.event.head_commit.message, '[owner-launcher-boundary]')
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Retrieve exact already-qualified incomplete recorder fixture
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path launcher-boundary-evidence | Out-Null
+          git rev-parse HEAD | Set-Content launcher-boundary-evidence/candidate.txt
+          $out = Join-Path $env:RUNNER_TEMP 'original-launcher-fixture.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output "$out" "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16747540442/zip"
+          if ($LASTEXITCODE -ne 0) { throw 'original fixture retrieval failed' }
+          if ((Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash.ToLowerInvariant() -cne '3ff5dfa4dfebd3edbad5f9a20ca8f824c0a19eee622260f2a60561cc52c39e82') { throw 'wrong original fixture' }
+      - name: Execute actual isolated owner launcher and fail-closed incomplete admission
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, os, pathlib, subprocess
+          name = 'delivery/JOINT-COMMISSIONING-PREP-001/test_native_launcher.py'
+          data = subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + name])
+          pin = hashlib.sha1(f'blob {len(data)}\0'.encode('ascii') + data).hexdigest()
+          if pin != '7bf54939742cfd0c0ee2464d0195d010fe03114b':
+              raise RuntimeError('wrong launcher witness source')
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'test_native_launcher.py').write_bytes(data)
+          print(name, pin)
+          '@ | python -I -B - | Tee-Object launcher-boundary-evidence/source-materialization.txt
+          if ($LASTEXITCODE -ne 0) { throw 'witness source materialization failed' }
+          $fixture = Join-Path $env:RUNNER_TEMP 'launcher boundary'
+          python -I -B "$env:RUNNER_TEMP/test_native_launcher.py" "$env:GITHUB_WORKSPACE" "$env:RUNNER_TEMP/original-launcher-fixture.zip" "$fixture" 2>&1 | Tee-Object launcher-boundary-evidence/execution.log
+          $code = $LASTEXITCODE
+          if (Test-Path -LiteralPath $fixture) {
+            foreach ($name in @('result.json','original.stdout','original.stderr','wrong archive.stdout','wrong archive.stderr','incomplete fixture.stdout','incomplete fixture.stderr','incomplete fixture evidence')) {
+              $src = Join-Path $fixture $name
+              if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination launcher-boundary-evidence -Recurse }
+            }
+          }
+          if ($code -ne 0) { throw 'owner launcher boundary failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-004-owner-launcher-windows-evidence
+          path: launcher-boundary-evidence/
           if-no-files-found: warn
           retention-days: 30
