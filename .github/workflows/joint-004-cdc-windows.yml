@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   windows-host:
-    if: ${{ !contains(github.event.head_commit.message, '[polyglot-uploader-witness]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[polyglot-uploader-witness]') && !contains(github.event.head_commit.message, '[recorder-admission-boundary]') }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -119,5 +119,72 @@ jobs:
         with:
           name: exact-polyglot-uploader-windows-host-evidence
           path: polyglot-windows-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  recorder-admission-boundary:
+    if: contains(github.event.head_commit.message, '[recorder-admission-boundary]')
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Retrieve original pinned recorder artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path recorder-boundary-evidence | Out-Null
+          git rev-parse HEAD | Set-Content recorder-boundary-evidence/candidate.txt
+          $out = Join-Path $env:RUNNER_TEMP 'original-recorder.zip'
+          curl.exe --fail --silent --show-error --location --retry 2 --header "Authorization: Bearer $env:GH_TOKEN" --header "Accept: application/vnd.github+json" --output "$out" "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/artifacts/15541714030/zip"
+          if ($LASTEXITCODE -ne 0) { throw 'original recorder retrieval failed' }
+          if ((Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash.ToLowerInvariant() -cne '0c34f457dd1fbadf53246a061232f4327b7f0a2f8d7bfbd4aa78eb89678672e1') { throw 'wrong recorder artifact' }
+      - name: Exercise real cold-extracted 004 recorder gate only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, pathlib, subprocess
+          prefix = 'delivery/JOINT-COMMISSIONING-PREP-001/'
+          pins = {
+              'test_recorder_admission.py': 'f06cdbb523ff322cc2c852051708e576071d5076',
+              'admit004.py': '351f880ccad99b3a46516287f5442cb59d663661',
+              'assemble004.py': '76789d5fbf5c250231af2802d1481946399679d0',
+              'commissioning_overlay.py': '3eb4dc458af139d3a9803ca98c1e3a0bd2b9dcbd',
+          }
+          for relative, expected in pins.items():
+              name = prefix + relative
+              data = subprocess.check_output(['git', 'cat-file', 'blob', 'HEAD:' + name])
+              actual = hashlib.sha1(f'blob {len(data)}\0'.encode('ascii') + data).hexdigest()
+              if actual != expected:
+                  raise RuntimeError('wrong exact HEAD blob: ' + name)
+              pathlib.Path(name).write_bytes(data)
+              print(relative, actual)
+          '@ | python - | Tee-Object recorder-boundary-evidence/source-materialization.txt
+          if ($LASTEXITCODE -ne 0) { throw 'exact source materialization failed' }
+          python -B 'delivery/JOINT-COMMISSIONING-PREP-001/test_recorder_admission.py' "$env:RUNNER_TEMP/original-recorder.zip" "$env:RUNNER_TEMP/recorder-boundary-fixture" 2>&1 | Tee-Object recorder-boundary-evidence/execution.log
+          $code = $LASTEXITCODE
+          $fixture = Join-Path $env:RUNNER_TEMP 'recorder-boundary-fixture'
+          if (Test-Path -LiteralPath $fixture) {
+            foreach ($name in @('fixture.json','result.json','recorder-boundary-fixture.zip','native evidence')) {
+              $src = Join-Path $fixture $name
+              if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination recorder-boundary-evidence -Recurse }
+            }
+          }
+          if ($code -ne 0) { throw 'recorder boundary witness failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-004-recorder-boundary-evidence
+          path: recorder-boundary-evidence/
           if-no-files-found: warn
           retention-days: 30
