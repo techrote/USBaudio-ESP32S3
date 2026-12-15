@@ -30,17 +30,28 @@ def configuration_descriptor():
     return CONFIG_SIGNATURE + bytes(211 - len(CONFIG_SIGNATURE))
 
 
+def fixture_image(payload, total=None):
+    # Structurally valid synthetic single-segment image, not bootable firmware.
+    if total is not None:
+        payload = payload.ljust(total - 80, b"\x00")
+    payload = payload.ljust((len(payload) + 3) // 4 * 4, b"\x00")
+    header = bytearray(24)
+    header[0:2] = bytes((0xe9, 1))
+    header[12:14] = (9).to_bytes(2, "little")
+    header[23] = 1
+    body = bytes(header) + bytes(4) + len(payload).to_bytes(4, "little") + payload
+    checksum = 0xef
+    for value in payload:
+        checksum ^= value
+    body += bytes((15 - len(body) % 16)) + bytes((checksum,))
+    return body + hashlib.sha256(body).digest()
+
+
 def fixture_flash_contents():
     # Minimal synthetic format witnesses, not bootable firmware. Keep the
     # role and partition checks real; only USB inspection is mocked below.
-    boot = bytearray(64)
-    boot[0] = 0xe9
-    boot[12:14] = (9).to_bytes(2, "little")
-    boot[32] = 0x50
-    app = bytearray(64)
-    app[0] = 0xe9
-    app[12:14] = (9).to_bytes(2, "little")
-    app[32:36] = bytes.fromhex("3254cdab")
+    boot = fixture_image(b"\x50")
+    app = fixture_image(bytes.fromhex("3254cdab"))
     entry = bytearray(32)
     entry[:2] = b"\xaa\x50"
     entry[4:8] = (0x10000).to_bytes(4, "little")
@@ -173,6 +184,34 @@ class TargetReceiptTests(unittest.TestCase):
         receipt_path = out / f"{specimen}-target-receipt.json"
         return json.loads(receipt_path.read_text(encoding="utf-8")), out, contents
 
+    def test_corrupt_image_footer_fails_before_publication(self):
+        flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
+                       "0x10000": "microvox.bin"}
+        for name in ("bootloader/bootloader.bin", "microvox.bin"):
+            for kind, message in (
+                ("payload", "invalid image XOR checksum"),
+                ("checksum", "invalid image XOR checksum"),
+                ("digest", "invalid image SHA256 footer"),
+                ("truncated", "unexpected image footer length"),
+            ):
+                with self.subTest(name=name, kind=kind), tempfile.TemporaryDirectory() as temp:
+                    root = pathlib.Path(temp)
+                    contents = fixture_flash_contents()
+                    data = bytearray(contents[name])
+                    if kind == "truncated":
+                        del data[-1:]
+                    else:
+                        # The first segment's role magic must remain intact.
+                        if kind == "payload":
+                            data = bytearray(fixture_image(bytes(data[32:36]) + b"abcd"))
+                        index = {"payload": 36, "checksum": -33, "digest": -1}[kind]
+                        data[index] ^= 1
+                    contents[name] = bytes(data)
+                    with mock.patch(__name__ + ".fixture_flash_contents", return_value=contents):
+                        with self.assertRaisesRegex(ValueError, message):
+                            self.run_receipt_fixture(root, flash_files)
+                    self.assertFalse((root / "receipt-output").exists())
+
     def test_psram_enabled_receipt_fails_before_publication(self):
         flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
                        "0x10000": "microvox.bin"}
@@ -210,7 +249,7 @@ class TargetReceiptTests(unittest.TestCase):
             self.assertFalse((root / "receipt-output").exists())
 
     def test_displaced_adjacent_partition_is_rejected_before_publication(self):
-        flash_files = {"0x0": "bootloader/bootloader.bin", "0x40": "partition_table/partition-table.bin",
+        flash_files = {"0x0": "bootloader/bootloader.bin", hex(len(fixture_flash_contents()["bootloader/bootloader.bin"])): "partition_table/partition-table.bin",
                        "0x10000": "microvox.bin"}
         with tempfile.TemporaryDirectory() as temp:
             root = pathlib.Path(temp)
@@ -222,7 +261,7 @@ class TargetReceiptTests(unittest.TestCase):
         flash_files = {"0x0": "bootloader/bootloader.bin", "0x8000": "partition_table/partition-table.bin",
                        "0x10000": "microvox.bin"}
         contents = fixture_flash_contents()
-        contents["bootloader/bootloader.bin"] = contents["bootloader/bootloader.bin"].ljust(0x8000, b"\x00")
+        contents["bootloader/bootloader.bin"] = fixture_image(b"\x50", total=0x8000)
         with tempfile.TemporaryDirectory() as temp, mock.patch(__name__ + ".fixture_flash_contents", return_value=contents):
             receipt, out, actual = self.run_receipt_fixture(pathlib.Path(temp), flash_files)
             self.assertEqual([item["offset"] for item in receipt["flash_tuple"]], ["0x0", "0x8000", "0x10000"])
@@ -309,7 +348,7 @@ class PublicationPreflightTests(unittest.TestCase):
   self.fw=self.root/'specimens/tts/TTS-01-microvox/firmware'; self.build=self.fw/'build'; self.build.mkdir(parents=True)
   (self.fw/'sdkconfig').write_text('# CONFIG_SPIRAM is not set\n')
   images=fixture_flash_contents()
-  app=images['microvox.bin']+target_receipt.DEVICE_PREFIX+(0x80c2).to_bytes(2,'little')+target_receipt.DEVICE_SUFFIX
+  app=fixture_image(bytes.fromhex('3254cdab')+target_receipt.DEVICE_PREFIX+(0x80c2).to_bytes(2,'little')+target_receipt.DEVICE_SUFFIX)
   self.data={'0x0':('boot.bin',images['bootloader/bootloader.bin']),'0x8000':('part.bin',images['partition_table/partition-table.bin']),'0x10000':('app.bin',app)}
   for name,data in self.data.values(): (self.build/name).write_bytes(data)
   self.mapping={k:v[0] for k,v in self.data.items()}; self.write_map(); self.out=self.root/'out'
