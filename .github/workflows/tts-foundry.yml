@@ -81,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        specimen: [TTS-01-microvox, TTS-02-lpc-speak]
+        specimen: ${{ fromJSON((github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && '["TTS-01-microvox","TTS-02-lpc-speak","TTS-03-neurovox"]' || '["TTS-01-microvox","TTS-02-lpc-speak"]') }}
     steps:
       - name: Verify live integration inputs (before build)
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001' }}
@@ -96,6 +96,9 @@ jobs:
           expected = {
               'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
               'heads/tts/tts-foundry-001': '9cd0da547a74dfa92235605954a102ef903cb6e7',
+              'heads/tts/neurovox-foundry-003': 'e5ec776d9f228ddb354f2be55443012bb80c658a',
+              'heads/tts/polyglot-foundry-003': '9cf3a27f339a610c6cf8199ad30b7e34394253a8',
+              'heads/evidence/four-engine-cumulative-f1fa04c-HOLD': 'f1fa04c4d18140fc938dc3bec0413538498da740',
           }
           for ref, sha in expected.items():
               request = urllib.request.Request('https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
@@ -108,7 +111,7 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && '718663a59bd38faaf8acec72217ac99a19b438bc' || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && 'f1fa04c4d18140fc938dc3bec0413538498da740' || github.event.pull_request.head.sha || github.sha }}
           fetch-depth: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && 7 || 1 }}
           persist-credentials: false
       - name: Build pinned no-PSRAM firmware and record provenance
@@ -120,15 +123,10 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ "$CONDITIONAL_TARGET" == true ]]; then
-            test "$(git rev-parse HEAD)" = 718663a59bd38faaf8acec72217ac99a19b438bc
-            test "$(git rev-parse 'HEAD^{tree}')" = 436852e729e04aa24d7d10c90a1c3ebdfaaa2947
-            test "$(git rev-parse HEAD^)" = 8450c414743be35bb51285624d5873d5e9c8c207
-            test "$(git rev-parse HEAD~2)" = 39d9a6e2f8bf516f4b69f1402ba53a9d2723c0be
-            test "$(git rev-parse HEAD~3)" = e1e66dd3376690a0feea52daaa6d7caea3333f8a
-            test "$(git rev-parse HEAD~4)" = f72b3b7967f07f940d3f16f2484593e501459caa
-            test "$(git rev-parse HEAD~5)" = c451808d15bdc8647dcf9211e23958d24cd47e09
-            test "$(git rev-parse HEAD~5^1)" = 3f659e7c30aada1b6a6c9ab0991878cbc7248a7d
-            test "$(git rev-parse HEAD~5^2)" = 9cd0da547a74dfa92235605954a102ef903cb6e7
+            test "$(git rev-parse HEAD)" = f1fa04c4d18140fc938dc3bec0413538498da740
+            test "$(git rev-parse 'HEAD^{tree}')" = 704c1afc5f15031cd34de76cc614a31c66dbfbd8
+            parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
+            test "$parents" = '718663a59bd38faaf8acec72217ac99a19b438bc b1b0ce32cc213d1033f4e16d78a21077e41b801c f526714b769f9418779bc3e2d91c45e8bfaf1ca0'
             test -z "$(git status --porcelain --untracked-files=no)"
           fi
           source "$IDF_PATH/export.sh"
@@ -156,8 +154,8 @@ jobs:
             cp "specimens/tts/$SPECIMEN/firmware/sdkconfig" out/firmware/sdkconfig
             cp "specimens/tts/$SPECIMEN/firmware/build/flasher_args.json" out/firmware/flasher_args.json
             cp "specimens/tts/$SPECIMEN/firmware/build/project_description.json" out/firmware/project_description.json
-            git rev-parse HEAD^ > out/firmware/source-parents.txt
-            python3 -I -B -c 'import json,os; from pathlib import Path; p=Path("out/firmware"); specimen=os.environ["SPECIMEN"]; d=json.loads((p/"project_description.json").read_text()); r=json.loads((p/(specimen+"-target-receipt.json")).read_text()); expected=d.get("idf_ver") if d.get("idf_ver") is not None else d.get("git_revision"); pid={"TTS-01-microvox":"80C1","TTS-02-lpc-speak":"80C2"}[specimen]; ok=bool(expected and r["idf_ver"] == expected and r["target"] == d["target"] == "esp32s3" and r["source_sha"] == "718663a59bd38faaf8acec72217ac99a19b438bc" and r["usb_identity"]["pid"] == pid and r["no_psram"] is True); print("Exact source, generated metadata, USB identity and no-PSRAM receipt verified" if ok else "Receipt metadata mismatch"); raise SystemExit(0 if ok else 1)' | tee out/firmware/receipt-metadata-verification.log
+            printf '%s\n' "$parents" > out/firmware/source-parents.txt
+            python3 -I -B -c 'import json,os; from pathlib import Path; p=Path("out/firmware"); specimen=os.environ["SPECIMEN"]; d=json.loads((p/"project_description.json").read_text()); r=json.loads((p/(specimen+"-target-receipt.json")).read_text()); expected=d.get("idf_ver") if d.get("idf_ver") is not None else d.get("git_revision"); pid={"TTS-01-microvox":"80C1","TTS-02-lpc-speak":"80C2","TTS-03-neurovox":"80C3"}[specimen]; ok=bool(expected and r["idf_ver"] == expected and r["target"] == d["target"] == "esp32s3" and r["source_sha"] == "f1fa04c4d18140fc938dc3bec0413538498da740" and r["usb_identity"]["pid"] == pid and r["no_psram"] is True); print("Exact source, generated metadata, USB identity and no-PSRAM receipt verified" if ok else "Receipt metadata mismatch"); raise SystemExit(0 if ok else 1)' | tee out/firmware/receipt-metadata-verification.log
             (cd out/firmware && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
       - name: Verify live integration inputs (after build)
@@ -173,6 +171,9 @@ jobs:
           expected = {
               'heads/main': '3f659e7c30aada1b6a6c9ab0991878cbc7248a7d',
               'heads/tts/tts-foundry-001': '9cd0da547a74dfa92235605954a102ef903cb6e7',
+              'heads/tts/neurovox-foundry-003': 'e5ec776d9f228ddb354f2be55443012bb80c658a',
+              'heads/tts/polyglot-foundry-003': '9cf3a27f339a610c6cf8199ad30b7e34394253a8',
+              'heads/evidence/four-engine-cumulative-f1fa04c-HOLD': 'f1fa04c4d18140fc938dc3bec0413538498da740',
           }
           for ref, sha in expected.items():
               request = urllib.request.Request('https://api.github.com/repos/techrote/USBaudio-ESP32S3/git/ref/' + ref,
