@@ -108,8 +108,8 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && '39d9a6e2f8bf516f4b69f1402ba53a9d2723c0be' || github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && 5 || 1 }}
+          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && '718663a59bd38faaf8acec72217ac99a19b438bc' || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/tts-30-integrated-target-only-001') && 7 || 1 }}
           persist-credentials: false
       - name: Build pinned no-PSRAM firmware and record provenance
         shell: bash
@@ -120,13 +120,15 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ "$CONDITIONAL_TARGET" == true ]]; then
-            test "$(git rev-parse HEAD)" = 39d9a6e2f8bf516f4b69f1402ba53a9d2723c0be
-            test "$(git rev-parse 'HEAD^{tree}')" = 28c0e930f5afde4a445fa625173f5941dc7111d0
-            test "$(git rev-parse HEAD^)" = e1e66dd3376690a0feea52daaa6d7caea3333f8a
-            test "$(git rev-parse HEAD~2)" = f72b3b7967f07f940d3f16f2484593e501459caa
-            test "$(git rev-parse HEAD~3)" = c451808d15bdc8647dcf9211e23958d24cd47e09
-            test "$(git rev-parse HEAD~3^1)" = 3f659e7c30aada1b6a6c9ab0991878cbc7248a7d
-            test "$(git rev-parse HEAD~3^2)" = 9cd0da547a74dfa92235605954a102ef903cb6e7
+            test "$(git rev-parse HEAD)" = 718663a59bd38faaf8acec72217ac99a19b438bc
+            test "$(git rev-parse 'HEAD^{tree}')" = 436852e729e04aa24d7d10c90a1c3ebdfaaa2947
+            test "$(git rev-parse HEAD^)" = 8450c414743be35bb51285624d5873d5e9c8c207
+            test "$(git rev-parse HEAD~2)" = 39d9a6e2f8bf516f4b69f1402ba53a9d2723c0be
+            test "$(git rev-parse HEAD~3)" = e1e66dd3376690a0feea52daaa6d7caea3333f8a
+            test "$(git rev-parse HEAD~4)" = f72b3b7967f07f940d3f16f2484593e501459caa
+            test "$(git rev-parse HEAD~5)" = c451808d15bdc8647dcf9211e23958d24cd47e09
+            test "$(git rev-parse HEAD~5^1)" = 3f659e7c30aada1b6a6c9ab0991878cbc7248a7d
+            test "$(git rev-parse HEAD~5^2)" = 9cd0da547a74dfa92235605954a102ef903cb6e7
             test -z "$(git status --porcelain --untracked-files=no)"
           fi
           source "$IDF_PATH/export.sh"
@@ -135,6 +137,10 @@ jobs:
           test "$idf_sha" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
           mkdir -p out/firmware
           if [[ "$CONDITIONAL_TARGET" == true ]]; then
+            python3 -B tests/tts/test_target_receipt.py -v 2>&1 | tee out/firmware/receipt-regressions.log
+            python3 -B -O tests/tts/test_target_receipt.py -v 2>&1 | tee out/firmware/receipt-regressions-optimized.log
+            grep -Fx 'Ran 36 tests' <(sed -E 's/ in [0-9.]+s$//' out/firmware/receipt-regressions.log)
+            grep -Fx 'Ran 36 tests' <(sed -E 's/ in [0-9.]+s$//' out/firmware/receipt-regressions-optimized.log)
             bash "specimens/tts/$SPECIMEN/firmware/build.sh" 2>&1 | tee out/firmware/build.log
           else
             bash "specimens/tts/$SPECIMEN/firmware/build.sh"
@@ -149,6 +155,9 @@ jobs:
             git rev-parse 'HEAD^{tree}' > out/firmware/source-tree.txt
             cp "specimens/tts/$SPECIMEN/firmware/sdkconfig" out/firmware/sdkconfig
             cp "specimens/tts/$SPECIMEN/firmware/build/flasher_args.json" out/firmware/flasher_args.json
+            cp "specimens/tts/$SPECIMEN/firmware/build/project_description.json" out/firmware/project_description.json
+            git rev-parse HEAD^ > out/firmware/source-parents.txt
+            python3 -I -B -c 'import json,os; from pathlib import Path; p=Path("out/firmware"); specimen=os.environ["SPECIMEN"]; d=json.loads((p/"project_description.json").read_text()); r=json.loads((p/(specimen+"-target-receipt.json")).read_text()); expected=d.get("idf_ver") if d.get("idf_ver") is not None else d.get("git_revision"); pid={"TTS-01-microvox":"80C1","TTS-02-lpc-speak":"80C2"}[specimen]; ok=bool(expected and r["idf_ver"] == expected and r["target"] == d["target"] == "esp32s3" and r["source_sha"] == "718663a59bd38faaf8acec72217ac99a19b438bc" and r["usb_identity"]["pid"] == pid and r["no_psram"] is True); print("Exact source, generated metadata, USB identity and no-PSRAM receipt verified" if ok else "Receipt metadata mismatch"); raise SystemExit(0 if ok else 1)' | tee out/firmware/receipt-metadata-verification.log
             (cd out/firmware && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
       - name: Verify live integration inputs (after build)
