@@ -99,6 +99,27 @@ def verify_flash_roles(fj, flash_files):
                 f"flash role metadata disagrees with mapping: {role}")
 
 
+def verify_image_footer(data):
+    # This is the unsigned, hash-appended ESP-IDF 5.5.6 speech image format.
+    # Do not bless damaged firmware by hashing its already-corrupted bytes.
+    require(1 <= data[1] <= 16 and data[23] == 1,
+            "unexpected speech image segment count or hash flag")
+    pos, checksum = 24, 0xef
+    for _ in range(data[1]):
+        require(pos + 8 <= len(data), "truncated image segment header")
+        size = int.from_bytes(data[pos + 4:pos + 8], "little")
+        pos += 8
+        require(size <= len(data) - pos, "truncated image segment payload")
+        for value in data[pos:pos + size]:
+            checksum ^= value
+        pos += size
+    end = (pos + 16) // 16 * 16
+    require(end + 32 == len(data), "unexpected image footer length")
+    require(data[end - 1] == checksum, "invalid image XOR checksum")
+    require(hashlib.sha256(data[:end]).digest() == data[end:],
+            "invalid image SHA256 footer")
+
+
 def verify_flash_image(role, data):
     if role in ("bootloader", "app"):
         require(len(data) >= 36 and data[0] == 0xe9 and
@@ -110,6 +131,7 @@ def verify_flash_image(role, data):
         else:
             require(data[32:36] == bytes.fromhex("3254cdab"),
                     "missing application descriptor")
+        verify_image_footer(data)
         return None
     require(len(data) == 0xc00, "unexpected speech partition table size")
     entries = []
@@ -232,7 +254,15 @@ def main():
     if project_description.exists():
         description = json.loads(project_description.read_text())
         receipt["project_name"] = description.get("project_name")
-        receipt["idf_ver"] = description.get("idf_ver")
+        # ESP-IDF 5.5.6 exports its version as git_revision. Retain the
+        # legacy field when supplied; leave the version unknown if neither
+        # generated field supplies a nonempty string.
+        version = description.get("idf_ver")
+        if version is None:
+            version = description.get("git_revision")
+        require(version is None or (isinstance(version, str) and bool(version.strip())),
+                "invalid generated ESP-IDF version")
+        receipt["idf_ver"] = version
         receipt["target"] = description.get("target")
     # A successful preflight must precede any published firmware or receipt bytes.
     # CI places build logs in out before this helper runs; retain those files.
