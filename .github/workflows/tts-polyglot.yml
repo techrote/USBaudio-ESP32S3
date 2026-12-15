@@ -75,7 +75,7 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') && 'c34461e026ef717f08ff6ff77577527984d3f29b' || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/delivery/polyglot-36-integrated-target-only-001') && 'f526714b769f9418779bc3e2d91c45e8bfaf1ca0' || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Test compiled target receipt validators
         run: python3 tests/tts/test_target_receipt.py
@@ -90,15 +90,19 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [[ "$CONDITIONAL_TARGET" == true ]]; then
-            test "$(git rev-parse HEAD)" = c34461e026ef717f08ff6ff77577527984d3f29b
-            test "$(git rev-parse 'HEAD^{tree}')" = d7cf47ec3ece61ab5a345c33e3a1410d637a3c9c
+            test "$(git rev-parse HEAD)" = f526714b769f9418779bc3e2d91c45e8bfaf1ca0
+            test "$(git rev-parse 'HEAD^{tree}')" = b57ec688ffc6e6bcc335afca77a6c914e6a61d99
             parents=$(git cat-file commit HEAD | awk 'BEGIN{header=1} /^$/{header=0} header && /^parent /{print $2}' | paste -sd ' ' -)
-            test "$parents" = 'e9e4cb82210356fd05facc827f522efd720f3fe0'
+            test "$parents" = '105cb6ed37486b6a3237c365f6f33ab40011eb32'
             test -z "$(git status --porcelain --untracked-files=no)"
           fi
           source "$IDF_PATH/export.sh"
           test "$(git -C "$IDF_PATH" rev-parse HEAD)" = 880a203ae603d08a94d06aa01e0d6761958e5e9e
           mkdir -p out/firmware
+          if [[ "$CONDITIONAL_TARGET" == true ]]; then
+            python3 -B tests/tts/test_target_receipt.py -v 2>&1 | tee out/firmware/receipt-regressions.log
+            python3 -B -O tests/tts/test_target_receipt.py -v 2>&1 | tee out/firmware/receipt-regressions-optimized.log
+          fi
           bash specimens/tts/TTS-04-polyglot/firmware/build.sh 2>&1 | tee out/firmware/build.log
           idf.py -C specimens/tts/TTS-04-polyglot/firmware size | tee out/firmware/size.txt
           git -C "$IDF_PATH" rev-parse HEAD > out/firmware/idf-commit.txt
@@ -113,6 +117,7 @@ jobs:
             cp specimens/tts/TTS-04-polyglot/firmware/sdkconfig out/firmware/sdkconfig
             cp specimens/tts/TTS-04-polyglot/firmware/build/flasher_args.json out/firmware/flasher_args.json
             cp specimens/tts/TTS-04-polyglot/firmware/build/project_description.json out/firmware/project_description.json
+            python3 -I -B -c 'import json; from pathlib import Path; d=json.loads(Path("out/firmware/project_description.json").read_text()); r=json.loads(Path("out/firmware/TTS-04-polyglot-target-receipt.json").read_text()); expected=d.get("idf_ver") if d.get("idf_ver") is not None else d.get("git_revision"); ok=bool(expected and r["idf_ver"] == expected and r["target"] == d["target"] == "esp32s3" and r["source_sha"] == "f526714b769f9418779bc3e2d91c45e8bfaf1ca0" and r["usb_identity"]["pid"] == "80C4" and r["no_psram"] is True); print("Exact source, generated metadata, USB identity and no-PSRAM receipt verified" if ok else "Receipt metadata mismatch"); raise SystemExit(0 if ok else 1)' | tee out/firmware/receipt-metadata-verification.log
             (cd out/firmware && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
       - name: Verify live integration inputs (after build)
