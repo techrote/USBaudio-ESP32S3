@@ -1,5 +1,9 @@
 # TTS-FOUNDRY qualification contract
 
+## TTS-03 NEUROVOX identity gate
+
+The candidate advertises VID/PID `303A:80C3`, a repository-local provisional lab identity. The shared target-receipt validator checks the compiled ESP32-S3 application image for exactly one matching device descriptor and the authenticated 211-byte UAC2+CDC configuration descriptor. The PR #35 workflow runs the receipt parser's positive and negative tests and produces a receipt from the exact firmware build. This does not establish an external USB allocation or on-wire enumeration. Physical qualification is **NOT-RUN**; keep the specimen Draft/HOLD until its separate physical and owner-acceptance gates are completed.
+
 ## Frozen TTS-FOUNDRY-001 baseline
 
 The software-qualified predecessor remains source `e80988311bfea407d6890373a3244b7d446f9678`, hosted run `46186105911` (5/5 PASS). Its evidence must remain addressable even when PR #30 advances through corrective commits.
@@ -20,6 +24,8 @@ Before another physical campaign:
 10. Validate the compiled application image contains exactly one expected VID/PID device descriptor and one authenticated 211-byte UAC2+CDC configuration descriptor. MICROVOX and LPC-SPEAK use provisional repository-local PIDs `80C1` and `80C2`; reject old `80B1`/`80B2` images. Treat a commented-out `CONFIG_SPIRAM` setting as disabled when checking the no-PSRAM profile.
 
 The target-receipt validator has native negative tests for unexpected, missing, duplicate and truncated descriptors/configurations, unknown specimen names, and enabled versus disabled PSRAM settings. Fixture tests verify mapped flash-image offsets, sizes, hashes and copies, exclude an ABI-probe binary outside the mapping, and reject missing mapped images. The tool copies only entries named by `flasher_args.json`; the physical evaluation step must verify that the mapped tuple includes the images required for the identified board and operation. These software checks qualify receipt parsing only; they do not prove on-wire enumeration or external VID/PID allocation.
+
+PR #36 POLYGLOT uses the shared validator's expected VID/PID `303A:80C4`; `80C4` is a repository-local provisional identity. Its workflow runs the descriptor and configuration negative tests and audits the exact compiled application image. TTS-04 physical qualification remains **NOT-RUN**.
 
 ## Lifecycle invariants
 

@@ -1,0 +1,4 @@
+firmware/main/pg_default.h
+firmware/build/
+firmware/sdkconfig
+__pycache__/

@@ -333,10 +333,8 @@ static void complete(const tts_transport_command_t *cmd, const char *response) {
 
 /* Never let an in-flight command claim the replacement session's generation.
  * The USB task can rotate the session while the synth task parses or starts. */
-static bool start_owned_utterance(const tts_transport_command_t *cmd,
-                                  const tts_plan_t *plan, uint32_t *generation) {
-    if (cmd->session != tts_transport_session(&transport) ||
-        !tts_engine_binding_start(plan, &settings)) return false;
+static bool adopt_started_utterance(const tts_transport_command_t *cmd,
+                                    uint32_t *generation) {
     if (cmd->session != tts_transport_session(&transport)) {
         tts_engine_binding_cancel();
         return false;
@@ -350,6 +348,13 @@ static bool start_owned_utterance(const tts_transport_command_t *cmd,
         return false;
     }
     return true;
+}
+
+static bool start_owned_utterance(const tts_transport_command_t *cmd,
+                                  const tts_plan_t *plan, uint32_t *generation) {
+    if (cmd->session != tts_transport_session(&transport) ||
+        !tts_engine_binding_start(plan, &settings)) return false;
+    return adopt_started_utterance(cmd, generation);
 }
 
 static void process_command(const tts_transport_command_t *cmd,
@@ -372,9 +377,13 @@ static void process_command(const tts_transport_command_t *cmd,
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
             if (cmd->session != tts_transport_session(&transport)) return;
-            atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
-            snprintf(response, sizeof(response), "ERR id=%u SAY parse=%d\r\n",
-                     (unsigned)cmd->id, parsed);
+            if (parsed == TTS_PARSE_OK) {
+                snprintf(response, sizeof(response), "ERR id=%u BUSY\r\n", (unsigned)cmd->id);
+            } else {
+                atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
+                snprintf(response, sizeof(response), "ERR id=%u SAY parse=%d\r\n",
+                         (unsigned)cmd->id, parsed);
+            }
         }
         complete(cmd, response);
         return;
@@ -390,13 +399,44 @@ static void process_command(const tts_transport_command_t *cmd,
                      (unsigned)cmd->id, plan.count, (unsigned)generation);
         } else {
             if (cmd->session != tts_transport_session(&transport)) return;
-            atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
-            snprintf(response, sizeof(response), "ERR id=%u PHON parse=%d\r\n",
-                     (unsigned)cmd->id, parsed);
+            if (parsed == TTS_PARSE_OK) {
+                snprintf(response, sizeof(response), "ERR id=%u BUSY\r\n", (unsigned)cmd->id);
+            } else {
+                atomic_fetch_add_explicit(&parse_errors, 1u, memory_order_relaxed);
+                snprintf(response, sizeof(response), "ERR id=%u PHON parse=%d\r\n",
+                         (unsigned)cmd->id, parsed);
+            }
         }
         complete(cmd, response);
         return;
     }
+
+#ifdef TTS_ENGINE_CONTROL
+    {
+        char engine_response[TTS_TRANSPORT_RESPONSE_BYTES - 32u];
+        tts_engine_control_result_t control =
+            tts_engine_binding_control(cmd->text, engine_response, sizeof(engine_response));
+        if (control != TTS_CONTROL_UNHANDLED) {
+            if (control == TTS_CONTROL_STARTED) {
+                if (!adopt_started_utterance(cmd, &generation)) {
+                    if (cmd->session != tts_transport_session(&transport)) return;
+                    snprintf(response, sizeof(response), "ERR id=%u PROFILE_START\r\n",
+                             (unsigned)cmd->id);
+                    complete(cmd, response);
+                    return;
+                }
+                atomic_store_explicit(&cancel_silence_pending, false, memory_order_release);
+            }
+            snprintf(response, sizeof(response), "%s id=%u %s\r\n",
+                     !strncmp(engine_response, "OK ", 3) ? "OK" : "ERR",
+                     (unsigned)cmd->id,
+                     !strncmp(engine_response, "OK ", 3) ? engine_response + 3 :
+                     !strncmp(engine_response, "ERR ", 4) ? engine_response + 4 : engine_response);
+            complete(cmd, response);
+            return;
+        }
+    }
+#endif
 
     struct option {
         const char *name;

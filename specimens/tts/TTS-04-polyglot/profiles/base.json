@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "name": "BASE-ASCII",
+  "stress": "first",
+  "phones": [
+    {
+      "symbol": "PAU",
+      "class": 0,
+      "ms": 90,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 0,
+      "amp": 0
+    },
+    {
+      "symbol": "AA",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 85,
+      "front": 35,
+      "round": 5,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "AE",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 78,
+      "front": 80,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "AH",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 65,
+      "front": 45,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "AO",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 65,
+      "front": 18,
+      "round": 75,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "AW",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 70,
+      "front": 30,
+      "round": 35,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "AY",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 65,
+      "front": 65,
+      "round": 5,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "B",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "CH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "D",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "DH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "EH",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 55,
+      "front": 75,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "ER",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 45,
+      "front": 45,
+      "round": 20,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "EY",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 45,
+      "front": 80,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "F",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "G",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "HH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "IH",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 32,
+      "front": 78,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "IY",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 20,
+      "front": 95,
+      "round": 0,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "JH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "K",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "L",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "M",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "N",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "NG",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "OW",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 40,
+      "front": 20,
+      "round": 80,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "OY",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 45,
+      "front": 50,
+      "round": 70,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "P",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "R",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "S",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "SH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "T",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "TH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 8,
+      "amp": 50
+    },
+    {
+      "symbol": "UH",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 35,
+      "front": 25,
+      "round": 55,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "UW",
+      "class": 1,
+      "ms": 125,
+      "pitch": 0,
+      "open": 20,
+      "front": 10,
+      "round": 90,
+      "voice": 96,
+      "amp": 75
+    },
+    {
+      "symbol": "V",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "W",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "Y",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "Z",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    },
+    {
+      "symbol": "ZH",
+      "class": 2,
+      "ms": 80,
+      "pitch": 0,
+      "open": 35,
+      "front": 55,
+      "round": 15,
+      "voice": 65,
+      "amp": 50
+    }
+  ],
+  "rules": {
+    "a": [
+      "AE"
+    ],
+    "b": [
+      "B"
+    ],
+    "c": [
+      "K"
+    ],
+    "d": [
+      "D"
+    ],
+    "e": [
+      "EH"
+    ],
+    "f": [
+      "F"
+    ],
+    "g": [
+      "G"
+    ],
+    "h": [
+      "HH"
+    ],
+    "i": [
+      "IH"
+    ],
+    "j": [
+      "JH"
+    ],
+    "k": [
+      "K"
+    ],
+    "l": [
+      "L"
+    ],
+    "m": [
+      "M"
+    ],
+    "n": [
+      "N"
+    ],
+    "o": [
+      "OW"
+    ],
+    "p": [
+      "P"
+    ],
+    "q": [
+      "K"
+    ],
+    "r": [
+      "R"
+    ],
+    "s": [
+      "S"
+    ],
+    "t": [
+      "T"
+    ],
+    "u": [
+      "AH"
+    ],
+    "v": [
+      "V"
+    ],
+    "w": [
+      "W"
+    ],
+    "x": [
+      "K",
+      "S"
+    ],
+    "y": [
+      "Y"
+    ],
+    "z": [
+      "Z"
+    ],
+    "sh": [
+      "SH"
+    ],
+    "ch": [
+      "CH"
+    ],
+    "th": [
+      "TH"
+    ],
+    "ng": [
+      "NG"
+    ],
+    "ee": [
+      "IY"
+    ],
+    "oo": [
+      "UW"
+    ],
+    "ai": [
+      "EY"
+    ],
+    "ow": [
+      "AW"
+    ]
+  },
+  "overrides": {
+    "hello": [
+      "HH",
+      "EH",
+      "L",
+      "OW"
+    ],
+    "world": [
+      "W",
+      "ER",
+      "L",
+      "D"
+    ]
+  }
+}
